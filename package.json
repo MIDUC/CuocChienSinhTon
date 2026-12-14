@@ -10,7 +10,8 @@
     "dev:server": "pnpm --filter @gameque/server dev",
     "dev:client": "pnpm --filter @gameque/client dev",
     "sim": "pnpm --filter @gameque/server sim",
-    "hinh": "tsx tools/kiem-tra-hinh.ts"
+    "hinh": "tsx tools/kiem-tra-hinh.ts",
+    "xem": "tsx tools/xem-loai.ts"
   },
   "devDependencies": {
     "typescript": "^5.7.0",

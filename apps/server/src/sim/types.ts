@@ -1,0 +1,56 @@
+/** Mô hình dữ liệu trong RAM của mô phỏng. Khớp với các bảng trong sql/001_init.sql. */
+import type { GeneRef, ResourceKey, StatArray } from "@gameque/shared";
+
+export const FLAG = { BREED: 1, PROTECTED: 2, HERO: 4 } as const;
+
+export type DeathCause = "battle" | "hunted" | "starve" | "old" | "env";
+export const DEATH_CAUSES: DeathCause[] = ["battle", "hunted", "starve", "old", "env"];
+
+export type SexMode = "DUC_CAI" | "LUONG_TINH" | "VO_TINH";
+
+export interface Individual {
+  id: number;
+  speciesId: number;
+  /** Seed riêng: quyết định biến động ±10% chỉ số gene. */
+  seed: number;
+  name?: string;
+  age: number; // nhịp
+  level: number;
+  xp: number;
+  hp: number; // ×100
+  hunger: number; // số nhịp đói liên tiếp
+  store: number; // thức ăn dự trữ trong bụng, ×100
+  flags: number;
+  genes: GeneRef[];
+  stats: StatArray; // ×100, tính sẵn
+  counters: Int32Array; // theo COUNTER_KEYS
+}
+
+export interface Species {
+  id: number;
+  name: string;
+  base: StatArray; // ×100
+  sexMode: SexMode;
+  born: number;
+  deaths: Record<DeathCause, number>;
+}
+
+export interface Tile {
+  id: number;
+  terrain: string;
+  capacity: number; // Σ SIZ ×100
+  res: Record<ResourceKey, number>; // ×100
+}
+
+export interface Territory {
+  seed: number;
+  tick: number;
+  playerLevel: number;
+  /** Điểm Tín Ngưỡng ×100, và phần dư cộng dồn (đơn vị 1/72 của 0,01 điểm). */
+  faith: number;
+  faithCarry: number;
+  tiles: Tile[];
+  species: Map<number, Species>;
+  individuals: Individual[];
+  nextId: number;
+}

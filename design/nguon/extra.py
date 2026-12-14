@@ -35,3 +35,31 @@ POOLS=[
 ["1000đ",1000,"Công trình đặc biệt","Công trình","10%",""],
 ["1000đ",1000,"Mẫu gene Huyền thoại","Gene","5%","Bảo hiểm sau 30 lần"],
 ]
+
+# ---- Dữ liệu cho mô phỏng (giai đoạn 1) ----
+# Tài nguyên trên ô. Thứ tự cố định (là chỉ mục mảng tiles.resources trong DB), chỉ thêm vào cuối.
+RESOURCES=[("CO","Cỏ / cây"),("DA","Đá / khoáng"),("NUOC","Nước"),("SANG","Ánh sáng"),("XAC","Xác")]
+# Chế độ ăn: mã gene -> [(nguồn, hiệu suất %)]. THIT = săn con khác.
+DIETS={"TA001":[("CO",100)],"TA002":[("DA",100)],"TA003":[("DA",100)],"TA004":[("XAC",100)],"TA005":[("NUOC",100)],
+"TA006":[("THIT",100)],"TA007":[("SANG",50)],"TA008":[("CO",100),("THIT",100),("XAC",100)],"TA009":[("CO",100)],
+"TA010":[("SANG",30)],"TA011":[("CO",80)],"TA012":[("CO",80)],"TA013":[("NUOC",100)],"TA033":[("DA",60)],
+"TA034":[("SANG",50)],"TA035":[("THIT",70)],"TA036":[("DA",100)],"TA041":[("XAC",60)],"TA042":[("CO",80)],
+"TA043":[("CO",60)],"TA044":[("THIT",70)],"TA045":[("DA",80)],"TA046":[("NUOC",70)]}
+# Loại ô: tên, sức chứa (Σ SIZ), {tài nguyên: (tối đa, hồi mỗi nhịp)}
+TERRAINS=[
+("DONG_CO","Đồng cỏ",20,{"CO":(400,30),"NUOC":(100,10),"SANG":(200,200)}),
+("RUNG","Rừng",16,{"CO":(600,40),"NUOC":(100,10),"SANG":(100,100)}),
+("NUI_DA","Núi đá",12,{"DA":(500,25),"SANG":(200,200)}),
+("HO","Hồ nước",10,{"NUOC":(600,50),"CO":(100,10),"SANG":(200,200)}),
+("SA_MAC","Sa mạc",10,{"DA":(200,10),"SANG":(400,400)}),
+]
+# Khe gene nền: tên khe, các mã được phép (chọn đúng 1)
+SLOTS=[("Hình thể",["HT001"]),("Dáng",["HT039"]),("Tay",["CB001"]),("Chân",["CB002"]),("Mắt",["CB003"]),
+("Di chuyển",["DC001"]),("Tấn công",["TC001"]),("Phòng thủ",["PT001"]),("Chế độ ăn",list(DIETS)),
+("Giới tính",["SS001","SS002","SS003","SS004"]),("Miễn dịch",["MD001"]),("Trí tuệ",["TT001"]),("Phép",["PP001"]),
+("Màu",["NH001"]),("Lao động",["LD001"])]
+# Mốc hành động: mã gene -> (bộ đếm hoặc 'age' tính bằng nhịp, mốc)
+MILESTONES={"NH043":("battlesSurvived",10),"HY001":("kills",20),"HY002":("kills",200),"HY003":("battlesSurvived",100),
+"HY011":("age",576),"HY025":("preyEaten",50),"HY026":("nearDeathSurvived",10),"HY027":("workTicks",1000),
+"HY028":("offspring",30),"HY030":("tilesVisited",100),"HY031":("hungerSurvived",20)}
+# Xung đột dạng "mọi gene X" chưa xử lý tự động; các xung đột theo tên/dòng được xuất ra genes.json.

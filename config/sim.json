@@ -1,0 +1,363 @@
+{
+ "resources": [
+  "CO",
+  "DA",
+  "NUOC",
+  "SANG",
+  "XAC"
+ ],
+ "diets": {
+  "TA001": [
+   {
+    "source": "CO",
+    "eff": 100
+   }
+  ],
+  "TA002": [
+   {
+    "source": "DA",
+    "eff": 100
+   }
+  ],
+  "TA003": [
+   {
+    "source": "DA",
+    "eff": 100
+   }
+  ],
+  "TA004": [
+   {
+    "source": "XAC",
+    "eff": 100
+   }
+  ],
+  "TA005": [
+   {
+    "source": "NUOC",
+    "eff": 100
+   }
+  ],
+  "TA006": [
+   {
+    "source": "THIT",
+    "eff": 100
+   }
+  ],
+  "TA007": [
+   {
+    "source": "SANG",
+    "eff": 50
+   }
+  ],
+  "TA008": [
+   {
+    "source": "CO",
+    "eff": 100
+   },
+   {
+    "source": "THIT",
+    "eff": 100
+   },
+   {
+    "source": "XAC",
+    "eff": 100
+   }
+  ],
+  "TA009": [
+   {
+    "source": "CO",
+    "eff": 100
+   }
+  ],
+  "TA010": [
+   {
+    "source": "SANG",
+    "eff": 30
+   }
+  ],
+  "TA011": [
+   {
+    "source": "CO",
+    "eff": 80
+   }
+  ],
+  "TA012": [
+   {
+    "source": "CO",
+    "eff": 80
+   }
+  ],
+  "TA013": [
+   {
+    "source": "NUOC",
+    "eff": 100
+   }
+  ],
+  "TA033": [
+   {
+    "source": "DA",
+    "eff": 60
+   }
+  ],
+  "TA034": [
+   {
+    "source": "SANG",
+    "eff": 50
+   }
+  ],
+  "TA035": [
+   {
+    "source": "THIT",
+    "eff": 70
+   }
+  ],
+  "TA036": [
+   {
+    "source": "DA",
+    "eff": 100
+   }
+  ],
+  "TA041": [
+   {
+    "source": "XAC",
+    "eff": 60
+   }
+  ],
+  "TA042": [
+   {
+    "source": "CO",
+    "eff": 80
+   }
+  ],
+  "TA043": [
+   {
+    "source": "CO",
+    "eff": 60
+   }
+  ],
+  "TA044": [
+   {
+    "source": "THIT",
+    "eff": 70
+   }
+  ],
+  "TA045": [
+   {
+    "source": "DA",
+    "eff": 80
+   }
+  ],
+  "TA046": [
+   {
+    "source": "NUOC",
+    "eff": 70
+   }
+  ]
+ },
+ "terrains": [
+  {
+   "code": "DONG_CO",
+   "name": "Đồng cỏ",
+   "capacity": 20,
+   "resources": {
+    "CO": {
+     "max": 400,
+     "regen": 30
+    },
+    "NUOC": {
+     "max": 100,
+     "regen": 10
+    },
+    "SANG": {
+     "max": 200,
+     "regen": 200
+    }
+   }
+  },
+  {
+   "code": "RUNG",
+   "name": "Rừng",
+   "capacity": 16,
+   "resources": {
+    "CO": {
+     "max": 600,
+     "regen": 40
+    },
+    "NUOC": {
+     "max": 100,
+     "regen": 10
+    },
+    "SANG": {
+     "max": 100,
+     "regen": 100
+    }
+   }
+  },
+  {
+   "code": "NUI_DA",
+   "name": "Núi đá",
+   "capacity": 12,
+   "resources": {
+    "DA": {
+     "max": 500,
+     "regen": 25
+    },
+    "SANG": {
+     "max": 200,
+     "regen": 200
+    }
+   }
+  },
+  {
+   "code": "HO",
+   "name": "Hồ nước",
+   "capacity": 10,
+   "resources": {
+    "NUOC": {
+     "max": 600,
+     "regen": 50
+    },
+    "CO": {
+     "max": 100,
+     "regen": 10
+    },
+    "SANG": {
+     "max": 200,
+     "regen": 200
+    }
+   }
+  },
+  {
+   "code": "SA_MAC",
+   "name": "Sa mạc",
+   "capacity": 10,
+   "resources": {
+    "DA": {
+     "max": 200,
+     "regen": 10
+    },
+    "SANG": {
+     "max": 400,
+     "regen": 400
+    }
+   }
+  }
+ ],
+ "slots": [
+  {
+   "name": "Hình thể",
+   "codes": [
+    "HT001"
+   ]
+  },
+  {
+   "name": "Dáng",
+   "codes": [
+    "HT039"
+   ]
+  },
+  {
+   "name": "Tay",
+   "codes": [
+    "CB001"
+   ]
+  },
+  {
+   "name": "Chân",
+   "codes": [
+    "CB002"
+   ]
+  },
+  {
+   "name": "Mắt",
+   "codes": [
+    "CB003"
+   ]
+  },
+  {
+   "name": "Di chuyển",
+   "codes": [
+    "DC001"
+   ]
+  },
+  {
+   "name": "Tấn công",
+   "codes": [
+    "TC001"
+   ]
+  },
+  {
+   "name": "Phòng thủ",
+   "codes": [
+    "PT001"
+   ]
+  },
+  {
+   "name": "Chế độ ăn",
+   "codes": [
+    "TA001",
+    "TA002",
+    "TA003",
+    "TA004",
+    "TA005",
+    "TA006",
+    "TA007",
+    "TA008",
+    "TA009",
+    "TA010",
+    "TA011",
+    "TA012",
+    "TA013",
+    "TA033",
+    "TA034",
+    "TA035",
+    "TA036",
+    "TA041",
+    "TA042",
+    "TA043",
+    "TA044",
+    "TA045",
+    "TA046"
+   ]
+  },
+  {
+   "name": "Giới tính",
+   "codes": [
+    "SS001",
+    "SS002",
+    "SS003",
+    "SS004"
+   ]
+  },
+  {
+   "name": "Miễn dịch",
+   "codes": [
+    "MD001"
+   ]
+  },
+  {
+   "name": "Trí tuệ",
+   "codes": [
+    "TT001"
+   ]
+  },
+  {
+   "name": "Phép",
+   "codes": [
+    "PP001"
+   ]
+  },
+  {
+   "name": "Màu",
+   "codes": [
+    "NH001"
+   ]
+  },
+  {
+   "name": "Lao động",
+   "codes": [
+    "LD001"
+   ]
+  }
+ ]
+}

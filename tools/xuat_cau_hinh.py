@@ -55,6 +55,45 @@ for r in rows(wb["Gene"]):
     })
 assert len({g["code"] for g in genes}) == len(genes)
 
+# ---- trường có cấu trúc cho mô phỏng ----
+by_name = {g["name"]: g for g in genes}
+for g in genes:
+    m = re.search(r"\(Bậc (\d+)/\d+ của dòng (.+?)\.\)", g["desc"])
+    g["line"] = by_name[m.group(2)]["code"] if m else g["code"]
+    g["tier"] = int(m.group(1)) if m else 1
+for g in genes:
+    # "A, B" = cần đủ; "A hoặc B" = cần một trong các gene
+    g["requires"] = [[by_name[n]["code"] for n in part.split(" hoặc ")]
+                     for part in re.split(r", | và ", g["prereq"])] if g["prereq"] else []
+    conf = set()
+    for m in re.findall(r"Xung đột(?: với)? ([^;.]+)", g["interact"] or ""):
+        m = m.strip()
+        if m.startswith("nhóm "):  # cả dòng
+            line = by_name[m[5:]]["code"]
+            conf |= {x["code"] for x in genes if x["line"] == line}
+        elif m in by_name:
+            conf.add(by_name[m]["code"])
+    g["conflicts"] = sorted(conf)
+for g in genes:  # xung đột là hai chiều
+    for c in g["conflicts"]:
+        o = next(x for x in genes if x["code"] == c)
+        if g["code"] not in o["conflicts"]:
+            o["conflicts"] = sorted(o["conflicts"] + [g["code"]])
+for g in genes:
+    g["milestone"] = None
+
+sys.path.insert(0, str(SRC.parent / "nguon"))
+import extra  # noqa: E402
+for code, (counter, at) in extra.MILESTONES.items():
+    next(x for x in genes if x["code"] == code)["milestone"] = {"counter": counter, "at": at}
+sim = {
+    "resources": [k for k, _ in extra.RESOURCES],
+    "diets": {c: [{"source": s, "eff": e} for s, e in v] for c, v in extra.DIETS.items()},
+    "terrains": [{"code": c, "name": n, "capacity": cap, "resources": {k: {"max": m, "regen": r} for k, (m, r) in res.items()}}
+                 for c, n, cap, res in extra.TERRAINS],
+    "slots": [{"name": n, "codes": codes} for n, codes in extra.SLOTS],
+}
+
 buildings = [{"code": r["Mã"], "name": r["Tên"], "effect": r["Tác dụng (đề xuất)"], "risk": none_if_dash(r["Rủi ro / cái giá"]),
               "source": r["Nguồn"], "status": r["Trạng thái"]} for r in rows(wb["Công trình"])]
 gacha = [{"ticket": r["Vé"], "price": r["Giá (Điểm Tín Ngưỡng)"], "item": r["Vật phẩm"], "category": r["Nhóm"],
@@ -62,6 +101,6 @@ gacha = [{"ticket": r["Vé"], "price": r["Giá (Điểm Tín Ngưỡng)"], "item
          for r in rows(wb["Bể quay"])]
 
 OUT.mkdir(exist_ok=True)
-for name, data in [("stats", stats), ("genes", genes), ("buildings", buildings), ("gacha", gacha)]:
+for name, data in [("stats", stats), ("genes", genes), ("buildings", buildings), ("gacha", gacha), ("sim", sim)]:
     (OUT / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf8")
     print(f"config/{name}.json: {len(data)}")

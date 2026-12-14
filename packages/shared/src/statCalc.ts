@@ -1,25 +1,76 @@
 /**
- * Chỉ số = max(Sàn, Gốc loài + Σ gốc gene + (Cấp − 1) × Σ tăng mỗi cấp).
- * Chỉ gene đang hiệu lực (không ẩn) mới được cộng. −99 trong bảng gene = ép về sàn.
+ * Chỉ số = max(Sàn, Gốc loài + Σ gốc gene × biến động + (Cấp − 1) × Σ tăng mỗi cấp).
+ * Chỉ gene đang hiệu lực mới được cộng (xem effectiveGenes). −99 trong bảng gene = ép về sàn.
  * Kết quả là mảng số nguyên ×100, thứ tự theo STAT_KEYS.
- *
- * TODO: điều kiện tiên quyết, xung đột, biến động ±10% khi sinh, bậc gene (hiện bậc đã được
- * tách thành gene riêng trong bảng nên tier chỉ dùng cho gene có cấp riêng sau này).
  */
-import type { GameConfig } from "./config.js";
+import { gene, type GameConfig } from "./config.js";
 import type { GeneRef } from "./geneCode.js";
 import { STAT_INDEX, STAT_KEYS, emptyStats, toFixed, type StatArray, type StatKey } from "./stats.js";
 
-export function calcStats(cfg: GameConfig, speciesBase: StatArray, genes: GeneRef[], level: number): StatArray {
+/**
+ * Gene đang có hiệu lực: không ẩn, đủ điều kiện tiên quyết, không bị xung đột che,
+ * và là bậc cao nhất trong dòng. Xung đột: gene đứng SAU trong danh sách thắng.
+ * Gene lặn (Vô sinh…) được xử lý lúc sinh sản: nhận một bên thì thành ẩn.
+ */
+export function effectiveGenes(cfg: GameConfig, genes: GeneRef[]): GeneRef[] {
+  let list = genes.filter((g) => !g.hidden);
+  // bậc cao nhất trong dòng
+  const best = new Map<string, number>();
+  for (const g of list) {
+    const d = gene(cfg, g.code);
+    best.set(d.line, Math.max(best.get(d.line) ?? 0, d.tier));
+  }
+  list = list.filter((g) => {
+    const d = gene(cfg, g.code);
+    return d.tier === best.get(d.line);
+  });
+  // xung đột: duyệt từ cuối, gene sau thắng
+  const kept: GeneRef[] = [];
+  const blocked = new Set<string>();
+  for (let i = list.length - 1; i >= 0; i--) {
+    const g = list[i]!;
+    if (blocked.has(g.code)) continue;
+    kept.push(g);
+    for (const c of gene(cfg, g.code).conflicts) blocked.add(c);
+  }
+  kept.reverse();
+  // điều kiện tiên quyết (lặp vì gene điều kiện cũng có thể bị loại)
+  let changed = true;
+  let cur = kept;
+  while (changed) {
+    const have = new Set(cur.map((g) => g.code));
+    const next = cur.filter((g) => gene(cfg, g.code).requires.every((any) => any.some((c) => have.has(c))));
+    changed = next.length !== cur.length;
+    cur = next;
+  }
+  return cur;
+}
+
+/** Biến động ±10% chỉ số gốc của một gene trên một cá thể, suy ra từ seed cá thể (không cần lưu). */
+export function geneVariance(individualSeed: number, code: string): number {
+  let h = individualSeed >>> 0;
+  for (let i = 0; i < code.length; i++) h = Math.imul(h ^ code.charCodeAt(i), 0x01000193) >>> 0;
+  h ^= h >>> 15;
+  h = Math.imul(h, 0x2c1b3c6d) >>> 0;
+  h ^= h >>> 12;
+  return 90 + ((h >>> 0) % 21); // 90..110 (%)
+}
+
+export function calcStats(
+  cfg: GameConfig,
+  speciesBase: StatArray,
+  genes: GeneRef[],
+  level: number,
+  individualSeed?: number,
+): StatArray {
   const out = Int32Array.from(speciesBase);
   const forceFloor = new Set<StatKey>();
-  for (const ref of genes) {
-    if (ref.hidden) continue;
-    const def = cfg.genes.get(ref.code);
-    if (!def) throw new Error(`Không có gene ${ref.code} trong cấu hình`);
+  for (const ref of effectiveGenes(cfg, genes)) {
+    const def = gene(cfg, ref.code);
+    const pct = individualSeed === undefined ? 100 : geneVariance(individualSeed, ref.code);
     for (const [k, v] of Object.entries(def.base) as [StatKey, number][]) {
       if (v <= -99) forceFloor.add(k);
-      else out[STAT_INDEX[k]]! += toFixed(v);
+      else out[STAT_INDEX[k]]! += Math.trunc((toFixed(v) * pct) / 100);
     }
     for (const [k, v] of Object.entries(def.perLevel) as [StatKey, number][]) {
       out[STAT_INDEX[k]]! += toFixed(v) * (level - 1);

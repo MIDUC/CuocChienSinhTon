@@ -23,6 +23,11 @@ Làm một mình, chia nhỏ. Mỗi giai đoạn kết thúc bằng một thứ 
 - **Thứ tự chỉ số / bộ đếm chỉ thêm vào cuối.** Mã gene đã phát hành không đổi, không dùng lại.
 - Mỗi giai đoạn một nhánh + một PR nhỏ; test cho mọi công thức.
 
+## Trạng thái
+
+- Giai đoạn 0: xong.
+- Giai đoạn 1: đã có bản đầu (`apps/server/src/sim`): khe gene nền, điều kiện tiên quyết, xung đột, dòng bậc, ăn theo chế độ ăn, dự trữ trong bụng, đói, già, sinh sản (đực/cái, lưỡng tính, vô tính), di truyền, gene lặn, đột biến, gene ẩn kích hoạt, kinh nghiệm/lên cấp, anh hùng, mốc hành động, săn mồi, xác, Điểm Tín Ngưỡng thụ động, tính bù offline. Còn thiếu: môi trường (HEAT/COLD, Mang cá xa nước…), hiệu ứng riêng từng gene ngoài chỉ số, xung đột dạng "mọi gene X", lao động tạo ra gì.
+
 ## Việc cụ thể cho tối nay (2–3 giờ)
 
 1. Clone repo, `pnpm install`, `pnpm test`, `pnpm sim 1` — xác nhận chạy được (15 phút).

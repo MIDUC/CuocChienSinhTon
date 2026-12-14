@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import stats from "../../../config/stats.json";
 import genes from "../../../config/genes.json";
+import sim from "../../../config/sim.json";
 import {
   Rng, STAT_KEYS, buildConfig, calcStats, emptyStats, formatGeneList, getStat, parseGeneList,
-  simulateBattle, type GeneDef, type StatDef,
+  simulateBattle, effectiveGenes, type GeneDef, type SimConfig, type StatDef,
 } from "../src/index.js";
 
-const cfg = buildConfig(stats as StatDef[], genes as GeneDef[]);
+const cfg = buildConfig(stats as StatDef[], genes as unknown as GeneDef[], sim as SimConfig);
 
 describe("cấu hình", () => {
   it("thứ tự chỉ số trong JSON khớp STAT_KEYS", () => {
@@ -59,5 +60,25 @@ describe("đánh nhau", () => {
     let wins = 0;
     for (let seed = 0; seed < 200; seed++) if (simulateBattle(seed, [mk("a", 0, 10), mk("b", 1, 1)]).winner === 0) wins++;
     expect(wins).toBeGreaterThan(150);
+  });
+});
+
+describe("gene hiệu lực", () => {
+  const codes = (s: string) => effectiveGenes(cfg, parseGeneList(s)).map((g) => g.code);
+  it("cùng dòng chỉ giữ bậc cao nhất", () => {
+    expect(codes("HT002:1,HT004:1")).toEqual(["HT004"]); // Thân lùn + Thân hạt bụi
+  });
+  it("xung đột: gene sau thắng", () => {
+    expect(codes("HT002:1,HT005:1")).toEqual(["HT005"]); // Thân lùn vs Thân cao
+  });
+  it("thiếu điều kiện tiên quyết thì không hiệu lực", () => {
+    expect(codes("DC008:1")).toEqual([]); // Bay cần cánh
+    expect(codes("CB004:1,DC008:1")).toEqual(["CB004", "DC008"]);
+  });
+  it("biến động ±10% theo seed cá thể", () => {
+    const a = calcStats(cfg, emptyStats(), parseGeneList("HT001:1"), 1, 123);
+    expect(getStat(a, "HP")).toBeGreaterThanOrEqual(9);
+    expect(getStat(a, "HP")).toBeLessThanOrEqual(11);
+    expect(calcStats(cfg, emptyStats(), parseGeneList("HT001:1"), 1, 123)).toEqual(a);
   });
 });

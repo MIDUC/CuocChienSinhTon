@@ -1,5 +1,5 @@
 /** Kiểu dữ liệu của file cấu hình JSON trong /config (sinh bằng `pnpm config`). */
-import type { StatKey } from "./stats.js";
+import type { CounterKey, StatKey } from "./stats.js";
 
 export type StatDelta = Partial<Record<StatKey, number>>;
 
@@ -27,13 +27,47 @@ export interface GeneDef {
   interact: string | null;
   heritable: string;
   desc: string;
+  /** Mã gene bậc 1 của dòng (gene không có bậc: chính nó). */
+  line: string;
+  /** Bậc trong dòng, từ 1. Mỗi bậc là một mã riêng. */
+  tier: number;
+  /** Điều kiện tiên quyết: cần đủ mọi nhóm, mỗi nhóm chỉ cần một mã. */
+  requires: string[][];
+  /** Mã gene xung đột (hai chiều). */
+  conflicts: string[];
+  milestone: { counter: CounterKey | "age"; at: number } | null;
+}
+
+export type ResourceKey = "CO" | "DA" | "NUOC" | "SANG" | "XAC";
+export type FoodSource = ResourceKey | "THIT";
+
+export interface SimConfig {
+  resources: ResourceKey[];
+  diets: Record<string, { source: FoodSource; eff: number }[]>;
+  terrains: { code: string; name: string; capacity: number; resources: Partial<Record<ResourceKey, { max: number; regen: number }>> }[];
+  slots: { name: string; codes: string[] }[];
 }
 
 export interface GameConfig {
   stats: StatDef[];
   genes: Map<string, GeneDef>;
+  sim: SimConfig;
+  /** Các dòng gene: mã bậc 1 → danh sách mã theo bậc tăng dần. */
+  lines: Map<string, string[]>;
 }
 
-export function buildConfig(stats: StatDef[], genes: GeneDef[]): GameConfig {
-  return { stats, genes: new Map(genes.map((g) => [g.code, g])) };
+export function buildConfig(stats: StatDef[], genes: GeneDef[], sim: SimConfig): GameConfig {
+  const lines = new Map<string, string[]>();
+  for (const g of [...genes].sort((a, b) => a.tier - b.tier)) {
+    const l = lines.get(g.line) ?? [];
+    l.push(g.code);
+    lines.set(g.line, l);
+  }
+  return { stats, genes: new Map(genes.map((g) => [g.code, g])), sim, lines };
+}
+
+export function gene(cfg: GameConfig, code: string): GeneDef {
+  const g = cfg.genes.get(code);
+  if (!g) throw new Error(`Không có gene ${code} trong cấu hình`);
+  return g;
 }

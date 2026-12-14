@@ -7,7 +7,7 @@
  * Đây là phần hiển thị nên được dùng sin/cos.
  */
 import type { ComposedVisual, Joint, Part, Shape } from "@gameque/shared";
-import { buildRig, shadeHex, type P, type Rig } from "./rig.js";
+import { buildRig, rot, shadeHex, type P, type Rig } from "./rig.js";
 import { coverHead, coverSegment, coversFor, hrand, type Region } from "./cover.js";
 
 export type ArtStyle = "muc" | "day" | "neon";
@@ -81,7 +81,11 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
     const fl = fl0 === "none" ? "none" : fl0 === C.accent ? `url(#${id}-acc)` : fl0;
     const w = Math.max(1, W * 0.55 * ((p.width ?? 100) / 100));
     const a = ((p.alpha ?? 100) / 100) * (far ? 0.6 : 1);
-    const T = (x: number, y: number): P => [at[0] + x * r.scale, at[1] + y * r.scale];
+    const deg = p.follow ? (r.jointRot[p.anchor] ?? 0) : 0;
+    const T = (x: number, y: number): P => {
+      const q: P = [at[0] + x * r.scale, at[1] + y * r.scale];
+      return deg ? rot(q, at, deg) : q;
+    };
     for (const pass of neon ? ["c"] : ["o", "c"]) {
       const sw = pass === "o" ? w + OUT * 2 : w;
       const sc = pass === "o" ? C.outline : far ? farTint(st) : st;

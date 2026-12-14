@@ -24,6 +24,15 @@ export function luminance(hex: string): number {
   return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
 }
 
+/** Tư thế cầm: [khuỷu, bàn tay] tính từ vai, đơn vị bộ xương chuẩn. R = tay xa (cung, nỏ). */
+const GRIP_POSE: Record<NonNullable<ComposedVisual["pose"]["grip"]>, { L: [P, P]; R?: [P, P] }> = {
+  ready: { L: [[4, 13], [12, 8]] },
+  spear: { L: [[3, 13], [11, 13]] },
+  bow: { L: [[8, 6], [17, 4]], R: [[5, 8], [9, 2]] },
+  shoulder: { L: [[6, 11], [7, 1]] },
+  staff: { L: [[5, 12], [12, 10]] },
+  crossbow: { L: [[7, 9], [15, 6]], R: [[6, 10], [13, 7]] },
+};
 const UPPER: Joint[] = ["chest", "neck", "head", "eye", "mouth", "back", "shoulderL", "elbowL", "handL", "shoulderR", "elbowR", "handR"];
 
 export interface Colors {
@@ -47,6 +56,7 @@ export interface Rig {
   extraLegHips: P[];
   /** Chân kiểu côn trùng/nhện (phía gần), mỗi chân là chuỗi điểm. */
   legs: P[][];
+  jointRot: Partial<Record<Joint, number>>;
   extraArms: number;
   colors: Colors;
   color: (c: ColorRef | undefined, def: string) => string;
@@ -73,6 +83,17 @@ export function buildRig(v: ComposedVisual, baseLine: string): Rig {
     else if (s.op === "addLimb" && s.limb === "arm") extraArms += s.count;
   }
   const limbK = look.limbLen / 100;
+  // tư thế cầm vũ khí: đặt lại khuỷu + bàn tay theo vai (chỉ dáng có tay rảnh)
+  const grip = !plan.armsAreLegs && !plan.noArms ? v.pose.grip : undefined;
+  if (grip) {
+    const g = GRIP_POSE[grip];
+    j.elbowL = [j.shoulderL[0] + g.L[0][0], j.shoulderL[1] + g.L[0][1]];
+    j.handL = [j.shoulderL[0] + g.L[1][0], j.shoulderL[1] + g.L[1][1]];
+    if (g.R) {
+      j.elbowR = [j.shoulderR[0] + g.R[0][0], j.shoulderR[1] + g.R[0][1]];
+      j.handR = [j.shoulderR[0] + g.R[1][0], j.shoulderR[1] + g.R[1][1]];
+    }
+  }
   for (const [b, ids] of [["shoulderL", ["elbowL", "handL"]], ["shoulderR", ["elbowR", "handR"]]] as const)
     for (const id of ids) j[id] = scaleFrom(j[id], j[b], arms * (plan.armsAreLegs ? 1 : limbK));
   for (const [b, ids] of [["hipL", ["kneeL", "footL"]], ["hipR", ["kneeR", "footR"]]] as const)
@@ -83,6 +104,8 @@ export function buildRig(v: ComposedVisual, baseLine: string): Rig {
     for (const id of ["neck", "head", "eye", "mouth"] as Joint[]) j[id] = [j[id][0] + dx, j[id][1] + dy];
   }
   const insect: P[][] = (plan.legs ?? []).map((pts) => pts.map((p) => scaleFrom([p[0], p[1]] as P, [pts[0]![0], pts[0]![1]] as P, legs * limbK)));
+  /** Góc (độ) mà khớp đã xoay theo dáng (cong lưng): part có follow xoay theo. */
+  const jointRot: Partial<Record<Joint, number>> = {};
   let footY = 0;
   if (!plan.noLegs) {
     footY = Math.max(j.footL[1], j.footR[1], plan.armsAreLegs ? Math.max(j.handL[1], j.handR[1]) : -999);
@@ -94,6 +117,8 @@ export function buildRig(v: ComposedVisual, baseLine: string): Rig {
     const ids = plan.stance === "centaur" ? UPPER.filter((x) => x !== "chest") : UPPER;
     for (const id of ids) j[id] = rot(j[id], pivot, lean * 0.6);
     for (const id of ["neck", "head", "eye", "mouth"] as Joint[]) j[id] = rot(j[id], j.chest, lean * 0.4);
+    for (const id of ids) jointRot[id] = lean * 0.6;
+    for (const id of ["neck", "head", "eye", "mouth"] as Joint[]) jointRot[id] = lean;
   }
   const legsOut = insect.map((pts) => pts.map((p) => [p[0], p[1] - footY] as P));
   const extraLegHips: P[] = plan.extraLegHips.map((h) => [h[0], h[1] - footY] as P);
@@ -115,7 +140,7 @@ export function buildRig(v: ComposedVisual, baseLine: string): Rig {
   const color = (c: ColorRef | undefined, def: string) =>
     !c ? def : c === "line" ? colors.line : c === "fill" ? colors.fill : c === "accent" ? colors.accent : c === "eye" ? colors.eye : c === "none" ? "none" : c;
   return {
-    j, headR: BASE_HEAD_RADIUS * head * (plan.headScale ?? 1) * (look.headSize / 100), lean, legs: legsOut,
+    j, headR: BASE_HEAD_RADIUS * head * (plan.headScale ?? 1) * (look.headSize / 100), lean, legs: legsOut, jointRot,
     width: BASE_LINE_WIDTH * ((v.style.width ?? 100) / 100), scale: all, thick, extraLegHips, extraArms, colors, color,
   };
 }

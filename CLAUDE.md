@@ -8,6 +8,7 @@ Luật chơi đầy đủ: `design/GameQue_QuyTac_Gene.xlsx`. Kế hoạch: `doc
 - `apps/server` — Node.js + PostgreSQL. `src/sim/` là mô phỏng nhịp thuần (không DB): genetics, tick, world; hằng số cân bằng ở `src/sim/rules.ts`. `sql/` là migration (đánh số 001_, 002_…).
 - `apps/client` — TypeScript + PixiJS (Vite). Đóng gói Capacitor sau.
 - `config/*.json` — dữ liệu tĩnh SINH TỪ bảng Excel bằng `pnpm config`. Không sửa tay.
+- `design/hinh-anh/` — hình gene (JSON do ChatGPT/người viết), quy tắc ở `docs/hinh-anh-gene.md`, kiểm tra bằng `pnpm hinh`.
 - `design/` — bảng Excel và script Python sinh bảng (`design/nguon`). Bảng loại ô, chế độ ăn, khe gene nền, mốc hành động nằm ở `design/nguon/extra.py`.
 
 ## Quy tắc bất biến

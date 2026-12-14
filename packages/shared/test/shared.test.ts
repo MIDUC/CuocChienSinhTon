@@ -82,3 +82,31 @@ describe("gene hiệu lực", () => {
     expect(calcStats(cfg, emptyStats(), parseGeneList("HT001:1"), 1, 123)).toEqual(a);
   });
 });
+
+import mau from "../../../design/hinh-anh/mau.json";
+import { composeVisual, validateVisual, type VisualDef } from "../src/index.js";
+
+describe("hình gene", () => {
+  const codes = new Set(cfg.genes.keys());
+  const examples = mau as unknown as VisualDef[];
+  it("mọi ví dụ mẫu hợp lệ", () => {
+    for (const v of examples) expect(validateVisual(v, codes)).toEqual([]);
+  });
+  it("báo lỗi dữ liệu sai", () => {
+    const bad = { code: "CB999", parts: [{ id: "x", anchor: "dau", layer: "back", shapes: [{ t: "circle", c: [0, 500], r: 2 }] }] };
+    const errs = validateVisual(bad as unknown as VisualDef, codes);
+    expect(errs.length).toBeGreaterThanOrEqual(3);
+  });
+  it("gộp: gene hiếm hơn thắng màu, Không chân bỏ part gắn ở chân", () => {
+    const vis = new Map<string, VisualDef>(examples.map((v) => [v.code, v]));
+    vis.set("NH008", { code: "NH008", style: { line: "#0000ff" } });
+    vis.set("CB099", { code: "CB099", parts: [{ id: "mong", anchor: "footL", layer: "nearLimb", shapes: [{ t: "circle", c: [0, 0], r: 2 }] }] });
+    const c = composeVisual(
+      [{ code: "NH008", rarity: "Hiếm" }, { code: "NH007", rarity: "Thường" }, { code: "CB099", rarity: "Thường" }, { code: "CB014", rarity: "Ít gặp" }],
+      vis,
+    );
+    expect(c.style.line).toBe("#0000ff");
+    expect(c.parts.some((p) => p.id === "mong")).toBe(false);
+    expect(c.pose.stance).toBe("slither");
+  });
+});

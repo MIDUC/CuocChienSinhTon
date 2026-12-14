@@ -1,0 +1,253 @@
+[
+ {
+  "code": "BD014",
+  "style": {
+   "line": "#ff5a1f",
+   "fill": "#ffb347",
+   "glow": {
+    "color": "#ff7a00",
+    "size": 6
+   }
+  },
+  "fx": [
+   {
+    "kind": "fire",
+    "color": "#ff7a00",
+    "at": "all",
+    "size": 10,
+    "density": 6
+   }
+  ],
+  "anim": [
+   {
+    "on": "always",
+    "kind": "flicker",
+    "amp": 10,
+    "speed": 150,
+    "target": "all"
+   }
+  ],
+  "note": "Thân lửa sống: toàn thân là lửa."
+ },
+ {
+  "code": "CB004",
+  "parts": [
+   {
+    "id": "canh",
+    "anchor": "back",
+    "pair": true,
+    "layer": "back",
+    "stroke": "line",
+    "fill": "accent",
+    "alpha": 70,
+    "far": true,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       0,
+       0,
+       -18,
+       -20,
+       -30,
+       -14,
+       -26,
+       2,
+       -14,
+       8
+      ],
+      "closed": true
+     },
+     {
+      "t": "line",
+      "p": [
+       0,
+       0,
+       -26,
+       -16
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       0,
+       0,
+       -24,
+       0
+      ]
+     }
+    ]
+   }
+  ],
+  "anim": [
+   {
+    "on": "idle",
+    "kind": "flap",
+    "amp": 8,
+    "speed": 60,
+    "target": "part:canh"
+   }
+  ],
+  "note": "Cánh màng kiểu dơi sau lưng, hai bên."
+ },
+ {
+  "code": "CB011",
+  "skeleton": [
+   {
+    "op": "addLimb",
+    "limb": "leg",
+    "count": 1,
+    "at": "pelvis"
+   }
+  ],
+  "note": "Thêm một chân giữa hai chân, cùng độ dài chân."
+ },
+ {
+  "code": "CB014",
+  "skeleton": [
+   {
+    "op": "removeLimb",
+    "limb": "leg"
+   },
+   {
+    "op": "segments",
+    "target": "body",
+    "count": 6
+   }
+  ],
+  "pose": {
+   "stance": "slither"
+  },
+  "anim": [
+   {
+    "on": "walk",
+    "kind": "sway",
+    "amp": 6,
+    "speed": 120,
+    "target": "pelvis"
+   }
+  ],
+  "note": "Không chân: thân dài nhiều đốt, trườn."
+ },
+ {
+  "code": "CB020",
+  "parts": [
+   {
+    "id": "sung",
+    "anchor": "head",
+    "follow": true,
+    "layer": "head",
+    "stroke": "line",
+    "fill": "#e8e0c8",
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       2,
+       -9,
+       5,
+       -16,
+       6,
+       -8
+      ],
+      "closed": true
+     }
+    ]
+   }
+  ],
+  "note": "Một sừng nhỏ trên đỉnh đầu, hơi nghiêng về trước."
+ },
+ {
+  "code": "GL047",
+  "anim": [
+   {
+    "on": "always",
+    "kind": "tremble",
+    "amp": 1.5,
+    "speed": 300,
+    "target": "handL"
+   },
+   {
+    "on": "always",
+    "kind": "tremble",
+    "amp": 1.5,
+    "speed": 300,
+    "target": "handR"
+   }
+  ],
+  "note": "Run tay."
+ },
+ {
+  "code": "HT005",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "all",
+    "x": 110,
+    "y": 125
+   }
+  ],
+  "note": "Thân cao bậc 1: cao hơn 25%. Bậc 2–4 (HT006–HT008) tăng dần: 140, 160, 185."
+ },
+ {
+  "code": "NH007",
+  "style": {
+   "line": "#ff8c1a"
+  },
+  "note": "Nét vẽ màu cam."
+ },
+ {
+  "code": "NH035",
+  "parts": [
+   {
+    "id": "hao_quang",
+    "anchor": "head",
+    "layer": "front",
+    "stroke": "#ffe680",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       0,
+       -15
+      ],
+      "rx": 9,
+      "ry": 3
+     }
+    ]
+   }
+  ],
+  "fx": [
+   {
+    "kind": "glow",
+    "color": "#ffe680",
+    "at": "head",
+    "size": 14,
+    "density": 3
+   }
+  ],
+  "note": "Vầng hào quang trên đầu."
+ },
+ {
+  "code": "NH049",
+  "anim": [
+   {
+    "on": "walk",
+    "kind": "waddle",
+    "amp": 8,
+    "speed": 80,
+    "target": "all"
+   }
+  ],
+  "note": "Đi lắc lư như vịt."
+ },
+ {
+  "code": "TK006",
+  "pose": {
+   "stance": "proud",
+   "lean": 5
+  },
+  "note": "Dũng cảm: đứng thẳng, hơi chồm về trước. Tính cách chỉ đổi dáng nhẹ."
+ }
+]

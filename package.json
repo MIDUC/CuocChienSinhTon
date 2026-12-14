@@ -9,7 +9,8 @@
     "config": "python3 tools/xuat_cau_hinh.py",
     "dev:server": "pnpm --filter @gameque/server dev",
     "dev:client": "pnpm --filter @gameque/client dev",
-    "sim": "pnpm --filter @gameque/server sim"
+    "sim": "pnpm --filter @gameque/server sim",
+    "hinh": "tsx tools/kiem-tra-hinh.ts"
   },
   "devDependencies": {
     "typescript": "^5.7.0",

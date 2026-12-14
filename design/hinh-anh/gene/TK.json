@@ -1,0 +1,232 @@
+[
+ {
+  "code": "TK001",
+  "face": {
+   "mood": "calm",
+   "mouth": "smile"
+  },
+  "note": "Hiền lành: mặt hiền, mỉm cười."
+ },
+ {
+  "code": "TK002",
+  "face": {
+   "mood": "angry"
+  },
+  "note": "Hung dữ: mày chau."
+ },
+ {
+  "code": "TK003",
+  "face": {
+   "mood": "angry",
+   "mouth": "fangs"
+  },
+  "pose": {
+   "lean": 6
+  },
+  "note": "Hung bạo: chau mày, nhe nanh, chồm tới."
+ },
+ {
+  "code": "TK004",
+  "face": {
+   "mood": "angry",
+   "mouth": "fangs",
+   "eyes": "glow",
+   "eyeColor": "#ff2a2a"
+  },
+  "note": "Khát máu: mắt đỏ rực."
+ },
+ {
+  "code": "TK005",
+  "face": {
+   "mood": "fear",
+   "mouth": "frown"
+  },
+  "pose": {
+   "stance": "crouch",
+   "lean": 4
+  },
+  "note": "Nhút nhát: sợ sệt, khom người."
+ },
+ {
+  "code": "TK007",
+  "face": {
+   "mood": "proud"
+  },
+  "pose": {
+   "stance": "proud"
+  },
+  "note": "Can trường."
+ },
+ {
+  "code": "TK008",
+  "face": {
+   "mood": "proud",
+   "mouth": "grin"
+  },
+  "pose": {
+   "stance": "proud"
+  },
+  "note": "Không biết sợ: cười nhe răng."
+ },
+ {
+  "code": "TK009",
+  "face": {
+   "mood": "sleepy",
+   "mouth": "line"
+  },
+  "pose": {
+   "lean": 8
+  },
+  "note": "Lười biếng: mắt lim dim, lưng còng."
+ },
+ {
+  "code": "TK013",
+  "face": {
+   "mood": "calm",
+   "mouth": "line"
+  },
+  "note": "Bình tĩnh."
+ },
+ {
+  "code": "TK014",
+  "face": {
+   "mood": "angry",
+   "mouth": "frown"
+  },
+  "anim": [
+   {
+    "on": "idle",
+    "kind": "twitch",
+    "amp": 1,
+    "speed": 150,
+    "target": "head"
+   }
+  ],
+  "note": "Nóng nảy: cau có, giật đầu."
+ },
+ {
+  "code": "TK016",
+  "face": {
+   "mood": "happy",
+   "mouth": "open"
+  },
+  "note": "Tham ăn: miệng luôn há."
+ },
+ {
+  "code": "TK017",
+  "face": {
+   "mood": "proud",
+   "mouth": "line"
+  },
+  "pose": {
+   "stance": "proud",
+   "headTilt": -8
+  },
+  "note": "Kiêu ngạo: ngẩng mặt."
+ },
+ {
+  "code": "TK019",
+  "face": {
+   "mood": "happy",
+   "eyes": "wink",
+   "mouth": "grin"
+  },
+  "note": "Tinh nghịch: nháy mắt."
+ },
+ {
+  "code": "TK024",
+  "face": {
+   "mood": "happy",
+   "mouth": "smile"
+  },
+  "note": "Lạc quan."
+ },
+ {
+  "code": "TK025",
+  "face": {
+   "mood": "sad",
+   "mouth": "frown"
+  },
+  "note": "Bi quan."
+ },
+ {
+  "code": "TK026",
+  "face": {
+   "mood": "happy",
+   "mouth": "grin"
+  },
+  "anim": [
+   {
+    "on": "idle",
+    "kind": "hop",
+    "amp": 2,
+    "speed": 120,
+    "target": "all"
+   }
+  ],
+  "note": "Ham chơi: nhún nhảy."
+ },
+ {
+  "code": "TK028",
+  "face": {
+   "mood": "crazy",
+   "mouth": "grin"
+  },
+  "note": "Liều lĩnh."
+ },
+ {
+  "code": "TK032",
+  "face": {
+   "mood": "sad",
+   "mouth": "frown"
+  },
+  "pose": {
+   "stance": "hunched"
+  },
+  "note": "Cô độc u sầu: buồn, gù."
+ },
+ {
+  "code": "TK037",
+  "face": {
+   "mood": "sleepy",
+   "mouth": "smile"
+  },
+  "note": "Mơ mộng: lim dim mỉm cười."
+ },
+ {
+  "code": "TK040",
+  "face": {
+   "mood": "calm",
+   "eyes": "squint"
+  },
+  "pose": {
+   "lean": 5
+  },
+  "note": "Ẩn dật."
+ },
+ {
+  "code": "TK041",
+  "face": {
+   "mood": "proud",
+   "mouth": "smile"
+  },
+  "note": "Tự tin."
+ },
+ {
+  "code": "TK043",
+  "face": {
+   "mood": "crazy",
+   "mouth": "grin"
+  },
+  "anim": [
+   {
+    "on": "always",
+    "kind": "twitch",
+    "amp": 1.5,
+    "speed": 200,
+    "target": "head"
+   }
+  ],
+  "note": "Điên loạn: mắt lệch, cười dại."
+ }
+]

@@ -1,0 +1,146 @@
+[
+ {
+  "ticket": "10đ",
+  "price": 10,
+  "item": "Tăng tốc ngắn (tua 6–12 nhịp)",
+  "category": "Tăng tốc",
+  "rate": 0.35,
+  "note": "EV điểm thụ động phải < 10đ"
+ },
+ {
+  "ticket": "10đ",
+  "price": 10,
+  "item": "Thức ăn",
+  "category": "Tiêu hao",
+  "rate": 0.25,
+  "note": null
+ },
+ {
+  "ticket": "10đ",
+  "price": 10,
+  "item": "Trang bị Thường",
+  "category": "Trang bị",
+  "rate": 0.1,
+  "note": "Đeo cho một cá thể"
+ },
+ {
+  "ticket": "10đ",
+  "price": 10,
+  "item": "Mẫu gene Thường",
+  "category": "Gene",
+  "rate": 0.22,
+  "note": null
+ },
+ {
+  "ticket": "10đ",
+  "price": 10,
+  "item": "Vé thách đấu",
+  "category": "Vé",
+  "rate": 0.08,
+  "note": "Hiếm của bể; bảo hiểm sau 10 lần"
+ },
+ {
+  "ticket": "100đ",
+  "price": 100,
+  "item": "Tăng tốc dài (tua 72 nhịp hoặc ×2/×3 trong 1 giờ)",
+  "category": "Tăng tốc",
+  "rate": 0.25,
+  "note": "EV điểm thụ động phải < 100đ"
+ },
+ {
+  "ticket": "100đ",
+  "price": 100,
+  "item": "Mẫu gene Hiếm",
+  "category": "Gene",
+  "rate": 0.2,
+  "note": null
+ },
+ {
+  "ticket": "100đ",
+  "price": 100,
+  "item": "Trang bị Ít gặp / Hiếm",
+  "category": "Trang bị",
+  "rate": 0.15,
+  "note": "Hiếm 1/3 số lần"
+ },
+ {
+  "ticket": "100đ",
+  "price": 100,
+  "item": "Công trình thường",
+  "category": "Công trình",
+  "rate": 0.2,
+  "note": null
+ },
+ {
+  "ticket": "100đ",
+  "price": 100,
+  "item": "Hồi sinh",
+  "category": "Vật phẩm",
+  "rate": 0.12,
+  "note": null
+ },
+ {
+  "ticket": "100đ",
+  "price": 100,
+  "item": "Ô tài nguyên",
+  "category": "Lãnh thổ",
+  "rate": 0.08,
+  "note": "Hiếm của bể; bảo hiểm sau 20 lần"
+ },
+ {
+  "ticket": "1000đ",
+  "price": 1000,
+  "item": "Mẫu gene Sử thi",
+  "category": "Gene",
+  "rate": 0.33,
+  "note": null
+ },
+ {
+  "ticket": "1000đ",
+  "price": 1000,
+  "item": "Trang bị Sử thi",
+  "category": "Trang bị",
+  "rate": 0.1,
+  "note": null
+ },
+ {
+  "ticket": "1000đ",
+  "price": 1000,
+  "item": "Trang bị Huyền thoại",
+  "category": "Trang bị",
+  "rate": 0.02,
+  "note": null
+ },
+ {
+  "ticket": "1000đ",
+  "price": 1000,
+  "item": "Thăng anh hùng",
+  "category": "Vật phẩm",
+  "rate": 0.25,
+  "note": null
+ },
+ {
+  "ticket": "1000đ",
+  "price": 1000,
+  "item": "Ô cấp cao",
+  "category": "Lãnh thổ",
+  "rate": 0.15,
+  "note": null
+ },
+ {
+  "ticket": "1000đ",
+  "price": 1000,
+  "item": "Công trình đặc biệt",
+  "category": "Công trình",
+  "rate": 0.1,
+  "note": null
+ },
+ {
+  "ticket": "1000đ",
+  "price": 1000,
+  "item": "Mẫu gene Huyền thoại",
+  "category": "Gene",
+  "rate": 0.05,
+  "note": "Bảo hiểm sau 30 lần"
+ }
+]

@@ -1,0 +1,54 @@
+[
+ {
+  "code": "GQ001",
+  "face": {
+   "eyes": "glow",
+   "eyeColor": "#9cff6a"
+  },
+  "note": "Nhìn đêm: mắt phát sáng xanh."
+ },
+ {
+  "code": "GQ002",
+  "face": {
+   "eyes": "big",
+   "eyeColor": "#f4b400"
+  },
+  "note": "Mắt cú: mắt to vàng."
+ },
+ {
+  "code": "GQ014",
+  "face": {
+   "eyeColor": "#3fa3ff"
+  },
+  "note": "Mắt màu đầy đủ: tròng xanh."
+ },
+ {
+  "code": "GQ015",
+  "face": {
+   "eyeColor": "#9a9a9a"
+  },
+  "note": "Mù màu: tròng xám."
+ },
+ {
+  "code": "GQ026",
+  "face": {
+   "eyes": "big",
+   "eyeColor": "#7ad7ff"
+  },
+  "note": "Mắt lấp lánh."
+ },
+ {
+  "code": "GQ027",
+  "face": {
+   "eyes": "wink"
+  },
+  "note": "Mắt nhắm một bên."
+ },
+ {
+  "code": "GQ028",
+  "face": {
+   "eyes": "squint"
+  },
+  "note": "Mắt nhỏ ti hí."
+ }
+]

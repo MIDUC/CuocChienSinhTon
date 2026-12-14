@@ -1,0 +1,236 @@
+[
+ {
+  "code": "HT002",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 115,
+    "y": 70
+   },
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 120,
+    "y": 80
+   }
+  ],
+  "note": "Thân lùn: chân ngắn, thân ngắn mập."
+ },
+ {
+  "code": "HT006",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "all",
+    "x": 120,
+    "y": 140
+   }
+  ],
+  "note": "Thân cao lớn."
+ },
+ {
+  "code": "HT007",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "all",
+    "x": 140,
+    "y": 160
+   },
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 130
+   }
+  ],
+  "note": "Thân khổng lồ."
+ },
+ {
+  "code": "HT009",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 55
+   },
+   {
+    "op": "scale",
+    "target": "arms",
+    "x": 60,
+    "y": 110
+   },
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 60,
+    "y": 110
+   }
+  ],
+  "note": "Thân mảnh: que gầy, tay chân dài."
+ },
+ {
+  "code": "HT011",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 230
+   },
+   {
+    "op": "scale",
+    "target": "arms",
+    "x": 190
+   },
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 165
+   },
+   {
+    "op": "scale",
+    "target": "neck",
+    "x": 180,
+    "y": 70
+   }
+  ],
+  "note": "Thân vạm vỡ: thân, tay, chân to bè, cổ ngắn."
+ },
+ {
+  "code": "HT013",
+  "pose": {
+   "stance": "hunched"
+  },
+  "parts": [
+   {
+    "id": "buou",
+    "anchor": "back",
+    "layer": "body",
+    "stroke": "line",
+    "fill": "line",
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       -2,
+       2
+      ],
+      "rx": 5,
+      "ry": 6
+     }
+    ]
+   }
+  ],
+  "note": "Lưng gù: còng lưng, có bướu."
+ },
+ {
+  "code": "HT014",
+  "parts": [
+   {
+    "id": "bung",
+    "anchor": "pelvis",
+    "layer": "body",
+    "stroke": "line",
+    "fill": "line",
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       3,
+       -6
+      ],
+      "rx": 7,
+      "ry": 7.5
+     }
+    ]
+   }
+  ],
+  "note": "Bụng phệ: bụng tròn nhô ra trước."
+ },
+ {
+  "code": "HT015",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "neck",
+    "x": 90,
+    "y": 220
+   }
+  ],
+  "note": "Cổ dài."
+ },
+ {
+  "code": "HT017",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "head",
+    "x": 140,
+    "y": 140
+   }
+  ],
+  "note": "Đầu to."
+ },
+ {
+  "code": "HT018",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "head",
+    "x": 185,
+    "y": 185
+   }
+  ],
+  "note": "Đầu khổng lồ."
+ },
+ {
+  "code": "HT019",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "head",
+    "x": 70,
+    "y": 70
+   }
+  ],
+  "note": "Đầu nhỏ."
+ },
+ {
+  "code": "HT030",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 200,
+    "y": 70
+   },
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 120,
+    "y": 75
+   }
+  ],
+  "note": "Thân tròn: thân là một khối tròn, tay chân ngắn.",
+  "parts": [
+   {
+    "id": "than_tron",
+    "anchor": "pelvis",
+    "layer": "body",
+    "stroke": "line",
+    "fill": "line",
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       1,
+       -7
+      ],
+      "rx": 10,
+      "ry": 10
+     }
+    ]
+   }
+  ]
+ }
+]

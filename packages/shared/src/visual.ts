@@ -258,10 +258,20 @@ export interface PoseOp {
   armsSpread?: number; // độ dang tay thêm
   /** Tư thế cầm vũ khí (trang bị cầm tay): đặt lại tay gần (và tay xa với cung/nỏ). Món đồ sau thắng. */
   grip?: (typeof GRIPS)[number];
+  /** Dáng lúc nghỉ (không đánh) của vũ khí cầm tay; thiếu thì lúc nghỉ cũng như lúc đánh. */
+  rest?: RestOp;
 }
-/** ready: giơ kiếm/rìu/gậy chếch lên trước · spear: cầm giáo chĩa tới · bow: giương cung, tay xa kéo dây
- *  shoulder: vác búa lên vai · staff: chống trượng · crossbow: hai tay nâng nỏ ngang */
-export const GRIPS = ["ready", "spear", "bow", "shoulder", "staff", "crossbow"] as const;
+export interface RestOp {
+  /** Dáng tay lúc nghỉ; "none" = tay buông tự nhiên. */
+  grip: (typeof GRIPS)[number] | "none";
+  /** Xoay vũ khí quanh bàn tay (độ, chiều kim đồng hồ) so với hình vẽ lúc đánh. */
+  turn: number;
+  /** Chống xuống đất: trượt vũ khí theo chiều dọc để điểm thấp nhất chạm nền. */
+  plant?: boolean;
+}
+/** ready: giơ kiếm/rìu/gậy chếch lên trước · spear: hai tay cầm giáo chéo · bow: giương cung, tay xa kéo dây
+ *  shoulder: vác búa lên vai · staff: chống trượng · crossbow: hai tay nâng nỏ ngang · plant: tay nắm cán dựng đứng ngang ngực */
+export const GRIPS = ["ready", "spear", "bow", "shoulder", "staff", "crossbow", "plant"] as const;
 
 export const ANIM_KINDS = ["bob", "shake", "tremble", "waddle", "hop", "flap", "pulse", "spin", "flicker", "stretch", "sway", "twitch"] as const;
 export const ANIM_ON = ["idle", "walk", "attack", "hurt", "always"] as const;
@@ -391,6 +401,12 @@ export function validateVisual(v: VisualDef, knownCodes?: Set<string>): string[]
   }
   if (v.pose?.stance && !STANCES.includes(v.pose.stance)) at(`pose.stance lạ: ${v.pose.stance}`);
   if (v.pose?.grip && !GRIPS.includes(v.pose.grip)) at(`pose.grip lạ: ${v.pose.grip}`);
+  if (v.pose?.rest) {
+    const r = v.pose.rest;
+    if (!v.pose.grip) at("pose.rest cần pose.grip");
+    if (r.grip !== "none" && !GRIPS.includes(r.grip)) at(`pose.rest.grip lạ: ${r.grip}`);
+    if (!isNum(r.turn) || r.turn < -180 || r.turn > 180) at("pose.rest.turn phải -180–180");
+  }
   if (v.pose?.stance && PLAN_STANCES.has(v.pose.stance) && !BODY_PLANS[v.code])
     at(`pose.stance "${v.pose.stance}" là dáng cơ thể, chỉ gene dáng (HT039, HT038, HT052, HT051, CB014) được đặt`);
   for (const a of v.anim ?? []) {
@@ -412,7 +428,8 @@ const RARITY_RANK: Record<string, number> = { "Thường": 0, "Ít gặp": 1, "H
 export interface ComposedVisual {
   bodyPlan: BodyPlan;
   look: Record<LookKey, number>;
-  pose: PoseOp & { posture?: (typeof STANCES)[number] };
+  /** weapon: mã món đặt grip (các part của nó xoay theo rest lúc nghỉ). */
+  pose: PoseOp & { posture?: (typeof STANCES)[number]; weapon?: string };
   skeleton: SkeletonOp[];
   parts: (Part & { gene: string })[];
   style: StyleOp;
@@ -462,8 +479,13 @@ export function composeVisual(
       if (pattern) patterns.push(pattern);
     }
     if (v.pose) {
-      const { lean, headTilt, armsSpread, stance, grip } = v.pose;
-      if (grip) out.pose.grip = grip;
+      const { lean, headTilt, armsSpread, stance, grip, rest } = v.pose;
+      if (grip) {
+        out.pose.grip = grip;
+        out.pose.weapon = g.code;
+        if (rest) out.pose.rest = rest;
+        else delete out.pose.rest;
+      }
       // dáng cơ thể chỉ do gene dáng quyết định; gene khác chỉ đổi tư thế (gù, khom, kiêu hãnh…)
       if (stance && !PLAN_STANCES.has(stance)) out.pose.posture = stance;
       out.pose.lean = (out.pose.lean ?? 0) + (lean ?? 0);

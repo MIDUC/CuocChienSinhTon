@@ -7,7 +7,7 @@
  * Đây là phần hiển thị nên được dùng sin/cos.
  */
 import type { ComposedVisual, Joint, Part, Shape } from "@gameque/shared";
-import { buildRig, rot, shadeHex, type P, type Rig } from "./rig.js";
+import { buildRig, rot, shadeHex, type Action, type P, type Rig } from "./rig.js";
 import { coverHead, coverSegment, coversFor, hrand, type Region } from "./cover.js";
 
 export type ArtStyle = "muc" | "day" | "neon";
@@ -19,6 +19,8 @@ export interface SvgOptions {
   style?: ArtStyle;
   ground?: boolean;
   id?: string; // tiền tố id cho defs (nhiều SVG trên một trang)
+  /** rest (mặc định) = đứng nghỉ, fight = thế đánh. */
+  action?: Action;
 }
 
 const f1 = (n: number) => n.toFixed(1);
@@ -41,7 +43,7 @@ interface Limb { pts: P[]; w: number[]; far?: boolean; region?: Region; salt?: n
 export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
   const style = opt.style ?? "muc"; // kiểu A là mặc định
   const id = opt.id ?? "s";
-  const r = buildRig(v, opt.palette.line);
+  const r = buildRig(v, opt.palette.line, opt.action ?? "rest");
   const { j, colors: C } = r;
   const plan = v.bodyPlan;
   const defs: string[] = [];
@@ -76,12 +78,31 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
   out.push(`<ellipse cx="${4}" cy="1" rx="${wide * r.scale}" ry="${3.2 * r.scale}" fill="url(#${id}-shadow)"/>`);
 
   // ---- phần (bộ phận gene) ----
-  const drawPart = (p: Part, at: P, far: boolean) => {
+  // vũ khí lúc nghỉ: xoay quanh bàn tay; chống đất thì trượt dọc để điểm thấp nhất chạm nền (y = 0)
+  const isWeapon = (p: Part & { gene?: string }) => !!r.weapon.code && p.gene === r.weapon.code && p.follow && (r.weapon.turn !== 0 || r.weapon.plant);
+  const weaponDeg = (p: Part) => (r.jointRot[p.anchor] ?? 0) + r.weapon.turn;
+  let plantDy = 0;
+  if (r.weapon.plant) {
+    let low = -Infinity;
+    for (const p of v.parts) {
+      if (!isWeapon(p)) continue;
+      const at = j[p.anchor], deg = weaponDeg(p);
+      const T = (x: number, y: number) => rot([at[0] + x * r.scale, at[1] + y * r.scale], at, deg)[1];
+      for (const s of p.shapes as Shape[]) {
+        if (s.t === "line" || s.t === "poly" || s.t === "curve") for (let i = 0; i < s.p.length; i += 2) low = Math.max(low, T(s.p[i]!, s.p[i + 1]!));
+        else low = Math.max(low, T(s.c[0], s.c[1]) + ("r" in s ? s.r : "ry" in s ? s.ry : 0) * r.scale);
+      }
+    }
+    if (low > -Infinity) plantDy = -low;
+  }
+  const drawPart = (p: Part & { gene?: string }, at0: P, far: boolean) => {
+    const wpn = isWeapon(p);
+    const at: P = wpn && plantDy ? [at0[0], at0[1] + plantDy] : at0;
     const st = r.color(p.stroke, C.line), fl0 = r.color(p.fill, "none");
     const fl = fl0 === "none" ? "none" : fl0 === C.accent ? `url(#${id}-acc)` : fl0;
     const w = Math.max(1, W * 0.55 * ((p.width ?? 100) / 100));
     const a = ((p.alpha ?? 100) / 100) * (far ? 0.6 : 1);
-    const deg = p.follow ? (r.jointRot[p.anchor] ?? 0) : 0;
+    const deg = wpn ? weaponDeg(p) : p.follow ? (r.jointRot[p.anchor] ?? 0) : 0;
     const T = (x: number, y: number): P => {
       const q: P = [at[0] + x * r.scale, at[1] + y * r.scale];
       return deg ? rot(q, at, deg) : q;

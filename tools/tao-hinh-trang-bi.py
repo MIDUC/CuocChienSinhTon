@@ -51,8 +51,15 @@ def part(pid, stroke, fill, width, shapes, layer="front", far=False, anchor="han
     return p
 
 
-def item(code, grip, parts, note, fx=None):
+# dáng nghỉ của giáo: chống cán xuống đất (xoay -40° thành dựng đứng) hoặc cầm xuôi tay, mũi chúi xuống
+PLANT = {"grip": "plant", "turn": -40, "plant": True}
+TRAIL = {"grip": "none", "turn": 80}
+
+
+def item(code, grip, parts, note, fx=None, rest=None):
     e = {"code": code, "pose": {"grip": grip}, "parts": parts, "note": note}
+    if rest:
+        e["pose"]["rest"] = rest
     if fx:
         e["fx"] = fx
     return e
@@ -140,7 +147,7 @@ def spiked_club():
 
 
 # ---------- giáo (cầm chéo, hai tay, dài) ----------
-def shaft(g, color=WOOD, w=85, a0=-26, a1=38):
+def shaft(g, color=WOOD, w=85, a0=-46, a1=38):
     return part("can", color, "none", w, [line(g, a0, a1)], far=True)
 
 
@@ -150,7 +157,7 @@ def spear():
     return item("TB003", "spear", [shaft(g, "#c8b06a"),
                                    part("mui", INK, "#d8d8d8", 70, [poly(g, tip), line(g, 38, 46)]),
                                    part("buoc", "#7a5230", "none", 60, [line(g, 35, 37.5)])],
-                "Giáo tre dài hơn người, hai tay cầm chéo: đuôi thấp sau lưng, mũi cao phía trước.")
+                "Giáo tre dài hơn người. Đánh: hai tay cầm chéo, đuôi thấp sau lưng, mũi cao phía trước. Nghỉ: chống cán xuống đất.", rest=PLANT)
 
 
 def pike():
@@ -158,10 +165,10 @@ def pike():
     tip = [(38, -1.4), (44, -1.6), (51, 0), (44, 1.6), (38, 1.4)]
     tx, ty = W(g, [(37, 0)])
     tassel = [{"t": "line", "p": [tx, ty, tx + dx, ty + 5.5]} for dx in (-1.6, 0, 1.6)]
-    return item("TB104", "spear", [shaft(g, DARKWOOD, 90, -26, 38),
+    return item("TB104", "spear", [shaft(g, DARKWOOD, 90, -46, 38),
                                    part("mui", INK, STEEL, 70, [poly(g, tip), line(g, 39, 49)]),
                                    part("tua", "#c0262c", "none", 75, tassel)],
-                "Thương sắt: cán gỗ sẫm, mũi sắt dài, tua đỏ dưới mũi.")
+                "Thương sắt: cán gỗ sẫm, mũi sắt dài, tua đỏ dưới mũi. Nghỉ: cầm xuôi tay, mũi chúi xuống đất.", rest=TRAIL)
 
 
 def trident():
@@ -169,20 +176,20 @@ def trident():
     prongs = [poly(g, [(37.5, -4), (44, -4), (46, -4.2), (44, -3)], False),
               poly(g, [(37.5, 4), (44, 4), (46, 4.2), (44, 3)], False)]
     mid = poly(g, [(37, -1), (45, -1), (49, 0), (45, 1), (37, 1)])
-    return item("TB105", "spear", [shaft(g, "#5c4632", 85, -26, 37),
+    return item("TB105", "spear", [shaft(g, "#5c4632", 85, -46, 37),
                                    part("chac", INK, "#9aa3ab", 90, [line(g, 37, 37) | {"p": W(g, [(37.5, -4.5), (37.5, 4.5)])}] + prongs, far=False),
                                    part("mui", INK, "#c9d1d9", 70, [mid])],
-                "Đinh ba: ba mũi nhọn, hai mũi bên có ngạnh.")
+                "Đinh ba: ba mũi nhọn, hai mũi bên có ngạnh. Nghỉ: chống cán xuống đất.", rest=PLANT)
 
 
 def halberd():
     g = ANGLE["spear"]
     tip = [(37, -1.4), (42, -1.7), (49, 0), (42, 1.7), (37, 1.4)]
     moon = [(34, 1.2), (31, 5), (32, 8.5), (35.5, 6.5), (39, 8.5), (40, 5), (37, 1.2)]
-    return item("TB106", "spear", [shaft(g, "#3a2a1a", 95, -27, 38),
+    return item("TB106", "spear", [shaft(g, "#3a2a1a", 95, -47, 38),
                                    part("mui", INK, "#d6dde4", 70, [poly(g, tip), poly(g, moon)]),
                                    part("tua", "#c0262c", "none", 60, [line(g, 33, 35.5, -1.2)])],
-                "Kích: mũi giáo kèm lưỡi trăng khuyết một bên.")
+                "Kích: mũi giáo kèm lưỡi trăng khuyết một bên. Nghỉ: chống cán xuống đất.", rest=PLANT)
 
 
 # ---------- cung, nỏ (giữ góc dọc, tay xa kéo dây) ----------

@@ -32,6 +32,7 @@ const GRIP_POSE: Record<NonNullable<ComposedVisual["pose"]["grip"]>, { L: [P, P]
   shoulder: { L: [[6, 11], [7, 1]] },
   staff: { L: [[5, 12], [12, 10]] },
   crossbow: { L: [[7, 9], [15, 6]], R: [[6, 10], [13, 7]] },
+  plant: { L: [[6, 12], [12, 6]] },
 };
 const UPPER: Joint[] = ["chest", "neck", "head", "eye", "mouth", "back", "shoulderL", "elbowL", "handL", "shoulderR", "elbowR", "handR"];
 
@@ -60,9 +61,14 @@ export interface Rig {
   extraArms: number;
   colors: Colors;
   color: (c: ColorRef | undefined, def: string) => string;
+  /** Vũ khí lúc nghỉ: xoay thêm (độ) và có chống xuống đất không. */
+  weapon: { code?: string; turn: number; plant: boolean };
 }
 
-export function buildRig(v: ComposedVisual, baseLine: string): Rig {
+/** rest = đứng nghỉ (mặc định, như trên bản đồ), fight = đang đánh (cầm vũ khí thế đánh). */
+export type Action = "rest" | "fight";
+
+export function buildRig(v: ComposedVisual, baseLine: string, action: Action = "rest"): Rig {
   const plan = v.bodyPlan;
   const j = Object.fromEntries(Object.entries(plan.joints).map(([k, p]) => [k, [...p] as P])) as Record<Joint, P>;
   const look = v.look;
@@ -84,7 +90,9 @@ export function buildRig(v: ComposedVisual, baseLine: string): Rig {
   }
   const limbK = look.limbLen / 100;
   // tư thế cầm vũ khí: đặt lại khuỷu + bàn tay theo vai (chỉ dáng có tay rảnh)
-  const grip = !plan.armsAreLegs && !plan.noArms ? v.pose.grip : undefined;
+  const hasArms = !plan.armsAreLegs && !plan.noArms;
+  const rest = action === "rest" && hasArms ? v.pose.rest : undefined;
+  const grip = !hasArms ? undefined : rest ? (rest.grip === "none" ? undefined : rest.grip) : v.pose.grip;
   if (grip) {
     const g = GRIP_POSE[grip];
     j.elbowL = [j.shoulderL[0] + g.L[0][0], j.shoulderL[1] + g.L[0][1]];
@@ -142,5 +150,6 @@ export function buildRig(v: ComposedVisual, baseLine: string): Rig {
   return {
     j, headR: BASE_HEAD_RADIUS * head * (plan.headScale ?? 1) * (look.headSize / 100), lean, legs: legsOut, jointRot,
     width: BASE_LINE_WIDTH * ((v.style.width ?? 100) / 100), scale: all, thick, extraLegHips, extraArms, colors, color,
+    weapon: { code: v.pose.weapon, turn: rest?.turn ?? 0, plant: !!rest?.plant },
   };
 }

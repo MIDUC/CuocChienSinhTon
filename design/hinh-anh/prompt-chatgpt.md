@@ -32,7 +32,8 @@ interface VisualDef {
                       where?: "all"|"body"|"head"|"limbs"|"back"|"neck"; length?: number /* 1–10 */; density?: number /* 1–10 */; color?: Color } };  // lớp phủ: đổi ĐƯỜNG VIỀN que
   pose?: { stance?: "hunched"|"crouch"|"float"|"oneLeg"|"proud"|"sway";   // tư thế; KHÔNG dùng upright/quadruped/centaur/multiLeg/spider/slither/blob/octopus (đó là dáng cơ thể)
            lean?: number; headTilt?: number; armsSpread?: number;   // độ
-           grip?: "ready"|"spear"|"bow"|"shoulder"|"staff"|"crossbow" };  // chỉ cho trang bị cầm tay
+           grip?: "ready"|"spear"|"bow"|"shoulder"|"staff"|"crossbow"|"plant";  // chỉ cho trang bị cầm tay (thế đánh)
+           rest?: { grip: <grip>|"none", turn: số độ, plant?: boolean } };  // dáng lúc nghỉ, xem docs 4b3
   anim?: { on: "idle"|"walk"|"attack"|"hurt"|"always";
            kind: "bob"|"shake"|"tremble"|"waddle"|"hop"|"flap"|"pulse"|"spin"|"flicker"|"stretch"|"sway"|"twitch";
            amp: number; speed: number /* %, 100 chuẩn */; target?: Joint | "all" | "part:<id>" }[];

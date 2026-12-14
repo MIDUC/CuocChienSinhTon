@@ -133,6 +133,19 @@ describe("hình gene", () => {
   it("mọi ví dụ mẫu hợp lệ", () => {
     for (const v of examples) expect(validateVisual(v, codes)).toEqual([]);
   });
+  it("dáng nghỉ của vũ khí: cần grip, món sau ghi đè, kiểm tra turn", () => {
+    const part = { id: "can", anchor: "handL", layer: "front", follow: true, shapes: [{ t: "line", p: [0, 0, 0, -20] }] } as const;
+    const giao = { code: "TB003", pose: { grip: "spear", rest: { grip: "plant", turn: -40, plant: true } }, parts: [part] } as unknown as VisualDef;
+    const kiem = { code: "TB005", pose: { grip: "ready" }, parts: [part] } as unknown as VisualDef;
+    expect(validateVisual(giao)).toEqual([]);
+    expect(validateVisual({ ...giao, pose: { rest: { grip: "plant", turn: 400 } } } as unknown as VisualDef).length).toBe(2);
+    const vis = new Map([["TB003", giao], ["TB005", kiem]]);
+    const c1 = composeVisual([{ code: "HT039", rarity: "Thường" }], vis, undefined, ["TB003"]);
+    expect(c1.pose).toMatchObject({ grip: "spear", weapon: "TB003", rest: { grip: "plant", turn: -40 } });
+    const c2 = composeVisual([{ code: "HT039", rarity: "Thường" }], vis, undefined, ["TB003", "TB005"]);
+    expect(c2.pose.weapon).toBe("TB005");
+    expect(c2.pose.rest).toBeUndefined();
+  });
   it("báo lỗi dữ liệu sai", () => {
     const bad = { code: "CB999", parts: [{ id: "x", anchor: "dau", layer: "back", shapes: [{ t: "circle", c: [0, 500], r: 2 }] }] };
     const errs = validateVisual(bad as unknown as VisualDef, codes);

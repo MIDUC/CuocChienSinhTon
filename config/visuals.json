@@ -1410,7 +1410,12 @@
  {
   "code": "TB003",
   "pose": {
-   "grip": "spear"
+   "grip": "spear",
+   "rest": {
+    "grip": "plant",
+    "turn": -40,
+    "plant": true
+   }
   },
   "parts": [
    {
@@ -1425,8 +1430,8 @@
      {
       "t": "line",
       "p": [
-       -16.7,
-       19.9,
+       -29.6,
+       35.2,
        24.4,
        -29.1
       ]
@@ -1491,7 +1496,7 @@
     ]
    }
   ],
-  "note": "Giáo tre dài hơn người, hai tay cầm chéo: đuôi thấp sau lưng, mũi cao phía trước."
+  "note": "Giáo tre dài hơn người. Đánh: hai tay cầm chéo, đuôi thấp sau lưng, mũi cao phía trước. Nghỉ: chống cán xuống đất."
  },
  {
   "code": "TB004",
@@ -3879,7 +3884,11 @@
  {
   "code": "TB104",
   "pose": {
-   "grip": "spear"
+   "grip": "spear",
+   "rest": {
+    "grip": "none",
+    "turn": 80
+   }
   },
   "parts": [
    {
@@ -3894,8 +3903,8 @@
      {
       "t": "line",
       "p": [
-       -16.7,
-       19.9,
+       -29.6,
+       35.2,
        24.4,
        -29.1
       ]
@@ -3978,12 +3987,17 @@
     ]
    }
   ],
-  "note": "Thương sắt: cán gỗ sẫm, mũi sắt dài, tua đỏ dưới mũi."
+  "note": "Thương sắt: cán gỗ sẫm, mũi sắt dài, tua đỏ dưới mũi. Nghỉ: cầm xuôi tay, mũi chúi xuống đất."
  },
  {
   "code": "TB105",
   "pose": {
-   "grip": "spear"
+   "grip": "spear",
+   "rest": {
+    "grip": "plant",
+    "turn": -40,
+    "plant": true
+   }
   },
   "parts": [
    {
@@ -3998,8 +4012,8 @@
      {
       "t": "line",
       "p": [
-       -16.7,
-       19.9,
+       -29.6,
+       35.2,
        23.8,
        -28.3
       ]
@@ -4081,12 +4095,17 @@
     ]
    }
   ],
-  "note": "Đinh ba: ba mũi nhọn, hai mũi bên có ngạnh."
+  "note": "Đinh ba: ba mũi nhọn, hai mũi bên có ngạnh. Nghỉ: chống cán xuống đất."
  },
  {
   "code": "TB106",
   "pose": {
-   "grip": "spear"
+   "grip": "spear",
+   "rest": {
+    "grip": "plant",
+    "turn": -40,
+    "plant": true
+   }
   },
   "parts": [
    {
@@ -4101,8 +4120,8 @@
      {
       "t": "line",
       "p": [
-       -17.4,
-       20.7,
+       -30.2,
+       36,
        24.4,
        -29.1
       ]
@@ -4178,7 +4197,7 @@
     ]
    }
   ],
-  "note": "Kích: mũi giáo kèm lưỡi trăng khuyết một bên."
+  "note": "Kích: mũi giáo kèm lưỡi trăng khuyết một bên. Nghỉ: chống cán xuống đất."
  },
  {
   "code": "TB107",

@@ -111,6 +111,8 @@ Hiểu luật người chơi|V|1|INT+1 SOC+1|||—|Luật tự động được 
 Nhận biết thức ăn độc|V|0|INT+1 TOX+1|||—|Tránh ăn đồ độc.|D|
 Dùng lửa|V|3|WRK+2 HEAT+2 INT+1||Dùng công cụ|—|Biết tạo lửa sưởi và nấu.|D|
 Tư duy trừu tượng|V|3|INT+3 MAG+1|||Ăn nhiều (FOOD+0.1)|Hiểu khái niệm.|D|
+Cưỡi thú|V|3|SPD+1 ATK+1||Thuần hóa và Tay que|—|Khi đánh nhau cưỡi một con thú cùng phe (dáng bò bốn chân, nhện, bò nhiều chân hoặc có cánh; to bằng hoặc hơn người cưỡi): đi theo tốc độ và sức bay của thú, thú che cho người cưỡi khỏi đòn đánh gần.|D|
+Chế tạo cung|V|3|RNG+3 ATK+1||Chế tạo vũ khí|—|Làm cung tên, bắn tên xa 5 ô.|D|
 # Xã hội
 Chải lông cho nhau|V|0|SOC+2 RES+1|||—|Gắn kết, giảm ký sinh.|D|
 Đàn mẫu hệ|V|1|SOC+2 FER+1||Cái|—|Con cái già dẫn đàn.|D|

@@ -92,6 +92,13 @@ sim = {
     "terrains": [{"code": c, "name": n, "capacity": cap, "resources": {k: {"max": m, "regen": r} for k, (m, r) in res.items()}}
                  for c, n, cap, res in extra.TERRAINS],
     "slots": [{"name": n, "codes": codes} for n, codes in extra.SLOTS],
+    "flight": extra.FLIGHT,
+    "attacks": [{"id": i, "name": n, "genes": g.split(), "mode": m, "reach": r, "power": pw, "dmg": d, "hands": h, "targets": t,
+                 "effect": ({"kind": e[0], "chance": e[1], "turns": e[2]} if e else None)}
+                for i, n, g, m, r, pw, d, h, t, e in extra.ATTACKS],
+    "thorns": extra.THORNS,
+    "poisonSkin": extra.POISON_SKIN,
+    "mountPlans": extra.MOUNT_PLANS,
 }
 
 buildings = [{"code": r["Mã"], "name": r["Tên"], "effect": r["Tác dụng (đề xuất)"], "risk": none_if_dash(r["Rủi ro / cái giá"]),

@@ -149,6 +149,18 @@ sheet(ws,["Mã","Tên","Sức chứa (Σ SIZ)","Tài nguyên (tối đa / hồi 
 ws=wb.create_sheet("Mốc hành động")
 sheet(ws,["Mã gene","Tên","Bộ đếm","Mốc"],[[c,next(r[1] for r in rows if r[0]==c),k,v] for c,(k,v) in MILESTONES.items()],[10,24,20,10])
 ws.append(["","","age = tuổi tính bằng nhịp (576 nhịp = 8 năm game)",""])
+from extra import ATTACKS, FLIGHT, THORNS, POISON_SKIN, MOUNT_PLANS
+nm=lambda c: next(r[1] for r in rows if r[0]==c)
+KIEU={"gan":"Gần","xa":"Xa","lao":"Lao từ trên cao"}
+HU={"doc":"trúng độc","bong":"bỏng","mau":"chảy máu","choang":"choáng (mất lượt)","troi":"bị trói (mất lượt)","giap":"giảm 30% phòng thủ"}
+ws=wb.create_sheet("Đòn đánh")
+sheet(ws,["Mã đòn","Tên","Gene mở (một trong)","Kiểu","Tầm (ô)","Sức (% ATK/MAG)","Loại","Cần tay","Số mục tiêu","Hiệu ứng"],
+      [[i,n,", ".join(f"{c} {nm(c)}" for c in g.split()) or "Mọi con",KIEU[m],"bất kỳ" if r>=99 else r,pw,"Phép" if d=="phep" else "Vật lý","Có" if h else "",t,
+        (f"{HU[e[0]]} {e[1]//10}%"+(f", {e[2]} lượt" if e[2] else "")) if e else ""] for i,n,g,m,r,pw,d,h,t,e in ATTACKS],[10,20,60,14,8,14,9,8,11,30])
+ws.append([])
+ws.append(["","Bay",", ".join(f"{c} {nm(c)}: {'lượn' if v==1 else 'bay cao'}" for c,v in FLIGHT.items())])
+ws.append(["","Gai phản đòn",", ".join(f"{c} {nm(c)}: {v/100:g} máu" for c,v in THORNS.items())+"; da độc: "+", ".join(f"{c} {nm(c)}" for c in POISON_SKIN)])
+ws.append(["","Cưỡi được","Dáng "+", ".join(f"{c} {nm(c)}" for c in MOUNT_PLANS)+", và con có cánh không phải dáng đứng thẳng/giọt nhớt; to bằng hoặc hơn người cưỡi."])
 ws=wb.create_sheet("Bể quay")
 sheet(ws,["Vé","Giá (Điểm Tín Ngưỡng)","Vật phẩm","Nhóm","Tỉ lệ đề xuất","Ghi chú"],POOLS,[10,12,34,16,12,50])
 wb.save(sys.argv[1] if len(sys.argv)>1 else '../GameQue_QuyTac_Gene.xlsx'); print("saved")

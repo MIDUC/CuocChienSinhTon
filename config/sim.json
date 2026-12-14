@@ -380,5 +380,527 @@
     "LD001"
    ]
   }
+ ],
+ "flight": {
+  "CB004": 1,
+  "CB005": 1,
+  "CB006": 1,
+  "CB007": 1,
+  "DC007": 1,
+  "DC008": 2,
+  "DC009": 2,
+  "DC010": 2
+ },
+ "attacks": [
+  {
+   "id": "DANH",
+   "name": "Đấm, đá",
+   "genes": [],
+   "mode": "gan",
+   "reach": 1,
+   "power": 100,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 1,
+   "effect": null
+  },
+  {
+   "id": "CAN",
+   "name": "Cắn",
+   "genes": [
+    "CB023",
+    "CB024",
+    "CB025",
+    "TC007",
+    "TC008"
+   ],
+   "mode": "gan",
+   "reach": 1,
+   "power": 115,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 1,
+   "effect": {
+    "kind": "mau",
+    "chance": 300,
+    "turns": 2
+   }
+  },
+  {
+   "id": "VUOT",
+   "name": "Cào vuốt",
+   "genes": [
+    "CB036",
+    "CB037",
+    "CB038"
+   ],
+   "mode": "gan",
+   "reach": 1,
+   "power": 120,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 1,
+   "effect": {
+    "kind": "mau",
+    "chance": 400,
+    "turns": 2
+   }
+  },
+  {
+   "id": "HUC",
+   "name": "Húc sừng",
+   "genes": [
+    "CB020",
+    "CB021",
+    "CB022",
+    "TC009",
+    "TC046"
+   ],
+   "mode": "gan",
+   "reach": 1,
+   "power": 125,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 1,
+   "effect": {
+    "kind": "choang",
+    "chance": 150,
+    "turns": 1
+   }
+  },
+  {
+   "id": "MO",
+   "name": "Mổ",
+   "genes": [
+    "CB028"
+   ],
+   "mode": "gan",
+   "reach": 1,
+   "power": 110,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 1,
+   "effect": null
+  },
+  {
+   "id": "DA",
+   "name": "Đá xoáy",
+   "genes": [
+    "TC005",
+    "TC006"
+   ],
+   "mode": "gan",
+   "reach": 1,
+   "power": 110,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 1,
+   "effect": null
+  },
+  {
+   "id": "DUOI",
+   "name": "Quật đuôi",
+   "genes": [
+    "CB017",
+    "CB019",
+    "TC011"
+   ],
+   "mode": "gan",
+   "reach": 2,
+   "power": 95,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 2,
+   "effect": null
+  },
+  {
+   "id": "XUCTU",
+   "name": "Quất xúc tu",
+   "genes": [
+    "CB047",
+    "CB048"
+   ],
+   "mode": "gan",
+   "reach": 2,
+   "power": 105,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 1,
+   "effect": {
+    "kind": "troi",
+    "chance": 200,
+    "turns": 1
+   }
+  },
+  {
+   "id": "SIET",
+   "name": "Siết chặt",
+   "genes": [
+    "TC036"
+   ],
+   "mode": "gan",
+   "reach": 1,
+   "power": 110,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 1,
+   "effect": {
+    "kind": "troi",
+    "chance": 500,
+    "turns": 1
+   }
+  },
+  {
+   "id": "NOC",
+   "name": "Chích nọc độc",
+   "genes": [
+    "VK001",
+    "VK002"
+   ],
+   "mode": "gan",
+   "reach": 1,
+   "power": 90,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 1,
+   "effect": {
+    "kind": "doc",
+    "chance": 1000,
+    "turns": 3
+   }
+  },
+  {
+   "id": "NOCTE",
+   "name": "Nọc tê liệt",
+   "genes": [
+    "VK037"
+   ],
+   "mode": "gan",
+   "reach": 1,
+   "power": 80,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 1,
+   "effect": {
+    "kind": "choang",
+    "chance": 400,
+    "turns": 1
+   }
+  },
+  {
+   "id": "KHIDOC",
+   "name": "Xả khí độc",
+   "genes": [
+    "VK014"
+   ],
+   "mode": "gan",
+   "reach": 1,
+   "power": 60,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 3,
+   "effect": {
+    "kind": "doc",
+    "chance": 1000,
+    "turns": 2
+   }
+  },
+  {
+   "id": "GAY",
+   "name": "Gậy, đá cầm tay",
+   "genes": [
+    "TT011"
+   ],
+   "mode": "gan",
+   "reach": 1,
+   "power": 125,
+   "dmg": "vat",
+   "hands": true,
+   "targets": 1,
+   "effect": null
+  },
+  {
+   "id": "VUKHI",
+   "name": "Vũ khí thô",
+   "genes": [
+    "TT012"
+   ],
+   "mode": "gan",
+   "reach": 1,
+   "power": 155,
+   "dmg": "vat",
+   "hands": true,
+   "targets": 1,
+   "effect": {
+    "kind": "mau",
+    "chance": 300,
+    "turns": 2
+   }
+  },
+  {
+   "id": "NEMDA",
+   "name": "Ném đá",
+   "genes": [
+    "TC012"
+   ],
+   "mode": "xa",
+   "reach": 3,
+   "power": 65,
+   "dmg": "vat",
+   "hands": true,
+   "targets": 1,
+   "effect": null
+  },
+  {
+   "id": "NEMLAO",
+   "name": "Ném lao",
+   "genes": [
+    "TC013"
+   ],
+   "mode": "xa",
+   "reach": 5,
+   "power": 80,
+   "dmg": "vat",
+   "hands": true,
+   "targets": 1,
+   "effect": null
+  },
+  {
+   "id": "CUNG",
+   "name": "Bắn cung",
+   "genes": [
+    "TT052"
+   ],
+   "mode": "xa",
+   "reach": 5,
+   "power": 95,
+   "dmg": "vat",
+   "hands": true,
+   "targets": 1,
+   "effect": null
+  },
+  {
+   "id": "BANGAI",
+   "name": "Bắn gai",
+   "genes": [
+    "TC034",
+    "VK034"
+   ],
+   "mode": "xa",
+   "reach": 3,
+   "power": 80,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 1,
+   "effect": null
+  },
+  {
+   "id": "RANGPHONG",
+   "name": "Răng phóng",
+   "genes": [
+    "VK024"
+   ],
+   "mode": "xa",
+   "reach": 2,
+   "power": 95,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 1,
+   "effect": {
+    "kind": "mau",
+    "chance": 300,
+    "turns": 2
+   }
+  },
+  {
+   "id": "PHUNDOC",
+   "name": "Phun độc",
+   "genes": [
+    "VK003"
+   ],
+   "mode": "xa",
+   "reach": 3,
+   "power": 70,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 1,
+   "effect": {
+    "kind": "doc",
+    "chance": 1000,
+    "turns": 3
+   }
+  },
+  {
+   "id": "MUADOC",
+   "name": "Mưa độc",
+   "genes": [
+    "VK004"
+   ],
+   "mode": "xa",
+   "reach": 5,
+   "power": 55,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 3,
+   "effect": {
+    "kind": "doc",
+    "chance": 1000,
+    "turns": 3
+   }
+  },
+  {
+   "id": "AXIT",
+   "name": "Phun axit",
+   "genes": [
+    "VK005"
+   ],
+   "mode": "xa",
+   "reach": 2,
+   "power": 90,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 1,
+   "effect": {
+    "kind": "giap",
+    "chance": 1000,
+    "turns": 0
+   }
+  },
+  {
+   "id": "LUA",
+   "name": "Phun lửa",
+   "genes": [
+    "VK006"
+   ],
+   "mode": "xa",
+   "reach": 2,
+   "power": 100,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 2,
+   "effect": {
+    "kind": "bong",
+    "chance": 1000,
+    "turns": 2
+   }
+  },
+  {
+   "id": "NUOC",
+   "name": "Phun nước áp lực",
+   "genes": [
+    "VK025"
+   ],
+   "mode": "xa",
+   "reach": 2,
+   "power": 85,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 1,
+   "effect": null
+  },
+  {
+   "id": "LUOITO",
+   "name": "Bắn lưới tơ",
+   "genes": [
+    "VK011"
+   ],
+   "mode": "xa",
+   "reach": 2,
+   "power": 30,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 1,
+   "effect": {
+    "kind": "troi",
+    "chance": 800,
+    "turns": 1
+   }
+  },
+  {
+   "id": "SET",
+   "name": "Sét sinh học",
+   "genes": [
+    "VK010"
+   ],
+   "mode": "xa",
+   "reach": 4,
+   "power": 110,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 1,
+   "effect": {
+    "kind": "choang",
+    "chance": 250,
+    "turns": 1
+   }
+  },
+  {
+   "id": "BANGTIEN",
+   "name": "Băng tiễn",
+   "genes": [
+    "PP006"
+   ],
+   "mode": "xa",
+   "reach": 3,
+   "power": 100,
+   "dmg": "phep",
+   "hands": false,
+   "targets": 1,
+   "effect": {
+    "kind": "choang",
+    "chance": 150,
+    "turns": 1
+   }
+  },
+  {
+   "id": "SETTROI",
+   "name": "Sét trời",
+   "genes": [
+    "PP007"
+   ],
+   "mode": "xa",
+   "reach": 4,
+   "power": 110,
+   "dmg": "phep",
+   "hands": false,
+   "targets": 2,
+   "effect": null
+  },
+  {
+   "id": "LAO",
+   "name": "Lao từ trên cao",
+   "genes": [
+    "CB004",
+    "CB005",
+    "CB006",
+    "CB007",
+    "DC007",
+    "DC008",
+    "DC009",
+    "DC010"
+   ],
+   "mode": "lao",
+   "reach": 99,
+   "power": 120,
+   "dmg": "vat",
+   "hands": false,
+   "targets": 1,
+   "effect": null
+  }
+ ],
+ "thorns": {
+  "CB043": 50,
+  "CB044": 100,
+  "VK019": 50
+ },
+ "poisonSkin": [
+  "VK019",
+  "VK035"
+ ],
+ "mountPlans": [
+  "HT038",
+  "HT051",
+  "HT055",
+  "CB014"
  ]
 }

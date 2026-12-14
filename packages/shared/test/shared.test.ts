@@ -4,7 +4,7 @@ import genes from "../../../config/genes.json";
 import sim from "../../../config/sim.json";
 import {
   Rng, STAT_KEYS, buildConfig, calcStats, emptyStats, formatGeneList, getStat, parseGeneList,
-  simulateBattle, effectiveGenes, type GeneDef, type SimConfig, type StatDef,
+  simulateBattle, buildFighter, effectiveGenes, type Fighter, type GeneDef, type SimConfig, type StatDef,
 } from "../src/index.js";
 
 const cfg = buildConfig(stats as StatDef[], genes as unknown as GeneDef[], sim as SimConfig);
@@ -60,6 +60,46 @@ describe("đánh nhau", () => {
     let wins = 0;
     for (let seed = 0; seed < 200; seed++) if (simulateBattle(seed, [mk("a", 0, 10), mk("b", 1, 1)]).winner === 0) wins++;
     expect(wins).toBeGreaterThan(150);
+  });
+  const fx = (id: string, side: 0 | 1, plan: string, g: string, lvl = 3) => {
+    const genes = parseGeneList(["HT001:1,CB001:1,CB002:1", g].filter(Boolean).join(","));
+    return buildFighter(cfg, id, side, effectiveGenes(cfg, genes).map((x) => x.code), calcStats(cfg, emptyStats(), genes, lvl), plan);
+  };
+  const winRate = (a: () => Fighter[], n = 200) => {
+    let w = 0;
+    for (let seed = 0; seed < n; seed++) if (simulateBattle(seed, a()).winner === 0) w++;
+    return w / n;
+  };
+  it("gene mở đòn; dáng không tay thì không cầm vũ khí, không cưỡi", () => {
+    const ids = (f: Fighter) => f.attacks!.map((a) => a.id);
+    expect(ids(fx("a", 0, "HT039", "CB036:1,TC013:1"))).toEqual(["DANH", "VUOT", "NEMLAO"]);
+    expect(ids(fx("a", 0, "HT038", "TT011:1,TC013:1"))).toEqual(["DANH"]); // bò 4 chân: tay thành chân
+    expect(fx("a", 0, "HT039", "CB004:1").fly).toBe(1); // có cánh là lượn được
+    expect(fx("a", 0, "HT039", "CB004:1,DC008:1").fly).toBe(2);
+    expect(fx("a", 0, "HT038", "TT028:1,TT051:1").rider).toBe(false);
+    expect(fx("a", 0, "HT039", "TT028:1,TT051:1").rider).toBe(true);
+  });
+  it("một con nhiều đòn: ném lao khi còn xa, áp sát thì đấm", () => {
+    const r = simulateBattle(3, [fx("a", 0, "HT039", "TC013:1"), fx("b", 1, "HT039", "CB036:1")]);
+    const mine = r.events.filter((e) => e.attacker === "a" && (e.kind === "hit" || e.kind === "crit" || e.kind === "miss"));
+    expect(mine[0]!.attack).toBe("NEMLAO");
+    expect(mine[0]!.gap).toBeGreaterThan(1);
+    expect(mine.some((e) => e.attack === "DANH" && e.gap === 1)).toBe(true);
+  });
+  it("nọc độc gây mất máu theo lượt; cưỡi thú", () => {
+    const r = simulateBattle(1, [fx("a", 0, "HT051", "CB045:1,VK001:1"), fx("b", 1, "HT039", "")]);
+    expect(r.events.some((e) => e.kind === "dot" && e.effect === "doc")).toBe(true);
+    const m = simulateBattle(1, [fx("r", 0, "HT039", "TT011:1,TT028:1,TT051:1"), fx("m", 0, "HT038", "CB023:1"), fx("b", 1, "HT039", "")]);
+    expect(m.events[0]).toMatchObject({ kind: "mount", attacker: "r", target: "m" });
+  });
+  it("khắc chế: bay thắng đánh gần, xa thắng bay (cùng cấp)", () => {
+    const gan = (s: 0 | 1, i: number) => fx("g" + i, s, "HT039", "CB036:1");
+    const xa = (s: 0 | 1, i: number) => fx("x" + i, s, "HT039", "TC013:1");
+    const bay = (s: 0 | 1, i: number) => fx("b" + i, s, "HT039", "CB004:1,DC008:1");
+    expect(winRate(() => [0, 1, 2].flatMap((i) => [bay(0, i), gan(1, i)]))).toBeGreaterThan(0.6);
+    expect(winRate(() => [0, 1, 2].flatMap((i) => [xa(0, i), bay(1, i)]))).toBeGreaterThan(0.6);
+    const f = [0, 1].flatMap((i) => [xa(0, i), bay(1, i), gan(1, i + 5)]);
+    expect(simulateBattle(42, f)).toEqual(simulateBattle(42, f)); // cùng seed cùng kết quả
   });
 });
 

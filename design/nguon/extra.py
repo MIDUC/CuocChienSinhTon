@@ -63,3 +63,48 @@ MILESTONES={"NH043":("battlesSurvived",10),"HY001":("kills",20),"HY002":("kills"
 "HY011":("age",576),"HY025":("preyEaten",50),"HY026":("nearDeathSurvived",10),"HY027":("workTicks",1000),
 "HY028":("offspring",30),"HY030":("tilesVisited",100),"HY031":("hungerSurvived",20)}
 # Xung đột dạng "mọi gene X" chưa xử lý tự động; các xung đột theo tên/dòng được xuất ra genes.json.
+
+# ---- Đánh nhau ----
+# Mức bay: 1 = lượn (có cánh: vượt khoảng cách, lao xuống, vẫn bị đánh gần), 2 = bay cao (gene Bay: đánh gần không với tới)
+FLIGHT={"CB004":1,"CB005":1,"CB006":1,"CB007":1,"DC007":1,"DC008":2,"DC009":2,"DC010":2}
+
+# Đòn đánh: mỗi con có đòn "Đấm/đá" + mọi đòn mà gene của nó mở. Mỗi lượt tự chọn đòn hợp nhất.
+# (mã, tên, gene mở (một trong), kiểu, tầm ô, sức % ATK hoặc MAG, loại vat/phep, cần tay, số mục tiêu, hiệu ứng (loại, tỉ lệ ‰, số lượt) hoặc None)
+# kiểu: gan = phải áp sát · xa = bắn/ném/phun khi khoảng cách ≤ tầm · lao = có cánh lao xuống từ trên cao, bất kể khoảng cách
+# hiệu ứng: doc (mất máu theo TOX mỗi lượt), bong (bỏng), mau (chảy máu), choang (mất lượt), troi (bị trói, mất lượt), giap (giảm 30% phòng thủ)
+ATTACKS=[
+ ("DANH","Đấm, đá","", "gan",1,100,"vat",False,1,None),
+ ("CAN","Cắn","CB023 CB024 CB025 TC007 TC008","gan",1,115,"vat",False,1,("mau",300,2)),
+ ("VUOT","Cào vuốt","CB036 CB037 CB038","gan",1,120,"vat",False,1,("mau",400,2)),
+ ("HUC","Húc sừng","CB020 CB021 CB022 TC009 TC046","gan",1,125,"vat",False,1,("choang",150,1)),
+ ("MO","Mổ","CB028","gan",1,110,"vat",False,1,None),
+ ("DA","Đá xoáy","TC005 TC006","gan",1,110,"vat",False,1,None),
+ ("DUOI","Quật đuôi","CB017 CB019 TC011","gan",2,95,"vat",False,2,None),
+ ("XUCTU","Quất xúc tu","CB047 CB048","gan",2,105,"vat",False,1,("troi",200,1)),
+ ("SIET","Siết chặt","TC036","gan",1,110,"vat",False,1,("troi",500,1)),
+ ("NOC","Chích nọc độc","VK001 VK002","gan",1,90,"vat",False,1,("doc",1000,3)),
+ ("NOCTE","Nọc tê liệt","VK037","gan",1,80,"vat",False,1,("choang",400,1)),
+ ("KHIDOC","Xả khí độc","VK014","gan",1,60,"vat",False,3,("doc",1000,2)),
+ ("GAY","Gậy, đá cầm tay","TT011","gan",1,125,"vat",True,1,None),
+ ("VUKHI","Vũ khí thô","TT012","gan",1,155,"vat",True,1,("mau",300,2)),
+ ("NEMDA","Ném đá","TC012","xa",3,65,"vat",True,1,None),
+ ("NEMLAO","Ném lao","TC013","xa",5,80,"vat",True,1,None),
+ ("CUNG","Bắn cung","TT052","xa",5,95,"vat",True,1,None),
+ ("BANGAI","Bắn gai","TC034 VK034","xa",3,80,"vat",False,1,None),
+ ("RANGPHONG","Răng phóng","VK024","xa",2,95,"vat",False,1,("mau",300,2)),
+ ("PHUNDOC","Phun độc","VK003","xa",3,70,"vat",False,1,("doc",1000,3)),
+ ("MUADOC","Mưa độc","VK004","xa",5,55,"vat",False,3,("doc",1000,3)),
+ ("AXIT","Phun axit","VK005","xa",2,90,"vat",False,1,("giap",1000,0)),
+ ("LUA","Phun lửa","VK006","xa",2,100,"vat",False,2,("bong",1000,2)),
+ ("NUOC","Phun nước áp lực","VK025","xa",2,85,"vat",False,1,None),
+ ("LUOITO","Bắn lưới tơ","VK011","xa",2,30,"vat",False,1,("troi",800,1)),
+ ("SET","Sét sinh học","VK010","xa",4,110,"vat",False,1,("choang",250,1)),
+ ("BANGTIEN","Băng tiễn","PP006","xa",3,100,"phep",False,1,("choang",150,1)),
+ ("SETTROI","Sét trời","PP007","xa",4,110,"phep",False,2,None),
+ ("LAO","Lao từ trên cao","CB004 CB005 CB006 CB007 DC007 DC008 DC009 DC010","lao",99,120,"vat",False,1,None),
+]
+# Phản đòn khi bị đánh gần: gai đâm lại kẻ đánh (máu ×100) · gene làm kẻ đánh trúng độc
+THORNS={"CB043":50,"CB044":100,"VK019":50}
+POISON_SKIN=["VK019","VK035"]
+# Dáng cưỡi được (gene Cưỡi thú): thêm mọi con có cánh không phải dáng đứng thẳng
+MOUNT_PLANS=["HT038","HT051","HT055","CB014"]

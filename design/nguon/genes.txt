@@ -35,7 +35,7 @@ Thân cân xứng hoàn hảo|V|3|HP+3 ATK+1 DEF+1 SPD+1 EVA+1|ATK+0.1 DEF+0.1||
 Tay que|B|0|WRK+2 ATK+1|||—|Hai tay que cơ bản.|N|
 Chân que|B|0|SPD+2|||—|Hai chân que cơ bản.|N|
 Mắt que|B|0|PER+2|||—|Hai chấm mắt cơ bản.|N|
-Cánh màng/Cánh lông/Cánh rồng|B|1|SPD+1 EVA+1 FOOD+0.1|EVA+0.1||Ăn nhiều hơn; bộ phận yêu cầu cho Bay|Đôi cánh sau lưng, chưa tự bay được nếu không có gene Bay.|D|Điều kiện cho nhóm Bay, Lướt gió
+Cánh màng/Cánh lông/Cánh rồng|B|1|SPD+1 EVA+1 FOOD+0.1|EVA+0.1||Ăn nhiều hơn; bộ phận yêu cầu cho Bay|Đôi cánh sau lưng: lượn và lao xuống đánh được; muốn bay cao khỏi tầm đánh gần cần gene Bay.|D|Điều kiện cho nhóm Bay, Lướt gió
 Cánh côn trùng|B|1|SPD+1 EVA+2 HP-1|||Máu giảm|Hai cặp cánh mỏng, rung nhanh.|D|Đủ điều kiện cho Bay lượn ngắn
 Tay thứ ba/Bốn tay/Sáu tay|B|1|WRK+2 ATK+1 FOOD+0.15|WRK+0.2|Tay que|Ăn nhiều hơn|Thêm tay để làm việc và đánh.|D|
 Chân thứ ba/Bốn chân/Tám chân|B|1|SPD+1 DEF+1 FOOD+0.1|SPD+0.1|Chân que|Ăn nhiều hơn|Thêm chân, đứng vững, chạy nhanh.|D|

@@ -1284,7 +1284,7 @@
   "cost": "Ăn nhiều hơn; bộ phận yêu cầu cho Bay",
   "interact": "Điều kiện cho nhóm Bay, Lướt gió; Cùng dòng chỉ giữ bậc cao nhất.",
   "heritable": "Có",
-  "desc": "Đôi cánh sau lưng, chưa tự bay được nếu không có gene Bay. (Bậc 1/3 của dòng Cánh màng.)",
+  "desc": "Đôi cánh sau lưng: lượn và lao xuống đánh được; muốn bay cao khỏi tầm đánh gần cần gene Bay. (Bậc 1/3 của dòng Cánh màng.)",
   "line": "CB004",
   "tier": 1,
   "requires": [],
@@ -1310,7 +1310,7 @@
   "cost": "Ăn nhiều hơn; bộ phận yêu cầu cho Bay (nặng hơn theo bậc)",
   "interact": "Điều kiện cho nhóm Bay, Lướt gió; Cùng dòng chỉ giữ bậc cao nhất.",
   "heritable": "Có",
-  "desc": "Đôi cánh sau lưng, chưa tự bay được nếu không có gene Bay. (Bậc 2/3 của dòng Cánh màng.)",
+  "desc": "Đôi cánh sau lưng: lượn và lao xuống đánh được; muốn bay cao khỏi tầm đánh gần cần gene Bay. (Bậc 2/3 của dòng Cánh màng.)",
   "line": "CB004",
   "tier": 2,
   "requires": [],
@@ -1336,7 +1336,7 @@
   "cost": "Ăn nhiều hơn; bộ phận yêu cầu cho Bay (nặng hơn theo bậc)",
   "interact": "Điều kiện cho nhóm Bay, Lướt gió; Cùng dòng chỉ giữ bậc cao nhất.",
   "heritable": "Có",
-  "desc": "Đôi cánh sau lưng, chưa tự bay được nếu không có gene Bay. (Bậc 3/3 của dòng Cánh màng.)",
+  "desc": "Đôi cánh sau lưng: lượn và lao xuống đánh được; muốn bay cao khỏi tầm đánh gần cần gene Bay. (Bậc 3/3 của dòng Cánh màng.)",
   "line": "CB004",
   "tier": 3,
   "requires": [],
@@ -23325,6 +23325,67 @@
   "line": "TT050",
   "tier": 1,
   "requires": [],
+  "conflicts": [],
+  "milestone": null
+ },
+ {
+  "code": "TT051",
+  "name": "Cưỡi thú",
+  "group": "Trí tuệ",
+  "kind": "Vô hình",
+  "rarity": "Sử thi",
+  "role": "Đặc trưng",
+  "base": {
+   "SPD": 1.0,
+   "ATK": 1.0,
+   "FOOD": 0.1,
+   "HP": -2.0
+  },
+  "perLevel": {},
+  "prereq": "Thuần hóa và Tay que",
+  "cost": "Cái giá cân bằng: FOOD+0.1, HP-2",
+  "interact": null,
+  "heritable": "Có",
+  "desc": "Khi đánh nhau cưỡi một con thú cùng phe (dáng bò bốn chân, nhện, bò nhiều chân hoặc có cánh; to bằng hoặc hơn người cưỡi): đi theo tốc độ và sức bay của thú, thú che cho người cưỡi khỏi đòn đánh gần.",
+  "line": "TT051",
+  "tier": 1,
+  "requires": [
+   [
+    "TT028"
+   ],
+   [
+    "CB001"
+   ]
+  ],
+  "conflicts": [],
+  "milestone": null
+ },
+ {
+  "code": "TT052",
+  "name": "Chế tạo cung",
+  "group": "Trí tuệ",
+  "kind": "Vô hình",
+  "rarity": "Sử thi",
+  "role": "Đặc trưng",
+  "base": {
+   "RNG": 3.0,
+   "ATK": 1.0,
+   "FOOD": 0.1,
+   "HP": -2.0
+  },
+  "perLevel": {},
+  "prereq": "Chế tạo vũ khí",
+  "cost": "Cái giá cân bằng: FOOD+0.1, HP-2",
+  "interact": null,
+  "heritable": "Có",
+  "desc": "Làm cung tên, bắn tên xa 5 ô.",
+  "line": "TT052",
+  "tier": 1,
+  "requires": [
+   [
+    "TT012"
+   ]
+  ],
   "conflicts": [],
   "milestone": null
  },

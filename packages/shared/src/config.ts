@@ -46,6 +46,30 @@ export interface SimConfig {
   diets: Record<string, { source: FoodSource; eff: number }[]>;
   terrains: { code: string; name: string; capacity: number; resources: Partial<Record<ResourceKey, { max: number; regen: number }>> }[];
   slots: { name: string; codes: string[] }[];
+  /** Gene → mức bay khi đánh nhau (1 lượn: có cánh, 2 bay cao: gene Bay). */
+  flight?: Record<string, number>;
+  /** Bảng đòn đánh. */
+  attacks?: AttackDef[];
+  /** Gene → gai phản đòn (máu ×100). */
+  thorns?: Record<string, number>;
+  /** Gene làm kẻ đánh gần trúng độc. */
+  poisonSkin?: string[];
+  /** Dáng cơ thể cưỡi được. */
+  mountPlans?: string[];
+}
+
+/** Một đòn đánh. power: % của ATK (hoặc MAG nếu dmg = "phep"). reach: tầm, ô. */
+export interface AttackDef {
+  id: string;
+  name: string;
+  genes: string[];
+  mode: "gan" | "xa" | "lao";
+  reach: number;
+  power: number;
+  dmg: "vat" | "phep";
+  hands: boolean;
+  targets: number;
+  effect: { kind: string; chance: number; turns: number } | null;
 }
 
 export interface GameConfig {

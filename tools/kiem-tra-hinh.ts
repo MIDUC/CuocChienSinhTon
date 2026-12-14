@@ -9,7 +9,9 @@ import { validateVisual, type GeneDef, type VisualDef } from "../packages/shared
 
 const root = join(import.meta.dirname, "..");
 const genes: GeneDef[] = JSON.parse(readFileSync(join(root, "config/genes.json"), "utf8"));
-const need = genes.filter((g) => g.kind !== "Vô hình" && g.role !== "Nền"); // gene nền đã có sẵn trong bộ xương chuẩn
+// Tay que, Chân que, Mắt que đã có sẵn trong bộ xương chuẩn
+const BUILT_IN = new Set(["CB001", "CB002", "CB003"]);
+const need = genes.filter((g) => g.kind !== "Vô hình" && !BUILT_IN.has(g.code));
 const codes = new Set(genes.map((g) => g.code));
 const dir = join(root, "design/hinh-anh/gene");
 
@@ -45,6 +47,25 @@ const byGroup = new Map<string, string[]>();
 for (const g of missing) byGroup.set(g.code.slice(0, 2), [...(byGroup.get(g.code.slice(0, 2)) ?? []), g.code]);
 console.log(`\nĐã có ${all.size}/${need.length} gene có hình. Lỗi: ${errors}.`);
 for (const [grp, list] of byGroup) console.log(`  còn thiếu ${grp}: ${list.length} (${list.slice(0, 8).join(", ")}${list.length > 8 ? ", …" : ""})`);
+
+// danh sách gene còn thiếu hình, để dán cho ChatGPT
+const byCode = new Map(genes.map((g) => [g.code, g]));
+const lines = new Map<string, GeneDef[]>();
+for (const g of genes) lines.set(g.line, [...(lines.get(g.line) ?? []), g]);
+const q = (v: string) => `"${v.replaceAll('"', '""')}"`;
+const csv = [["Mã", "Tên", "Loại", "Nhóm", "Độ hiếm", "Dòng (bậc 1)", "Bậc", "Các bậc trong dòng", "Cần gene", "Xung đột", "Mô tả"].join(",")];
+for (const g of missing) {
+  const ln = (lines.get(g.line) ?? []).sort((a, b) => a.tier - b.tier);
+  csv.push([
+    g.code, g.name, g.kind, g.group, g.rarity, byCode.get(g.line)!.name, String(g.tier),
+    ln.length > 1 ? ln.map((x) => `${x.code} ${x.name}`).join(" → ") : "",
+    g.requires.map((grp) => grp.map((c) => byCode.get(c)!.name).join(" hoặc ")).join("; "),
+    g.conflicts.map((c) => byCode.get(c)!.name).join(", "),
+    g.desc,
+  ].map(q).join(","));
+}
+writeFileSync(join(root, "design/hinh-anh/danh-sach-gene-hinh.csv"), "\uFEFF" + csv.join("\n") + "\n");
+console.log(`Đã ghi design/hinh-anh/danh-sach-gene-hinh.csv (${missing.length} gene còn thiếu hình).`);
 
 const out = [...all.values()].sort((a, b) => a.code.localeCompare(b.code));
 writeFileSync(join(root, "config/visuals.json"), JSON.stringify(out, null, 1) + "\n");

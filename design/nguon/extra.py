@@ -54,10 +54,10 @@ TERRAINS=[
 ("SA_MAC","Sa mạc",10,{"DA":(200,10),"SANG":(400,400)}),
 ]
 # Khe gene nền: tên khe, các mã được phép (chọn đúng 1)
-SLOTS=[("Hình thể",["HT001"]),("Dáng",["HT039"]),("Tay",["CB001"]),("Chân",["CB002"]),("Mắt",["CB003"]),
+SLOTS=[("Hình thể",["HT001"]),("Dáng cơ thể",["HT039","HT038","HT052","HT051","CB014"]),("Tay",["CB001"]),("Chân",["CB002"]),("Mắt",["CB003"]),
 ("Di chuyển",["DC001"]),("Tấn công",["TC001"]),("Phòng thủ",["PT001"]),("Chế độ ăn",list(DIETS)),
 ("Giới tính",["SS001","SS002","SS003","SS004"]),("Miễn dịch",["MD001"]),("Trí tuệ",["TT001"]),("Phép",["PP001"]),
-("Màu",["NH001"]),("Lao động",["LD001"])]
+("Màu",["NH001","NH002","NH003","NH004","NH005","NH006","NH007","NH008","NH009","NH010","NH011","NH012","NH013","NH014","NH015"]),("Lao động",["LD001"])]
 # Mốc hành động: mã gene -> (bộ đếm hoặc 'age' tính bằng nhịp, mốc)
 MILESTONES={"NH043":("battlesSurvived",10),"HY001":("kills",20),"HY002":("kills",200),"HY003":("battlesSurvived",100),
 "HY011":("age",576),"HY025":("preyEaten",50),"HY026":("nearDeathSurvived",10),"HY027":("workTicks",1000),

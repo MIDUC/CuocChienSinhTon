@@ -18,6 +18,7 @@ CREATE TABLE species (
   player_id   bigint NOT NULL REFERENCES players(id) ON DELETE CASCADE,
   name        text NOT NULL,
   base_stats  int[] NOT NULL,                             -- gốc loài ×100
+  look        smallint[] NOT NULL,                        -- nét dáng gốc của loài (LOOK_KEYS)
   born_count  int NOT NULL DEFAULT 0,
   death_counts int[] NOT NULL DEFAULT '{0,0,0,0,0}',      -- chiến đấu, bị săn, đói, già, môi trường
   created_at  timestamptz NOT NULL DEFAULT now()
@@ -49,7 +50,8 @@ CREATE TABLE individuals (
   flags       smallint NOT NULL DEFAULT 0,                -- bit: 1 sinh sản bật, 2 bảo vệ, 4 anh hùng
   genes       text[] NOT NULL,
   stats       int[] NOT NULL,                             -- tính sẵn ×100
-  counters    int[] NOT NULL DEFAULT '{0,0,0,0,0,0,0,0}'  -- theo COUNTER_KEYS
+  counters    int[] NOT NULL DEFAULT '{0,0,0,0,0,0,0,0}', -- theo COUNTER_KEYS
+  look        smallint[] NOT NULL DEFAULT '{5,100,100,0}'  -- nét dáng theo LOOK_KEYS: cong lưng, dài chi, cỡ đầu, độ sáng
 );
 CREATE INDEX individuals_species ON individuals(species_id);
 CREATE INDEX individuals_tile ON individuals(tile_id);

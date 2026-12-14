@@ -74,6 +74,41 @@ describe("loài và cá thể", () => {
   });
 });
 
+describe("dáng cơ thể, màu, nét dáng", () => {
+  it("mỗi con có đúng 1 dáng cơ thể và 1 màu, loài mới có đủ các dáng", () => {
+    const rng = new Rng(21);
+    const plans = new Set<string>();
+    const dang = cfg.sim.slots.find((s) => s.name === "Dáng cơ thể")!.codes;
+    const mau = cfg.sim.slots.find((s) => s.name === "Màu")!.codes;
+    for (let s = 0; s < 200; s++) {
+      const t = emptyTerritory(s);
+      const tpl = randomSpeciesTemplate(cfg, rng);
+      const sp = addSpecies(t, "x", tpl);
+      const ind = founder(cfg, t, sp, tpl, rng);
+      expect(ind.genes.filter((g) => dang.includes(g.code)).length).toBe(1);
+      expect(ind.genes.filter((g) => mau.includes(g.code)).length).toBe(1);
+      plans.add(ind.genes.find((g) => dang.includes(g.code))!.code);
+    }
+    expect([...plans].sort()).toEqual([...dang].sort());
+  });
+
+  it("nét dáng con non nằm giữa cha mẹ ± drift, trong giới hạn", () => {
+    const rng = new Rng(22);
+    const t = emptyTerritory(22);
+    const tpl = randomSpeciesTemplate(cfg, rng);
+    const sp = addSpecies(t, "x", tpl);
+    const a = founder(cfg, t, sp, tpl, rng);
+    const b = founder(cfg, t, sp, tpl, rng);
+    a.look[0] = 0;
+    b.look[0] = 30;
+    for (let k = 0; k < 30; k++) {
+      const c = breed(cfg, t, sp, a, b, rng);
+      expect(c.look[0]).toBeGreaterThanOrEqual(12);
+      expect(c.look[0]).toBeLessThanOrEqual(18);
+    }
+  });
+});
+
 describe("nhịp", () => {
   it("cùng seed cho cùng kết quả", () => {
     const a = scenario(42);

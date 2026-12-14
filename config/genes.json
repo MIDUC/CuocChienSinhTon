@@ -1011,9 +1011,9 @@
   "code": "HT038",
   "name": "Dáng bò bốn chân",
   "group": "Hình thể",
-  "kind": "Hình ảnh",
+  "kind": "Bộ phận",
   "rarity": "Ít gặp",
-  "role": "Đặc trưng",
+  "role": "Nền",
   "base": {
    "SPD": 2.0,
    "WRK": -2.0
@@ -1023,14 +1023,17 @@
   },
   "prereq": null,
   "cost": "Lao động kém (tay bận đi)",
-  "interact": "Xung đột Dáng đứng thẳng",
+  "interact": "Xung đột Không chân; Xung đột Dáng bò nhiều chân; Xung đột Dáng nhân mã",
   "heritable": "Có",
-  "desc": "Đi bằng cả tay và chân.",
+  "desc": "Dáng cơ thể: lưng nằm ngang, đi bằng cả tay và chân (tay thành chân trước).",
   "line": "HT038",
   "tier": 1,
   "requires": [],
   "conflicts": [
-   "HT039"
+   "CB014",
+   "HT039",
+   "HT051",
+   "HT052"
   ],
   "milestone": null
  },
@@ -1038,7 +1041,7 @@
   "code": "HT039",
   "name": "Dáng đứng thẳng",
   "group": "Hình thể",
-  "kind": "Vô hình",
+  "kind": "Bộ phận",
   "rarity": "Thường",
   "role": "Nền",
   "base": {
@@ -1048,14 +1051,17 @@
   "perLevel": {},
   "prereq": null,
   "cost": null,
-  "interact": null,
+  "interact": "Xung đột Dáng bò bốn chân; Xung đột Không chân; Xung đột Dáng bò nhiều chân; Xung đột Dáng nhân mã",
   "heritable": "Có",
-  "desc": "Đứng thẳng, tay rảnh để làm việc.",
+  "desc": "Dáng cơ thể mặc định: đứng hai chân, tay rảnh để làm việc.",
   "line": "HT039",
   "tier": 1,
   "requires": [],
   "conflicts": [
-   "HT038"
+   "CB014",
+   "HT038",
+   "HT051",
+   "HT052"
   ],
   "milestone": null
  },
@@ -1472,7 +1478,9 @@
     "CB002"
    ]
   ],
-  "conflicts": [],
+  "conflicts": [
+   "CB014"
+  ],
   "milestone": null
  },
  {
@@ -1502,7 +1510,9 @@
     "CB002"
    ]
   ],
-  "conflicts": [],
+  "conflicts": [
+   "CB014"
+  ],
   "milestone": null
  },
  {
@@ -1532,7 +1542,9 @@
     "CB002"
    ]
   ],
-  "conflicts": [],
+  "conflicts": [
+   "CB014"
+  ],
   "milestone": null
  },
  {
@@ -1541,7 +1553,7 @@
   "group": "Chi và bộ phận",
   "kind": "Bộ phận",
   "rarity": "Hiếm",
-  "role": "Đặc trưng",
+  "role": "Nền",
   "base": {
    "SPD": -3.0,
    "STL": 3.0,
@@ -1550,13 +1562,21 @@
   "perLevel": {},
   "prereq": null,
   "cost": "Rất chậm",
-  "interact": "Xung đột với mọi gene chân",
+  "interact": "Xung đột với nhóm Chân thứ ba; Xung đột Dáng bò nhiều chân; Xung đột Dáng nhân mã",
   "heritable": "Có",
-  "desc": "Trườn bằng bụng như rắn.",
+  "desc": "Dáng cơ thể: không có chân, thân dài trườn bằng bụng như rắn, nửa thân trên ngóc lên.",
   "line": "CB014",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "CB011",
+   "CB012",
+   "CB013",
+   "HT038",
+   "HT039",
+   "HT051",
+   "HT052"
+  ],
   "milestone": null
  },
  {
@@ -15408,7 +15428,7 @@
   "group": "Ngoại hình",
   "kind": "Hình ảnh",
   "rarity": "Thường",
-  "role": "Đặc trưng",
+  "role": "Nền",
   "base": {},
   "perLevel": {},
   "prereq": null,
@@ -15428,7 +15448,7 @@
   "group": "Ngoại hình",
   "kind": "Hình ảnh",
   "rarity": "Thường",
-  "role": "Đặc trưng",
+  "role": "Nền",
   "base": {},
   "perLevel": {},
   "prereq": null,
@@ -15448,7 +15468,7 @@
   "group": "Ngoại hình",
   "kind": "Hình ảnh",
   "rarity": "Thường",
-  "role": "Đặc trưng",
+  "role": "Nền",
   "base": {},
   "perLevel": {},
   "prereq": null,
@@ -15468,7 +15488,7 @@
   "group": "Ngoại hình",
   "kind": "Hình ảnh",
   "rarity": "Thường",
-  "role": "Đặc trưng",
+  "role": "Nền",
   "base": {},
   "perLevel": {},
   "prereq": null,
@@ -15488,7 +15508,7 @@
   "group": "Ngoại hình",
   "kind": "Hình ảnh",
   "rarity": "Ít gặp",
-  "role": "Đặc trưng",
+  "role": "Nền",
   "base": {},
   "perLevel": {},
   "prereq": null,
@@ -15508,7 +15528,7 @@
   "group": "Ngoại hình",
   "kind": "Hình ảnh",
   "rarity": "Thường",
-  "role": "Đặc trưng",
+  "role": "Nền",
   "base": {},
   "perLevel": {},
   "prereq": null,
@@ -15528,7 +15548,7 @@
   "group": "Ngoại hình",
   "kind": "Hình ảnh",
   "rarity": "Thường",
-  "role": "Đặc trưng",
+  "role": "Nền",
   "base": {},
   "perLevel": {},
   "prereq": null,
@@ -15548,7 +15568,7 @@
   "group": "Ngoại hình",
   "kind": "Hình ảnh",
   "rarity": "Ít gặp",
-  "role": "Đặc trưng",
+  "role": "Nền",
   "base": {},
   "perLevel": {},
   "prereq": null,
@@ -15568,7 +15588,7 @@
   "group": "Ngoại hình",
   "kind": "Hình ảnh",
   "rarity": "Thường",
-  "role": "Đặc trưng",
+  "role": "Nền",
   "base": {},
   "perLevel": {},
   "prereq": null,
@@ -15588,7 +15608,7 @@
   "group": "Ngoại hình",
   "kind": "Hình ảnh",
   "rarity": "Thường",
-  "role": "Đặc trưng",
+  "role": "Nền",
   "base": {},
   "perLevel": {},
   "prereq": null,
@@ -15608,7 +15628,7 @@
   "group": "Ngoại hình",
   "kind": "Hình ảnh",
   "rarity": "Sử thi",
-  "role": "Đặc trưng",
+  "role": "Nền",
   "base": {
    "SOC": 1.0,
    "FOOD": 0.1,
@@ -15632,7 +15652,7 @@
   "group": "Ngoại hình",
   "kind": "Hình ảnh",
   "rarity": "Hiếm",
-  "role": "Đặc trưng",
+  "role": "Nền",
   "base": {
    "SOC": 1.0
   },
@@ -15654,7 +15674,7 @@
   "group": "Ngoại hình",
   "kind": "Hình ảnh",
   "rarity": "Huyền thoại",
-  "role": "Đặc trưng",
+  "role": "Nền",
   "base": {
    "SOC": 2.0,
    "STL": -1.0
@@ -15677,7 +15697,7 @@
   "group": "Ngoại hình",
   "kind": "Hình ảnh",
   "rarity": "Ít gặp",
-  "role": "Đặc trưng",
+  "role": "Nền",
   "base": {
    "STL": 1.0
   },
@@ -20962,6 +20982,71 @@
   "tier": 1,
   "requires": [],
   "conflicts": [],
+  "milestone": null
+ },
+ {
+  "code": "HT051",
+  "name": "Dáng bò nhiều chân",
+  "group": "Hình thể",
+  "kind": "Bộ phận",
+  "rarity": "Hiếm",
+  "role": "Nền",
+  "base": {
+   "SPD": 1.0,
+   "DEF": 1.0,
+   "STL": 1.0,
+   "WRK": -1.0,
+   "FOOD": 0.1
+  },
+  "perLevel": {
+   "DEF": 0.1
+  },
+  "prereq": null,
+  "cost": "Lao động kém, ăn nhiều",
+  "interact": "Xung đột Dáng nhân mã",
+  "heritable": "Có",
+  "desc": "Dáng cơ thể: thân nằm ngang chia đốt, 6 chân như rết/nhện, hai tay thành càng phía trước.",
+  "line": "HT051",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [
+   "CB014",
+   "HT038",
+   "HT039",
+   "HT052"
+  ],
+  "milestone": null
+ },
+ {
+  "code": "HT052",
+  "name": "Dáng nhân mã",
+  "group": "Hình thể",
+  "kind": "Bộ phận",
+  "rarity": "Hiếm",
+  "role": "Nền",
+  "base": {
+   "SPD": 2.0,
+   "HP": 3.0,
+   "SIZ": 0.3,
+   "FOOD": 0.2
+  },
+  "perLevel": {
+   "SPD": 0.1
+  },
+  "prereq": null,
+  "cost": "Ăn nhiều, chiếm nhiều chỗ",
+  "interact": null,
+  "heritable": "Có",
+  "desc": "Dáng cơ thể: thân trên đứng thẳng với hai tay rảnh, thân dưới là thân thú bốn chân.",
+  "line": "HT052",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [
+   "CB014",
+   "HT038",
+   "HT039",
+   "HT051"
+  ],
   "milestone": null
  },
  {

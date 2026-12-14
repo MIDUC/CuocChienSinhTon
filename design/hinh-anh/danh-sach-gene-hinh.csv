@@ -1,284 +1,255 @@
 ﻿Mã,Tên,Loại,Nhóm,Độ hiếm,Dòng (bậc 1),Bậc,Các bậc trong dòng,Cần gene,Xung đột,Mô tả
-HT002,Thân lùn,Bộ phận,Hình thể,Thường,Thân lùn,1,HT002 Thân lùn → HT003 Thân tí hon → HT004 Thân hạt bụi,,"Thân cao, Thân cao lớn, Thân khổng lồ, Thân titan","Cơ thể nhỏ: khó trúng, ăn ít, ô chứa được nhiều con hơn. (Bậc 1/3 của dòng Thân lùn.)"
-HT003,Thân tí hon,Bộ phận,Hình thể,Ít gặp,Thân lùn,2,HT002 Thân lùn → HT003 Thân tí hon → HT004 Thân hạt bụi,,"Thân cao, Thân cao lớn, Thân khổng lồ, Thân titan","Cơ thể nhỏ: khó trúng, ăn ít, ô chứa được nhiều con hơn. (Bậc 2/3 của dòng Thân lùn.)"
-HT004,Thân hạt bụi,Bộ phận,Hình thể,Hiếm,Thân lùn,3,HT002 Thân lùn → HT003 Thân tí hon → HT004 Thân hạt bụi,,"Thân cao, Thân cao lớn, Thân khổng lồ, Thân titan","Cơ thể nhỏ: khó trúng, ăn ít, ô chứa được nhiều con hơn. (Bậc 3/3 của dòng Thân lùn.)"
-HT005,Thân cao,Bộ phận,Hình thể,Thường,Thân cao,1,HT005 Thân cao → HT006 Thân cao lớn → HT007 Thân khổng lồ → HT008 Thân titan,,"Thân lùn, Thân tí hon, Thân hạt bụi",Cơ thể to hơn: máu và sức đánh tăng. (Bậc 1/4 của dòng Thân cao.)
-HT006,Thân cao lớn,Bộ phận,Hình thể,Ít gặp,Thân cao,2,HT005 Thân cao → HT006 Thân cao lớn → HT007 Thân khổng lồ → HT008 Thân titan,,"Thân lùn, Thân tí hon, Thân hạt bụi",Cơ thể to hơn: máu và sức đánh tăng. (Bậc 2/4 của dòng Thân cao.)
-HT007,Thân khổng lồ,Bộ phận,Hình thể,Hiếm,Thân cao,3,HT005 Thân cao → HT006 Thân cao lớn → HT007 Thân khổng lồ → HT008 Thân titan,,"Thân lùn, Thân tí hon, Thân hạt bụi",Cơ thể to hơn: máu và sức đánh tăng. (Bậc 3/4 của dòng Thân cao.)
-HT008,Thân titan,Bộ phận,Hình thể,Sử thi,Thân cao,4,HT005 Thân cao → HT006 Thân cao lớn → HT007 Thân khổng lồ → HT008 Thân titan,,"Thân lùn, Thân tí hon, Thân hạt bụi",Cơ thể to hơn: máu và sức đánh tăng. (Bậc 4/4 của dòng Thân cao.)
-HT009,Thân mảnh,Bộ phận,Hình thể,Thường,Thân mảnh,1,HT009 Thân mảnh → HT010 Thân que tăm,,,"Thân gầy, nhanh nhẹn, dễ gãy. (Bậc 1/2 của dòng Thân mảnh.)"
-HT010,Thân que tăm,Bộ phận,Hình thể,Ít gặp,Thân mảnh,2,HT009 Thân mảnh → HT010 Thân que tăm,,,"Thân gầy, nhanh nhẹn, dễ gãy. (Bậc 2/2 của dòng Thân mảnh.)"
-HT011,Thân vạm vỡ,Bộ phận,Hình thể,Thường,Thân vạm vỡ,1,HT011 Thân vạm vỡ → HT012 Thân lực sĩ,,,Cơ bắp dày trên bộ khung que. (Bậc 1/2 của dòng Thân vạm vỡ.)
-HT012,Thân lực sĩ,Bộ phận,Hình thể,Ít gặp,Thân vạm vỡ,2,HT011 Thân vạm vỡ → HT012 Thân lực sĩ,,,Cơ bắp dày trên bộ khung que. (Bậc 2/2 của dòng Thân vạm vỡ.)
-HT013,Lưng gù,Hình ảnh,Hình thể,Thường,Lưng gù,1,,,,"Lưng cong, che được phần thân sau."
-HT014,Bụng phệ,Hình ảnh,Hình thể,Thường,Bụng phệ,1,,,,"Tích mỡ bụng, chịu đói tốt hơn."
-HT015,Cổ dài,Bộ phận,Hình thể,Ít gặp,Cổ dài,1,HT015 Cổ dài → HT016 Cổ hươu,,,"Cổ dài nhìn xa, với tới cây cao (ăn cỏ trên ô rừng +10%). (Bậc 1/2 của dòng Cổ dài.)"
-HT016,Cổ hươu,Bộ phận,Hình thể,Hiếm,Cổ dài,2,HT015 Cổ dài → HT016 Cổ hươu,,,"Cổ dài nhìn xa, với tới cây cao (ăn cỏ trên ô rừng +10%). (Bậc 2/2 của dòng Cổ dài.)"
-HT017,Đầu to,Hình ảnh,Hình thể,Thường,Đầu to,1,HT017 Đầu to → HT018 Đầu khổng lồ,,,Hộp sọ lớn chứa nhiều não. (Bậc 1/2 của dòng Đầu to.)
-HT018,Đầu khổng lồ,Hình ảnh,Hình thể,Ít gặp,Đầu to,2,HT017 Đầu to → HT018 Đầu khổng lồ,,,Hộp sọ lớn chứa nhiều não. (Bậc 2/2 của dòng Đầu to.)
-HT019,Đầu nhỏ,Hình ảnh,Hình thể,Thường,Đầu nhỏ,1,,,,"Đầu nhỏ gọn, khó bị đánh trúng."
-HT026,Thân phân đốt,Bộ phận,Hình thể,Hiếm,Thân phân đốt,1,,,,"Thân chia nhiều đốt, mất một đốt vẫn sống."
-HT027,Thân hai đầu,Bộ phận,Hình thể,Sử thi,Thân hai đầu,1,,,,Hai cái đầu trên một thân.
-HT028,Thân trong suốt,Hình ảnh,Hình thể,Hiếm,Thân trong suốt,1,,,,"Da trong suốt, khó nhìn thấy."
-HT029,Thân dẹt,Bộ phận,Hình thể,Ít gặp,Thân dẹt,1,,,,"Thân dẹt như lá, nằm sát đất."
-HT030,Thân tròn,Bộ phận,Hình thể,Thường,Thân tròn,1,HT030 Thân tròn → HT031 Thân cầu,,,"Thân tròn lăn được, chịu đòn tốt. (Bậc 1/2 của dòng Thân tròn.)"
-HT031,Thân cầu,Bộ phận,Hình thể,Ít gặp,Thân tròn,2,HT030 Thân tròn → HT031 Thân cầu,,,"Thân tròn lăn được, chịu đòn tốt. (Bậc 2/2 của dòng Thân tròn.)"
-HT032,Mai rùa,Bộ phận,Hình thể,Hiếm,Mai rùa,1,HT032 Mai rùa → HT033 Mai đá,,Bay,Mai cứng trên lưng. (Bậc 1/2 của dòng Mai rùa.)
-HT033,Mai đá,Bộ phận,Hình thể,Sử thi,Mai rùa,2,HT032 Mai rùa → HT033 Mai đá,,Bay,Mai cứng trên lưng. (Bậc 2/2 của dòng Mai rùa.)
-HT034,Bướu trữ nước,Bộ phận,Hình thể,Ít gặp,Bướu trữ nước,1,,,,"Bướu trên lưng trữ nước, sống được vùng khô."
-HT035,Lớp mỡ dày,Bộ phận,Hình thể,Thường,Lớp mỡ dày,1,,,,Mỡ dưới da giữ ấm.
-HT036,Thân nhẹ như lông,Bộ phận,Hình thể,Hiếm,Thân nhẹ như lông,1,,,,Gần như không có trọng lượng.
-HT038,Dáng bò bốn chân,Hình ảnh,Hình thể,Ít gặp,Dáng bò bốn chân,1,,,Dáng đứng thẳng,Đi bằng cả tay và chân.
-HT040,Cột sống kép,Bộ phận,Hình thể,Sử thi,Cột sống kép,1,,,,Hai cột sống song song.
-HT043,Thân non mãi,Hình ảnh,Hình thể,Hiếm,Thân non mãi,1,,,,Giữ hình dáng con non cả đời.
-CB004,Cánh màng,Bộ phận,Chi và bộ phận,Ít gặp,Cánh màng,1,CB004 Cánh màng → CB005 Cánh lông → CB006 Cánh rồng,,,"Đôi cánh sau lưng, chưa tự bay được nếu không có gene Bay. (Bậc 1/3 của dòng Cánh màng.)"
-CB005,Cánh lông,Bộ phận,Chi và bộ phận,Hiếm,Cánh màng,2,CB004 Cánh màng → CB005 Cánh lông → CB006 Cánh rồng,,,"Đôi cánh sau lưng, chưa tự bay được nếu không có gene Bay. (Bậc 2/3 của dòng Cánh màng.)"
-CB006,Cánh rồng,Bộ phận,Chi và bộ phận,Sử thi,Cánh màng,3,CB004 Cánh màng → CB005 Cánh lông → CB006 Cánh rồng,,,"Đôi cánh sau lưng, chưa tự bay được nếu không có gene Bay. (Bậc 3/3 của dòng Cánh màng.)"
-CB007,Cánh côn trùng,Bộ phận,Chi và bộ phận,Ít gặp,Cánh côn trùng,1,,,,"Hai cặp cánh mỏng, rung nhanh."
-CB008,Tay thứ ba,Bộ phận,Chi và bộ phận,Ít gặp,Tay thứ ba,1,CB008 Tay thứ ba → CB009 Bốn tay → CB010 Sáu tay,Tay que,,Thêm tay để làm việc và đánh. (Bậc 1/3 của dòng Tay thứ ba.)
-CB009,Bốn tay,Bộ phận,Chi và bộ phận,Hiếm,Tay thứ ba,2,CB008 Tay thứ ba → CB009 Bốn tay → CB010 Sáu tay,Tay que,,Thêm tay để làm việc và đánh. (Bậc 2/3 của dòng Tay thứ ba.)
-CB010,Sáu tay,Bộ phận,Chi và bộ phận,Sử thi,Tay thứ ba,3,CB008 Tay thứ ba → CB009 Bốn tay → CB010 Sáu tay,Tay que,,Thêm tay để làm việc và đánh. (Bậc 3/3 của dòng Tay thứ ba.)
-CB011,Chân thứ ba,Bộ phận,Chi và bộ phận,Ít gặp,Chân thứ ba,1,CB011 Chân thứ ba → CB012 Bốn chân → CB013 Tám chân,Chân que,,"Thêm chân, đứng vững, chạy nhanh. (Bậc 1/3 của dòng Chân thứ ba.)"
-CB012,Bốn chân,Bộ phận,Chi và bộ phận,Hiếm,Chân thứ ba,2,CB011 Chân thứ ba → CB012 Bốn chân → CB013 Tám chân,Chân que,,"Thêm chân, đứng vững, chạy nhanh. (Bậc 2/3 của dòng Chân thứ ba.)"
-CB013,Tám chân,Bộ phận,Chi và bộ phận,Sử thi,Chân thứ ba,3,CB011 Chân thứ ba → CB012 Bốn chân → CB013 Tám chân,Chân que,,"Thêm chân, đứng vững, chạy nhanh. (Bậc 3/3 của dòng Chân thứ ba.)"
-CB014,Không chân,Bộ phận,Chi và bộ phận,Hiếm,Không chân,1,,,,Trườn bằng bụng như rắn.
-CB015,Đuôi ngắn,Bộ phận,Chi và bộ phận,Thường,Đuôi ngắn,1,,,,Đuôi giữ thăng bằng.
-CB016,Đuôi dài,Bộ phận,Chi và bộ phận,Thường,Đuôi dài,1,CB016 Đuôi dài → CB017 Đuôi roi,,,Đuôi quất được đối thủ. (Bậc 1/2 của dòng Đuôi dài.)
-CB017,Đuôi roi,Bộ phận,Chi và bộ phận,Ít gặp,Đuôi dài,2,CB016 Đuôi dài → CB017 Đuôi roi,,,Đuôi quất được đối thủ. (Bậc 2/2 của dòng Đuôi dài.)
-CB018,Đuôi cầm nắm,Bộ phận,Chi và bộ phận,Ít gặp,Đuôi cầm nắm,1,,,,Đuôi quấn và cầm đồ như tay.
-CB019,Đuôi chùy,Bộ phận,Chi và bộ phận,Hiếm,Đuôi chùy,1,,Đuôi dài,,Đầu đuôi có cục xương chùy.
-CB020,Sừng nhỏ,Bộ phận,Chi và bộ phận,Thường,Sừng nhỏ,1,CB020 Sừng nhỏ → CB021 Sừng dài → CB022 Sừng xoắn,,,Sừng trên đầu để húc. (Bậc 1/3 của dòng Sừng nhỏ.)
-CB021,Sừng dài,Bộ phận,Chi và bộ phận,Ít gặp,Sừng nhỏ,2,CB020 Sừng nhỏ → CB021 Sừng dài → CB022 Sừng xoắn,,,Sừng trên đầu để húc. (Bậc 2/3 của dòng Sừng nhỏ.)
-CB022,Sừng xoắn,Bộ phận,Chi và bộ phận,Hiếm,Sừng nhỏ,3,CB020 Sừng nhỏ → CB021 Sừng dài → CB022 Sừng xoắn,,,Sừng trên đầu để húc. (Bậc 3/3 của dòng Sừng nhỏ.)
-CB023,Nanh nhọn,Bộ phận,Chi và bộ phận,Thường,Nanh nhọn,1,CB023 Nanh nhọn → CB024 Nanh sắc → CB025 Nanh kiếm,,,Răng nanh dài để cắn. (Bậc 1/3 của dòng Nanh nhọn.)
-CB024,Nanh sắc,Bộ phận,Chi và bộ phận,Ít gặp,Nanh nhọn,2,CB023 Nanh nhọn → CB024 Nanh sắc → CB025 Nanh kiếm,,,Răng nanh dài để cắn. (Bậc 2/3 của dòng Nanh nhọn.)
-CB025,Nanh kiếm,Bộ phận,Chi và bộ phận,Hiếm,Nanh nhọn,3,CB023 Nanh nhọn → CB024 Nanh sắc → CB025 Nanh kiếm,,,Răng nanh dài để cắn. (Bậc 3/3 của dòng Nanh nhọn.)
-CB026,Hàm khỏe,Bộ phận,Chi và bộ phận,Ít gặp,Hàm khỏe,1,CB026 Hàm khỏe → CB027 Hàm nghiền,,,"Hàm mạnh, nhai được thức ăn cứng. (Bậc 1/2 của dòng Hàm khỏe.)"
-CB027,Hàm nghiền,Bộ phận,Chi và bộ phận,Hiếm,Hàm khỏe,2,CB026 Hàm khỏe → CB027 Hàm nghiền,,,"Hàm mạnh, nhai được thức ăn cứng. (Bậc 2/2 của dòng Hàm khỏe.)"
-CB028,Mỏ cứng,Bộ phận,Chi và bộ phận,Ít gặp,Mỏ cứng,1,,,,"Mỏ như chim, mổ chính xác."
-CB029,Mắt kép,Bộ phận,Chi và bộ phận,Ít gặp,Mắt kép,1,,,,Mắt ghép nhiều mắt nhỏ.
-CB030,Mắt thứ ba,Bộ phận,Chi và bộ phận,Hiếm,Mắt thứ ba,1,,,,Con mắt giữa trán.
-CB031,Tai lớn,Bộ phận,Chi và bộ phận,Thường,Tai lớn,1,CB031 Tai lớn → CB032 Tai dơi,,,Tai to nghe xa và tản nhiệt. (Bậc 1/2 của dòng Tai lớn.)
-CB032,Tai dơi,Bộ phận,Chi và bộ phận,Ít gặp,Tai lớn,2,CB031 Tai lớn → CB032 Tai dơi,,,Tai to nghe xa và tản nhiệt. (Bậc 2/2 của dòng Tai lớn.)
-CB033,Mang cá,Bộ phận,Chi và bộ phận,Ít gặp,Mang cá,1,,,,Thở dưới nước.
-CB034,Vây lưng,Bộ phận,Chi và bộ phận,Ít gặp,Vây lưng,1,CB034 Vây lưng → CB035 Vây cá mập,,,Vây giúp bơi và cắt. (Bậc 1/2 của dòng Vây lưng.)
-CB035,Vây cá mập,Bộ phận,Chi và bộ phận,Hiếm,Vây lưng,2,CB034 Vây lưng → CB035 Vây cá mập,,,Vây giúp bơi và cắt. (Bậc 2/2 của dòng Vây lưng.)
-CB036,Móng vuốt,Bộ phận,Chi và bộ phận,Thường,Móng vuốt,1,CB036 Móng vuốt → CB037 Vuốt cong → CB038 Vuốt liềm,,,Móng sắc để cào và đào. (Bậc 1/3 của dòng Móng vuốt.)
-CB037,Vuốt cong,Bộ phận,Chi và bộ phận,Ít gặp,Móng vuốt,2,CB036 Móng vuốt → CB037 Vuốt cong → CB038 Vuốt liềm,,,Móng sắc để cào và đào. (Bậc 2/3 của dòng Móng vuốt.)
-CB038,Vuốt liềm,Bộ phận,Chi và bộ phận,Hiếm,Móng vuốt,3,CB036 Móng vuốt → CB037 Vuốt cong → CB038 Vuốt liềm,,,Móng sắc để cào và đào. (Bậc 3/3 của dòng Móng vuốt.)
-CB039,Móng guốc,Bộ phận,Chi và bộ phận,Thường,Móng guốc,1,,,,"Chân có guốc, chạy bền."
-CB040,Ngón tay khéo,Bộ phận,Chi và bộ phận,Ít gặp,Ngón tay khéo,1,,Tay que,,Ngón tay linh hoạt cầm nắm tinh xảo.
-CB041,Giác hút,Bộ phận,Chi và bộ phận,Ít gặp,Giác hút,1,,,,"Bám tường, trần nhà."
-CB042,Túi bụng,Bộ phận,Chi và bộ phận,Ít gặp,Túi bụng,1,,,,"Túi giữ con non, con non sống sót cao hơn."
-CB043,Gai lưng,Bộ phận,Chi và bộ phận,Ít gặp,Gai lưng,1,CB043 Gai lưng → CB044 Gai toàn thân,,,"Gai nhọn trên lưng, ai đánh bị phản đòn. (Bậc 1/2 của dòng Gai lưng.)"
-CB044,Gai toàn thân,Bộ phận,Chi và bộ phận,Hiếm,Gai lưng,2,CB043 Gai lưng → CB044 Gai toàn thân,,,"Gai nhọn trên lưng, ai đánh bị phản đòn. (Bậc 2/2 của dòng Gai lưng.)"
-CB045,Túi độc,Bộ phận,Chi và bộ phận,Hiếm,Túi độc,1,,,,"Túi chứa độc, nguồn cho các gene vũ khí độc."
-CB046,Tuyến tơ,Bộ phận,Chi và bộ phận,Hiếm,Tuyến tơ,1,,,,Tuyến nhả tơ.
-CB047,Xúc tu,Bộ phận,Chi và bộ phận,Hiếm,Xúc tu,1,CB047 Xúc tu → CB048 Xúc tu dài,,,Tay mềm quấn lấy đối thủ. (Bậc 1/2 của dòng Xúc tu.)
-CB048,Xúc tu dài,Bộ phận,Chi và bộ phận,Sử thi,Xúc tu,2,CB047 Xúc tu → CB048 Xúc tu dài,,,Tay mềm quấn lấy đối thủ. (Bậc 2/2 của dòng Xúc tu.)
-CB049,Tuyến phát sáng,Bộ phận,Chi và bộ phận,Ít gặp,Tuyến phát sáng,1,,,,Bộ phận phát sáng sinh học.
-CB050,Bìu tích điện,Bộ phận,Chi và bộ phận,Sử thi,Bìu tích điện,1,,,,Cơ quan chứa điện.
-DC023,Nhảy cóc,Hình ảnh,Di chuyển,Thường,Nhảy cóc,1,,,,Di chuyển bằng cách nhảy.
-GQ001,Nhìn đêm,Hình ảnh,Giác quan,Ít gặp,Nhìn đêm,1,GQ001 Nhìn đêm → GQ002 Mắt cú,,,Thấy rõ trong bóng tối. (Bậc 1/2 của dòng Nhìn đêm.)
-GQ002,Mắt cú,Hình ảnh,Giác quan,Hiếm,Nhìn đêm,2,GQ001 Nhìn đêm → GQ002 Mắt cú,,,Thấy rõ trong bóng tối. (Bậc 2/2 của dòng Nhìn đêm.)
-GQ014,Mắt màu đầy đủ,Hình ảnh,Giác quan,Thường,Mắt màu đầy đủ,1,,,,Phân biệt nhiều màu.
-GQ015,Mù màu,Hình ảnh,Giác quan,Thường,Mù màu,1,,,,Chỉ thấy đen trắng.
-GQ026,Mắt lấp lánh,Hình ảnh,Giác quan,Thường,Mắt lấp lánh,1,,,,Mắt phản quang khi có ánh sáng.
-GQ027,Mắt nhắm một bên,Hình ảnh,Giác quan,Thường,Mắt nhắm một bên,1,,,,Luôn nheo một mắt.
-GQ028,Mắt nhỏ ti hí,Hình ảnh,Giác quan,Thường,Mắt nhỏ ti hí,1,,,,"Mắt bé, khó bị lóa."
-TC020,Cuồng nộ,Hình ảnh,Tấn công,Ít gặp,Cuồng nộ,1,TC020 Cuồng nộ → TC021 Cuồng chiến,,,Càng mất máu càng đánh mạnh. (Bậc 1/2 của dòng Cuồng nộ.)
-TC021,Cuồng chiến,Hình ảnh,Tấn công,Hiếm,Cuồng nộ,2,TC020 Cuồng nộ → TC021 Cuồng chiến,,,Càng mất máu càng đánh mạnh. (Bậc 2/2 của dòng Cuồng nộ.)
-TC032,Tiếng gầm,Hình ảnh,Tấn công,Ít gặp,Tiếng gầm,1,TC032 Tiếng gầm → TC033 Tiếng gầm uy chấn,,,"Làm địch sợ, giảm sức đánh địch. (Bậc 1/2 của dòng Tiếng gầm.)"
-TC033,Tiếng gầm uy chấn,Hình ảnh,Tấn công,Hiếm,Tiếng gầm,2,TC032 Tiếng gầm → TC033 Tiếng gầm uy chấn,,,"Làm địch sợ, giảm sức đánh địch. (Bậc 2/2 của dòng Tiếng gầm.)"
-PT002,Da dày,Bộ phận,Phòng thủ,Thường,Da dày,1,PT002 Da dày → PT003 Da sừng → PT004 Da tê giác,,,Da dày chống cào cắn. (Bậc 1/3 của dòng Da dày.)
-PT003,Da sừng,Bộ phận,Phòng thủ,Ít gặp,Da dày,2,PT002 Da dày → PT003 Da sừng → PT004 Da tê giác,,,Da dày chống cào cắn. (Bậc 2/3 của dòng Da dày.)
-PT004,Da tê giác,Bộ phận,Phòng thủ,Hiếm,Da dày,3,PT002 Da dày → PT003 Da sừng → PT004 Da tê giác,,,Da dày chống cào cắn. (Bậc 3/3 của dòng Da dày.)
-PT005,Vảy cá,Bộ phận,Phòng thủ,Ít gặp,Vảy cá,1,PT005 Vảy cá → PT006 Vảy rồng,,,Lớp vảy xếp lớp. (Bậc 1/2 của dòng Vảy cá.)
-PT006,Vảy rồng,Bộ phận,Phòng thủ,Hiếm,Vảy cá,2,PT005 Vảy cá → PT006 Vảy rồng,,,Lớp vảy xếp lớp. (Bậc 2/2 của dòng Vảy cá.)
-PT007,Lông dày,Bộ phận,Phòng thủ,Thường,Lông dày,1,PT007 Lông dày → PT008 Lông bờm sư tử,,,Bộ lông dày. (Bậc 1/2 của dòng Lông dày.)
-PT008,Lông bờm sư tử,Bộ phận,Phòng thủ,Ít gặp,Lông dày,2,PT007 Lông dày → PT008 Lông bờm sư tử,,,Bộ lông dày. (Bậc 2/2 của dòng Lông dày.)
-PT009,Giáp xương,Bộ phận,Phòng thủ,Hiếm,Giáp xương,1,,,,Xương mọc ra ngoài như giáp.
-PT010,Giáp khoáng,Bộ phận,Phòng thủ,Hiếm,Giáp khoáng,1,PT010 Giáp khoáng → PT011 Giáp kim loại,Ăn đá hoặc Ăn sắt,,Ăn khoáng tích lại thành giáp. (Bậc 1/2 của dòng Giáp khoáng.)
-PT011,Giáp kim loại,Bộ phận,Phòng thủ,Sử thi,Giáp khoáng,2,PT010 Giáp khoáng → PT011 Giáp kim loại,Ăn đá hoặc Ăn sắt,,Ăn khoáng tích lại thành giáp. (Bậc 2/2 của dòng Giáp khoáng.)
-PT022,Ngụy trang,Hình ảnh,Phòng thủ,Ít gặp,Ngụy trang,1,PT022 Ngụy trang → PT023 Ngụy trang hoàn hảo,,,Hòa màu với môi trường. (Bậc 1/2 của dòng Ngụy trang.)
-PT023,Ngụy trang hoàn hảo,Hình ảnh,Phòng thủ,Hiếm,Ngụy trang,2,PT022 Ngụy trang → PT023 Ngụy trang hoàn hảo,,,Hòa màu với môi trường. (Bậc 2/2 của dòng Ngụy trang.)
-PT024,Tắc kè đổi màu,Hình ảnh,Phòng thủ,Hiếm,Tắc kè đổi màu,1,,,,Đổi màu theo ô đang đứng.
-PT025,Màu cảnh báo,Hình ảnh,Phòng thủ,Thường,Màu cảnh báo,1,,,,Màu sặc sỡ khiến kẻ săn mồi ngại.
-PT028,Vỏ ốc,Bộ phận,Phòng thủ,Ít gặp,Vỏ ốc,1,,,,Mang vỏ ốc trên lưng.
-PT029,Lông nhím,Bộ phận,Phòng thủ,Ít gặp,Lông nhím,1,,Gai lưng,,Chạm vào bị đâm.
-PT032,Khiên năng lượng,Bộ phận,Phòng thủ,Sử thi,Khiên năng lượng,1,,,,Lớp phép bảo vệ quanh thân.
-PT039,Lớp keo tự vá,Bộ phận,Phòng thủ,Hiếm,Lớp keo tự vá,1,,,,Tiết keo bịt vết thương.
-VK012,Kén tơ,Bộ phận,Vũ khí sinh học,Ít gặp,Kén tơ,1,,Tuyến tơ,,Bọc mình trong kén.
-VK013,Mực đen,Hình ảnh,Vũ khí sinh học,Ít gặp,Mực đen,1,,,,Phun mực che mắt địch rồi trốn.
-VK016,Mùi hôi,Hình ảnh,Vũ khí sinh học,Thường,Mùi hôi,1,VK016 Mùi hôi → VK017 Mùi hôi kinh hoàng,,,Mùi khiến địch tránh xa. (Bậc 1/2 của dòng Mùi hôi.)
-VK017,Mùi hôi kinh hoàng,Hình ảnh,Vũ khí sinh học,Ít gặp,Mùi hôi,2,VK016 Mùi hôi → VK017 Mùi hôi kinh hoàng,,,Mùi khiến địch tránh xa. (Bậc 2/2 của dòng Mùi hôi.)
-VK019,Gai độc,Bộ phận,Vũ khí sinh học,Hiếm,Gai độc,1,,Gai lưng; Túi độc,,Ai đánh vào bị trúng độc.
-VK021,Ánh sáng chói,Hình ảnh,Vũ khí sinh học,Ít gặp,Ánh sáng chói,1,,Tuyến phát sáng,,Lóe sáng làm địch mù.
-VK024,Răng phóng,Bộ phận,Vũ khí sinh học,Hiếm,Răng phóng,1,,Nanh nhọn,,Bắn răng như đạn.
-VK034,Gai xương bắn,Bộ phận,Vũ khí sinh học,Hiếm,Gai xương bắn,1,,Giáp xương,,Bắn mảnh xương sắc.
-MD013,Sốt chiến đấu,Hình ảnh,Miễn dịch,Ít gặp,Sốt chiến đấu,1,,,,Khi bệnh lại đánh hăng hơn.
-TN032,Ngụy trang theo mùa,Hình ảnh,Thích nghi môi trường,Ít gặp,Ngụy trang theo mùa,1,,,,Đổi màu lông theo mùa.
-TN035,Sống về đêm,Hình ảnh,Thích nghi môi trường,Thường,Sống về đêm,1,,,,Hoạt động ban đêm.
-TN041,Lông trắng tuyết,Hình ảnh,Thích nghi môi trường,Thường,Lông trắng tuyết,1,,,,Lông trắng như tuyết.
-TT011,Dùng công cụ,Bộ phận,Trí tuệ,Ít gặp,Dùng công cụ,1,,Tay que,,"Biết dùng que, đá."
-TT012,Chế tạo vũ khí,Bộ phận,Trí tuệ,Hiếm,Chế tạo vũ khí,1,,Dùng công cụ,,Tự làm vũ khí thô.
-TT013,Chế tạo giáp,Bộ phận,Trí tuệ,Hiếm,Chế tạo giáp,1,,Dùng công cụ,,"Tự làm giáp lá, giáp đá."
-TT035,Bộ não lớn,Hình ảnh,Trí tuệ,Hiếm,Bộ não lớn,1,,,,Não khổng lồ.
-TT044,Óc thẩm mỹ,Hình ảnh,Trí tuệ,Thường,Óc thẩm mỹ,1,,,,Trang trí tổ.
-XH004,Thủ lĩnh bẩm sinh,Hình ảnh,Xã hội,Hiếm,Thủ lĩnh bẩm sinh,1,XH004 Thủ lĩnh bẩm sinh → XH005 Vua của loài,,,Đàn có con này tăng sĩ khí. (Bậc 1/2 của dòng Thủ lĩnh bẩm sinh.)
-XH005,Vua của loài,Hình ảnh,Xã hội,Sử thi,Thủ lĩnh bẩm sinh,2,XH004 Thủ lĩnh bẩm sinh → XH005 Vua của loài,,,Đàn có con này tăng sĩ khí. (Bậc 2/2 của dòng Thủ lĩnh bẩm sinh.)
-XH013,Nữ hoàng,Bộ phận,Xã hội,Huyền thoại,Nữ hoàng,1,,,,Con duy nhất sinh sản cho cả tổ.
-XH015,Lính chiến,Bộ phận,Xã hội,Ít gặp,Lính chiến,1,,,,"Không sinh sản, chỉ chiến đấu."
-XH023,Hát gọi đàn,Hình ảnh,Xã hội,Thường,Hát gọi đàn,1,,,,Tiếng hát kết nối đàn.
-XH024,Nhảy múa giao tiếp,Hình ảnh,Xã hội,Ít gặp,Nhảy múa giao tiếp,1,,,,Dùng điệu nhảy báo nguồn ăn.
-TK001,Hiền lành,Hình ảnh,Tính cách,Thường,Hiền lành,1,,,,Ít gây gổ.
-TK002,Hung dữ,Hình ảnh,Tính cách,Thường,Hung dữ,1,TK002 Hung dữ → TK003 Hung bạo → TK004 Khát máu,,,Thích đánh nhau. (Bậc 1/3 của dòng Hung dữ.)
-TK003,Hung bạo,Hình ảnh,Tính cách,Ít gặp,Hung dữ,2,TK002 Hung dữ → TK003 Hung bạo → TK004 Khát máu,,,Thích đánh nhau. (Bậc 2/3 của dòng Hung dữ.)
-TK004,Khát máu,Hình ảnh,Tính cách,Hiếm,Hung dữ,3,TK002 Hung dữ → TK003 Hung bạo → TK004 Khát máu,,,Thích đánh nhau. (Bậc 3/3 của dòng Hung dữ.)
-TK005,Nhút nhát,Hình ảnh,Tính cách,Thường,Nhút nhát,1,,,,Sợ hãi trước địch.
-TK006,Dũng cảm,Hình ảnh,Tính cách,Thường,Dũng cảm,1,TK006 Dũng cảm → TK007 Can trường → TK008 Không biết sợ,,,Không lùi bước. (Bậc 1/3 của dòng Dũng cảm.)
-TK007,Can trường,Hình ảnh,Tính cách,Ít gặp,Dũng cảm,2,TK006 Dũng cảm → TK007 Can trường → TK008 Không biết sợ,,,Không lùi bước. (Bậc 2/3 của dòng Dũng cảm.)
-TK008,Không biết sợ,Hình ảnh,Tính cách,Hiếm,Dũng cảm,3,TK006 Dũng cảm → TK007 Can trường → TK008 Không biết sợ,,,Không lùi bước. (Bậc 3/3 của dòng Dũng cảm.)
-TK009,Lười biếng,Hình ảnh,Tính cách,Thường,Lười biếng,1,,,,Chỉ thích nằm.
-TK013,Bình tĩnh,Hình ảnh,Tính cách,Thường,Bình tĩnh,1,,,,Không hoảng loạn.
-TK014,Nóng nảy,Hình ảnh,Tính cách,Thường,Nóng nảy,1,,,,Dễ nổi giận.
-TK016,Tham ăn,Hình ảnh,Tính cách,Thường,Tham ăn,1,,,,Ăn mọi lúc.
-TK017,Kiêu ngạo,Hình ảnh,Tính cách,Thường,Kiêu ngạo,1,,,,Tự tin thái quá.
-TK019,Tinh nghịch,Hình ảnh,Tính cách,Thường,Tinh nghịch,1,,,,"Hay trêu chọc, nhanh nhẹn."
-TK024,Lạc quan,Hình ảnh,Tính cách,Thường,Lạc quan,1,,,,Hồi phục tinh thần nhanh.
-TK025,Bi quan,Hình ảnh,Tính cách,Thường,Bi quan,1,,,,Luôn chuẩn bị điều xấu nhất.
-TK026,Ham chơi,Hình ảnh,Tính cách,Thường,Ham chơi,1,,,,Thích chơi đùa.
-TK028,Liều lĩnh,Hình ảnh,Tính cách,Thường,Liều lĩnh,1,,,,Lao vào nguy hiểm.
-TK032,Cô độc u sầu,Hình ảnh,Tính cách,Thường,Cô độc u sầu,1,,,,Hay suy tư một mình.
-TK037,Mơ mộng,Hình ảnh,Tính cách,Ít gặp,Mơ mộng,1,,,,"Hay mơ, dễ nhạy phép."
-TK040,Ẩn dật,Hình ảnh,Tính cách,Thường,Ẩn dật,1,,,,Tránh xa mọi thứ.
-TK041,Tự tin,Hình ảnh,Tính cách,Thường,Tự tin,1,,,,Đánh tự nhiên.
-TK043,Điên loạn,Hình ảnh,Tính cách,Ít gặp,Điên loạn,1,,,,Không ai hiểu.
-PP012,Tàng hình,Hình ảnh,Tâm linh - phép thuật,Sử thi,Tàng hình,1,PP012 Tàng hình → PP013 Vô ảnh,,,Biến mất khỏi tầm nhìn. (Bậc 1/2 của dòng Tàng hình.)
-PP013,Vô ảnh,Hình ảnh,Tâm linh - phép thuật,Huyền thoại,Tàng hình,2,PP012 Tàng hình → PP013 Vô ảnh,,,Biến mất khỏi tầm nhìn. (Bậc 2/2 của dòng Tàng hình.)
-PP026,Bóng tối,Hình ảnh,Tâm linh - phép thuật,Hiếm,Bóng tối,1,,,,Dùng phép bóng tối.
-PP027,Ánh sáng thánh,Hình ảnh,Tâm linh - phép thuật,Sử thi,Ánh sáng thánh,1,,,,Dùng phép ánh sáng.
-NH002,Màu đỏ,Hình ảnh,Ngoại hình,Thường,Màu đỏ,1,,,,Nét vẽ màu đỏ.
-NH003,Màu xanh lá,Hình ảnh,Ngoại hình,Thường,Màu xanh lá,1,,,,Nét vẽ màu xanh lá.
-NH004,Màu xanh dương,Hình ảnh,Ngoại hình,Thường,Màu xanh dương,1,,,,Nét vẽ màu xanh dương.
-NH005,Màu vàng,Hình ảnh,Ngoại hình,Thường,Màu vàng,1,,,,Nét vẽ màu vàng.
-NH006,Màu tím,Hình ảnh,Ngoại hình,Ít gặp,Màu tím,1,,,,Nét vẽ màu tím.
-NH007,Màu cam,Hình ảnh,Ngoại hình,Thường,Màu cam,1,,,,Nét vẽ màu cam.
-NH008,Màu trắng,Hình ảnh,Ngoại hình,Thường,Màu trắng,1,,,,Nét vẽ màu trắng.
-NH009,Màu hồng,Hình ảnh,Ngoại hình,Ít gặp,Màu hồng,1,,,,Nét vẽ màu hồng.
-NH010,Màu xám tro,Hình ảnh,Ngoại hình,Thường,Màu xám tro,1,,,,Nét vẽ màu xám.
-NH011,Màu nâu đất,Hình ảnh,Ngoại hình,Thường,Màu nâu đất,1,,,,Nét vẽ màu nâu.
-NH012,Màu vàng kim,Hình ảnh,Ngoại hình,Sử thi,Màu vàng kim,1,,,,Nét vẽ ánh vàng kim.
-NH013,Màu bạc,Hình ảnh,Ngoại hình,Hiếm,Màu bạc,1,,,,Nét vẽ ánh bạc.
-NH014,Màu cầu vồng,Hình ảnh,Ngoại hình,Huyền thoại,Màu cầu vồng,1,,,,Màu đổi liên tục.
-NH015,Màu đen tuyền,Hình ảnh,Ngoại hình,Ít gặp,Màu đen tuyền,1,,,,Đen bóng.
-NH016,Sọc vằn,Hình ảnh,Ngoại hình,Thường,Sọc vằn,1,,,,Có sọc như ngựa vằn.
-NH017,Đốm báo,Hình ảnh,Ngoại hình,Thường,Đốm báo,1,,,,Có đốm.
-NH018,Hoa văn rắn,Hình ảnh,Ngoại hình,Ít gặp,Hoa văn rắn,1,,,,Hoa văn vảy rắn.
-NH019,Nét vẽ dày,Hình ảnh,Ngoại hình,Thường,Nét vẽ dày,1,,,,Nét que đậm.
-NH020,Nét vẽ mảnh,Hình ảnh,Ngoại hình,Thường,Nét vẽ mảnh,1,,,,Nét que mảnh.
-NH021,Nét vẽ run,Hình ảnh,Ngoại hình,Thường,Nét vẽ run,1,,,,Nét vẽ rung rung như vẽ tay.
-NH022,Nét vẽ đứt đoạn,Hình ảnh,Ngoại hình,Ít gặp,Nét vẽ đứt đoạn,1,,,,Nét gạch đứt.
-NH023,Đầu vuông,Hình ảnh,Ngoại hình,Thường,Đầu vuông,1,,,,Đầu hình vuông thay vì tròn.
-NH024,Đầu tam giác,Hình ảnh,Ngoại hình,Thường,Đầu tam giác,1,,,,Đầu hình tam giác.
-NH025,Đầu ngôi sao,Hình ảnh,Ngoại hình,Hiếm,Đầu ngôi sao,1,,,,Đầu hình ngôi sao.
-NH026,Mắt cười,Hình ảnh,Ngoại hình,Thường,Mắt cười,1,,,,Hai mắt cong cười.
-NH027,Mắt chéo,Hình ảnh,Ngoại hình,Thường,Mắt chéo,1,,,,Mắt dấu X.
-NH028,Mắt to tròn,Hình ảnh,Ngoại hình,Thường,Mắt to tròn,1,,,,Mắt to dễ thương.
-NH029,Miệng răng cưa,Hình ảnh,Ngoại hình,Thường,Miệng răng cưa,1,,,,Miệng zigzag.
-NH030,Không miệng,Hình ảnh,Ngoại hình,Ít gặp,Không miệng,1,,,,Mặt không có miệng.
-NH031,Tóc chĩa,Hình ảnh,Ngoại hình,Thường,Tóc chĩa,1,,,,Ba sợi tóc chĩa lên.
-NH032,Tóc dài,Hình ảnh,Ngoại hình,Thường,Tóc dài,1,,,,Tóc que dài.
-NH033,Râu ria,Hình ảnh,Ngoại hình,Thường,Râu ria,1,,,,Có ria mép.
-NH034,Vương miện tự nhiên,Hình ảnh,Ngoại hình,Sử thi,Vương miện tự nhiên,1,,,,Mào xương hình vương miện.
-NH035,Vầng hào quang,Hình ảnh,Ngoại hình,Sử thi,Vầng hào quang,1,,,,Vòng sáng trên đầu.
-NH036,Đuôi xoăn,Hình ảnh,Ngoại hình,Thường,Đuôi xoăn,1,,,,Đuôi xoăn tít.
-NH037,Lông xù,Hình ảnh,Ngoại hình,Thường,Lông xù,1,,,,Lông xù quanh thân.
-NH038,Vệt sáng,Hình ảnh,Ngoại hình,Ít gặp,Vệt sáng,1,,,,Để lại vệt sáng khi di chuyển.
-NH039,Phát sáng nhẹ,Hình ảnh,Ngoại hình,Ít gặp,Phát sáng nhẹ,1,,,,Thân phát sáng mờ.
-NH040,Khói bốc lên,Hình ảnh,Ngoại hình,Hiếm,Khói bốc lên,1,,,,Có làn khói bốc từ thân.
-NH041,Bóng ma,Hình ảnh,Ngoại hình,Hiếm,Bóng ma,1,,,,Thân mờ như ma.
-NH042,Hình xăm bộ lạc,Hình ảnh,Ngoại hình,Ít gặp,Hình xăm bộ lạc,1,,,,Hoa văn bộ lạc trên thân.
-NH043,Sẹo chằng chịt,Hình ảnh,Ngoại hình,Ít gặp,Sẹo chằng chịt,1,,,,Hiện sẹo sau nhiều trận.
-NH044,Tai thỏ,Hình ảnh,Ngoại hình,Thường,Tai thỏ,1,,,,Hai tai dài.
-NH045,Tai mèo,Hình ảnh,Ngoại hình,Thường,Tai mèo,1,,,,Tai nhọn.
-NH046,Mũi tròn,Hình ảnh,Ngoại hình,Thường,Mũi tròn,1,,,,Mũi chấm tròn.
-NH047,Thân đối xứng lệch,Hình ảnh,Ngoại hình,Ít gặp,Thân đối xứng lệch,1,,,,Một tay dài một tay ngắn.
-NH048,Tư thế oai vệ,Hình ảnh,Ngoại hình,Ít gặp,Tư thế oai vệ,1,,,,Đứng ngực ưỡn.
-NH049,Dáng đi lạch bạch,Hình ảnh,Ngoại hình,Thường,Dáng đi lạch bạch,1,,,,Đi lắc lư như vịt.
-NH050,Bạch tạng,Hình ảnh,Ngoại hình,Hiếm,Bạch tạng,1,,,,"Toàn thân trắng, mắt đỏ."
-BD003,Biến thái hoàn toàn,Bộ phận,Biến đổi đặc biệt,Hiếm,Biến thái hoàn toàn,1,,Lột xác,,"Từ sâu thành bướm: con non yếu, trưởng thành mạnh."
-BD008,Biến hình chiến đấu,Bộ phận,Biến đổi đặc biệt,Sử thi,Biến hình chiến đấu,1,,,,Biến to khi vào trận.
-BD009,Phân thân,Bộ phận,Biến đổi đặc biệt,Huyền thoại,Phân thân,1,,,,Tách ra hai bản trong trận.
-BD011,Hóa đá tự vệ,Bộ phận,Biến đổi đặc biệt,Hiếm,Hóa đá tự vệ,1,,,,Biến thành đá để chịu đòn.
-BD012,Thân lỏng,Bộ phận,Biến đổi đặc biệt,Sử thi,Thân lỏng,1,,,,Cơ thể như chất lỏng.
-BD013,Thân khí,Bộ phận,Biến đổi đặc biệt,Huyền thoại,Thân khí,1,,,,Cơ thể như sương khói.
-BD014,Thân lửa sống,Bộ phận,Biến đổi đặc biệt,Huyền thoại,Thân lửa sống,1,,,,Toàn thân là lửa.
-BD015,Thân pha lê,Bộ phận,Biến đổi đặc biệt,Sử thi,Thân pha lê,1,,,,Thân tinh thể.
-BD016,Thân kim loại,Bộ phận,Biến đổi đặc biệt,Sử thi,Thân kim loại,1,,,,Cơ thể hóa kim loại.
-BD017,Thân cây,Bộ phận,Biến đổi đặc biệt,Sử thi,Thân cây,1,,,,"Thân hóa gỗ, rễ cắm đất."
-BD018,Thu nhỏ tùy ý,Bộ phận,Biến đổi đặc biệt,Sử thi,Thu nhỏ tùy ý,1,,,,Thu nhỏ khi cần trốn.
-BD019,Phóng to tùy ý,Bộ phận,Biến đổi đặc biệt,Sử thi,Phóng to tùy ý,1,,,,Phóng to khi đánh.
-BD024,Bóng song sinh,Bộ phận,Biến đổi đặc biệt,Huyền thoại,Bóng song sinh,1,,,,Có cái bóng biết đánh.
-BD026,Thức tỉnh khi cận tử,Hình ảnh,Biến đổi đặc biệt,Sử thi,Thức tỉnh khi cận tử,1,,,,Máu dưới 10% thì đánh mạnh gấp đôi.
-BD032,Phình to,Bộ phận,Biến đổi đặc biệt,Ít gặp,Phình to,1,,,,Phồng người như cá nóc.
-BD036,Thân bóng tối,Bộ phận,Biến đổi đặc biệt,Huyền thoại,Thân bóng tối,1,,,,Hòa vào bóng.
-BD041,Biến hình giả dạng,Hình ảnh,Biến đổi đặc biệt,Sử thi,Biến hình giả dạng,1,,,,Giả làm loài khác.
-GL001,Mù bẩm sinh,Hình ảnh,Gene lỗi - bệnh di truyền,Thường,Mù bẩm sinh,1,,,,Không có thị giác.
-GL003,Què chân,Bộ phận,Gene lỗi - bệnh di truyền,Thường,Què chân,1,,,,Chân yếu từ khi sinh.
-GL008,Động kinh,Hình ảnh,Gene lỗi - bệnh di truyền,Thường,Động kinh,1,,,,Co giật ngẫu nhiên.
-GL010,Lùn bệnh lý,Bộ phận,Gene lỗi - bệnh di truyền,Thường,Lùn bệnh lý,1,,,,Cơ thể không phát triển đủ.
-GL011,Khổng lồ bệnh lý,Bộ phận,Gene lỗi - bệnh di truyền,Thường,Khổng lồ bệnh lý,1,,,,Lớn không kiểm soát.
-GL012,Bạch tạng bệnh lý,Hình ảnh,Gene lỗi - bệnh di truyền,Thường,Bạch tạng bệnh lý,1,,,,"Thiếu sắc tố, yếu dưới nắng."
-GL019,Teo cơ,Hình ảnh,Gene lỗi - bệnh di truyền,Thường,Teo cơ,1,GL019 Teo cơ → GL020 Teo cơ toàn thân,,,Cơ bắp tiêu dần. (Bậc 1/2 của dòng Teo cơ.)
-GL020,Teo cơ toàn thân,Hình ảnh,Gene lỗi - bệnh di truyền,Ít gặp,Teo cơ,2,GL019 Teo cơ → GL020 Teo cơ toàn thân,,,Cơ bắp tiêu dần. (Bậc 2/2 của dòng Teo cơ.)
-GL029,Rụng lông,Hình ảnh,Gene lỗi - bệnh di truyền,Thường,Rụng lông,1,,,,Lông rụng hết.
-GL031,Mắt mờ dần,Hình ảnh,Gene lỗi - bệnh di truyền,Thường,Mắt mờ dần,1,,,,Càng già càng mờ.
-GL033,Chi thừa vô dụng,Bộ phận,Gene lỗi - bệnh di truyền,Thường,Chi thừa vô dụng,1,,,,Mọc tay chân không cử động.
-GL034,Cánh tật,Bộ phận,Gene lỗi - bệnh di truyền,Thường,Cánh tật,1,,,,Cánh nhỏ vô dụng.
-GL035,Sừng mọc ngược,Bộ phận,Gene lỗi - bệnh di truyền,Thường,Sừng mọc ngược,1,,,,Sừng cong vào trong.
-GL040,Hội chứng khổng lồ đầu,Bộ phận,Gene lỗi - bệnh di truyền,Thường,Hội chứng khổng lồ đầu,1,,,,Đầu quá to so với thân.
-GL041,Bệnh da vảy nến,Hình ảnh,Gene lỗi - bệnh di truyền,Thường,Bệnh da vảy nến,1,,,,Da bong tróc.
-GL045,Dị dạng xương sống,Bộ phận,Gene lỗi - bệnh di truyền,Thường,Dị dạng xương sống,1,,,,Cột sống cong.
-GL046,Tăng động,Hình ảnh,Gene lỗi - bệnh di truyền,Thường,Tăng động,1,,,,Không ngồi yên.
-GL047,Run tay,Hình ảnh,Gene lỗi - bệnh di truyền,Thường,Run tay,1,,,,Tay luôn run.
-HY004,Huyết mạch rồng,Bộ phận,Gene huyền thoại - bí ẩn,Huyền thoại,Huyết mạch rồng,1,,,,Dòng máu rồng cổ đại.
-HY008,Vua muôn loài,Hình ảnh,Gene huyền thoại - bí ẩn,Huyền thoại,Vua muôn loài,1,,,,Mọi loài của người chơi tăng sĩ khí.
-HY009,Chúa tể bóng đêm,Hình ảnh,Gene huyền thoại - bí ẩn,Huyền thoại,Chúa tể bóng đêm,1,,,,Mạnh tuyệt đối trong đêm.
-HY010,Thiên thần sa ngã,Bộ phận,Gene huyền thoại - bí ẩn,Huyền thoại,Thiên thần sa ngã,1,,Cánh lông,,Đôi cánh đen.
-HY013,Kẻ ăn thế giới,Bộ phận,Gene huyền thoại - bí ẩn,Huyền thoại,Kẻ ăn thế giới,1,,,,Đói không bao giờ dứt.
-HY017,Lời nguyền vĩnh cửu,Hình ảnh,Gene huyền thoại - bí ẩn,Huyền thoại,Lời nguyền vĩnh cửu,1,,,,Mạnh khủng khiếp nhưng tự hủy dần.
-HY019,Ánh sáng tối thượng,Hình ảnh,Gene huyền thoại - bí ẩn,Huyền thoại,Ánh sáng tối thượng,1,,,,Hiện thân ánh sáng.
-HY020,Bóng ma vô hình,Hình ảnh,Gene huyền thoại - bí ẩn,Huyền thoại,Bóng ma vô hình,1,,,,Gần như không tồn tại.
-HY024,Gene người que nguyên bản,Hình ảnh,Gene huyền thoại - bí ẩn,Huyền thoại,Gene người que nguyên bản,1,,,,Hình mẫu hoàn hảo đầu tiên.
-HY029,Bạo chúa,Hình ảnh,Gene huyền thoại - bí ẩn,Sử thi,Bạo chúa,1,,,,Nhận khi thắng 50 trận làm thủ lĩnh.
-HY032,Mặt trăng máu,Hình ảnh,Gene huyền thoại - bí ẩn,Huyền thoại,Mặt trăng máu,1,,,,Sức mạnh theo trăng.
-HY033,Hư không,Hình ảnh,Gene huyền thoại - bí ẩn,Huyền thoại,Hư không,1,,,,Hút mọi phép thuật xung quanh.
-HY035,Ngọn lửa vĩnh hằng,Hình ảnh,Gene huyền thoại - bí ẩn,Huyền thoại,Ngọn lửa vĩnh hằng,1,,,,Lửa không bao giờ tắt.
-HY038,Linh hồn anh hùng,Hình ảnh,Gene huyền thoại - bí ẩn,Huyền thoại,Linh hồn anh hùng,1,,,,Gene đặc biệt khi thành anh hùng; mất khi không còn là anh hùng.
-HY042,Thánh thú,Bộ phận,Gene huyền thoại - bí ẩn,Huyền thoại,Thánh thú,1,,,,Linh vật được thần chọn.
-HY043,Đại dương sâu thẳm,Bộ phận,Gene huyền thoại - bí ẩn,Huyền thoại,Đại dương sâu thẳm,1,,Mang cá,,Sinh vật từ vực sâu.
-HY045,Thiên tai sống,Hình ảnh,Gene huyền thoại - bí ẩn,Huyền thoại,Thiên tai sống,1,,,,Mỗi bước là tàn phá.
-HT045,Thân dài như rắn,Bộ phận,Hình thể,Ít gặp,Thân dài như rắn,1,,,,"Thân dài, uốn lượn."
-HT047,Thân bọc lông tơ,Hình ảnh,Hình thể,Thường,Thân bọc lông tơ,1,,,,Phủ lớp lông tơ mịn.
-HT048,Thân nhiều khớp,Bộ phận,Hình thể,Ít gặp,Thân nhiều khớp,1,,,,Thêm khớp ở tay chân.
-HT049,Thân nặng trịch,Bộ phận,Hình thể,Thường,Thân nặng trịch,1,,,,Khối lượng dày đặc.
-HT050,Thân dị dạng thích nghi,Bộ phận,Hình thể,Hiếm,Thân dị dạng thích nghi,1,,,,Hình dạng kỳ quái nhưng khỏe.
-DC044,Đứng một chân,Hình ảnh,Di chuyển,Thường,Đứng một chân,1,,,,Hay nghỉ bằng một chân.
-GQ047,Mắt trên đuôi,Bộ phận,Giác quan,Hiếm,Mắt trên đuôi,1,,Đuôi dài,,"Một mắt ở đầu đuôi, khó bị đánh lén."
-GQ048,Lỗ cảm nhiệt,Bộ phận,Giác quan,Hiếm,Lỗ cảm nhiệt,1,,,,Hốc cảm nhiệt trên mặt như rắn.
-GQ050,Tai xoay,Bộ phận,Giác quan,Thường,Tai xoay,1,,,,Tai xoay về mọi hướng.
-PT042,Da đá,Bộ phận,Phòng thủ,Ít gặp,Da đá,1,,Ăn đá,,Da cứng như đá.
-PT043,Lớp lông chống cắn,Bộ phận,Phòng thủ,Thường,Lớp lông chống cắn,1,,,,Lông rậm khiến răng địch trượt.
-PT046,Giáp vỏ cây,Bộ phận,Phòng thủ,Ít gặp,Giáp vỏ cây,1,,,,Vỏ cây cứng bọc thân.
-VK035,Lông độc,Bộ phận,Vũ khí sinh học,Ít gặp,Lông độc,1,,,,Lông gây ngứa độc khi chạm.
-VK038,Khói mù,Hình ảnh,Vũ khí sinh học,Ít gặp,Khói mù,1,,,,Xả khói che tầm nhìn.
-VK050,Tiếng rít chói tai,Hình ảnh,Vũ khí sinh học,Thường,Tiếng rít chói tai,1,,,,Gây giảm né tránh của địch.
-XH042,Chải lông cho nhau,Hình ảnh,Xã hội,Thường,Chải lông cho nhau,1,,,,"Gắn kết, giảm ký sinh."
-XH048,Chào hỏi nghi lễ,Hình ảnh,Xã hội,Thường,Chào hỏi nghi lễ,1,,,,Giảm đánh nhau trong loài.
-BD042,Sừng mọc theo tuổi,Bộ phận,Biến đổi đặc biệt,Ít gặp,Sừng mọc theo tuổi,1,,Sừng nhỏ,,Sừng to dần theo cấp.
-BD043,Đổi màu cảm xúc,Hình ảnh,Biến đổi đặc biệt,Ít gặp,Đổi màu cảm xúc,1,,,,Màu thân đổi theo tâm trạng.
-BD046,Mọc giáp khi bị thương,Bộ phận,Biến đổi đặc biệt,Hiếm,Mọc giáp khi bị thương,1,,,,Bị đánh nhiều thì da dày dần.
-BD047,Thân chuyển mùa,Hình ảnh,Biến đổi đặc biệt,Hiếm,Thân chuyển mùa,1,,,,Hai dạng theo mùa.
-BD049,Hóa thú,Bộ phận,Biến đổi đặc biệt,Sử thi,Hóa thú,1,,,,Biến thành dạng thú hoang.
-BD050,Lớp vỏ tạm thời,Bộ phận,Biến đổi đặc biệt,Ít gặp,Lớp vỏ tạm thời,1,,,,Mọc vỏ khi vào trận.
+"HT002","Thân lùn","Bộ phận","Hình thể","Thường","Thân lùn","1","HT002 Thân lùn → HT003 Thân tí hon → HT004 Thân hạt bụi","","Thân cao, Thân cao lớn, Thân khổng lồ, Thân titan","Cơ thể nhỏ: khó trúng, ăn ít, ô chứa được nhiều con hơn. (Bậc 1/3 của dòng Thân lùn.)"
+"HT003","Thân tí hon","Bộ phận","Hình thể","Ít gặp","Thân lùn","2","HT002 Thân lùn → HT003 Thân tí hon → HT004 Thân hạt bụi","","Thân cao, Thân cao lớn, Thân khổng lồ, Thân titan","Cơ thể nhỏ: khó trúng, ăn ít, ô chứa được nhiều con hơn. (Bậc 2/3 của dòng Thân lùn.)"
+"HT004","Thân hạt bụi","Bộ phận","Hình thể","Hiếm","Thân lùn","3","HT002 Thân lùn → HT003 Thân tí hon → HT004 Thân hạt bụi","","Thân cao, Thân cao lớn, Thân khổng lồ, Thân titan","Cơ thể nhỏ: khó trúng, ăn ít, ô chứa được nhiều con hơn. (Bậc 3/3 của dòng Thân lùn.)"
+"HT006","Thân cao lớn","Bộ phận","Hình thể","Ít gặp","Thân cao","2","HT005 Thân cao → HT006 Thân cao lớn → HT007 Thân khổng lồ → HT008 Thân titan","","Thân lùn, Thân tí hon, Thân hạt bụi","Cơ thể to hơn: máu và sức đánh tăng. (Bậc 2/4 của dòng Thân cao.)"
+"HT007","Thân khổng lồ","Bộ phận","Hình thể","Hiếm","Thân cao","3","HT005 Thân cao → HT006 Thân cao lớn → HT007 Thân khổng lồ → HT008 Thân titan","","Thân lùn, Thân tí hon, Thân hạt bụi","Cơ thể to hơn: máu và sức đánh tăng. (Bậc 3/4 của dòng Thân cao.)"
+"HT008","Thân titan","Bộ phận","Hình thể","Sử thi","Thân cao","4","HT005 Thân cao → HT006 Thân cao lớn → HT007 Thân khổng lồ → HT008 Thân titan","","Thân lùn, Thân tí hon, Thân hạt bụi","Cơ thể to hơn: máu và sức đánh tăng. (Bậc 4/4 của dòng Thân cao.)"
+"HT009","Thân mảnh","Bộ phận","Hình thể","Thường","Thân mảnh","1","HT009 Thân mảnh → HT010 Thân que tăm","","","Thân gầy, nhanh nhẹn, dễ gãy. (Bậc 1/2 của dòng Thân mảnh.)"
+"HT010","Thân que tăm","Bộ phận","Hình thể","Ít gặp","Thân mảnh","2","HT009 Thân mảnh → HT010 Thân que tăm","","","Thân gầy, nhanh nhẹn, dễ gãy. (Bậc 2/2 của dòng Thân mảnh.)"
+"HT011","Thân vạm vỡ","Bộ phận","Hình thể","Thường","Thân vạm vỡ","1","HT011 Thân vạm vỡ → HT012 Thân lực sĩ","","","Cơ bắp dày trên bộ khung que. (Bậc 1/2 của dòng Thân vạm vỡ.)"
+"HT012","Thân lực sĩ","Bộ phận","Hình thể","Ít gặp","Thân vạm vỡ","2","HT011 Thân vạm vỡ → HT012 Thân lực sĩ","","","Cơ bắp dày trên bộ khung que. (Bậc 2/2 của dòng Thân vạm vỡ.)"
+"HT013","Lưng gù","Hình ảnh","Hình thể","Thường","Lưng gù","1","","","","Lưng cong, che được phần thân sau."
+"HT014","Bụng phệ","Hình ảnh","Hình thể","Thường","Bụng phệ","1","","","","Tích mỡ bụng, chịu đói tốt hơn."
+"HT015","Cổ dài","Bộ phận","Hình thể","Ít gặp","Cổ dài","1","HT015 Cổ dài → HT016 Cổ hươu","","","Cổ dài nhìn xa, với tới cây cao (ăn cỏ trên ô rừng +10%). (Bậc 1/2 của dòng Cổ dài.)"
+"HT016","Cổ hươu","Bộ phận","Hình thể","Hiếm","Cổ dài","2","HT015 Cổ dài → HT016 Cổ hươu","","","Cổ dài nhìn xa, với tới cây cao (ăn cỏ trên ô rừng +10%). (Bậc 2/2 của dòng Cổ dài.)"
+"HT017","Đầu to","Hình ảnh","Hình thể","Thường","Đầu to","1","HT017 Đầu to → HT018 Đầu khổng lồ","","","Hộp sọ lớn chứa nhiều não. (Bậc 1/2 của dòng Đầu to.)"
+"HT018","Đầu khổng lồ","Hình ảnh","Hình thể","Ít gặp","Đầu to","2","HT017 Đầu to → HT018 Đầu khổng lồ","","","Hộp sọ lớn chứa nhiều não. (Bậc 2/2 của dòng Đầu to.)"
+"HT019","Đầu nhỏ","Hình ảnh","Hình thể","Thường","Đầu nhỏ","1","","","","Đầu nhỏ gọn, khó bị đánh trúng."
+"HT026","Thân phân đốt","Bộ phận","Hình thể","Hiếm","Thân phân đốt","1","","","","Thân chia nhiều đốt, mất một đốt vẫn sống."
+"HT027","Thân hai đầu","Bộ phận","Hình thể","Sử thi","Thân hai đầu","1","","","","Hai cái đầu trên một thân."
+"HT028","Thân trong suốt","Hình ảnh","Hình thể","Hiếm","Thân trong suốt","1","","","","Da trong suốt, khó nhìn thấy."
+"HT029","Thân dẹt","Bộ phận","Hình thể","Ít gặp","Thân dẹt","1","","","","Thân dẹt như lá, nằm sát đất."
+"HT030","Thân tròn","Bộ phận","Hình thể","Thường","Thân tròn","1","HT030 Thân tròn → HT031 Thân cầu","","","Thân tròn lăn được, chịu đòn tốt. (Bậc 1/2 của dòng Thân tròn.)"
+"HT031","Thân cầu","Bộ phận","Hình thể","Ít gặp","Thân tròn","2","HT030 Thân tròn → HT031 Thân cầu","","","Thân tròn lăn được, chịu đòn tốt. (Bậc 2/2 của dòng Thân tròn.)"
+"HT032","Mai rùa","Bộ phận","Hình thể","Hiếm","Mai rùa","1","HT032 Mai rùa → HT033 Mai đá","","Bay","Mai cứng trên lưng. (Bậc 1/2 của dòng Mai rùa.)"
+"HT033","Mai đá","Bộ phận","Hình thể","Sử thi","Mai rùa","2","HT032 Mai rùa → HT033 Mai đá","","Bay","Mai cứng trên lưng. (Bậc 2/2 của dòng Mai rùa.)"
+"HT034","Bướu trữ nước","Bộ phận","Hình thể","Ít gặp","Bướu trữ nước","1","","","","Bướu trên lưng trữ nước, sống được vùng khô."
+"HT035","Lớp mỡ dày","Bộ phận","Hình thể","Thường","Lớp mỡ dày","1","","","","Mỡ dưới da giữ ấm."
+"HT036","Thân nhẹ như lông","Bộ phận","Hình thể","Hiếm","Thân nhẹ như lông","1","","","","Gần như không có trọng lượng."
+"HT040","Cột sống kép","Bộ phận","Hình thể","Sử thi","Cột sống kép","1","","","","Hai cột sống song song."
+"HT043","Thân non mãi","Hình ảnh","Hình thể","Hiếm","Thân non mãi","1","","","","Giữ hình dáng con non cả đời."
+"CB005","Cánh lông","Bộ phận","Chi và bộ phận","Hiếm","Cánh màng","2","CB004 Cánh màng → CB005 Cánh lông → CB006 Cánh rồng","","","Đôi cánh sau lưng, chưa tự bay được nếu không có gene Bay. (Bậc 2/3 của dòng Cánh màng.)"
+"CB006","Cánh rồng","Bộ phận","Chi và bộ phận","Sử thi","Cánh màng","3","CB004 Cánh màng → CB005 Cánh lông → CB006 Cánh rồng","","","Đôi cánh sau lưng, chưa tự bay được nếu không có gene Bay. (Bậc 3/3 của dòng Cánh màng.)"
+"CB007","Cánh côn trùng","Bộ phận","Chi và bộ phận","Ít gặp","Cánh côn trùng","1","","","","Hai cặp cánh mỏng, rung nhanh."
+"CB008","Tay thứ ba","Bộ phận","Chi và bộ phận","Ít gặp","Tay thứ ba","1","CB008 Tay thứ ba → CB009 Bốn tay → CB010 Sáu tay","Tay que","","Thêm tay để làm việc và đánh. (Bậc 1/3 của dòng Tay thứ ba.)"
+"CB009","Bốn tay","Bộ phận","Chi và bộ phận","Hiếm","Tay thứ ba","2","CB008 Tay thứ ba → CB009 Bốn tay → CB010 Sáu tay","Tay que","","Thêm tay để làm việc và đánh. (Bậc 2/3 của dòng Tay thứ ba.)"
+"CB010","Sáu tay","Bộ phận","Chi và bộ phận","Sử thi","Tay thứ ba","3","CB008 Tay thứ ba → CB009 Bốn tay → CB010 Sáu tay","Tay que","","Thêm tay để làm việc và đánh. (Bậc 3/3 của dòng Tay thứ ba.)"
+"CB012","Bốn chân","Bộ phận","Chi và bộ phận","Hiếm","Chân thứ ba","2","CB011 Chân thứ ba → CB012 Bốn chân → CB013 Tám chân","Chân que","Không chân","Thêm chân, đứng vững, chạy nhanh. (Bậc 2/3 của dòng Chân thứ ba.)"
+"CB013","Tám chân","Bộ phận","Chi và bộ phận","Sử thi","Chân thứ ba","3","CB011 Chân thứ ba → CB012 Bốn chân → CB013 Tám chân","Chân que","Không chân","Thêm chân, đứng vững, chạy nhanh. (Bậc 3/3 của dòng Chân thứ ba.)"
+"CB015","Đuôi ngắn","Bộ phận","Chi và bộ phận","Thường","Đuôi ngắn","1","","","","Đuôi giữ thăng bằng."
+"CB017","Đuôi roi","Bộ phận","Chi và bộ phận","Ít gặp","Đuôi dài","2","CB016 Đuôi dài → CB017 Đuôi roi","","","Đuôi quất được đối thủ. (Bậc 2/2 của dòng Đuôi dài.)"
+"CB018","Đuôi cầm nắm","Bộ phận","Chi và bộ phận","Ít gặp","Đuôi cầm nắm","1","","","","Đuôi quấn và cầm đồ như tay."
+"CB019","Đuôi chùy","Bộ phận","Chi và bộ phận","Hiếm","Đuôi chùy","1","","Đuôi dài","","Đầu đuôi có cục xương chùy."
+"CB021","Sừng dài","Bộ phận","Chi và bộ phận","Ít gặp","Sừng nhỏ","2","CB020 Sừng nhỏ → CB021 Sừng dài → CB022 Sừng xoắn","","","Sừng trên đầu để húc. (Bậc 2/3 của dòng Sừng nhỏ.)"
+"CB022","Sừng xoắn","Bộ phận","Chi và bộ phận","Hiếm","Sừng nhỏ","3","CB020 Sừng nhỏ → CB021 Sừng dài → CB022 Sừng xoắn","","","Sừng trên đầu để húc. (Bậc 3/3 của dòng Sừng nhỏ.)"
+"CB023","Nanh nhọn","Bộ phận","Chi và bộ phận","Thường","Nanh nhọn","1","CB023 Nanh nhọn → CB024 Nanh sắc → CB025 Nanh kiếm","","","Răng nanh dài để cắn. (Bậc 1/3 của dòng Nanh nhọn.)"
+"CB024","Nanh sắc","Bộ phận","Chi và bộ phận","Ít gặp","Nanh nhọn","2","CB023 Nanh nhọn → CB024 Nanh sắc → CB025 Nanh kiếm","","","Răng nanh dài để cắn. (Bậc 2/3 của dòng Nanh nhọn.)"
+"CB025","Nanh kiếm","Bộ phận","Chi và bộ phận","Hiếm","Nanh nhọn","3","CB023 Nanh nhọn → CB024 Nanh sắc → CB025 Nanh kiếm","","","Răng nanh dài để cắn. (Bậc 3/3 của dòng Nanh nhọn.)"
+"CB026","Hàm khỏe","Bộ phận","Chi và bộ phận","Ít gặp","Hàm khỏe","1","CB026 Hàm khỏe → CB027 Hàm nghiền","","","Hàm mạnh, nhai được thức ăn cứng. (Bậc 1/2 của dòng Hàm khỏe.)"
+"CB027","Hàm nghiền","Bộ phận","Chi và bộ phận","Hiếm","Hàm khỏe","2","CB026 Hàm khỏe → CB027 Hàm nghiền","","","Hàm mạnh, nhai được thức ăn cứng. (Bậc 2/2 của dòng Hàm khỏe.)"
+"CB028","Mỏ cứng","Bộ phận","Chi và bộ phận","Ít gặp","Mỏ cứng","1","","","","Mỏ như chim, mổ chính xác."
+"CB029","Mắt kép","Bộ phận","Chi và bộ phận","Ít gặp","Mắt kép","1","","","","Mắt ghép nhiều mắt nhỏ."
+"CB030","Mắt thứ ba","Bộ phận","Chi và bộ phận","Hiếm","Mắt thứ ba","1","","","","Con mắt giữa trán."
+"CB031","Tai lớn","Bộ phận","Chi và bộ phận","Thường","Tai lớn","1","CB031 Tai lớn → CB032 Tai dơi","","","Tai to nghe xa và tản nhiệt. (Bậc 1/2 của dòng Tai lớn.)"
+"CB032","Tai dơi","Bộ phận","Chi và bộ phận","Ít gặp","Tai lớn","2","CB031 Tai lớn → CB032 Tai dơi","","","Tai to nghe xa và tản nhiệt. (Bậc 2/2 của dòng Tai lớn.)"
+"CB033","Mang cá","Bộ phận","Chi và bộ phận","Ít gặp","Mang cá","1","","","","Thở dưới nước."
+"CB034","Vây lưng","Bộ phận","Chi và bộ phận","Ít gặp","Vây lưng","1","CB034 Vây lưng → CB035 Vây cá mập","","","Vây giúp bơi và cắt. (Bậc 1/2 của dòng Vây lưng.)"
+"CB035","Vây cá mập","Bộ phận","Chi và bộ phận","Hiếm","Vây lưng","2","CB034 Vây lưng → CB035 Vây cá mập","","","Vây giúp bơi và cắt. (Bậc 2/2 của dòng Vây lưng.)"
+"CB036","Móng vuốt","Bộ phận","Chi và bộ phận","Thường","Móng vuốt","1","CB036 Móng vuốt → CB037 Vuốt cong → CB038 Vuốt liềm","","","Móng sắc để cào và đào. (Bậc 1/3 của dòng Móng vuốt.)"
+"CB037","Vuốt cong","Bộ phận","Chi và bộ phận","Ít gặp","Móng vuốt","2","CB036 Móng vuốt → CB037 Vuốt cong → CB038 Vuốt liềm","","","Móng sắc để cào và đào. (Bậc 2/3 của dòng Móng vuốt.)"
+"CB038","Vuốt liềm","Bộ phận","Chi và bộ phận","Hiếm","Móng vuốt","3","CB036 Móng vuốt → CB037 Vuốt cong → CB038 Vuốt liềm","","","Móng sắc để cào và đào. (Bậc 3/3 của dòng Móng vuốt.)"
+"CB039","Móng guốc","Bộ phận","Chi và bộ phận","Thường","Móng guốc","1","","","","Chân có guốc, chạy bền."
+"CB040","Ngón tay khéo","Bộ phận","Chi và bộ phận","Ít gặp","Ngón tay khéo","1","","Tay que","","Ngón tay linh hoạt cầm nắm tinh xảo."
+"CB041","Giác hút","Bộ phận","Chi và bộ phận","Ít gặp","Giác hút","1","","","","Bám tường, trần nhà."
+"CB042","Túi bụng","Bộ phận","Chi và bộ phận","Ít gặp","Túi bụng","1","","","","Túi giữ con non, con non sống sót cao hơn."
+"CB043","Gai lưng","Bộ phận","Chi và bộ phận","Ít gặp","Gai lưng","1","CB043 Gai lưng → CB044 Gai toàn thân","","","Gai nhọn trên lưng, ai đánh bị phản đòn. (Bậc 1/2 của dòng Gai lưng.)"
+"CB044","Gai toàn thân","Bộ phận","Chi và bộ phận","Hiếm","Gai lưng","2","CB043 Gai lưng → CB044 Gai toàn thân","","","Gai nhọn trên lưng, ai đánh bị phản đòn. (Bậc 2/2 của dòng Gai lưng.)"
+"CB045","Túi độc","Bộ phận","Chi và bộ phận","Hiếm","Túi độc","1","","","","Túi chứa độc, nguồn cho các gene vũ khí độc."
+"CB046","Tuyến tơ","Bộ phận","Chi và bộ phận","Hiếm","Tuyến tơ","1","","","","Tuyến nhả tơ."
+"CB047","Xúc tu","Bộ phận","Chi và bộ phận","Hiếm","Xúc tu","1","CB047 Xúc tu → CB048 Xúc tu dài","","","Tay mềm quấn lấy đối thủ. (Bậc 1/2 của dòng Xúc tu.)"
+"CB048","Xúc tu dài","Bộ phận","Chi và bộ phận","Sử thi","Xúc tu","2","CB047 Xúc tu → CB048 Xúc tu dài","","","Tay mềm quấn lấy đối thủ. (Bậc 2/2 của dòng Xúc tu.)"
+"CB049","Tuyến phát sáng","Bộ phận","Chi và bộ phận","Ít gặp","Tuyến phát sáng","1","","","","Bộ phận phát sáng sinh học."
+"CB050","Bìu tích điện","Bộ phận","Chi và bộ phận","Sử thi","Bìu tích điện","1","","","","Cơ quan chứa điện."
+"DC023","Nhảy cóc","Hình ảnh","Di chuyển","Thường","Nhảy cóc","1","","","","Di chuyển bằng cách nhảy."
+"GQ001","Nhìn đêm","Hình ảnh","Giác quan","Ít gặp","Nhìn đêm","1","GQ001 Nhìn đêm → GQ002 Mắt cú","","","Thấy rõ trong bóng tối. (Bậc 1/2 của dòng Nhìn đêm.)"
+"GQ002","Mắt cú","Hình ảnh","Giác quan","Hiếm","Nhìn đêm","2","GQ001 Nhìn đêm → GQ002 Mắt cú","","","Thấy rõ trong bóng tối. (Bậc 2/2 của dòng Nhìn đêm.)"
+"GQ014","Mắt màu đầy đủ","Hình ảnh","Giác quan","Thường","Mắt màu đầy đủ","1","","","","Phân biệt nhiều màu."
+"GQ015","Mù màu","Hình ảnh","Giác quan","Thường","Mù màu","1","","","","Chỉ thấy đen trắng."
+"GQ026","Mắt lấp lánh","Hình ảnh","Giác quan","Thường","Mắt lấp lánh","1","","","","Mắt phản quang khi có ánh sáng."
+"GQ027","Mắt nhắm một bên","Hình ảnh","Giác quan","Thường","Mắt nhắm một bên","1","","","","Luôn nheo một mắt."
+"GQ028","Mắt nhỏ ti hí","Hình ảnh","Giác quan","Thường","Mắt nhỏ ti hí","1","","","","Mắt bé, khó bị lóa."
+"TC020","Cuồng nộ","Hình ảnh","Tấn công","Ít gặp","Cuồng nộ","1","TC020 Cuồng nộ → TC021 Cuồng chiến","","","Càng mất máu càng đánh mạnh. (Bậc 1/2 của dòng Cuồng nộ.)"
+"TC021","Cuồng chiến","Hình ảnh","Tấn công","Hiếm","Cuồng nộ","2","TC020 Cuồng nộ → TC021 Cuồng chiến","","","Càng mất máu càng đánh mạnh. (Bậc 2/2 của dòng Cuồng nộ.)"
+"TC032","Tiếng gầm","Hình ảnh","Tấn công","Ít gặp","Tiếng gầm","1","TC032 Tiếng gầm → TC033 Tiếng gầm uy chấn","","","Làm địch sợ, giảm sức đánh địch. (Bậc 1/2 của dòng Tiếng gầm.)"
+"TC033","Tiếng gầm uy chấn","Hình ảnh","Tấn công","Hiếm","Tiếng gầm","2","TC032 Tiếng gầm → TC033 Tiếng gầm uy chấn","","","Làm địch sợ, giảm sức đánh địch. (Bậc 2/2 của dòng Tiếng gầm.)"
+"PT002","Da dày","Bộ phận","Phòng thủ","Thường","Da dày","1","PT002 Da dày → PT003 Da sừng → PT004 Da tê giác","","","Da dày chống cào cắn. (Bậc 1/3 của dòng Da dày.)"
+"PT003","Da sừng","Bộ phận","Phòng thủ","Ít gặp","Da dày","2","PT002 Da dày → PT003 Da sừng → PT004 Da tê giác","","","Da dày chống cào cắn. (Bậc 2/3 của dòng Da dày.)"
+"PT004","Da tê giác","Bộ phận","Phòng thủ","Hiếm","Da dày","3","PT002 Da dày → PT003 Da sừng → PT004 Da tê giác","","","Da dày chống cào cắn. (Bậc 3/3 của dòng Da dày.)"
+"PT005","Vảy cá","Bộ phận","Phòng thủ","Ít gặp","Vảy cá","1","PT005 Vảy cá → PT006 Vảy rồng","","","Lớp vảy xếp lớp. (Bậc 1/2 của dòng Vảy cá.)"
+"PT006","Vảy rồng","Bộ phận","Phòng thủ","Hiếm","Vảy cá","2","PT005 Vảy cá → PT006 Vảy rồng","","","Lớp vảy xếp lớp. (Bậc 2/2 của dòng Vảy cá.)"
+"PT007","Lông dày","Bộ phận","Phòng thủ","Thường","Lông dày","1","PT007 Lông dày → PT008 Lông bờm sư tử","","","Bộ lông dày. (Bậc 1/2 của dòng Lông dày.)"
+"PT008","Lông bờm sư tử","Bộ phận","Phòng thủ","Ít gặp","Lông dày","2","PT007 Lông dày → PT008 Lông bờm sư tử","","","Bộ lông dày. (Bậc 2/2 của dòng Lông dày.)"
+"PT009","Giáp xương","Bộ phận","Phòng thủ","Hiếm","Giáp xương","1","","","","Xương mọc ra ngoài như giáp."
+"PT010","Giáp khoáng","Bộ phận","Phòng thủ","Hiếm","Giáp khoáng","1","PT010 Giáp khoáng → PT011 Giáp kim loại","Ăn đá hoặc Ăn sắt","","Ăn khoáng tích lại thành giáp. (Bậc 1/2 của dòng Giáp khoáng.)"
+"PT011","Giáp kim loại","Bộ phận","Phòng thủ","Sử thi","Giáp khoáng","2","PT010 Giáp khoáng → PT011 Giáp kim loại","Ăn đá hoặc Ăn sắt","","Ăn khoáng tích lại thành giáp. (Bậc 2/2 của dòng Giáp khoáng.)"
+"PT022","Ngụy trang","Hình ảnh","Phòng thủ","Ít gặp","Ngụy trang","1","PT022 Ngụy trang → PT023 Ngụy trang hoàn hảo","","","Hòa màu với môi trường. (Bậc 1/2 của dòng Ngụy trang.)"
+"PT023","Ngụy trang hoàn hảo","Hình ảnh","Phòng thủ","Hiếm","Ngụy trang","2","PT022 Ngụy trang → PT023 Ngụy trang hoàn hảo","","","Hòa màu với môi trường. (Bậc 2/2 của dòng Ngụy trang.)"
+"PT024","Tắc kè đổi màu","Hình ảnh","Phòng thủ","Hiếm","Tắc kè đổi màu","1","","","","Đổi màu theo ô đang đứng."
+"PT025","Màu cảnh báo","Hình ảnh","Phòng thủ","Thường","Màu cảnh báo","1","","","","Màu sặc sỡ khiến kẻ săn mồi ngại."
+"PT028","Vỏ ốc","Bộ phận","Phòng thủ","Ít gặp","Vỏ ốc","1","","","","Mang vỏ ốc trên lưng."
+"PT029","Lông nhím","Bộ phận","Phòng thủ","Ít gặp","Lông nhím","1","","Gai lưng","","Chạm vào bị đâm."
+"PT032","Khiên năng lượng","Bộ phận","Phòng thủ","Sử thi","Khiên năng lượng","1","","","","Lớp phép bảo vệ quanh thân."
+"PT039","Lớp keo tự vá","Bộ phận","Phòng thủ","Hiếm","Lớp keo tự vá","1","","","","Tiết keo bịt vết thương."
+"VK012","Kén tơ","Bộ phận","Vũ khí sinh học","Ít gặp","Kén tơ","1","","Tuyến tơ","","Bọc mình trong kén."
+"VK013","Mực đen","Hình ảnh","Vũ khí sinh học","Ít gặp","Mực đen","1","","","","Phun mực che mắt địch rồi trốn."
+"VK016","Mùi hôi","Hình ảnh","Vũ khí sinh học","Thường","Mùi hôi","1","VK016 Mùi hôi → VK017 Mùi hôi kinh hoàng","","","Mùi khiến địch tránh xa. (Bậc 1/2 của dòng Mùi hôi.)"
+"VK017","Mùi hôi kinh hoàng","Hình ảnh","Vũ khí sinh học","Ít gặp","Mùi hôi","2","VK016 Mùi hôi → VK017 Mùi hôi kinh hoàng","","","Mùi khiến địch tránh xa. (Bậc 2/2 của dòng Mùi hôi.)"
+"VK019","Gai độc","Bộ phận","Vũ khí sinh học","Hiếm","Gai độc","1","","Gai lưng; Túi độc","","Ai đánh vào bị trúng độc."
+"VK021","Ánh sáng chói","Hình ảnh","Vũ khí sinh học","Ít gặp","Ánh sáng chói","1","","Tuyến phát sáng","","Lóe sáng làm địch mù."
+"VK024","Răng phóng","Bộ phận","Vũ khí sinh học","Hiếm","Răng phóng","1","","Nanh nhọn","","Bắn răng như đạn."
+"VK034","Gai xương bắn","Bộ phận","Vũ khí sinh học","Hiếm","Gai xương bắn","1","","Giáp xương","","Bắn mảnh xương sắc."
+"MD013","Sốt chiến đấu","Hình ảnh","Miễn dịch","Ít gặp","Sốt chiến đấu","1","","","","Khi bệnh lại đánh hăng hơn."
+"TN032","Ngụy trang theo mùa","Hình ảnh","Thích nghi môi trường","Ít gặp","Ngụy trang theo mùa","1","","","","Đổi màu lông theo mùa."
+"TN035","Sống về đêm","Hình ảnh","Thích nghi môi trường","Thường","Sống về đêm","1","","","","Hoạt động ban đêm."
+"TN041","Lông trắng tuyết","Hình ảnh","Thích nghi môi trường","Thường","Lông trắng tuyết","1","","","","Lông trắng như tuyết."
+"TT011","Dùng công cụ","Bộ phận","Trí tuệ","Ít gặp","Dùng công cụ","1","","Tay que","","Biết dùng que, đá."
+"TT012","Chế tạo vũ khí","Bộ phận","Trí tuệ","Hiếm","Chế tạo vũ khí","1","","Dùng công cụ","","Tự làm vũ khí thô."
+"TT013","Chế tạo giáp","Bộ phận","Trí tuệ","Hiếm","Chế tạo giáp","1","","Dùng công cụ","","Tự làm giáp lá, giáp đá."
+"TT035","Bộ não lớn","Hình ảnh","Trí tuệ","Hiếm","Bộ não lớn","1","","","","Não khổng lồ."
+"TT044","Óc thẩm mỹ","Hình ảnh","Trí tuệ","Thường","Óc thẩm mỹ","1","","","","Trang trí tổ."
+"XH004","Thủ lĩnh bẩm sinh","Hình ảnh","Xã hội","Hiếm","Thủ lĩnh bẩm sinh","1","XH004 Thủ lĩnh bẩm sinh → XH005 Vua của loài","","","Đàn có con này tăng sĩ khí. (Bậc 1/2 của dòng Thủ lĩnh bẩm sinh.)"
+"XH005","Vua của loài","Hình ảnh","Xã hội","Sử thi","Thủ lĩnh bẩm sinh","2","XH004 Thủ lĩnh bẩm sinh → XH005 Vua của loài","","","Đàn có con này tăng sĩ khí. (Bậc 2/2 của dòng Thủ lĩnh bẩm sinh.)"
+"XH013","Nữ hoàng","Bộ phận","Xã hội","Huyền thoại","Nữ hoàng","1","","","","Con duy nhất sinh sản cho cả tổ."
+"XH015","Lính chiến","Bộ phận","Xã hội","Ít gặp","Lính chiến","1","","","","Không sinh sản, chỉ chiến đấu."
+"XH023","Hát gọi đàn","Hình ảnh","Xã hội","Thường","Hát gọi đàn","1","","","","Tiếng hát kết nối đàn."
+"XH024","Nhảy múa giao tiếp","Hình ảnh","Xã hội","Ít gặp","Nhảy múa giao tiếp","1","","","","Dùng điệu nhảy báo nguồn ăn."
+"TK001","Hiền lành","Hình ảnh","Tính cách","Thường","Hiền lành","1","","","","Ít gây gổ."
+"TK002","Hung dữ","Hình ảnh","Tính cách","Thường","Hung dữ","1","TK002 Hung dữ → TK003 Hung bạo → TK004 Khát máu","","","Thích đánh nhau. (Bậc 1/3 của dòng Hung dữ.)"
+"TK003","Hung bạo","Hình ảnh","Tính cách","Ít gặp","Hung dữ","2","TK002 Hung dữ → TK003 Hung bạo → TK004 Khát máu","","","Thích đánh nhau. (Bậc 2/3 của dòng Hung dữ.)"
+"TK004","Khát máu","Hình ảnh","Tính cách","Hiếm","Hung dữ","3","TK002 Hung dữ → TK003 Hung bạo → TK004 Khát máu","","","Thích đánh nhau. (Bậc 3/3 của dòng Hung dữ.)"
+"TK005","Nhút nhát","Hình ảnh","Tính cách","Thường","Nhút nhát","1","","","","Sợ hãi trước địch."
+"TK007","Can trường","Hình ảnh","Tính cách","Ít gặp","Dũng cảm","2","TK006 Dũng cảm → TK007 Can trường → TK008 Không biết sợ","","","Không lùi bước. (Bậc 2/3 của dòng Dũng cảm.)"
+"TK008","Không biết sợ","Hình ảnh","Tính cách","Hiếm","Dũng cảm","3","TK006 Dũng cảm → TK007 Can trường → TK008 Không biết sợ","","","Không lùi bước. (Bậc 3/3 của dòng Dũng cảm.)"
+"TK009","Lười biếng","Hình ảnh","Tính cách","Thường","Lười biếng","1","","","","Chỉ thích nằm."
+"TK013","Bình tĩnh","Hình ảnh","Tính cách","Thường","Bình tĩnh","1","","","","Không hoảng loạn."
+"TK014","Nóng nảy","Hình ảnh","Tính cách","Thường","Nóng nảy","1","","","","Dễ nổi giận."
+"TK016","Tham ăn","Hình ảnh","Tính cách","Thường","Tham ăn","1","","","","Ăn mọi lúc."
+"TK017","Kiêu ngạo","Hình ảnh","Tính cách","Thường","Kiêu ngạo","1","","","","Tự tin thái quá."
+"TK019","Tinh nghịch","Hình ảnh","Tính cách","Thường","Tinh nghịch","1","","","","Hay trêu chọc, nhanh nhẹn."
+"TK024","Lạc quan","Hình ảnh","Tính cách","Thường","Lạc quan","1","","","","Hồi phục tinh thần nhanh."
+"TK025","Bi quan","Hình ảnh","Tính cách","Thường","Bi quan","1","","","","Luôn chuẩn bị điều xấu nhất."
+"TK026","Ham chơi","Hình ảnh","Tính cách","Thường","Ham chơi","1","","","","Thích chơi đùa."
+"TK028","Liều lĩnh","Hình ảnh","Tính cách","Thường","Liều lĩnh","1","","","","Lao vào nguy hiểm."
+"TK032","Cô độc u sầu","Hình ảnh","Tính cách","Thường","Cô độc u sầu","1","","","","Hay suy tư một mình."
+"TK037","Mơ mộng","Hình ảnh","Tính cách","Ít gặp","Mơ mộng","1","","","","Hay mơ, dễ nhạy phép."
+"TK040","Ẩn dật","Hình ảnh","Tính cách","Thường","Ẩn dật","1","","","","Tránh xa mọi thứ."
+"TK041","Tự tin","Hình ảnh","Tính cách","Thường","Tự tin","1","","","","Đánh tự nhiên."
+"TK043","Điên loạn","Hình ảnh","Tính cách","Ít gặp","Điên loạn","1","","","","Không ai hiểu."
+"PP012","Tàng hình","Hình ảnh","Tâm linh - phép thuật","Sử thi","Tàng hình","1","PP012 Tàng hình → PP013 Vô ảnh","","","Biến mất khỏi tầm nhìn. (Bậc 1/2 của dòng Tàng hình.)"
+"PP013","Vô ảnh","Hình ảnh","Tâm linh - phép thuật","Huyền thoại","Tàng hình","2","PP012 Tàng hình → PP013 Vô ảnh","","","Biến mất khỏi tầm nhìn. (Bậc 2/2 của dòng Tàng hình.)"
+"PP026","Bóng tối","Hình ảnh","Tâm linh - phép thuật","Hiếm","Bóng tối","1","","","","Dùng phép bóng tối."
+"PP027","Ánh sáng thánh","Hình ảnh","Tâm linh - phép thuật","Sử thi","Ánh sáng thánh","1","","","","Dùng phép ánh sáng."
+"NH019","Nét vẽ dày","Hình ảnh","Ngoại hình","Thường","Nét vẽ dày","1","","","","Nét que đậm."
+"NH020","Nét vẽ mảnh","Hình ảnh","Ngoại hình","Thường","Nét vẽ mảnh","1","","","","Nét que mảnh."
+"NH021","Nét vẽ run","Hình ảnh","Ngoại hình","Thường","Nét vẽ run","1","","","","Nét vẽ rung rung như vẽ tay."
+"NH022","Nét vẽ đứt đoạn","Hình ảnh","Ngoại hình","Ít gặp","Nét vẽ đứt đoạn","1","","","","Nét gạch đứt."
+"NH023","Đầu vuông","Hình ảnh","Ngoại hình","Thường","Đầu vuông","1","","","","Đầu hình vuông thay vì tròn."
+"NH024","Đầu tam giác","Hình ảnh","Ngoại hình","Thường","Đầu tam giác","1","","","","Đầu hình tam giác."
+"NH025","Đầu ngôi sao","Hình ảnh","Ngoại hình","Hiếm","Đầu ngôi sao","1","","","","Đầu hình ngôi sao."
+"NH026","Mắt cười","Hình ảnh","Ngoại hình","Thường","Mắt cười","1","","","","Hai mắt cong cười."
+"NH027","Mắt chéo","Hình ảnh","Ngoại hình","Thường","Mắt chéo","1","","","","Mắt dấu X."
+"NH028","Mắt to tròn","Hình ảnh","Ngoại hình","Thường","Mắt to tròn","1","","","","Mắt to dễ thương."
+"NH029","Miệng răng cưa","Hình ảnh","Ngoại hình","Thường","Miệng răng cưa","1","","","","Miệng zigzag."
+"NH030","Không miệng","Hình ảnh","Ngoại hình","Ít gặp","Không miệng","1","","","","Mặt không có miệng."
+"NH031","Tóc chĩa","Hình ảnh","Ngoại hình","Thường","Tóc chĩa","1","","","","Ba sợi tóc chĩa lên."
+"NH032","Tóc dài","Hình ảnh","Ngoại hình","Thường","Tóc dài","1","","","","Tóc que dài."
+"NH033","Râu ria","Hình ảnh","Ngoại hình","Thường","Râu ria","1","","","","Có ria mép."
+"NH034","Vương miện tự nhiên","Hình ảnh","Ngoại hình","Sử thi","Vương miện tự nhiên","1","","","","Mào xương hình vương miện."
+"NH036","Đuôi xoăn","Hình ảnh","Ngoại hình","Thường","Đuôi xoăn","1","","","","Đuôi xoăn tít."
+"NH037","Lông xù","Hình ảnh","Ngoại hình","Thường","Lông xù","1","","","","Lông xù quanh thân."
+"NH038","Vệt sáng","Hình ảnh","Ngoại hình","Ít gặp","Vệt sáng","1","","","","Để lại vệt sáng khi di chuyển."
+"NH039","Phát sáng nhẹ","Hình ảnh","Ngoại hình","Ít gặp","Phát sáng nhẹ","1","","","","Thân phát sáng mờ."
+"NH040","Khói bốc lên","Hình ảnh","Ngoại hình","Hiếm","Khói bốc lên","1","","","","Có làn khói bốc từ thân."
+"NH041","Bóng ma","Hình ảnh","Ngoại hình","Hiếm","Bóng ma","1","","","","Thân mờ như ma."
+"NH042","Hình xăm bộ lạc","Hình ảnh","Ngoại hình","Ít gặp","Hình xăm bộ lạc","1","","","","Hoa văn bộ lạc trên thân."
+"NH043","Sẹo chằng chịt","Hình ảnh","Ngoại hình","Ít gặp","Sẹo chằng chịt","1","","","","Hiện sẹo sau nhiều trận."
+"NH044","Tai thỏ","Hình ảnh","Ngoại hình","Thường","Tai thỏ","1","","","","Hai tai dài."
+"NH045","Tai mèo","Hình ảnh","Ngoại hình","Thường","Tai mèo","1","","","","Tai nhọn."
+"NH046","Mũi tròn","Hình ảnh","Ngoại hình","Thường","Mũi tròn","1","","","","Mũi chấm tròn."
+"NH047","Thân đối xứng lệch","Hình ảnh","Ngoại hình","Ít gặp","Thân đối xứng lệch","1","","","","Một tay dài một tay ngắn."
+"NH048","Tư thế oai vệ","Hình ảnh","Ngoại hình","Ít gặp","Tư thế oai vệ","1","","","","Đứng ngực ưỡn."
+"NH050","Bạch tạng","Hình ảnh","Ngoại hình","Hiếm","Bạch tạng","1","","","","Toàn thân trắng, mắt đỏ."
+"BD003","Biến thái hoàn toàn","Bộ phận","Biến đổi đặc biệt","Hiếm","Biến thái hoàn toàn","1","","Lột xác","","Từ sâu thành bướm: con non yếu, trưởng thành mạnh."
+"BD008","Biến hình chiến đấu","Bộ phận","Biến đổi đặc biệt","Sử thi","Biến hình chiến đấu","1","","","","Biến to khi vào trận."
+"BD009","Phân thân","Bộ phận","Biến đổi đặc biệt","Huyền thoại","Phân thân","1","","","","Tách ra hai bản trong trận."
+"BD011","Hóa đá tự vệ","Bộ phận","Biến đổi đặc biệt","Hiếm","Hóa đá tự vệ","1","","","","Biến thành đá để chịu đòn."
+"BD012","Thân lỏng","Bộ phận","Biến đổi đặc biệt","Sử thi","Thân lỏng","1","","","","Cơ thể như chất lỏng."
+"BD013","Thân khí","Bộ phận","Biến đổi đặc biệt","Huyền thoại","Thân khí","1","","","","Cơ thể như sương khói."
+"BD015","Thân pha lê","Bộ phận","Biến đổi đặc biệt","Sử thi","Thân pha lê","1","","","","Thân tinh thể."
+"BD016","Thân kim loại","Bộ phận","Biến đổi đặc biệt","Sử thi","Thân kim loại","1","","","","Cơ thể hóa kim loại."
+"BD017","Thân cây","Bộ phận","Biến đổi đặc biệt","Sử thi","Thân cây","1","","","","Thân hóa gỗ, rễ cắm đất."
+"BD018","Thu nhỏ tùy ý","Bộ phận","Biến đổi đặc biệt","Sử thi","Thu nhỏ tùy ý","1","","","","Thu nhỏ khi cần trốn."
+"BD019","Phóng to tùy ý","Bộ phận","Biến đổi đặc biệt","Sử thi","Phóng to tùy ý","1","","","","Phóng to khi đánh."
+"BD024","Bóng song sinh","Bộ phận","Biến đổi đặc biệt","Huyền thoại","Bóng song sinh","1","","","","Có cái bóng biết đánh."
+"BD026","Thức tỉnh khi cận tử","Hình ảnh","Biến đổi đặc biệt","Sử thi","Thức tỉnh khi cận tử","1","","","","Máu dưới 10% thì đánh mạnh gấp đôi."
+"BD032","Phình to","Bộ phận","Biến đổi đặc biệt","Ít gặp","Phình to","1","","","","Phồng người như cá nóc."
+"BD036","Thân bóng tối","Bộ phận","Biến đổi đặc biệt","Huyền thoại","Thân bóng tối","1","","","","Hòa vào bóng."
+"BD041","Biến hình giả dạng","Hình ảnh","Biến đổi đặc biệt","Sử thi","Biến hình giả dạng","1","","","","Giả làm loài khác."
+"GL001","Mù bẩm sinh","Hình ảnh","Gene lỗi - bệnh di truyền","Thường","Mù bẩm sinh","1","","","","Không có thị giác."
+"GL003","Què chân","Bộ phận","Gene lỗi - bệnh di truyền","Thường","Què chân","1","","","","Chân yếu từ khi sinh."
+"GL008","Động kinh","Hình ảnh","Gene lỗi - bệnh di truyền","Thường","Động kinh","1","","","","Co giật ngẫu nhiên."
+"GL010","Lùn bệnh lý","Bộ phận","Gene lỗi - bệnh di truyền","Thường","Lùn bệnh lý","1","","","","Cơ thể không phát triển đủ."
+"GL011","Khổng lồ bệnh lý","Bộ phận","Gene lỗi - bệnh di truyền","Thường","Khổng lồ bệnh lý","1","","","","Lớn không kiểm soát."
+"GL012","Bạch tạng bệnh lý","Hình ảnh","Gene lỗi - bệnh di truyền","Thường","Bạch tạng bệnh lý","1","","","","Thiếu sắc tố, yếu dưới nắng."
+"GL019","Teo cơ","Hình ảnh","Gene lỗi - bệnh di truyền","Thường","Teo cơ","1","GL019 Teo cơ → GL020 Teo cơ toàn thân","","","Cơ bắp tiêu dần. (Bậc 1/2 của dòng Teo cơ.)"
+"GL020","Teo cơ toàn thân","Hình ảnh","Gene lỗi - bệnh di truyền","Ít gặp","Teo cơ","2","GL019 Teo cơ → GL020 Teo cơ toàn thân","","","Cơ bắp tiêu dần. (Bậc 2/2 của dòng Teo cơ.)"
+"GL029","Rụng lông","Hình ảnh","Gene lỗi - bệnh di truyền","Thường","Rụng lông","1","","","","Lông rụng hết."
+"GL031","Mắt mờ dần","Hình ảnh","Gene lỗi - bệnh di truyền","Thường","Mắt mờ dần","1","","","","Càng già càng mờ."
+"GL033","Chi thừa vô dụng","Bộ phận","Gene lỗi - bệnh di truyền","Thường","Chi thừa vô dụng","1","","","","Mọc tay chân không cử động."
+"GL034","Cánh tật","Bộ phận","Gene lỗi - bệnh di truyền","Thường","Cánh tật","1","","","","Cánh nhỏ vô dụng."
+"GL035","Sừng mọc ngược","Bộ phận","Gene lỗi - bệnh di truyền","Thường","Sừng mọc ngược","1","","","","Sừng cong vào trong."
+"GL040","Hội chứng khổng lồ đầu","Bộ phận","Gene lỗi - bệnh di truyền","Thường","Hội chứng khổng lồ đầu","1","","","","Đầu quá to so với thân."
+"GL041","Bệnh da vảy nến","Hình ảnh","Gene lỗi - bệnh di truyền","Thường","Bệnh da vảy nến","1","","","","Da bong tróc."
+"GL045","Dị dạng xương sống","Bộ phận","Gene lỗi - bệnh di truyền","Thường","Dị dạng xương sống","1","","","","Cột sống cong."
+"GL046","Tăng động","Hình ảnh","Gene lỗi - bệnh di truyền","Thường","Tăng động","1","","","","Không ngồi yên."
+"HY004","Huyết mạch rồng","Bộ phận","Gene huyền thoại - bí ẩn","Huyền thoại","Huyết mạch rồng","1","","","","Dòng máu rồng cổ đại."
+"HY008","Vua muôn loài","Hình ảnh","Gene huyền thoại - bí ẩn","Huyền thoại","Vua muôn loài","1","","","","Mọi loài của người chơi tăng sĩ khí."
+"HY009","Chúa tể bóng đêm","Hình ảnh","Gene huyền thoại - bí ẩn","Huyền thoại","Chúa tể bóng đêm","1","","","","Mạnh tuyệt đối trong đêm."
+"HY010","Thiên thần sa ngã","Bộ phận","Gene huyền thoại - bí ẩn","Huyền thoại","Thiên thần sa ngã","1","","Cánh lông","","Đôi cánh đen."
+"HY013","Kẻ ăn thế giới","Bộ phận","Gene huyền thoại - bí ẩn","Huyền thoại","Kẻ ăn thế giới","1","","","","Đói không bao giờ dứt."
+"HY017","Lời nguyền vĩnh cửu","Hình ảnh","Gene huyền thoại - bí ẩn","Huyền thoại","Lời nguyền vĩnh cửu","1","","","","Mạnh khủng khiếp nhưng tự hủy dần."
+"HY019","Ánh sáng tối thượng","Hình ảnh","Gene huyền thoại - bí ẩn","Huyền thoại","Ánh sáng tối thượng","1","","","","Hiện thân ánh sáng."
+"HY020","Bóng ma vô hình","Hình ảnh","Gene huyền thoại - bí ẩn","Huyền thoại","Bóng ma vô hình","1","","","","Gần như không tồn tại."
+"HY024","Gene người que nguyên bản","Hình ảnh","Gene huyền thoại - bí ẩn","Huyền thoại","Gene người que nguyên bản","1","","","","Hình mẫu hoàn hảo đầu tiên."
+"HY029","Bạo chúa","Hình ảnh","Gene huyền thoại - bí ẩn","Sử thi","Bạo chúa","1","","","","Nhận khi thắng 50 trận làm thủ lĩnh."
+"HY032","Mặt trăng máu","Hình ảnh","Gene huyền thoại - bí ẩn","Huyền thoại","Mặt trăng máu","1","","","","Sức mạnh theo trăng."
+"HY033","Hư không","Hình ảnh","Gene huyền thoại - bí ẩn","Huyền thoại","Hư không","1","","","","Hút mọi phép thuật xung quanh."
+"HY035","Ngọn lửa vĩnh hằng","Hình ảnh","Gene huyền thoại - bí ẩn","Huyền thoại","Ngọn lửa vĩnh hằng","1","","","","Lửa không bao giờ tắt."
+"HY038","Linh hồn anh hùng","Hình ảnh","Gene huyền thoại - bí ẩn","Huyền thoại","Linh hồn anh hùng","1","","","","Gene đặc biệt khi thành anh hùng; mất khi không còn là anh hùng."
+"HY042","Thánh thú","Bộ phận","Gene huyền thoại - bí ẩn","Huyền thoại","Thánh thú","1","","","","Linh vật được thần chọn."
+"HY043","Đại dương sâu thẳm","Bộ phận","Gene huyền thoại - bí ẩn","Huyền thoại","Đại dương sâu thẳm","1","","Mang cá","","Sinh vật từ vực sâu."
+"HY045","Thiên tai sống","Hình ảnh","Gene huyền thoại - bí ẩn","Huyền thoại","Thiên tai sống","1","","","","Mỗi bước là tàn phá."
+"HT045","Thân dài như rắn","Bộ phận","Hình thể","Ít gặp","Thân dài như rắn","1","","","","Thân dài, uốn lượn."
+"HT047","Thân bọc lông tơ","Hình ảnh","Hình thể","Thường","Thân bọc lông tơ","1","","","","Phủ lớp lông tơ mịn."
+"HT048","Thân nhiều khớp","Bộ phận","Hình thể","Ít gặp","Thân nhiều khớp","1","","","","Thêm khớp ở tay chân."
+"HT049","Thân nặng trịch","Bộ phận","Hình thể","Thường","Thân nặng trịch","1","","","","Khối lượng dày đặc."
+"HT050","Thân dị dạng thích nghi","Bộ phận","Hình thể","Hiếm","Thân dị dạng thích nghi","1","","","","Hình dạng kỳ quái nhưng khỏe."
+"DC044","Đứng một chân","Hình ảnh","Di chuyển","Thường","Đứng một chân","1","","","","Hay nghỉ bằng một chân."
+"GQ047","Mắt trên đuôi","Bộ phận","Giác quan","Hiếm","Mắt trên đuôi","1","","Đuôi dài","","Một mắt ở đầu đuôi, khó bị đánh lén."
+"GQ048","Lỗ cảm nhiệt","Bộ phận","Giác quan","Hiếm","Lỗ cảm nhiệt","1","","","","Hốc cảm nhiệt trên mặt như rắn."
+"GQ050","Tai xoay","Bộ phận","Giác quan","Thường","Tai xoay","1","","","","Tai xoay về mọi hướng."
+"PT042","Da đá","Bộ phận","Phòng thủ","Ít gặp","Da đá","1","","Ăn đá","","Da cứng như đá."
+"PT043","Lớp lông chống cắn","Bộ phận","Phòng thủ","Thường","Lớp lông chống cắn","1","","","","Lông rậm khiến răng địch trượt."
+"PT046","Giáp vỏ cây","Bộ phận","Phòng thủ","Ít gặp","Giáp vỏ cây","1","","","","Vỏ cây cứng bọc thân."
+"VK035","Lông độc","Bộ phận","Vũ khí sinh học","Ít gặp","Lông độc","1","","","","Lông gây ngứa độc khi chạm."
+"VK038","Khói mù","Hình ảnh","Vũ khí sinh học","Ít gặp","Khói mù","1","","","","Xả khói che tầm nhìn."
+"VK050","Tiếng rít chói tai","Hình ảnh","Vũ khí sinh học","Thường","Tiếng rít chói tai","1","","","","Gây giảm né tránh của địch."
+"XH042","Chải lông cho nhau","Hình ảnh","Xã hội","Thường","Chải lông cho nhau","1","","","","Gắn kết, giảm ký sinh."
+"XH048","Chào hỏi nghi lễ","Hình ảnh","Xã hội","Thường","Chào hỏi nghi lễ","1","","","","Giảm đánh nhau trong loài."
+"BD042","Sừng mọc theo tuổi","Bộ phận","Biến đổi đặc biệt","Ít gặp","Sừng mọc theo tuổi","1","","Sừng nhỏ","","Sừng to dần theo cấp."
+"BD043","Đổi màu cảm xúc","Hình ảnh","Biến đổi đặc biệt","Ít gặp","Đổi màu cảm xúc","1","","","","Màu thân đổi theo tâm trạng."
+"BD046","Mọc giáp khi bị thương","Bộ phận","Biến đổi đặc biệt","Hiếm","Mọc giáp khi bị thương","1","","","","Bị đánh nhiều thì da dày dần."
+"BD047","Thân chuyển mùa","Hình ảnh","Biến đổi đặc biệt","Hiếm","Thân chuyển mùa","1","","","","Hai dạng theo mùa."
+"BD049","Hóa thú","Bộ phận","Biến đổi đặc biệt","Sử thi","Hóa thú","1","","","","Biến thành dạng thú hoang."
+"BD050","Lớp vỏ tạm thời","Bộ phận","Biến đổi đặc biệt","Ít gặp","Lớp vỏ tạm thời","1","","","","Mọc vỏ khi vào trận."

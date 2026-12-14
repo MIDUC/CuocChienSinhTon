@@ -5,6 +5,8 @@ Thân bọc lông tơ|H|0|COLD+1|||—|Phủ lớp lông tơ mịn.|D|
 Thân nhiều khớp|V|1|EVA+2 WRK+1 DEF-1|||Phòng thủ giảm|Thêm khớp ở tay chân.|D|
 Thân nặng trịch|V|0|DEF+2 HP+2 SPD-2 EVA-1|||Rất chậm|Khối lượng dày đặc.|D|
 Thân dị dạng thích nghi|V|2|HP+2 RES+1|||Xã hội giảm (SOC-1)|Hình dạng kỳ quái nhưng khỏe.|A|
+Dáng bò nhiều chân|B|2|SPD+1 DEF+1 STL+1 WRK-1 FOOD+0.1|DEF+0.1||Lao động kém, ăn nhiều|Dáng cơ thể: thân nằm ngang chia đốt, 6 chân như rết/nhện, hai tay thành càng phía trước.|N|Xung đột Dáng nhân mã
+Dáng nhân mã|B|2|SPD+2 HP+3 SIZ+0.3 FOOD+0.2|SPD+0.1||Ăn nhiều, chiếm nhiều chỗ|Dáng cơ thể: thân trên đứng thẳng với hai tay rảnh, thân dưới là thân thú bốn chân.|N|
 # Di chuyển
 Đứng một chân|H|0|EVA+1|||—|Hay nghỉ bằng một chân.|D|
 Chạy bốn chân khi vội|V|1|SPD+2||Dáng đứng thẳng|—|Hạ người chạy bằng cả tay khi cần.|D|

@@ -24,6 +24,7 @@ export interface Individual {
   genes: GeneRef[];
   stats: StatArray; // ×100, tính sẵn
   counters: Int32Array; // theo COUNTER_KEYS
+  look: Int16Array; // nét dáng theo LOOK_KEYS (chỉ ảnh hưởng hình)
 }
 
 export interface Species {
@@ -31,6 +32,7 @@ export interface Species {
   name: string;
   base: StatArray; // ×100
   sexMode: SexMode;
+  look: Int16Array; // nét dáng gốc của loài
   born: number;
   deaths: Record<DeathCause, number>;
 }

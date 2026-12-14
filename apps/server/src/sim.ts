@@ -17,7 +17,11 @@ const t = makeTerritory(config, seed, ["DONG_CO", "DONG_CO", "RUNG", "HO"], [
 ], 3);
 
 console.log(`Seed ${seed}, ${years} năm game = ${years * TICKS_PER_YEAR} nhịp = ${(years * 6).toFixed(0)} giờ thật\n`);
-for (const sp of t.species.values()) console.log(`#${sp.id} ${sp.name} (${sp.sexMode})`);
+for (const sp of t.species.values()) {
+  const g0 = t.individuals.find((i) => i.speciesId === sp.id)!.genes;
+  const pick = (slot: string) => gene(config, g0.find((g) => config.sim.slots.find((s) => s.name === slot)!.codes.includes(g.code))!.code).name;
+  console.log(`#${sp.id} ${sp.name} (${sp.sexMode}, ${pick("Dáng cơ thể")}, ${pick("Màu")}, cong lưng ${sp.look[0]}°)`);
+}
 
 let year: TickReport[] = [];
 const sum = (k: "births" | "hunts" | "huntsOk" | "levelUps" | "heroes") => year.reduce((s, r) => s + r[k], 0);

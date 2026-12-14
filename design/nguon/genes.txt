@@ -23,8 +23,8 @@ Bướu trữ nước|B|1|HEAT+3 FOOD-0.1 SPD-1|||Chậm|Bướu trên lưng tr�
 Lớp mỡ dày|V|0|COLD+3 HP+3 SPD-1|||Chậm, chịu nóng kém (HEAT-1)|Mỡ dưới da giữ ấm.|D|
 Thân nhẹ như lông|V|2|SPD+2 EVA+3 HP-5|EVA+0.2||Máu rất thấp|Gần như không có trọng lượng.|D|
 Trọng tâm thấp|V|0|DEF+1 EVA-1|||Né kém|Khó bị xô ngã, đẩy lùi.|D|
-Dáng bò bốn chân|H|1|SPD+2 WRK-2|SPD+0.1||Lao động kém (tay bận đi)|Đi bằng cả tay và chân.|D|Xung đột Dáng đứng thẳng
-Dáng đứng thẳng|V|0|WRK+1 PER+1|||—|Đứng thẳng, tay rảnh để làm việc.|N|
+Dáng bò bốn chân|B|1|SPD+2 WRK-2|SPD+0.1||Lao động kém (tay bận đi)|Dáng cơ thể: lưng nằm ngang, đi bằng cả tay và chân (tay thành chân trước).|N|Xung đột Không chân; Xung đột Dáng bò nhiều chân; Xung đột Dáng nhân mã
+Dáng đứng thẳng|B|0|WRK+1 PER+1|||—|Dáng cơ thể mặc định: đứng hai chân, tay rảnh để làm việc.|N|Xung đột Dáng bò bốn chân; Xung đột Không chân; Xung đột Dáng bò nhiều chân; Xung đột Dáng nhân mã
 Cột sống kép|V|3|HP+6 DEF+2 FOOD+0.2|HP+0.5||Ăn nhiều|Hai cột sống song song.|D|
 Thân phát triển muộn|V|1|HP+2|HP+0.8||Lúc nhỏ yếu|Chỉ số gốc thấp nhưng tăng mạnh theo cấp.|A|
 Thân lão hóa chậm|V|2|LIF+15|||Sinh sản giảm (FER-1)|Già chậm hơn đồng loại.|D|
@@ -39,7 +39,7 @@ Cánh màng/Cánh lông/Cánh rồng|B|1|SPD+1 EVA+1 FOOD+0.1|EVA+0.1||Ăn nhi�
 Cánh côn trùng|B|1|SPD+1 EVA+2 HP-1|||Máu giảm|Hai cặp cánh mỏng, rung nhanh.|D|Đủ điều kiện cho Bay lượn ngắn
 Tay thứ ba/Bốn tay/Sáu tay|B|1|WRK+2 ATK+1 FOOD+0.15|WRK+0.2|Tay que|Ăn nhiều hơn|Thêm tay để làm việc và đánh.|D|
 Chân thứ ba/Bốn chân/Tám chân|B|1|SPD+1 DEF+1 FOOD+0.1|SPD+0.1|Chân que|Ăn nhiều hơn|Thêm chân, đứng vững, chạy nhanh.|D|
-Không chân|B|2|SPD-3 STL+3 HP+3|||Rất chậm|Trườn bằng bụng như rắn.|D|Xung đột với mọi gene chân
+Không chân|B|2|SPD-3 STL+3 HP+3|||Rất chậm|Dáng cơ thể: không có chân, thân dài trườn bằng bụng như rắn, nửa thân trên ngóc lên.|N|Xung đột với nhóm Chân thứ ba; Xung đột Dáng bò nhiều chân; Xung đột Dáng nhân mã
 Đuôi ngắn|B|0|EVA+1|||—|Đuôi giữ thăng bằng.|D|
 Đuôi dài/Đuôi roi|B|0|EVA+1 ATK+1|ATK+0.1||—|Đuôi quất được đối thủ.|D|
 Đuôi cầm nắm|B|1|WRK+2 EVA+1|||—|Đuôi quấn và cầm đồ như tay.|D|
@@ -564,20 +564,20 @@ Năng lượng tự nhiên|V|1|MAG+1 REG+1|||—|Hồi năng lượng khi đứn
 
 # Ngoại hình
 Màu đen que|H|0||||—|Màu nét vẽ mặc định.|N|
-Màu đỏ|H|0||||—|Nét vẽ màu đỏ.|D|
-Màu xanh lá|H|0||||—|Nét vẽ màu xanh lá.|D|
-Màu xanh dương|H|0||||—|Nét vẽ màu xanh dương.|D|
-Màu vàng|H|0||||—|Nét vẽ màu vàng.|D|
-Màu tím|H|1||||—|Nét vẽ màu tím.|D|
-Màu cam|H|0||||—|Nét vẽ màu cam.|D|
-Màu trắng|H|0||||—|Nét vẽ màu trắng.|D|
-Màu hồng|H|1||||—|Nét vẽ màu hồng.|D|
-Màu xám tro|H|0||||—|Nét vẽ màu xám.|D|
-Màu nâu đất|H|0||||—|Nét vẽ màu nâu.|D|
-Màu vàng kim|H|3|SOC+1|||—|Nét vẽ ánh vàng kim.|D|
-Màu bạc|H|2|SOC+1|||—|Nét vẽ ánh bạc.|D|
-Màu cầu vồng|H|4|SOC+2|||Dễ bị thấy (STL-1)|Màu đổi liên tục.|D|
-Màu đen tuyền|H|1|STL+1|||—|Đen bóng.|D|
+Màu đỏ|H|0||||—|Nét vẽ màu đỏ.|N|
+Màu xanh lá|H|0||||—|Nét vẽ màu xanh lá.|N|
+Màu xanh dương|H|0||||—|Nét vẽ màu xanh dương.|N|
+Màu vàng|H|0||||—|Nét vẽ màu vàng.|N|
+Màu tím|H|1||||—|Nét vẽ màu tím.|N|
+Màu cam|H|0||||—|Nét vẽ màu cam.|N|
+Màu trắng|H|0||||—|Nét vẽ màu trắng.|N|
+Màu hồng|H|1||||—|Nét vẽ màu hồng.|N|
+Màu xám tro|H|0||||—|Nét vẽ màu xám.|N|
+Màu nâu đất|H|0||||—|Nét vẽ màu nâu.|N|
+Màu vàng kim|H|3|SOC+1|||—|Nét vẽ ánh vàng kim.|N|
+Màu bạc|H|2|SOC+1|||—|Nét vẽ ánh bạc.|N|
+Màu cầu vồng|H|4|SOC+2|||Dễ bị thấy (STL-1)|Màu đổi liên tục.|N|
+Màu đen tuyền|H|1|STL+1|||—|Đen bóng.|N|
 Sọc vằn|H|0|STL+1|||—|Có sọc như ngựa vằn.|D|
 Đốm báo|H|0|STL+1|||—|Có đốm.|D|
 Hoa văn rắn|H|1||||—|Hoa văn vảy rắn.|D|

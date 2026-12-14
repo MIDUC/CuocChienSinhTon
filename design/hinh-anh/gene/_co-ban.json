@@ -1,0 +1,211 @@
+[
+ {
+  "code": "HT039",
+  "pose": {
+   "stance": "upright"
+  },
+  "note": "Dáng đứng thẳng: bộ xương chuẩn, đi hai chân."
+ },
+ {
+  "code": "HT038",
+  "pose": {
+   "stance": "quadruped"
+  },
+  "anim": [
+   {
+    "on": "walk",
+    "kind": "bob",
+    "amp": 1.5,
+    "speed": 120,
+    "target": "all"
+   }
+  ],
+  "note": "Bò bốn chân: lưng ngang, tay làm chân trước, đi chéo cặp."
+ },
+ {
+  "code": "HT052",
+  "pose": {
+   "stance": "centaur"
+  },
+  "anim": [
+   {
+    "on": "walk",
+    "kind": "bob",
+    "amp": 2,
+    "speed": 140,
+    "target": "all"
+   }
+  ],
+  "note": "Nhân mã: thân trên đứng, thân dưới bốn chân, phi nước kiệu."
+ },
+ {
+  "code": "HT051",
+  "pose": {
+   "stance": "multiLeg"
+  },
+  "anim": [
+   {
+    "on": "walk",
+    "kind": "twitch",
+    "amp": 1,
+    "speed": 200,
+    "target": "head"
+   }
+  ],
+  "note": "Bò nhiều chân: thân ngang 3 đốt, 6 chân bước theo sóng, tay thành càng."
+ },
+ {
+  "code": "CB014",
+  "pose": {
+   "stance": "slither"
+  },
+  "anim": [
+   {
+    "on": "walk",
+    "kind": "sway",
+    "amp": 6,
+    "speed": 120,
+    "target": "pelvis"
+   }
+  ],
+  "note": "Không chân: thân dài nhiều đốt trườn, nửa trên ngóc lên."
+ },
+ {
+  "code": "NH001",
+  "style": {
+   "line": "#1e1e1e"
+  },
+  "note": "Màu đen que: màu nét #1e1e1e."
+ },
+ {
+  "code": "NH002",
+  "style": {
+   "line": "#d93b3b"
+  },
+  "note": "Màu đỏ: màu nét #d93b3b."
+ },
+ {
+  "code": "NH003",
+  "style": {
+   "line": "#3fa34d"
+  },
+  "note": "Màu xanh lá: màu nét #3fa34d."
+ },
+ {
+  "code": "NH004",
+  "style": {
+   "line": "#2f6fd6"
+  },
+  "note": "Màu xanh dương: màu nét #2f6fd6."
+ },
+ {
+  "code": "NH005",
+  "style": {
+   "line": "#e6c229"
+  },
+  "note": "Màu vàng: màu nét #e6c229."
+ },
+ {
+  "code": "NH006",
+  "style": {
+   "line": "#8e4fc2"
+  },
+  "note": "Màu tím: màu nét #8e4fc2."
+ },
+ {
+  "code": "NH007",
+  "style": {
+   "line": "#ff8c1a"
+  },
+  "note": "Màu cam: màu nét #ff8c1a."
+ },
+ {
+  "code": "NH008",
+  "style": {
+   "line": "#f2f2f2"
+  },
+  "note": "Màu trắng: màu nét #f2f2f2."
+ },
+ {
+  "code": "NH009",
+  "style": {
+   "line": "#f07fb0"
+  },
+  "note": "Màu hồng: màu nét #f07fb0."
+ },
+ {
+  "code": "NH010",
+  "style": {
+   "line": "#8a8a8a"
+  },
+  "note": "Màu xám tro: màu nét #8a8a8a."
+ },
+ {
+  "code": "NH011",
+  "style": {
+   "line": "#8b5a2b"
+  },
+  "note": "Màu nâu đất: màu nét #8b5a2b."
+ },
+ {
+  "code": "NH012",
+  "style": {
+   "line": "#d4af37",
+   "glow": {
+    "color": "#ffe08a",
+    "size": 2
+   }
+  },
+  "note": "Màu vàng kim: màu nét #d4af37."
+ },
+ {
+  "code": "NH013",
+  "style": {
+   "line": "#c0c7cf",
+   "glow": {
+    "color": "#e8eef5",
+    "size": 2
+   }
+  },
+  "note": "Màu bạc: màu nét #c0c7cf."
+ },
+ {
+  "code": "NH014",
+  "style": {
+   "line": "#ff4fa0",
+   "rainbow": true
+  },
+  "note": "Màu cầu vồng: màu nét #ff4fa0."
+ },
+ {
+  "code": "NH015",
+  "style": {
+   "line": "#0a0a0a"
+  },
+  "note": "Màu đen tuyền: màu nét #0a0a0a."
+ },
+ {
+  "code": "NH016",
+  "style": {
+   "pattern": "stripes",
+   "patternColor": "accent"
+  },
+  "note": "Sọc vằn trên thân và tay chân."
+ },
+ {
+  "code": "NH017",
+  "style": {
+   "pattern": "spots",
+   "patternColor": "accent"
+  },
+  "note": "Đốm báo."
+ },
+ {
+  "code": "NH018",
+  "style": {
+   "pattern": "scales",
+   "patternColor": "accent"
+  },
+  "note": "Hoa văn vảy rắn."
+ }
+]

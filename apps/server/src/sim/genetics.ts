@@ -1,6 +1,6 @@
 /** Tạo loài, sinh sản, di truyền, đột biến (mục 2, 3, 7 trong bảng quy tắc). */
 import {
-  COUNTER_KEYS, Rng, STAT_INDEX, calcStats, effectiveGenes, emptyStats, gene, toFixed,
+  COUNTER_KEYS, LOOK_KEYS, LOOK_RANGE, Rng, STAT_INDEX, calcStats, effectiveGenes, emptyStats, gene, toFixed,
   type GameConfig, type GeneDef, type GeneRef,
 } from "@gameque/shared";
 import { RECESSIVE, SPECIALTY_MAX, SPECIALTY_MIN } from "./rules.js";
@@ -45,10 +45,27 @@ export interface SpeciesTemplate {
   slotGenes: string[]; // mỗi khe một mã (khe giới tính: mã của cá thể đầu tiên)
   specialty: string[];
   hidden: string[];
+  look: Int16Array;
+}
+
+function clampLook(i: number, v: number): number {
+  const r = LOOK_RANGE[LOOK_KEYS[i]!];
+  return Math.max(r.min, Math.min(r.max, v));
+}
+
+/** Nét dáng: quanh giá trị gốc ± drift (founder) hoặc trung bình cha mẹ ± drift (con non). */
+function lookAround(base: ArrayLike<number>, rng: Rng, other?: ArrayLike<number>): Int16Array {
+  const out = new Int16Array(LOOK_KEYS.length);
+  LOOK_KEYS.forEach((k, i) => {
+    const mid = other ? Math.round((base[i]! + other[i]!) / 2) : base[i]!;
+    const d = LOOK_RANGE[k].drift;
+    out[i] = clampLook(i, mid + rng.range(-d, d));
+  });
+  return out;
 }
 
 /** Loài ngẫu nhiên cho người chơi mới. `diet` ép chế độ ăn (mã gene TA…). */
-export function randomSpeciesTemplate(cfg: GameConfig, rng: Rng, opts: { diet?: string } = {}): SpeciesTemplate {
+export function randomSpeciesTemplate(cfg: GameConfig, rng: Rng, opts: { diet?: string; bodyPlan?: string } = {}): SpeciesTemplate {
   const base = emptyStats();
   for (const s of cfg.stats) base[s.index] = rng.range(toFixed(s.speciesBase[0]), toFixed(s.speciesBase[1]));
   const r = rng.int(100);
@@ -56,7 +73,9 @@ export function randomSpeciesTemplate(cfg: GameConfig, rng: Rng, opts: { diet?: 
   const slotGenes = cfg.sim.slots.map((slot) => {
     if (slot.name === "Chế độ ăn") return opts.diet ?? rng.pick(["TA001", "TA001", "TA001", "TA006", "TA008", "TA005", "TA002", "TA007"]);
     if (slot.name === "Giới tính") return sexMode === "DUC_CAI" ? SEX.DUC : sexMode === "LUONG_TINH" ? SEX.LUONG_TINH : SEX.VO_TINH;
-    return slot.codes[0]!;
+    if (slot.name === "Dáng cơ thể" && opts.bodyPlan) return opts.bodyPlan;
+    // khe nhiều lựa chọn (dáng cơ thể, màu): chọn theo độ hiếm
+    return slot.codes.length > 1 ? pickWeighted(rng, slot.codes.map((c) => gene(cfg, c))).code : slot.codes[0]!;
   });
   const p = pool(cfg);
   const n = rng.range(SPECIALTY_MIN, SPECIALTY_MAX);
@@ -65,7 +84,10 @@ export function randomSpeciesTemplate(cfg: GameConfig, rng: Rng, opts: { diet?: 
   const hidden = new Set<string>();
   const nh = rng.range(1, 4);
   while (hidden.size < nh) hidden.add(rng.pick(p.hidden).code);
-  return { base, sexMode, slotGenes, specialty: [...specialty], hidden: [...hidden] };
+  const look = new Int16Array(LOOK_KEYS.length);
+  LOOK_KEYS.forEach((k, i) => (look[i] = rng.range(LOOK_RANGE[k].min, LOOK_RANGE[k].max)));
+  look[LOOK_KEYS.indexOf("backCurve")] = rng.range(0, 25); // phần lớn loài lưng khá thẳng
+  return { base, sexMode, slotGenes, specialty: [...specialty], hidden: [...hidden], look };
 }
 
 export function addSpecies(t: Territory, name: string, tpl: SpeciesTemplate): Species {
@@ -74,6 +96,7 @@ export function addSpecies(t: Territory, name: string, tpl: SpeciesTemplate): Sp
     name,
     base: tpl.base,
     sexMode: tpl.sexMode,
+    look: tpl.look,
     born: 0,
     deaths: Object.fromEntries(DEATH_CAUSES.map((c) => [c, 0])) as Species["deaths"],
   };
@@ -81,7 +104,7 @@ export function addSpecies(t: Territory, name: string, tpl: SpeciesTemplate): Sp
   return sp;
 }
 
-export function makeIndividual(cfg: GameConfig, t: Territory, sp: Species, genes: GeneRef[], rng: Rng): Individual {
+export function makeIndividual(cfg: GameConfig, t: Territory, sp: Species, genes: GeneRef[], rng: Rng, look?: Int16Array): Individual {
   const ind: Individual = {
     id: t.nextId++,
     speciesId: sp.id,
@@ -96,6 +119,7 @@ export function makeIndividual(cfg: GameConfig, t: Territory, sp: Species, genes
     genes,
     stats: emptyStats(),
     counters: new Int32Array(COUNTER_KEYS.length),
+    look: look ?? lookAround(sp.look, rng),
   };
   recalc(cfg, sp, ind);
   ind.hp = ind.stats[STAT_INDEX.HP]!;
@@ -161,7 +185,7 @@ export function breed(cfg: GameConfig, t: Territory, sp: Species, a: Individual,
   }
   const mutPerMille = Math.floor(((a.stats[STAT_INDEX.MUT]! + (b ?? a).stats[STAT_INDEX.MUT]!) / 2) / 10) / (b ? 1 : 2);
   if (rng.chance(Math.floor(mutPerMille))) mutate(cfg, genes, rng);
-  const child = makeIndividual(cfg, t, sp, genes, rng);
+  const child = makeIndividual(cfg, t, sp, genes, rng, lookAround(a.look, rng, (b ?? a).look));
   sp.born++;
   return child;
 }
@@ -183,12 +207,23 @@ function trimSpecialty(cfg: GameConfig, genes: GeneRef[], rng: Rng): void {
   }
 }
 
-export type Mutation = "add" | "defect" | "remove" | "tier";
+export type Mutation = "add" | "defect" | "remove" | "tier" | "slot";
 
-/** Đột biến: thêm gene (đôi khi gene lỗi), mất gene, hoặc đổi bậc trong dòng. */
+/** Đột biến: thêm gene (đôi khi gene lỗi), mất gene, đổi bậc trong dòng, hoặc đổi gene nền trong khe (màu, dáng…). */
 export function mutate(cfg: GameConfig, genes: GeneRef[], rng: Rng): Mutation {
   const p = pool(cfg);
   const r = rng.int(100);
+  if (r >= 90) {
+    // đổi gene trong một khe có nhiều lựa chọn (không đổi giới tính)
+    const slots = cfg.sim.slots
+      .map((s, i) => ({ s, i }))
+      .filter(({ s }) => s.codes.length > 1 && s.name !== "Giới tính");
+    const { s, i } = rng.pick(slots);
+    const at = genes.findIndex((g) => slotOf(cfg, g.code) === i);
+    const code = pickWeighted(rng, s.codes.map((c) => gene(cfg, c))).code;
+    if (at >= 0) genes[at] = { code, tier: 1, hidden: false };
+    return "slot";
+  }
   if (r < 40) {
     const defect = rng.chance(200);
     const g = defect ? rng.pick(p.defect) : pickWeighted(rng, p.any);

@@ -5,6 +5,8 @@ Bạn là người thiết kế hình cho game người que tiến hóa. Mỗi n
 - Tọa độ của shape tính TỪ khớp gắn (anchor), nằm trong −80…80.
 - Khớp và vị trí chuẩn: head (0,−88) bán kính 10; eye (5,−90); mouth (8,−85); neck (0,−76); chest (0,−68); back (−3,−62); pelvis (0,−40); tailBase (−3,−40); shoulderL (1,−70), elbowL (7,−56), handL (11,−43); shoulderR (−1,−70), elbowR (−6,−56), handR (−9,−43); hipL (1,−40), kneeL (5,−20), footL (8,0); hipR (−1,−40), kneeR (−4,−20), footR (−6,0). L = phía gần người xem, R = phía xa.
 - Người que nền (đầu tròn, thân, 2 tay, 2 chân, mắt chấm) đã có sẵn. KHÔNG vẽ lại.
+- DÁNG CƠ THỂ và MÀU CHÍNH đã làm sẵn, KHÔNG làm lại. Có 5 dáng: đứng thẳng, bò 4 chân (tay thành chân trước), nhân mã (thân trên đứng + thân dưới 4 chân), bò nhiều chân (thân ngang 3 đốt, 6 chân), không chân (trườn như rắn). Tên khớp GIỐNG NHAU ở mọi dáng (chỉ vị trí khác), nên bộ phận gắn theo tên khớp sẽ tự đúng chỗ ở mọi dáng: chỉ cần vẽ một lần cho dáng đứng thẳng.
+- Mỗi con có độ cong lưng riêng (0–40°) và màu chính riêng; gene chỉ CỘNG THÊM (pose.lean) hoặc dùng màu vai trò.
 
 ## Định dạng (TypeScript)
 ```ts
@@ -26,7 +28,7 @@ interface VisualDef {
             dash?: [number, number]; jitter?: number /* 0–5 */;
             pattern?: "stripes"|"spots"|"scales"|"fur"|"tattoo"|"cracks"|"feathers"|"veins"|"glyphs";
             patternColor?: Color; rainbow?: boolean; glow?: { color: Color; size: number } };
-  pose?: { stance?: "upright"|"hunched"|"quadruped"|"crouch"|"float"|"slither"|"oneLeg"|"proud"|"sway";
+  pose?: { stance?: "hunched"|"crouch"|"float"|"oneLeg"|"proud"|"sway";   // tư thế; KHÔNG dùng upright/quadruped/centaur/multiLeg/slither (đó là dáng cơ thể)
            lean?: number; headTilt?: number; armsSpread?: number };   // độ
   anim?: { on: "idle"|"walk"|"attack"|"hurt"|"always";
            kind: "bob"|"shake"|"tremble"|"waddle"|"hop"|"flap"|"pulse"|"spin"|"flicker"|"stretch"|"sway"|"twitch";
@@ -47,14 +49,14 @@ type Color = "line" | "fill" | "accent" | "eye" | "none" | "#rrggbb";
 
 ## Quy tắc
 1. Tối giản, đọc được khi người que chỉ cao khoảng 30 px. Nhận ra gene qua DÁNG, không qua chi tiết nhỏ.
-2. Dùng màu vai trò (line/fill/accent) để bộ phận đổi màu theo loài; chỉ dùng hex khi bộ phận luôn cố định màu (ngà, lửa, băng).
+2. Màu: line = màu nét (màu chính của loài), fill = màu tô (mặc định không tô), accent = màu bộ phận (mặc định line sáng hơn), eye = màu mắt. Dùng màu vai trò để bộ phận đổi màu theo loài; chỉ dùng hex khi bộ phận luôn cố định màu (ngà, lửa, băng, xương).
 3. Bộ phận có cặp (tai, cánh, móng, gai vai) chỉ vẽ bên L, đặt "pair": true.
 4. Bậc trong cùng dòng (cột "Các bậc trong dòng"): giữ CÙNG hình dạng, bậc sau to hơn hoặc thêm chi tiết; hệ số gợi ý 100% → 130% → 160% → 200%.
 5. Theo nhóm:
    - Hình thể: dùng skeleton.scale và pose.
    - Chi và bộ phận: dùng parts hoặc addLimb.
    - Phòng thủ: dùng style.pattern, cộng 1 part ở back nếu có mai.
-   - Ngoại hình: màu chỉ dùng style; hoa văn dùng pattern; dáng đi dùng anim.
+   - Ngoại hình: màu chính đã có sẵn; gene màu phụ chỉ dùng style.fill/accent; hoa văn dùng pattern (mỗi con hiện 1 hoa văn); dáng đi dùng anim.
    - Tính cách và Xã hội: chỉ pose/anim nhẹ (lean ≤ 10, amp nhỏ), không thêm part.
    - Gene lỗi: anim run/giật, style nhạt hoặc jitter.
    - Biến đổi đặc biệt, Huyền thoại, Phép: được dùng fx và glow.
@@ -64,21 +66,15 @@ type Color = "line" | "fill" | "accent" | "eye" | "none" | "#rrggbb";
 
 ## Ví dụ
 ```json
-[
-  { "code": "HT005", "skeleton": [{ "op": "scale", "target": "all", "x": 110, "y": 125 }], "note": "Cao hơn 25%." },
-  { "code": "CB004", "parts": [{ "id": "canh", "anchor": "back", "pair": true, "layer": "back", "stroke": "line", "fill": "accent", "alpha": 70, "far": true,
-      "shapes": [{ "t": "poly", "p": [0,0,-18,-20,-30,-14,-26,2,-14,8], "closed": true }, { "t": "line", "p": [0,0,-26,-16] }, { "t": "line", "p": [0,0,-24,0] }] }],
-    "anim": [{ "on": "idle", "kind": "flap", "amp": 8, "speed": 60, "target": "part:canh" }], "note": "Cánh màng kiểu dơi." },
-  { "code": "CB020", "parts": [{ "id": "sung", "anchor": "head", "follow": true, "layer": "head", "stroke": "line", "fill": "#e8e0c8",
-      "shapes": [{ "t": "poly", "p": [2,-9,5,-16,6,-8], "closed": true }] }], "note": "Một sừng nhỏ trên đỉnh đầu." },
-  { "code": "CB014", "skeleton": [{ "op": "removeLimb", "limb": "leg" }, { "op": "segments", "target": "body", "count": 6 }],
-    "pose": { "stance": "slither" }, "anim": [{ "on": "walk", "kind": "sway", "amp": 6, "speed": 120, "target": "pelvis" }], "note": "Không chân, trườn." },
-  { "code": "NH007", "style": { "line": "#ff8c1a" }, "note": "Nét màu cam." },
-  { "code": "NH049", "anim": [{ "on": "walk", "kind": "waddle", "amp": 8, "speed": 80, "target": "all" }], "note": "Đi lắc lư như vịt." },
-  { "code": "TK006", "pose": { "stance": "proud", "lean": 5 }, "note": "Đứng thẳng, hơi chồm tới." },
-  { "code": "BD014", "style": { "line": "#ff5a1f", "fill": "#ffb347", "glow": { "color": "#ff7a00", "size": 6 } },
-    "fx": [{ "kind": "fire", "color": "#ff7a00", "at": "all", "size": 10, "density": 6 }], "note": "Toàn thân là lửa." }
-]
+[{"code": "HT005", "skeleton": [{"op": "scale", "target": "all", "x": 110, "y": 125}], "note": "Thân cao bậc 1: cao hơn 25%. Bậc 2–4 (HT006–HT008) tăng dần: 140, 160, 185."},
+  {"code": "CB004", "parts": [{"id": "canh", "anchor": "back", "pair": true, "layer": "back", "stroke": "line", "fill": "accent", "alpha": 70, "far": true, "shapes": [{"t": "poly", "p": [0, 0, -18, -20, -30, -14, -26, 2, -14, 8], "closed": true},
+  {"t": "line", "p": [0, 0, -26, -16]},
+  {"t": "line", "p": [0, 0, -24, 0]}]}], "anim": [{"on": "idle", "kind": "flap", "amp": 8, "speed": 60, "target": "part:canh"}], "note": "Cánh màng kiểu dơi sau lưng, hai bên."},
+  {"code": "CB020", "parts": [{"id": "sung", "anchor": "head", "follow": true, "layer": "head", "stroke": "line", "fill": "#e8e0c8", "shapes": [{"t": "poly", "p": [2, -9, 5, -16, 6, -8], "closed": true}]}], "note": "Một sừng nhỏ trên đỉnh đầu, hơi nghiêng về trước."},
+  {"code": "CB016", "parts": [{"id": "duoi", "anchor": "tailBase", "layer": "back", "stroke": "line", "far": true, "shapes": [{"t": "curve", "p": [0, 0, -14, 6, -24, -6]}]}], "anim": [{"on": "idle", "kind": "sway", "amp": 6, "speed": 70, "target": "part:duoi"}], "note": "Đuôi dài cong lên, đung đưa khi đứng yên. Gắn tailBase nên tự đúng chỗ ở mọi dáng cơ thể."},
+  {"code": "NH049", "anim": [{"on": "walk", "kind": "waddle", "amp": 8, "speed": 80, "target": "all"}], "note": "Đi lắc lư như vịt."},
+  {"code": "TK006", "pose": {"stance": "proud", "lean": 5}, "note": "Dũng cảm: đứng thẳng, hơi chồm về trước. Tính cách chỉ đổi dáng nhẹ."},
+  {"code": "BD014", "style": {"line": "#ff5a1f", "fill": "#ffb347", "glow": {"color": "#ff7a00", "size": 6}}, "fx": [{"kind": "fire", "color": "#ff7a00", "at": "all", "size": 10, "density": 6}], "anim": [{"on": "always", "kind": "flicker", "amp": 10, "speed": 150, "target": "all"}], "note": "Thân lửa sống: toàn thân là lửa."}]
 ```
 
 ## Đầu ra

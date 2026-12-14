@@ -1,13 +1,13 @@
 # Quy tắc hình ảnh gene
 
-Áp dụng cho 283 gene cần vẽ (loại **Bộ phận** và **Hình ảnh**, trừ 4 gene nền đã có sẵn trong bộ xương). Gene Vô hình không vẽ.
+Áp dụng cho các gene loại **Bộ phận** và **Hình ảnh**. Gene Vô hình không vẽ. Danh sách gene còn thiếu hình luôn được cập nhật ở `design/hinh-anh/danh-sach-gene-hinh.csv` mỗi lần chạy `pnpm hinh`.
 Kiểu dữ liệu và bộ kiểm tra nằm ở `packages/shared/src/visual.ts`. Ví dụ mẫu: `design/hinh-anh/mau.json`.
 
 ## 1. Nguyên tắc chung
 
 1. Người que vẽ hoàn toàn bằng code (đường, hình tròn, đa giác), **không dùng ảnh**. Mỗi gene là một đoạn JSON mô tả cách vẽ.
 2. Hình đến từ gene **đang hiệu lực**: gene ẩn, gene thiếu điều kiện tiên quyết hay gene bị xung đột che thì không vẽ.
-3. Con người que nền luôn có: đầu tròn, thân một nét, 2 tay 2 khớp, 2 chân 2 khớp, mắt chấm. Đó là các gene nền (Thân chuẩn, Tay que, Chân que, Mắt que) và **không cần** JSON.
+3. Mỗi con luôn có: đầu tròn, thân, 2 tay 2 khớp, mắt chấm (gene nền Tay que, Chân que, Mắt que, **không cần** JSON), cộng **đúng 1 dáng cơ thể** (mục 3) và **đúng 1 màu chính** (mục 4). Dáng và màu đã được viết sẵn trong `design/hinh-anh/gene/_co-ban.json`.
 4. Phong cách: nét đơn, tối giản, đọc được ở kích thước nhỏ (cao khoảng 24–40 px trên bản đồ). Hình gene phải nhận ra được qua **dáng**, không dựa vào chi tiết nhỏ.
 5. Cùng một gene thì mọi cá thể giống nhau. Khác biệt giữa các cá thể đến từ tổ hợp gene và màu, không đến từ việc gene tự vẽ khác đi.
 
@@ -34,11 +34,50 @@ Kiểu dữ liệu và bộ kiểm tra nằm ở `packages/shared/src/visual.ts`
 
 **L = phía gần người xem, R = phía xa.** Bộ phận có cặp (tai, cánh, móng) chỉ định nghĩa cho bên L rồi đặt `"pair": true`: bên R tự lật, vẽ ở lớp sau và tối hơn.
 
-## 3. Lớp vẽ (từ sau ra trước)
+## 3. Dáng cơ thể
+
+Khe gene nền **Dáng cơ thể** có 5 lựa chọn. Mỗi dáng có bộ vị trí khớp riêng (`BODY_PLANS` trong `visual.ts`). **Tên khớp giữ nguyên ở mọi dáng**, nên bộ phận gắn vào `head`, `back`, `tailBase`, `handL`… tự đi đúng chỗ; gene bộ phận **không cần** viết riêng cho từng dáng.
+
+| Gene | Dáng | Bộ xương | Tay | Dáng đi |
+|---|---|---|---|---|
+| HT039 | Đứng thẳng (mặc định) | như bảng mục 2 | rảnh | hai chân bước xen kẽ |
+| HT038 | Bò bốn chân | lưng nằm ngang cao ~30, đầu chìa trước | thành chân trước chạm đất | đi chéo cặp (trot) |
+| HT052 | Nhân mã | thân dưới thú 4 chân nằm ngang; thân trên đứng thẳng từ phía trước | rảnh | phi nước kiệu (gallop) |
+| HT051 | Bò nhiều chân | thân ngang thấp chia 3 đốt, 6 chân | thành càng phía trước | chân bước theo sóng (wave) |
+| CB014 | Không chân | thân dài nhiều đốt nằm đất, nửa trên ngóc lên | còn, ở nửa trên | trườn uốn sóng (slither) |
+
+Với gene số chân (dòng Chân thứ ba → Bốn chân → Tám chân): Đứng thẳng thành 3/4/8 chân (8 chân như thân dưới nhện); Bò 4 chân và Nhân mã thêm cặp chân dọc thân; Bò nhiều chân chỉ đổi khi có Tám chân; Không chân xung đột với cả dòng.
+
+`pose.stance` các giá trị `upright` `quadruped` `centaur` `multiLeg` `slither` **chỉ** gene dáng được dùng. Gene khác chỉ đổi **tư thế** trên nền dáng đó: `hunched` (gù), `crouch` (khom), `proud` (ưỡn ngực), `oneLeg`, `sway`, `float`.
+
+### Nét dáng riêng từng con
+
+Ngoài gene, mỗi con có 4 số **nét dáng** (`LOOK_KEYS`, lưu cột `look`). Loài mới nhận giá trị ngẫu nhiên; con non lấy trung bình cha mẹ ± một chút, nên cả đàn giống nhau nhưng không y hệt:
+
+| Nét | Khoảng | Tác dụng khi vẽ |
+|---|---|---|
+| `backCurve` | 0–40° | độ cong lưng: xoay ngực/cổ/đầu về trước quanh hông. 0 = thẳng tắp, 15 = hơi khom, 30+ = gù. Gene Lưng gù và `pose.lean` của gene cộng thêm vào. |
+| `limbLen` | 85–115% | độ dài tay chân |
+| `headSize` | 85–115% | cỡ đầu |
+| `shade` | −20…+20% | độ sáng màu so với màu gene |
+
+## 4. Màu sắc
+
+- Khe gene nền **Màu**: mỗi con đúng 1 màu chính (NH001–NH015). Màu di truyền theo khe (lấy của cha hoặc mẹ); đột biến có thể đổi màu. Bảng màu chuẩn: `COLOR_PALETTE` trong `visual.ts`.
+- **Vai trò màu** khi vẽ:
+  - `line`: màu nét, từ gene màu chính, chỉnh sáng/tối theo `shade`.
+  - `fill`: màu tô thân và đầu. Mặc định **không tô** (người que rỗng); gene giáp, lông, thân lửa… có thể đặt.
+  - `accent`: màu bộ phận (cánh, sừng, hoa văn). Mặc định là `line` sáng hơn 30%.
+  - `eye`: màu mắt. Mặc định trắng nếu nét tối, đen nếu nét sáng.
+- Gene bộ phận nên dùng vai trò màu để đổi theo loài; chỉ dùng mã hex khi bộ phận luôn cùng một màu (ngà, lửa, băng, xương).
+- Hoa văn (Sọc vằn, Đốm báo, Hoa văn rắn, Hình xăm…) là gene đặc trưng; mỗi con hiện **1 hoa văn** (gene hiếm nhất).
+- Gene đổi độ trong, phát sáng, ngụy trang chỉnh `alpha` hoặc `glow`. Nhiều gene cùng đổi một thuộc tính màu thì **gene hiếm hơn thắng**.
+
+## 5. Lớp vẽ (từ sau ra trước)
 
 `shadow` → `back` (cánh, đuôi, mai) → `farLimb` (tay chân phía xa) → `body` (thân, giáp, vảy) → `nearLimb` (tay chân phía gần) → `head` (sừng, tai, nanh, mắt) → `front` (hào quang, vũ khí cầm tay) → `fx` (lửa, khói, lấp lánh).
 
-## 4. Một gene được mô tả bằng gì
+## 6. Một gene được mô tả bằng gì
 
 Một gene có thể dùng một hoặc nhiều mục dưới đây:
 
@@ -55,22 +94,22 @@ Hình cơ bản (`shapes`) dùng được: `line` (4 số: x1 y1 x2 y2), `poly` 
 
 Màu: dùng **vai trò** để màu đổi theo loài: `line` (màu nét), `fill` (màu nền), `accent` (màu nhấn), `eye` (màu mắt), `none`; hoặc mã hex `#rrggbb` khi bộ phận luôn có màu cố định (sừng ngà, lửa cam).
 
-## 5. Quy tắc theo nhóm
+## 7. Quy tắc theo nhóm
 
-- **Hình thể (HT):** chủ yếu là `skeleton.scale` và `pose`. Thân to/nhỏ dùng `scale target "all"`; thân gầy hay vạm vỡ đổi `style.width` (độ dày nét thân) và `scale target "body"` theo x.
+- **Hình thể (HT):** chủ yếu là `skeleton.scale` và `pose` (tư thế, không phải dáng cơ thể). Thân to/nhỏ dùng `scale target "all"`; thân gầy hay vạm vỡ đổi `style.width` (độ dày nét thân) và `scale target "body"` theo x.
 - **Chi và bộ phận (CB):** chủ yếu là `parts` hoặc `addLimb`. Tai, cánh, móng thì `pair: true`. Sừng, nanh, mỏ gắn `head`/`mouth` với `follow: true`.
 - **Phòng thủ (PT):** giáp, vảy, mai thì dùng `style.pattern` (`scales` `cracks` `fur`) cộng 1 part lớn ở `back` nếu có mai.
 - **Vũ khí sinh học (VK):** part nhỏ ở `handL/R`, `mouth`, `back`. Hoạt ảnh `attack` nếu có đòn bắn.
-- **Ngoại hình (NH):** màu thì chỉ dùng `style.line`/`fill`. Hoa văn dùng `style.pattern`. Dáng đi dùng `anim`.
+- **Ngoại hình (NH):** màu chính đã có sẵn (mục 4); gene màu phụ chỉ dùng `style.fill`/`accent`. Hoa văn dùng `style.pattern`. Dáng đi dùng `anim`.
 - **Tính cách (TK), Xã hội (XH):** chỉ `pose` và `anim` **nhẹ** (lean ≤ 10°, amp nhỏ). Không thêm part.
 - **Gene lỗi (GL):** `anim` (run, giật) hoặc `style` (nhạt màu, `jitter`), méo bộ xương nhẹ bằng `scale`.
 - **Biến đổi đặc biệt (BD), Huyền thoại (HY), Phép (PP):** được dùng `fx` và `glow`. Đây là nhóm duy nhất nên có fx nổi bật.
 
-## 6. Bậc trong cùng dòng
+## 8. Bậc trong cùng dòng
 
 Mỗi bậc là một mã gene riêng (vd Thân cao HT005 → Thân cao lớn HT006 → Thân khổng lồ HT007 → Thân titan HT008). Bậc sau **giữ cùng hình dạng** với bậc trước và chỉ **to hơn, dài hơn, đậm hơn hoặc thêm một chi tiết**. Gợi ý hệ số theo bậc: 100% → 130% → 160% → 200%. Mỗi con chỉ hiện bậc cao nhất của dòng.
 
-## 7. Gộp nhiều gene trên một con
+## 9. Gộp nhiều gene trên một con
 
 Hàm `composeVisual` thực hiện các bước sau:
 
@@ -82,16 +121,16 @@ Hàm `composeVisual` thực hiện các bước sau:
 6. `skeleton`: áp tất cả theo thứ tự `removeLimb` → `addLimb` → `segments` → `scale` (scale nhân dồn).
 7. Bộ phận gắn vào chi đã bị bỏ (vd móng chân khi có Không chân) thì không vẽ.
 
-## 8. Giới hạn (để vẽ hàng nghìn con)
+## 10. Giới hạn (để vẽ hàng nghìn con)
 
 - Mỗi gene: tối đa **4 parts** và **12 shapes**. Tọa độ trong −80 … 80.
 - Mỗi con: tối đa khoảng 80 shapes; vượt thì bỏ part của gene ít hiếm nhất.
 - Trên bản đồ thu nhỏ chỉ vẽ bộ xương, màu và các part có `"far": true` (mỗi gene tối đa 1). Hãy đặt `far` cho bộ phận nhận dạng chính (cánh, mai, sừng lớn).
 - Không dùng ảnh, chữ hay gradient phức tạp.
 
-## 9. Quy trình
+## 11. Quy trình
 
 1. Đưa `design/hinh-anh/prompt-chatgpt.md` cho ChatGPT, kèm khoảng 20–25 dòng từ `design/hinh-anh/danh-sach-gene-hinh.csv` mỗi lần.
 2. Lưu kết quả vào `design/hinh-anh/gene/<NHÓM>.json` (vd `CB.json`, `NH.json`). Mỗi file là một mảng JSON, có thể ghép nhiều lần trả lời.
-3. Chạy `pnpm hinh`: lệnh này kiểm tra từng gene, báo lỗi, liệt kê gene còn thiếu, rồi xuất `config/visuals.json` cho client.
+3. Chạy `pnpm hinh`: lệnh này kiểm tra từng gene, báo lỗi, ghi lại danh sách gene còn thiếu vào CSV, rồi xuất `config/visuals.json` cho client.
 4. Bộ vẽ trên client (giai đoạn 3) đọc `config/visuals.json`.

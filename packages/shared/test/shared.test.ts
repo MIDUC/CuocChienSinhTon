@@ -14,7 +14,7 @@ describe("cấu hình", () => {
     expect(cfg.stats.map((s) => s.key)).toEqual([...STAT_KEYS]);
   });
   it("mọi mã gene đúng định dạng và không trùng", () => {
-    expect(cfg.genes.size).toBe(1000);
+    expect(cfg.genes.size).toBe((genes as unknown[]).length); // không trùng mã
     for (const code of cfg.genes.keys()) expect(code).toMatch(/^[A-Z]{2}\d{3}$/);
   });
 });
@@ -108,5 +108,16 @@ describe("hình gene", () => {
     expect(c.style.line).toBe("#0000ff");
     expect(c.parts.some((p) => p.id === "mong")).toBe(false);
     expect(c.pose.stance).toBe("slither");
+    expect(c.bodyPlan.noLegs).toBe(true);
+  });
+  it("dáng cơ thể chỉ do gene dáng; gene tư thế chỉ đổi posture", () => {
+    const vis = new Map<string, VisualDef>([["HT034", { code: "HT034", pose: { stance: "hunched", lean: 10 } }]]);
+    const c = composeVisual([{ code: "HT052", rarity: "Hiếm" }, { code: "HT034", rarity: "Thường" }], vis, [12, 100, 100, 0]);
+    expect(c.bodyPlan.code).toBe("HT052");
+    expect(c.pose.stance).toBe("centaur");
+    expect(c.pose.posture).toBe("hunched");
+    expect(c.look.backCurve).toBe(12);
+    const bad = validateVisual({ code: "TK006", pose: { stance: "quadruped" } }, new Set(cfg.genes.keys()));
+    expect(bad.length).toBe(1);
   });
 });

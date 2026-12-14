@@ -108,8 +108,8 @@ for fn in ['genes.txt','genes2.txt']:
             if L=="V" and (n in TOB or tiers[0] in TOB): tp="Bộ phận"
             if L=="V" and (n in TOH or tiers[0] in TOH): tp="Hình ảnh"
             rows.append([f"{code}{cnt[code]:03d}",n,g,tp,RAR[rr],role,fmt(b) or "—",fmt(lv) or "—",pre or "—",c,it or "—",her,d])
-assert all(v==50 for v in cnt.values()),cnt
-names=[r[1] for r in rows]; assert len(set(names))==1000,len(set(names))
+assert all(v>=50 for v in cnt.values()),cnt  # thêm gene mới chỉ thêm vào cuối nhóm
+names=[r[1] for r in rows]; assert len(set(names))==len(names),len(names)
 
 wb=Workbook()
 H=Font(bold=True,color="FFFFFF"); HF=PatternFill("solid",fgColor="2F4F4F")

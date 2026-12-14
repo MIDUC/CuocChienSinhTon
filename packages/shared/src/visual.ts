@@ -26,6 +26,87 @@ export const BASE_SKELETON: Record<Joint, [number, number]> = {
 export const BASE_HEAD_RADIUS = 10;
 export const BASE_LINE_WIDTH = 3;
 
+/**
+ * Nét dáng riêng từng cá thể (không phải gene). Thứ tự cố định = chỉ mục cột look smallint[] trong DB, chỉ thêm vào cuối.
+ * Con non = trung bình cha mẹ ± ngẫu nhiên nhỏ. Chỉ ảnh hưởng hình, không ảnh hưởng chỉ số.
+ */
+export const LOOK_KEYS = ["backCurve", "limbLen", "headSize", "shade"] as const;
+export type LookKey = (typeof LOOK_KEYS)[number];
+export const LOOK_RANGE: Record<LookKey, { min: number; max: number; def: number; drift: number }> = {
+  backCurve: { min: 0, max: 40, def: 5, drift: 3 }, // độ cong lưng (độ); gene Lưng gù, tính cách cộng thêm khi vẽ
+  limbLen: { min: 85, max: 115, def: 100, drift: 3 }, // % độ dài tay chân
+  headSize: { min: 85, max: 115, def: 100, drift: 3 }, // % cỡ đầu
+  shade: { min: -20, max: 20, def: 0, drift: 4 }, // % độ sáng màu so với màu gene
+};
+
+/**
+ * Dáng cơ thể: mỗi con có đúng 1 gene trong khe "Dáng cơ thể". Dáng thay vị trí khớp của bộ xương chuẩn;
+ * gene bộ phận gắn theo TÊN khớp nên tự đi theo dáng. Tọa độ cùng hệ với BASE_SKELETON.
+ */
+export interface BodyPlan {
+  code: string;
+  name: string;
+  stance: (typeof STANCES)[number];
+  joints: Record<Joint, [number, number]>;
+  /** Vị trí hông của các cặp chân THÊM (ngoài hipL/hipR), mỗi cặp vẽ như chân L/R. */
+  extraLegHips: [number, number][];
+  /** Tay chạm đất làm chân trước. */
+  armsAreLegs: boolean;
+  /** Không có chân (bỏ hip/knee/foot). */
+  noLegs: boolean;
+  /** Thân vẽ thành chuỗi đốt qua các điểm này (thay cho một nét pelvis→chest). */
+  spine?: [number, number][];
+  gait: "walk2" | "trot4" | "gallop" | "wave" | "slither";
+}
+
+const J = (o: Partial<Record<Joint, [number, number]>>): Record<Joint, [number, number]> => ({ ...BASE_SKELETON, ...o });
+
+export const BODY_PLANS: Record<string, BodyPlan> = {
+  HT039: { code: "HT039", name: "Đứng thẳng", stance: "upright", joints: J({}), extraLegHips: [], armsAreLegs: false, noLegs: false, gait: "walk2" },
+  HT038: {
+    code: "HT038", name: "Bò bốn chân", stance: "quadruped", armsAreLegs: true, noLegs: false, extraLegHips: [], gait: "trot4",
+    joints: J({
+      pelvis: [-14, -30], chest: [12, -32], neck: [18, -38], head: [24, -46], eye: [29, -48], mouth: [32, -43], back: [-2, -34], tailBase: [-16, -30],
+      shoulderL: [13, -32], elbowL: [15, -16], handL: [16, 0], shoulderR: [11, -32], elbowR: [10, -16], handR: [9, 0],
+      hipL: [-13, -30], kneeL: [-11, -15], footL: [-10, 0], hipR: [-15, -30], kneeR: [-17, -15], footR: [-18, 0],
+    }),
+  },
+  HT052: {
+    code: "HT052", name: "Nhân mã", stance: "centaur", armsAreLegs: false, noLegs: false, extraLegHips: [[12, -34]], gait: "gallop",
+    spine: [[-18, -34], [12, -36], [14, -62]],
+    joints: J({
+      pelvis: [-18, -34], chest: [14, -62], neck: [14, -70], head: [15, -82], eye: [20, -84], mouth: [23, -79], back: [-4, -38], tailBase: [-20, -34],
+      shoulderL: [15, -64], elbowL: [22, -54], handL: [27, -44], shoulderR: [13, -64], elbowR: [8, -54], handR: [6, -44],
+      hipL: [-17, -34], kneeL: [-15, -17], footL: [-14, 0], hipR: [-19, -34], kneeR: [-21, -17], footR: [-22, 0],
+    }),
+  },
+  HT051: {
+    code: "HT051", name: "Bò nhiều chân", stance: "multiLeg", armsAreLegs: false, noLegs: false, extraLegHips: [[-1, -17], [13, -18]], gait: "wave",
+    spine: [[-18, -16], [-2, -18], [14, -18]],
+    joints: J({
+      pelvis: [-18, -16], chest: [14, -18], neck: [20, -20], head: [26, -24], eye: [30, -27], mouth: [33, -22], back: [-2, -20], tailBase: [-22, -15],
+      shoulderL: [16, -18], elbowL: [24, -24], handL: [31, -16], shoulderR: [15, -18], elbowR: [22, -22], handR: [29, -14],
+      hipL: [-17, -16], kneeL: [-22, -24], footL: [-27, 0], hipR: [-19, -16], kneeR: [-24, -22], footR: [-30, 0],
+    }),
+  },
+  CB014: {
+    code: "CB014", name: "Không chân", stance: "slither", armsAreLegs: false, noLegs: true, extraLegHips: [], gait: "slither",
+    spine: [[-40, 0], [-26, -3], [-10, -4], [2, -14], [6, -30]],
+    joints: J({
+      pelvis: [-10, -4], chest: [6, -30], neck: [8, -38], head: [12, -48], eye: [17, -50], mouth: [20, -45], back: [2, -24], tailBase: [-40, 0],
+      shoulderL: [7, -32], elbowL: [14, -24], handL: [18, -14], shoulderR: [5, -32], elbowR: [0, -24], handR: [-2, -14],
+    }),
+  },
+};
+export const DEFAULT_BODY_PLAN = "HT039";
+
+/** Bảng màu của khe Màu (gene NH001–NH015): màu nét chuẩn. */
+export const COLOR_PALETTE: Record<string, string> = {
+  NH001: "#1e1e1e", NH002: "#d93b3b", NH003: "#3fa34d", NH004: "#2f6fd6", NH005: "#e6c229", NH006: "#8e4fc2", NH007: "#ff8c1a",
+  NH008: "#f2f2f2", NH009: "#f07fb0", NH010: "#8a8a8a", NH011: "#8b5a2b", NH012: "#d4af37", NH013: "#c0c7cf", NH014: "#ff4fa0",
+  NH015: "#0a0a0a",
+};
+
 /** Xương: cặp khớp nối với nhau. */
 export const BONES: [Joint, Joint][] = [
   ["pelvis", "chest"], ["chest", "neck"],
@@ -92,7 +173,7 @@ export interface StyleOp {
   glow?: { color: ColorRef; size: number };
 }
 
-export const STANCES = ["upright", "hunched", "quadruped", "crouch", "float", "slither", "oneLeg", "proud", "sway"] as const;
+export const STANCES = ["upright", "hunched", "quadruped", "centaur", "multiLeg", "crouch", "float", "slither", "oneLeg", "proud", "sway"] as const;
 export interface PoseOp {
   stance?: (typeof STANCES)[number];
   lean?: number; // độ, dương = ngả về trước
@@ -203,6 +284,8 @@ export function validateVisual(v: VisualDef, knownCodes?: Set<string>): string[]
     if (st.glow && !isColor(st.glow.color)) at("style.glow.color sai");
   }
   if (v.pose?.stance && !STANCES.includes(v.pose.stance)) at(`pose.stance lạ: ${v.pose.stance}`);
+  if (v.pose?.stance && ["upright", "quadruped", "centaur", "multiLeg", "slither"].includes(v.pose.stance) && !BODY_PLANS[v.code])
+    at(`pose.stance "${v.pose.stance}" là dáng cơ thể, chỉ gene dáng (HT039, HT038, HT052, HT051, CB014) được đặt`);
   for (const a of v.anim ?? []) {
     if (!ANIM_KINDS.includes(a.kind)) at(`anim.kind lạ: ${a.kind}`);
     if (!ANIM_ON.includes(a.on)) at(`anim.on lạ: ${a.on}`);
@@ -220,13 +303,17 @@ export function validateVisual(v: VisualDef, knownCodes?: Set<string>): string[]
 const RARITY_RANK: Record<string, number> = { "Thường": 0, "Ít gặp": 1, "Hiếm": 2, "Sử thi": 3, "Huyền thoại": 4 };
 
 export interface ComposedVisual {
+  bodyPlan: BodyPlan;
+  look: Record<LookKey, number>;
+  pose: PoseOp & { posture?: (typeof STANCES)[number] };
   skeleton: SkeletonOp[];
   parts: (Part & { gene: string })[];
   style: StyleOp;
-  pose: PoseOp;
   anim: AnimOp[];
   fx: FxOp[];
 }
+
+const PLAN_STANCES = new Set<string>(["upright", "quadruped", "centaur", "multiLeg", "slither"]);
 
 /**
  * Gộp hình của các gene ĐANG HIỆU LỰC của một cá thể (đã lọc qua effectiveGenes, theo đúng thứ tự).
@@ -235,12 +322,15 @@ export interface ComposedVisual {
 export function composeVisual(
   genes: { code: string; rarity: string }[],
   visuals: Map<string, VisualDef>,
+  look?: ArrayLike<number>,
 ): ComposedVisual {
+  const plan = BODY_PLANS[genes.find((g) => BODY_PLANS[g.code])?.code ?? DEFAULT_BODY_PLAN]!;
+  const lk = Object.fromEntries(LOOK_KEYS.map((k, i) => [k, look?.[i] ?? LOOK_RANGE[k].def])) as Record<LookKey, number>;
   const ordered = genes
     .map((g, i) => ({ g, i, v: visuals.get(g.code) }))
     .filter((x): x is { g: { code: string; rarity: string }; i: number; v: VisualDef } => !!x.v)
     .sort((a, b) => (RARITY_RANK[a.g.rarity] ?? 0) - (RARITY_RANK[b.g.rarity] ?? 0) || a.i - b.i); // thấp → cao, cao ghi đè
-  const out: ComposedVisual = { skeleton: [], parts: [], style: {}, pose: {}, anim: [], fx: [] };
+  const out: ComposedVisual = { bodyPlan: plan, look: lk, skeleton: [], parts: [], style: {}, pose: { stance: plan.stance }, anim: [], fx: [] };
   const patterns: StyleOp["pattern"][] = [];
   for (const { g, v } of ordered) {
     if (v.skeleton) out.skeleton.push(...v.skeleton);
@@ -252,7 +342,8 @@ export function composeVisual(
     }
     if (v.pose) {
       const { lean, headTilt, armsSpread, stance } = v.pose;
-      if (stance) out.pose.stance = stance;
+      // dáng cơ thể chỉ do gene dáng quyết định; gene khác chỉ đổi tư thế (gù, khom, kiêu hãnh…)
+      if (stance && !PLAN_STANCES.has(stance)) out.pose.posture = stance;
       out.pose.lean = (out.pose.lean ?? 0) + (lean ?? 0);
       out.pose.headTilt = (out.pose.headTilt ?? 0) + (headTilt ?? 0);
       out.pose.armsSpread = (out.pose.armsSpread ?? 0) + (armsSpread ?? 0);
@@ -270,6 +361,7 @@ export function composeVisual(
   out.fx = out.fx.slice(-VISUAL_LIMITS.maxFxPerIndividual);
   // bỏ part gắn vào chi đã bị xóa
   const removed = new Set(out.skeleton.filter((s) => s.op === "removeLimb").map((s) => (s as { limb: Limb }).limb));
+  if (plan.noLegs) removed.add("leg");
   const limbOf = (j: Joint): Limb | null =>
     j.startsWith("shoulder") || j.startsWith("elbow") || j.startsWith("hand") ? "arm"
       : j.startsWith("hip") || j.startsWith("knee") || j.startsWith("foot") ? "leg"

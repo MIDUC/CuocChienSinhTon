@@ -1,0 +1,37 @@
+# Công trình đặc biệt và bể quay (đề xuất, chưa chốt)
+_B=[
+("Cây Thần","Sinh thức ăn đa năng, ăn được với mọi chế độ ăn.","Chiếm 1 ô; sản lượng có hạn mỗi nhịp."),
+("Đàn Hiến Tế","Hiến 1 con: một con khác nhận 1 gene ngẫu nhiên của con bị hiến.","Có tỉ lệ ra gene lỗi; con hiến mất vĩnh viễn."),
+("Hố Xác","Giữ xác lâu hơn 1 nhịp cho loài ăn xác.","Tăng nguy cơ dịch bệnh trên ô."),
+("Suối Nguồn","Tăng hồi máu (REG) cho mọi con trên ô.","—"),
+("Lò Lai Ghép","Ghép cặp hai con khác loài.","Con lai tỉ lệ vô sinh cao."),
+("Kho Gene","Lưu mẫu gene của một con để tiêm lại sau.","Số khe giới hạn."),
+("Tháp Bức Xạ","Tăng tỉ lệ đột biến trên ô.","Tăng gene lỗi."),
+("Đá Phong Ấn","Khóa 1 gene, không mất khi sinh sản/đột biến.","Gene bị khóa không nâng bậc được."),
+("Đấu Trường","Cho các con trong lãnh thổ đánh tập lấy kinh nghiệm.","Có thể chết khi tập."),
+("Lăng Mộ Anh Hùng","Linh hồn anh hùng không hết hạn khi nằm ở đây.","Số chỗ giới hạn."),
+("Tượng Tổ Tiên","Tăng sĩ khí (SOC) cho loài trên ô.","—"),
+("Tổ Ấp","Tăng tỉ lệ sinh trên ô.","Ăn nhiều hơn."),
+("Hầm Ngủ Đông","Con trong hầm không già, không đói.","Không sinh, không lên cấp."),
+("Cổng Di Cư","Chuyển con giữa các ô không liền kề.","—"),
+("Tháp Dịch Bệnh","Gây bệnh cho địch tấn công lãnh thổ.","Có thể lây sang loài mình."),
+("Đá Thời Tiết","Cố định mùa trên ô.","—"),
+("Mồi Nhử","Dụ loài săn mồi của địch vào bẫy khi chiến tranh.","Dùng 1 lần."),
+]
+BUILDINGS=[[f"CT{i+1:03d}",n,t,r,"Quay vé 1000đ / sự kiện / ải","Đề xuất"] for i,(n,t,r) in enumerate(_B)]
+POOLS=[
+["10đ",10,"Tăng tốc ngắn (tua 6–12 nhịp)","Tăng tốc","40%","EV điểm thụ động phải < 10đ"],
+["10đ",10,"Thức ăn","Tiêu hao","30%",""],
+["10đ",10,"Mẫu gene Thường","Gene","22%",""],
+["10đ",10,"Vé thách đấu","Vé","8%","Hiếm của bể; bảo hiểm sau 10 lần"],
+["100đ",100,"Tăng tốc dài (tua 72 nhịp hoặc ×2/×3 trong 1 giờ)","Tăng tốc","35%","EV điểm thụ động phải < 100đ"],
+["100đ",100,"Mẫu gene Hiếm","Gene","25%",""],
+["100đ",100,"Công trình thường","Công trình","20%",""],
+["100đ",100,"Hồi sinh","Vật phẩm","12%",""],
+["100đ",100,"Ô tài nguyên","Lãnh thổ","8%","Hiếm của bể; bảo hiểm sau 20 lần"],
+["1000đ",1000,"Mẫu gene Sử thi","Gene","45%",""],
+["1000đ",1000,"Thăng anh hùng","Vật phẩm","25%",""],
+["1000đ",1000,"Ô cấp cao","Lãnh thổ","15%",""],
+["1000đ",1000,"Công trình đặc biệt","Công trình","10%",""],
+["1000đ",1000,"Mẫu gene Huyền thoại","Gene","5%","Bảo hiểm sau 30 lần"],
+]

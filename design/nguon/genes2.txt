@@ -1,0 +1,150 @@
+# Hình thể
+Thân dài như rắn|V|1|EVA+1 STL+1 SPD-1|||Chậm|Thân dài, uốn lượn.|D|
+Thân rỗng cộng hưởng|V|2|SOC+2 HP-2|||Máu giảm|Thân rỗng phát âm vang xa.|D|
+Thân bọc lông tơ|H|0|COLD+1|||—|Phủ lớp lông tơ mịn.|D|
+Thân nhiều khớp|V|1|EVA+2 WRK+1 DEF-1|||Phòng thủ giảm|Thêm khớp ở tay chân.|D|
+Thân nặng trịch|V|0|DEF+2 HP+2 SPD-2 EVA-1|||Rất chậm|Khối lượng dày đặc.|D|
+Thân dị dạng thích nghi|V|2|HP+2 RES+1|||Xã hội giảm (SOC-1)|Hình dạng kỳ quái nhưng khỏe.|A|
+# Di chuyển
+Đứng một chân|H|0|EVA+1|||—|Hay nghỉ bằng một chân.|D|
+Chạy bốn chân khi vội|V|1|SPD+2||Dáng đứng thẳng|—|Hạ người chạy bằng cả tay khi cần.|D|
+Bám đuôi treo người|V|1|EVA+1 STL+1||Đuôi cầm nắm|—|Treo mình trên cành.|D|
+Nhảy xa vượt ô|V|2|SPD+2 EVA+1|||Ăn nhiều (FOOD+0.1)|Vượt qua ô chướng ngại.|D|
+Bơi dưới băng|V|2|COLD+2 SPD+1||Mang cá|—|Bơi dưới lớp băng.|D|
+Lượn bằng màng da|V|1|SPD+1 EVA+1|||—|Màng da giữa tay chân để lượn như sóc bay.|D|
+Đi thẳng hàng|V|0|SPD+1 SOC+1|||Dễ bị phục kích|Cả đàn đi một hàng.|D|
+# Giác quan
+Mắt dưới nước|V|0|PER+2|||—|Nhìn rõ trong nước.|D|
+Nếm bằng chân|V|1|PER+1 WRK+1|||—|Chạm là biết thức ăn.|D|
+Nghe hạ âm|V|1|PER+2|||—|Nghe sóng âm thấp từ rất xa.|D|
+Cảm nhận nhiệt độ|V|0|HEAT+1 COLD+1|||—|Tránh ô quá nóng, quá lạnh.|D|
+Cảm nhận nguy hiểm|V|1|EVA+2|||Hay giật mình (ATK-0.5)|Tự né khi có đòn tới.|D|
+Mắt phân cực|V|1|PER+1 STL+1|||—|Nhìn xuyên mặt nước lóa.|D|
+Đọc ngôn ngữ cơ thể|V|1|EVA+1 INT+1|||—|Đoán ý định qua cử chỉ.|D|
+Cảm nhận bệnh|V|1|RES+1|||—|Biết con nào đang ốm.|D|
+Mũi phân tích|V|2|PER+2 TOX+1|||—|Phân biệt từng chất trong mùi.|D|
+Cảm nhận chủ nhân|V|1|SOC+1|||—|Phản ứng nhanh với lệnh của người chơi.|D|
+Nhìn chậm thời gian|V|3|EVA+3 CRT+1|||Mệt sau trận (REG-1)|Thấy mọi thứ chậm lại.|D|
+Cảm nhận gene|V|3|INT+1 FER+1|||—|Chọn được bạn đời có gene tốt.|D|
+Mắt trên đuôi|B|2|PER+2||Đuôi dài|—|Một mắt ở đầu đuôi, khó bị đánh lén.|D|
+Lỗ cảm nhiệt|B|2|PER+2|||—|Hốc cảm nhiệt trên mặt như rắn.|D|
+Cảm nhận nhịp tim|V|2|PER+1 CRT+1|||—|Biết địch còn bao nhiêu máu.|D|
+Tai xoay|B|0|PER+1|||—|Tai xoay về mọi hướng.|D|
+# Tấn công
+Đòn quét chân|V|0|ATK+1 EVA+1|||—|Làm địch ngã.|D|
+Đánh xuyên giáp|V|2|ATK+2|||—|Bỏ qua 20% phòng thủ.|D|
+Húc đầu|V|0|ATK+2 DEF-1|||Tự choáng nhẹ|Đập đầu vào địch.|D|
+Đánh hai tay|V|1|ATK+2||Tay que|—|Đánh cả hai tay một lượt.|D|
+Bắt và ném|V|1|ATK+2 WRK+1||Khỏe như trâu|—|Nhấc bổng địch ném đi.|D|
+Đòn nghi binh|V|1|EVA+1 CRT+1|||—|Đánh giả rồi đánh thật.|D|
+Đánh dồn khi địch yếu|V|1|ATK+1 CRT+1|||—|Đánh mạnh hơn khi địch dưới nửa máu.|D|
+# Phòng thủ
+Lùi đúng lúc|V|0|EVA+1 DEF+1|||—|Rút lui có trật tự, ít bị truy sát.|D|
+Da đá|V|1|DEF+3 SPD-1||Ăn đá|Chậm|Da cứng như đá.|D|
+Lớp lông chống cắn|V|0|DEF+1|||—|Lông rậm khiến răng địch trượt.|D|
+Đứng sau đồng đội|V|0|DEF+1 SOC-0.5|||—|Tự tìm chỗ an toàn trong đội hình.|D|
+Phồng mang dọa địch|V|0|DEF+1|||—|Phồng to dọa địch giảm sức đánh.|D|
+Giáp vỏ cây|V|1|DEF+2 HEAT-1|||Sợ lửa|Vỏ cây cứng bọc thân.|D|
+Hồi phục sau trận|V|0|REG+2|||—|Hồi máu nhanh ngoài trận.|D|
+Chống đẩy lùi|V|0|DEF+1|||—|Đứng vững trước đòn mạnh.|D|
+Né theo bầy|V|1|EVA+1 SOC+1|||—|Đàn càng đông né càng giỏi.|D|
+Giáp chịu nhiệt|V|1|DEF+1 HEAT+2|||—|Kháng lửa.|D|
+# Vũ khí sinh học
+Lông độc|V|1|DEF+1 TOX+1|||—|Lông gây ngứa độc khi chạm.|D|
+Bọt độc|V|1|ATK+1 TOX+1||Túi độc|—|Miệng sùi bọt độc.|D|
+Nọc tê liệt|V|2|ATK+1||Túi độc|—|Làm địch mất lượt.|D|
+Khói mù|V|1|STL+2 EVA+1|||—|Xả khói che tầm nhìn.|D|
+Nhả kén bẫy|V|1|ATK+1||Tuyến tơ|—|Giăng bẫy tơ trên ô.|D|
+Phun dầu trơn|V|1|EVA+1|||—|Làm địch trượt ngã.|D|
+Độc thần kinh|V|3|ATK+3 TOX+2||Túi độc|Ăn nhiều (FOOD+0.15)|Độc gây rối loạn.|D|
+Phát nhiệt cơ thể|V|1|ATK+1 HEAT+1|||Ăn nhiều (FOOD+0.1)|Thân nóng bỏng khi bị chạm.|D|
+Cánh rụng phấn|V|1|EVA+1||Cánh côn trùng|—|Phấn cánh làm mờ mắt địch.|D|
+Răng chứa vi khuẩn|V|1|ATK+1|||—|Vết cắn nhiễm trùng.|D|
+Xung điện yếu|V|1|ATK+1 MAG+1|||—|Giật nhẹ khi chạm.|D|
+Đạn đá dạ dày|V|1|RNG+2 ATK+1||Ăn đá|—|Nhả đá từ dạ dày bắn ra.|D|
+Tơ thép|V|3|DEF+2 ATK+2||Tuyến tơ và Ăn sắt|—|Tơ cứng như thép.|D|
+Mùi dụ mồi|V|1|STL+1 ATK+1|||—|Tỏa mùi dụ con mồi lại gần.|D|
+Nước bọt tiêu hóa|V|1|ATK+1 FOOD-0.05|||—|Nước bọt làm tan mồi.|D|
+Tiếng rít chói tai|V|0|ATK+1|||—|Gây giảm né tránh của địch.|D|
+# Trao đổi chất & chế độ ăn
+Ăn lá cây cao|V|0|FOOD+0.8||Cổ dài|—|Ăn phần cây mà loài khác không với tới.|N|
+Ăn rêu|V|0|FOOD+0.6 COLD+1|||Ô đá ẩm|Ăn rêu bám trên đá.|N|
+Ăn trứng|V|0|FOOD+0.7 STL+1|||Lấy trứng của loài khác làm giảm sinh sản loài đó|Trộm trứng ăn.|N|
+Ăn tinh thể|V|3|FOOD+0.8 MAG+1 DEF+1|||Cần ô khoáng tinh thể|Gặm tinh thể phép.|N|
+Ăn sinh vật phù du|V|1|FOOD+0.7||Mang cá|Cần ô nước|Lọc sinh vật nhỏ trong nước.|N|
+Uống sương|V|1|FOOD-0.1 HEAT+1|||—|Hứng sương thay nước.|D|
+Tiêu hóa xương|V|1|DEF+1||Ăn xác hoặc Ăn thịt|—|Ăn cả xương mồi.|D|
+Nuốt chửng|V|1|ATK+1 FOOD-0.05||Ăn thịt|Chậm sau khi ăn (SPD-1)|Nuốt nguyên con mồi nhỏ.|D|
+Ăn chung bầy|V|0|SOC+1 FOOD-0.05|||—|Cả đàn ăn chung, ít lãng phí.|D|
+# Sinh sản
+Đẻ trứng hàng loạt|V|1|FER+3 HP-1||Đẻ trứng|Con non rất yếu|Mỗi lứa rất nhiều trứng.|D|
+Nuôi con bằng sữa|V|0|FER+1 FOOD+0.1|||—|Con non lớn nhanh.|D|
+Ấp trứng chung|V|1|FER+1 SOC+1||Đẻ trứng|—|Cả đàn ấp trứng.|D|
+Sinh sản khi đói|V|2|FER+1|||—|Vẫn sinh sản khi thiếu ăn (không bị giảm).|D|
+Ngừng sinh sản khi chật|V|0|FER+0 SOC+1|||—|Tự ngừng sinh khi lãnh thổ gần đầy, tránh chết đói.|D|
+Phôi ngủ|V|2|FER+1|||—|Giữ phôi chờ khi đủ thức ăn mới sinh.|D|
+# Miễn dịch
+Kháng lây từ mồi|V|0|RES+2|||—|Ăn mồi bệnh không bị lây.|D|
+Kháng nọc côn trùng|V|0|TOX+2|||—|Ít bị độc côn trùng.|D|
+Tuyến ức lớn|V|1|RES+2 HP+1|||—|Miễn dịch mạnh lúc trẻ.|D|
+Máu xanh|V|2|RES+2 COLD+1|||—|Máu chứa đồng, kháng khuẩn.|D|
+Lớp nhầy bảo vệ|V|0|RES+1 TOX+1|||—|Nhầy bọc dạ dày.|D|
+Kháng nấm ký sinh|V|1|RES+2|||—|Không bị bào tử nấm điều khiển.|D|
+Vắc xin bẩm sinh|V|2|RES+3|||—|Con non sinh ra kháng bệnh của mẹ.|D|
+Hồi phục sau bệnh|V|0|REG+1 RES+1|||—|Khỏi bệnh nhanh.|D|
+# Thích nghi môi trường
+Sống trên cây|V|0|EVA+1 STL+1|||Dưới đất chậm|Làm tổ trên ô rừng.|D|
+Sống trong lòng đất|V|1|DEF+1 STL+2||Đào hang|—|Tổ dưới đất.|D|
+Chịu mặn|V|0|TOX+1|||—|Uống được nước mặn.|D|
+Sống ven biển|V|0|SPD+1 HEAT+1|||—|Quen ô bờ biển.|D|
+Chịu gió lạnh|V|0|COLD+2|||—|Gió rét không gây hại.|D|
+Sống ở rừng nấm|V|1|RES+1 PER+1|||—|Quen ô nấm ẩm tối.|D|
+Thích nghi khí hậu thay đổi|V|2|HEAT+1 COLD+1 RES+1|||—|Đổi mùa không bị yếu.|D|
+# Trí tuệ
+Học từ cha mẹ|V|1|INT+1|||—|Con non nhận thêm 5% kinh nghiệm khởi đầu.|D|
+Hiểu luật người chơi|V|1|INT+1 SOC+1|||—|Luật tự động được áp dụng chính xác hơn.|D|
+Nhận biết thức ăn độc|V|0|INT+1 TOX+1|||—|Tránh ăn đồ độc.|D|
+Dùng lửa|V|3|WRK+2 HEAT+2 INT+1||Dùng công cụ|—|Biết tạo lửa sưởi và nấu.|D|
+Tư duy trừu tượng|V|3|INT+3 MAG+1|||Ăn nhiều (FOOD+0.1)|Hiểu khái niệm.|D|
+# Xã hội
+Chải lông cho nhau|V|0|SOC+2 RES+1|||—|Gắn kết, giảm ký sinh.|D|
+Đàn mẫu hệ|V|1|SOC+2 FER+1||Cái|—|Con cái già dẫn đàn.|D|
+Đàn phụ hệ|V|1|SOC+2 ATK+1||Đực|—|Con đực mạnh dẫn đàn.|D|
+Tập hợp khi nguy|V|0|DEF+1 SOC+1|||—|Gom đàn khi bị tấn công.|D|
+Kết đôi trọn đời|V|1|FER+1 DEF+1|||—|Đôi bạn đời bảo vệ nhau trong trận.|D|
+Nhận nuôi con mồ côi|V|0|SOC+2|||—|Con non mất mẹ vẫn sống.|D|
+Chào hỏi nghi lễ|V|0|SOC+1|||—|Giảm đánh nhau trong loài.|D|
+Bầy săn cạnh tranh|V|0|ATK+1 SOC-1|||—|Tranh nhau mồi, săn hăng hơn.|D|
+Đàn di cư chung|V|1|SOC+1 SPD+1|||—|Cả loài chuyển ô cùng nhau.|D|
+# Tính cách
+Tự lập|V|0|INT+1 SOC-1|||—|Không cần đàn.|D|
+Hay nghịch phá|V|0|ATK+1 WRK-1|||—|Phá đồ trong lãnh thổ.|D|
+Đáng tin|V|0|SOC+2 DEF+0.5|||—|Đồng loại tin tưởng.|D|
+Cầu toàn|V|0|WRK+1 SPD-0.5|||—|Làm kỹ nhưng chậm.|D|
+Bốc đồng|V|0|SPD+1 INT-1|||—|Hành động không nghĩ.|D|
+# Tâm linh - phép thuật
+Ấn chú bảo vệ đàn|V|2|MRS+2 SOC+1|||—|Cả đàn kháng phép nhẹ.|D|
+Phép hồi sinh tạm|V|4|MAG+3|||Rất tốn (HP-3 vĩnh viễn mỗi lần)|Hồi sinh đồng loại trong trận với ít máu.|D|
+Đọc tâm trí|V|3|INT+2 EVA+1|||—|Biết đòn tiếp theo của địch.|D|
+Hút sinh lực|V|3|MAG+2 REG+2|||Xã hội giảm (SOC-1)|Rút máu địch từ xa.|D|
+Phép khiên đá|V|2|MAG+1 DEF+2|||—|Bọc thân bằng đá phép.|D|
+Lời cầu nguyện|V|1|MAG+1 SOC+1|||—|Tăng nhẹ sĩ khí đàn.|D|
+Ấn phong ấn|V|3|MAG+2 MRS+2|||—|Khóa phép của địch.|D|
+# Lao động
+Làm tổ dưới nước|V|1|WRK+2||Mang cá|—|Xây tổ ở ô nước.|D|
+Gặm gỗ|V|0|WRK+2||Hàm khỏe|—|Chặt cây làm vật liệu.|D|
+Thu gom khoáng vụn|V|0|WRK+1|||—|Nhặt khoáng rơi trên ô.|D|
+Rải đá lát đường|V|1|WRK+2 SPD+0.5|||—|Ô đi lại nhanh hơn.|D|
+Giữ kho|V|0|WRK+1 DEF+0.5|||—|Bảo vệ kho, giảm hao hụt.|D|
+Đắp đê|V|1|WRK+2|||—|Chống ngập ô.|D|
+Thợ học việc|V|0|WRK+1|WRK+0.2||Lúc đầu làm kém|Làm càng lâu càng giỏi.|D|
+# Biến đổi đặc biệt
+Sừng mọc theo tuổi|V|1|ATK+1|ATK+0.15|Sừng nhỏ|—|Sừng to dần theo cấp.|D|
+Đổi màu cảm xúc|H|1|SOC+1|||—|Màu thân đổi theo tâm trạng.|D|
+Cơ thể tự sửa|V|2|REG+2 RES+1|||—|Tự sửa tổn thương.|D|
+Tích lũy độc|V|2|TOX+2 ATK+1|||—|Ăn đồ độc thì đòn đánh có độc.|D|
+Mọc giáp khi bị thương|V|2|DEF+1|DEF+0.2||—|Bị đánh nhiều thì da dày dần.|D|
+Thân chuyển mùa|V|2|COLD+2 HEAT+2|||Mùa chuyển giao yếu|Hai dạng theo mùa.|D|
+Thức tỉnh tiềm năng|V|3|HP+2 ATK+2|ATK+0.1||—|Mở khóa sức mạnh ở cấp 10.|A|
+Hóa thú|V|3|ATK+3 INT-2|||Trí tuệ giảm|Biến thành dạng thú hoang.|D|
+Lớp vỏ tạm thời|V|1|DEF+2|||Mất sau trận|Mọc vỏ khi vào trận.|D|

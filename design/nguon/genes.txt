@@ -1,0 +1,803 @@
+# Hình thể
+Thân chuẩn|V|0|HP+10 ATK+2 DEF+1 SPD+5 PER+3 LIF+30 FOOD+1 SIZ+1|HP+2 ATK+0.5 DEF+0.2|||Bộ khung người que cân đối, gene nền mặc định của mọi loài.|N|
+Thân lùn/Thân tí hon/Thân hạt bụi|V|0|SIZ-0.2 HP-3 EVA+2 FOOD-0.2 STL+2|EVA+0.2||Đánh yếu, dễ bị loài ăn thịt chọn làm mồi|Cơ thể nhỏ: khó trúng, ăn ít, ô chứa được nhiều con hơn.|D|Xung đột với nhóm Thân cao
+Thân cao/Thân cao lớn/Thân khổng lồ/Thân titan|V|0|SIZ+0.3 HP+8 ATK+2 SPD-1 EVA-2 FOOD+0.3|HP+1.5||Ăn nhiều, chậm, chiếm nhiều chỗ trong ô|Cơ thể to hơn: máu và sức đánh tăng.|D|Xung đột với nhóm Thân lùn
+Thân mảnh/Thân que tăm|V|0|SPD+2 EVA+2 HP-4 DEF-1|SPD+0.1||Máu thấp|Thân gầy, nhanh nhẹn, dễ gãy.|D|
+Thân vạm vỡ/Thân lực sĩ|V|0|HP+6 ATK+2 SPD-1 FOOD+0.2|ATK+0.3||Ăn nhiều hơn|Cơ bắp dày trên bộ khung que.|D|
+Lưng gù|H|0|DEF+1 SPD-0.5|||Hơi chậm|Lưng cong, che được phần thân sau.|D|
+Bụng phệ|H|0|HP+4 FOOD-0.1 SPD-1|||Chậm|Tích mỡ bụng, chịu đói tốt hơn.|D|
+Cổ dài/Cổ hươu|B|1|PER+3 DEF-1|PER+0.2||Cổ là điểm yếu bị chí mạng|Cổ dài nhìn xa, với tới cây cao (ăn cỏ trên ô rừng +10%).|D|
+Đầu to/Đầu khổng lồ|H|0|INT+2 SPD-1 HP+1|INT+0.2||Chậm, nặng đầu|Hộp sọ lớn chứa nhiều não.|D|
+Đầu nhỏ|H|0|INT-2 SPD+1 EVA+1|||Trí tuệ giảm|Đầu nhỏ gọn, khó bị đánh trúng.|D|
+Xương đặc/Xương thép|V|1|DEF+2 HP+3 SPD-1|DEF+0.2||Nặng, không bay được|Xương chắc, khó gãy.|D|Không dùng chung với Bay
+Xương rỗng|V|1|SPD+2 HP-3 DEF-1|SPD+0.1||Máu và phòng thủ thấp|Xương nhẹ như chim, hỗ trợ bay.|D|Giảm 30% cái giá máu của Bay
+Khớp dẻo/Khớp cao su|V|0|EVA+2|EVA+0.15||—|Khớp xoay rộng, uốn người né đòn.|D|
+Thân mềm|V|1|EVA+3 DEF-2|EVA+0.1||Phòng thủ thấp|Không có khung cứng, lách qua khe hẹp.|D|Xung đột Xương đặc
+Thân phân đốt|B|2|HP+5 REG+1 SPD-1|HP+0.5||Chậm|Thân chia nhiều đốt, mất một đốt vẫn sống.|D|
+Thân hai đầu|B|3|PER+4 INT+1 FOOD+0.3 SOC-2|PER+0.2||Ăn nhiều, hai đầu hay cãi nhau (xã hội giảm)|Hai cái đầu trên một thân.|D|
+Thân trong suốt|H|2|STL+4 DEF-1|STL+0.2||Phòng thủ giảm|Da trong suốt, khó nhìn thấy.|D|
+Thân dẹt|V|1|STL+2 EVA+1 HP-2|||Máu thấp|Thân dẹt như lá, nằm sát đất.|D|
+Thân tròn/Thân cầu|V|0|DEF+1 SPD-1 HP+3|HP+0.3||Chậm|Thân tròn lăn được, chịu đòn tốt.|D|
+Mai rùa/Mai đá|B|2|DEF+6 SPD-3 EVA-2|DEF+0.4||Rất chậm, không né được|Mai cứng trên lưng.|D|Xung đột Bay
+Bướu trữ nước|B|1|HEAT+3 FOOD-0.1 SPD-1|||Chậm|Bướu trên lưng trữ nước, sống được vùng khô.|D|
+Lớp mỡ dày|V|0|COLD+3 HP+3 SPD-1|||Chậm, chịu nóng kém (HEAT-1)|Mỡ dưới da giữ ấm.|D|
+Thân nhẹ như lông|V|2|SPD+2 EVA+3 HP-5|EVA+0.2||Máu rất thấp|Gần như không có trọng lượng.|D|
+Trọng tâm thấp|V|0|DEF+1 EVA-1|||Né kém|Khó bị xô ngã, đẩy lùi.|D|
+Dáng bò bốn chân|H|1|SPD+2 WRK-2|SPD+0.1||Lao động kém (tay bận đi)|Đi bằng cả tay và chân.|D|Xung đột Dáng đứng thẳng
+Dáng đứng thẳng|V|0|WRK+1 PER+1|||—|Đứng thẳng, tay rảnh để làm việc.|N|
+Cột sống kép|V|3|HP+6 DEF+2 FOOD+0.2|HP+0.5||Ăn nhiều|Hai cột sống song song.|D|
+Thân phát triển muộn|V|1|HP+2|HP+0.8||Lúc nhỏ yếu|Chỉ số gốc thấp nhưng tăng mạnh theo cấp.|A|
+Thân lão hóa chậm|V|2|LIF+15|||Sinh sản giảm (FER-1)|Già chậm hơn đồng loại.|D|
+Thân non mãi|H|2|LIF+10 FER-1 ATK-1|||Yếu, ít đẻ|Giữ hình dáng con non cả đời.|D|
+Thân cân xứng hoàn hảo|V|3|HP+3 ATK+1 DEF+1 SPD+1 EVA+1|ATK+0.1 DEF+0.1||Đột biến khó xảy ra (MUT-1)|Mọi tỉ lệ cơ thể tối ưu.|D|
+
+# Chi và bộ phận
+Tay que|B|0|WRK+2 ATK+1|||—|Hai tay que cơ bản.|N|
+Chân que|B|0|SPD+2|||—|Hai chân que cơ bản.|N|
+Mắt que|B|0|PER+2|||—|Hai chấm mắt cơ bản.|N|
+Cánh màng/Cánh lông/Cánh rồng|B|1|SPD+1 EVA+1 FOOD+0.1|EVA+0.1||Ăn nhiều hơn; bộ phận yêu cầu cho Bay|Đôi cánh sau lưng, chưa tự bay được nếu không có gene Bay.|D|Điều kiện cho nhóm Bay, Lướt gió
+Cánh côn trùng|B|1|SPD+1 EVA+2 HP-1|||Máu giảm|Hai cặp cánh mỏng, rung nhanh.|D|Đủ điều kiện cho Bay lượn ngắn
+Tay thứ ba/Bốn tay/Sáu tay|B|1|WRK+2 ATK+1 FOOD+0.15|WRK+0.2|Tay que|Ăn nhiều hơn|Thêm tay để làm việc và đánh.|D|
+Chân thứ ba/Bốn chân/Tám chân|B|1|SPD+1 DEF+1 FOOD+0.1|SPD+0.1|Chân que|Ăn nhiều hơn|Thêm chân, đứng vững, chạy nhanh.|D|
+Không chân|B|2|SPD-3 STL+3 HP+3|||Rất chậm|Trườn bằng bụng như rắn.|D|Xung đột với mọi gene chân
+Đuôi ngắn|B|0|EVA+1|||—|Đuôi giữ thăng bằng.|D|
+Đuôi dài/Đuôi roi|B|0|EVA+1 ATK+1|ATK+0.1||—|Đuôi quất được đối thủ.|D|
+Đuôi cầm nắm|B|1|WRK+2 EVA+1|||—|Đuôi quấn và cầm đồ như tay.|D|
+Đuôi chùy|B|2|ATK+3 SPD-1|ATK+0.2|Đuôi dài|Chậm|Đầu đuôi có cục xương chùy.|D|
+Sừng nhỏ/Sừng dài/Sừng xoắn|B|0|ATK+2 DEF+1|ATK+0.1||—|Sừng trên đầu để húc.|D|
+Gạc nai|B|1|ATK+1 SOC+2|||Vướng víu khi ở rừng rậm (SPD-0.5)|Gạc phân nhánh, dùng để khoe và tranh bạn đời.|D|
+Nanh nhọn/Nanh sắc/Nanh kiếm|B|0|ATK+2 CRT+1|ATK+0.15||—|Răng nanh dài để cắn.|D|Hữu ích cho chế độ Ăn thịt
+Hàm khỏe/Hàm nghiền|B|1|ATK+2 FOOD-0.05|||—|Hàm mạnh, nhai được thức ăn cứng.|D|Cần cho Ăn đá, Ăn sắt
+Mỏ cứng|B|1|ATK+1 PER+1|||Không nhai được (FOOD+0.05)|Mỏ như chim, mổ chính xác.|D|
+Vòi dài|B|1|WRK+1 PER+1|||—|Vòi như voi, hút nước, nhặt đồ.|D|Uống nước +20% hiệu quả
+Râu cảm biến|B|0|PER+2|PER+0.1||—|Râu dài cảm nhận rung động.|D|
+Mắt kép|B|1|PER+3 EVA+1|PER+0.1||Mắt dễ bị lóa (MRS-1)|Mắt ghép nhiều mắt nhỏ.|D|
+Mắt thứ ba|B|2|PER+2 MAG+2|MAG+0.1||—|Con mắt giữa trán.|D|Điều kiện cho nhiều gene Tâm linh
+Một mắt|H|1|PER-1 INT+1|||Nhìn kém|Một mắt to giữa mặt.|D|Xung đột Mắt thứ ba
+Tai lớn/Tai dơi|B|0|PER+2 HEAT+1|PER+0.1||—|Tai to nghe xa và tản nhiệt.|D|
+Mang cá|B|1|SPD+1|||Phải ở gần ô nước, xa nước mất máu dần|Thở dưới nước.|D|Điều kiện cho Bơi lặn sâu
+Vây lưng/Vây cá mập|B|1|SPD+1 ATK+1|||—|Vây giúp bơi và cắt.|D|
+Chân màng|B|0|SPD+1|||Chậm trên cạn (SPD-0.5 khi không ở ô nước)|Chân có màng bơi.|D|
+Móng vuốt/Vuốt cong/Vuốt liềm|B|0|ATK+2 WRK+1|ATK+0.15||—|Móng sắc để cào và đào.|D|
+Móng guốc|B|0|SPD+2 DEF+1|||Lao động kém (WRK-1)|Chân có guốc, chạy bền.|D|
+Ngón tay khéo|B|1|WRK+3 INT+1|WRK+0.2|Tay que|—|Ngón tay linh hoạt cầm nắm tinh xảo.|D|
+Giác hút|B|1|DEF+1 STL+1|||—|Bám tường, trần nhà.|D|Điều kiện cho Leo vách
+Túi bụng|B|1|FER+1|||Chậm khi mang con (SPD-0.5)|Túi giữ con non, con non sống sót cao hơn.|D|
+Gai lưng/Gai toàn thân|B|1|DEF+2|DEF+0.1||Không nằm cạnh đồng loại (SOC-1)|Gai nhọn trên lưng, ai đánh bị phản đòn.|D|
+Mai bụng|B|1|DEF+2 SPD-1|||Chậm|Bụng có tấm sừng che.|D|
+Túi độc|B|2|TOX+2|||Bể khi bị chí mạng gây độc chính mình|Túi chứa độc, nguồn cho các gene vũ khí độc.|D|Điều kiện cho Nọc độc, Phun độc
+Tuyến tơ|B|2|WRK+2|||Ăn nhiều (FOOD+0.1)|Tuyến nhả tơ.|D|Điều kiện cho Lưới tơ, Kén
+Xúc tu/Xúc tu dài|B|2|ATK+2 WRK+1 RNG+1|ATK+0.1||Phòng thủ giảm (DEF-1)|Tay mềm quấn lấy đối thủ.|D|
+Tuyến phát sáng|B|1|PER+1 SOC+1|||Lộ vị trí ban đêm (STL-2)|Bộ phận phát sáng sinh học.|D|
+Bìu tích điện|B|3|MAG+2|||Dễ chập khi ở nước (HP-1/nhịp)|Cơ quan chứa điện.|D|Điều kiện cho Phóng điện
+Lưỡi dài/Lưỡi dính|B|0|RNG+1 WRK+1|||—|Lưỡi phóng ra bắt mồi.|D|
+Bờm|H|0|DEF+1 SOC+1|||Nóng (HEAT-1)|Bờm quanh cổ.|D|
+Vây tai|H|0|HEAT+1|||—|Tai hình vây quạt.|D|
+
+# Di chuyển
+Đi bộ|V|0|SPD+1|||—|Di chuyển cơ bản trên mặt đất.|N|
+Chạy nhanh/Chạy gió/Chạy chớp|V|0|SPD+3 FOOD+0.1|SPD+0.2|Chân que|Ăn nhiều|Chạy nhanh hơn đồng loại.|D|
+Chạy bền/Chạy bất tận|V|0|SPD+1 HP+2|SPD+0.05||—|Không mệt khi di chuyển xa.|D|
+Bay lượn ngắn|V|1|SPD+2 EVA+2 HP-2||Cánh côn trùng hoặc Cánh màng|Máu thấp|Bay thấp từng đoạn ngắn.|D|
+Bay/Bay cao/Bay siêu tốc|V|2|SPD+4 EVA+4 HP-6 DEF-2|SPD+0.2 EVA+0.1|Cánh màng hoặc Cánh lông hoặc Cánh rồng|Máu và phòng thủ thấp; không dùng chung Mai rùa, Xương đặc|Tự bay. Bỏ qua địa hình, đánh trên cao.|D|Xương rỗng giảm cái giá
+Lướt gió|V|1|SPD+2 EVA+1|||Chỉ khi có cánh|Lượn theo gió không tốn sức (FOOD giảm khi di chuyển).|D|
+Bơi/Bơi giỏi/Bơi như cá|V|0|SPD+1|SPD+0.1||Trên cạn chậm hơn ở mức bậc 3|Bơi qua ô nước.|D|
+Lặn sâu|V|1|STL+2 COLD+1||Mang cá|—|Lặn xuống đáy, trốn được kẻ thù.|D|
+Đào hang/Đào hầm/Đào xuyên đá|V|0|STL+2 WRK+1 DEF+1|WRK+0.1|Móng vuốt|Chậm trên mặt đất (SPD-1)|Đào hang ở ô đất.|D|Ô đất trống +10% sức chứa cho loài này
+Leo cây|V|0|EVA+1 STL+1|||—|Leo trèo ô rừng.|D|
+Leo vách|V|1|EVA+2 STL+1||Giác hút hoặc Móng vuốt|—|Bám đá, vách núi.|D|
+Nhảy cao/Nhảy vọt|V|0|EVA+2 SPD+1|EVA+0.1||—|Bật nhảy cao.|D|
+Nhảy cóc|H|0|SPD+1 EVA+1|||Không đi bộ nhanh được|Di chuyển bằng cách nhảy.|D|
+Lăn tròn|V|1|SPD+2 DEF+1||Thân tròn|Không đánh khi đang lăn|Cuộn người lăn đi.|D|
+Trườn|V|0|STL+2 SPD-1|||Chậm|Bò sát đất.|D|
+Di chuyển im lặng/Bước không tiếng|V|1|STL+3|STL+0.2||—|Đi không phát ra tiếng.|D|
+Lướt nước|V|2|SPD+2 EVA+2||Thân nhẹ như lông|—|Chạy trên mặt nước.|D|
+Phóng lao người|V|1|ATK+2 SPD+1|||Hở phòng thủ sau khi lao (DEF-1)|Lao thẳng vào đối thủ, đòn đầu mạnh.|D|
+Đổi hướng gấp|V|1|EVA+3|EVA+0.1||—|Bẻ góc đột ngột.|D|
+Chân lò xo|V|2|EVA+2 SPD+2 ATK+1|||Ăn nhiều (FOOD+0.1)|Gân chân đàn hồi.|D|
+Bám đàn|V|0|SPD+1 SOC+1|||Lạc đàn thì chậm|Đi theo đàn nhanh hơn đi một mình.|D|
+Di cư/Di cư xa|V|1|COLD+1 HEAT+1 PER+1|||—|Biết rời ô cạn tài nguyên sang ô khác.|D|Giảm chết đói khi ô cạn kiệt
+Ngủ đông|V|1|FOOD-0.3 COLD+3|||Mùa lạnh không hoạt động, không sinh sản|Ngủ suốt mùa lạnh, gần như không ăn.|D|
+Đi trên trần|V|2|EVA+2 STL+2||Giác hút|—|Đi ngược trên trần hang.|D|
+Trượt cát|V|1|SPD+2 HEAT+1|||—|Lướt nhanh trên ô cát, sa mạc.|D|
+Bò ngược dòng|V|1|SPD+1 HP+1|||—|Bơi ngược dòng nước xiết.|D|
+Dịch chuyển ngắn/Dịch chuyển xa|V|4|EVA+5 SPD+3 MAG+1|EVA+0.2||Ăn rất nhiều (FOOD+0.4), máu giảm (HP-4)|Biến mất và hiện ra chỗ khác trong trận.|D|
+Tốc độ bùng nổ|V|1|SPD+2 CRT+1|||Sau đó mệt (DEF-1)|Rất nhanh ở lượt đầu trận.|D|
+Chậm chạp|V|0|SPD-2 FOOD-0.2 LIF+5|||Chậm|Sống chậm, ăn ít, sống lâu.|D|
+Lười di chuyển|V|0|SPD-1 FOOD-0.1|||Ít khi chạy trốn|Ít đi lại, tiết kiệm năng lượng.|D|
+
+# Giác quan
+Nhìn đêm/Mắt cú|V|1|PER+2 STL+1|PER+0.1||Lóa mắt ban ngày (PER-1 ban ngày)|Thấy rõ trong bóng tối.|D|
+Nhìn xa/Mắt ưng|V|0|PER+3 RNG+1|PER+0.2||—|Thấy kẻ thù từ xa.|D|
+Nhìn nhiệt|V|2|PER+3|||—|Thấy thân nhiệt, phá được ẩn thân.|D|Khắc chế Tàng hình kém hơn mức của nó
+Nghe siêu âm|V|1|PER+2 EVA+1|||Tiếng ồn lớn gây choáng|Nghe tần số cao.|D|
+Định vị tiếng vang|V|2|PER+4 EVA+1||Tai lớn|—|Phát tiếng và nghe vọng lại như dơi.|D|
+Khứu giác nhạy/Mũi chó săn|V|0|PER+2|PER+0.1||—|Ngửi mùi con mồi và nguồn nước.|D|Loài ăn thịt tìm mồi nhanh hơn
+Cảm nhận rung động|V|1|PER+2 EVA+1|||—|Cảm rung động mặt đất.|D|
+Cảm nhận điện|V|2|PER+3||Mang cá|—|Cảm điện trường của sinh vật.|D|
+Cảm nhận từ trường|V|2|PER+1 INT+1|||—|Định hướng bằng từ trường, không bao giờ lạc.|D|Di cư hiệu quả hơn
+Vị giác độc|V|0|TOX+2|||—|Nếm ra thức ăn độc.|D|
+Mắt màu đầy đủ|H|0|PER+1|||—|Phân biệt nhiều màu.|D|
+Mù màu|H|0|PER-1|||—|Chỉ thấy đen trắng.|D|
+Mắt chuyển động|V|1|PER+1 EVA+2|||—|Phát hiện chuyển động nhanh.|D|
+Thính giác siêu phàm|V|2|PER+3 EVA+1|PER+0.2||Âm thanh lớn gây sát thương thêm|Nghe được nhịp tim kẻ địch.|D|
+Cảm nhận thời tiết|V|1|PER+1 COLD+1 HEAT+1|||—|Báo trước bão, lạnh.|D|
+Cảm nhận sợ hãi|V|1|PER+1 ATK+1|||—|Ngửi được nỗi sợ, đánh mạnh hơn kẻ yếu.|D|
+Tầm nhìn 360 độ|V|2|PER+3 EVA+2|||Nhìn không sâu (RNG-1)|Mắt hai bên đầu.|D|
+Mắt chiến binh|V|1|CRT+2 PER+1|CRT+0.1||—|Nhìn ra điểm yếu đối thủ.|D|
+Nhìn tia cực tím|V|1|PER+2|||—|Thấy vết tích, dấu chân.|D|
+Cảm nhận phép thuật|V|3|PER+2 MRS+2|MRS+0.1||—|Thấy dòng năng lượng phép.|D|
+Cảm nhận áp suất|V|1|PER+1 SPD+1|||—|Biết dòng nước, luồng gió.|D|
+Cảm nhận tài nguyên|V|1|PER+1 WRK+1|||—|Tìm ra ô nhiều cỏ, khoáng, nước.|D|Khai thác ô +10%
+Mắt lấp lánh|H|0|SOC+1|||—|Mắt phản quang khi có ánh sáng.|D|
+Mắt nhắm một bên|H|0|PER-1|||—|Luôn nheo một mắt.|D|
+Mắt nhỏ ti hí|H|0|PER-1 STL+1|||—|Mắt bé, khó bị lóa.|D|
+Giác quan thứ sáu/Linh cảm tuyệt đối|V|3|EVA+3 PER+2|EVA+0.2||—|Đoán trước đòn đánh.|D|
+Cảm nhận đồng loại|V|1|SOC+2|||—|Biết vị trí mọi con cùng loài.|D|
+Mắt nhạy sáng|V|0|PER+2|||Bị lóa nặng bởi phép ánh sáng|Nhìn rõ trong ô thiếu sáng.|D|
+Cảm giác đau thấp|V|1|HP+3|||Không nhận biết vết thương (REG-1)|Ít cảm thấy đau.|D|
+Mất khứu giác|V|0|PER-2|||—|Không ngửi được.|D|
+
+# Tấn công
+Đấm que|V|0|ATK+1|ATK+0.3||—|Đòn đánh cơ bản.|N|
+Cú đấm mạnh/Cú đấm sấm/Cú đấm vỡ núi|V|0|ATK+3|ATK+0.2||Hồi chiêu dài|Đấm dồn lực.|D|
+Đá xoáy/Đá liên hoàn|V|0|ATK+2 EVA+1|ATK+0.1|Chân que|—|Đá xoay người.|D|
+Cắn xé/Cắn khóa hàm|V|0|ATK+2 CRT+1||Nanh nhọn|—|Cắn giữ không buông.|D|
+Húc|V|0|ATK+2||Sừng nhỏ|—|Lao đầu húc.|D|
+Cào xé|V|0|ATK+2||Móng vuốt|—|Cào nhiều vết liên tiếp.|D|
+Quật đuôi|V|0|ATK+2 RNG+1||Đuôi dài|—|Dùng đuôi quật đối thủ.|D|
+Ném đá/Ném lao|V|0|RNG+3 ATK+1|RNG+0.1|Tay que|—|Ném vật từ xa.|D|
+Đánh lén/Ám sát|V|1|CRT+3 STL+1|CRT+0.15||Đánh trực diện yếu (ATK-1)|Đòn đầu từ sau lưng gây chí mạng cao.|D|
+Phản đòn|V|1|DEF+1 ATK+1|||—|Đỡ rồi đánh trả.|D|
+Đòn chí mạng/Đòn chí tử|V|1|CRT+3|CRT+0.2||—|Đánh trúng chỗ hiểm.|D|
+Liên hoàn đòn|V|1|ATK+1 SPD+1|ATK+0.1||Mỗi đòn nhẹ|Đánh nhiều lần mỗi lượt.|D|
+Cuồng nộ/Cuồng chiến|V|1|ATK+4 DEF-2|ATK+0.2||Phòng thủ giảm, dễ chết|Càng mất máu càng đánh mạnh.|D|
+Đè bẹp|V|1|ATK+3||Thân cao|Chậm (SPD-1)|Dùng sức nặng đè đối thủ.|D|
+Nhào lộn tấn công|V|1|ATK+1 EVA+2|||—|Vừa né vừa đánh.|D|
+Săn mồi đơn độc|V|0|ATK+2 STL+1|||Xã hội giảm (SOC-1)|Đánh giỏi khi một mình.|D|
+Săn theo bầy|V|0|ATK+1 SOC+2|ATK+0.1||Một mình yếu|Mạnh hơn khi đánh cùng đồng loại.|D|
+Tấn công trước|V|1|SPD+2 ATK+1|||—|Luôn ra đòn trước.|D|
+Đánh vào điểm yếu|V|1|CRT+2 INT+1|||—|Đòn bỏ qua một phần phòng thủ.|D|
+Đòn choáng|V|1|ATK+1|||—|Có tỉ lệ làm đối thủ mất lượt.|D|
+Hút máu|V|2|ATK+1 REG+2|REG+0.1||Phải ăn thịt định kỳ hoặc ăn nhiều (FOOD+0.2)|Mỗi đòn hồi máu cho mình.|D|
+Vồ mồi|V|0|ATK+2 SPD+1|||—|Nhảy bổ từ trên xuống.|D|
+Xé toạc|V|2|ATK+3 CRT+2||Vuốt cong|—|Gây chảy máu kéo dài.|D|
+Tiếng gầm/Tiếng gầm uy chấn|V|1|SOC+1 ATK+1|||Lộ vị trí (STL-2)|Làm địch sợ, giảm sức đánh địch.|D|
+Bắn gai|V|2|RNG+3 ATK+2||Gai lưng|Gai mọc lại chậm|Bắn gai từ lưng.|D|
+Đánh bằng xúc tu|V|1|ATK+2 RNG+1||Xúc tu|—|Quấn và siết.|D|
+Siết chặt|V|1|ATK+2||Không chân|—|Cuộn quanh đối thủ siết đến chết.|D|
+Thiên phú võ thuật/Tông sư võ thuật|V|3|ATK+3 EVA+2 CRT+1|ATK+0.3||Ăn nhiều (FOOD+0.2)|Bẩm sinh biết đánh.|D|
+Không biết đánh|V|0|ATK-3 SOC+2 FER+1|||Sức đánh có thể = 0|Hiền lành, chỉ biết chạy.|D|
+Mổ|V|0|ATK+1 CRT+1||Mỏ cứng|—|Mổ nhanh vào mắt.|D|
+Đánh tầm xa bẩm sinh|V|1|RNG+2 ATK+1|RNG+0.1||Đánh gần kém (DEF-1)|Thích đánh từ xa.|D|
+Hạ gục nhanh|V|2|CRT+3 SPD+1|||Trận dài thì yếu (HP-2)|Kết liễu đối thủ còn ít máu.|D|
+Kẻ diệt khổng lồ|V|2|ATK+2 CRT+2|||Đánh kẻ nhỏ kém|Đánh mạnh hơn kẻ to lớn hơn mình.|D|
+
+# Phòng thủ
+Da que|V|0|DEF+1|DEF+0.2||—|Lớp da cơ bản.|N|
+Da dày/Da sừng/Da tê giác|V|0|DEF+2 SPD-0.5|DEF+0.15||Hơi chậm|Da dày chống cào cắn.|D|
+Vảy cá/Vảy rồng|V|1|DEF+3 MRS+1|DEF+0.2||Chịu lạnh kém (COLD-1)|Lớp vảy xếp lớp.|D|
+Lông dày/Lông bờm sư tử|V|0|DEF+1 COLD+2|||Chịu nóng kém (HEAT-1)|Bộ lông dày.|D|
+Giáp xương|V|2|DEF+4 SPD-2|DEF+0.2||Chậm|Xương mọc ra ngoài như giáp.|D|
+Giáp khoáng/Giáp kim loại|V|2|DEF+5 SPD-2 MRS-1|DEF+0.3|Ăn đá hoặc Ăn sắt|Chậm, phép điện xuyên qua|Ăn khoáng tích lại thành giáp.|D|
+Đỡ đòn|V|0|DEF+2|DEF+0.1|Tay que|—|Dùng tay chặn.|D|
+Cuộn tròn phòng thủ|V|1|DEF+3 ATK-1|||Không đánh được khi cuộn|Cuộn người như tê tê.|D|
+Giả chết|V|1|EVA+2 STL+2|||Bỏ trận (không nhận kinh nghiệm)|Nằm im giả chết để địch bỏ qua.|D|
+Rụng đuôi thoát thân|V|1|EVA+3||Đuôi ngắn|Mất đuôi tạm thời|Đứt đuôi để chạy.|D|
+Tái tạo/Tái tạo nhanh/Tái tạo chi|V|1|REG+2|REG+0.15||Ăn nhiều (FOOD+0.15)|Vết thương lành nhanh.|D|
+Chịu đòn/Bất khuất|V|1|HP+4 DEF+1|HP+0.4||—|Còn đứng được khi bị đánh nặng.|D|
+Kháng chí mạng|V|1|DEF+1|||—|Giảm sát thương chí mạng nhận vào.|D|
+Ngụy trang/Ngụy trang hoàn hảo|V|1|STL+3|STL+0.2||—|Hòa màu với môi trường.|D|
+Tắc kè đổi màu|V|2|STL+4 EVA+1|||—|Đổi màu theo ô đang đứng.|D|
+Màu cảnh báo|H|0|DEF+1|||Bị kẻ săn mồi khôn để ý|Màu sặc sỡ khiến kẻ săn mồi ngại.|D|
+Nhớt trơn|V|1|EVA+2|||Mất nước nhanh (HEAT-1)|Da phủ nhớt trơn, khó nắm.|D|
+Mai co rút|V|2|DEF+4||Mai rùa|—|Rụt cả người vào mai.|D|
+Vỏ ốc|B|1|DEF+3 SPD-2|||Rất chậm|Mang vỏ ốc trên lưng.|D|
+Lông nhím|V|1|DEF+2 ATK+1||Gai lưng|—|Chạm vào bị đâm.|D|
+Phản xạ né đòn/Né đòn thần tốc|V|0|EVA+2|EVA+0.15||—|Né theo bản năng.|D|
+Khiên năng lượng|V|3|DEF+3 MRS+3|MRS+0.2||Ăn nhiều (FOOD+0.2)|Lớp phép bảo vệ quanh thân.|D|
+Kháng phép/Phản phép|V|2|MRS+3|MRS+0.2||—|Giảm sát thương phép.|D|
+Chống va đập|V|1|DEF+2 HP+1|||—|Giảm sát thương đòn nặng.|D|
+Chịu đựng bền bỉ|V|0|HP+3|HP+0.3||—|Máu nhiều hơn.|D|
+Thoát hiểm|V|1|SPD+2 EVA+1|||Sĩ khí thấp (SOC-1)|Máu thấp thì bỏ chạy giỏi.|D|
+Cứng đầu|V|0|DEF+1 INT-1|||Kém thông minh|Hộp sọ dày, ít bị choáng.|D|
+Lớp keo tự vá|V|2|REG+2 DEF+1|||—|Tiết keo bịt vết thương.|D|
+Bảo vệ đồng loại|V|1|DEF+2 SOC+1|||Hay chết thay|Đỡ đòn cho con cùng loài.|D|
+
+# Vũ khí sinh học
+Nọc độc/Nọc chết người|V|1|ATK+1 TOX+2|ATK+0.1|Túi độc|—|Đòn gây trúng độc theo lượt.|D|
+Phun độc/Mưa độc|V|2|RNG+3 ATK+2||Túi độc|Cạn túi độc sau vài lượt|Phun độc từ xa.|D|
+Phun axit|V|2|ATK+3 RNG+2||Túi độc|Ăn mòn chính mình (HP-2)|Axit phá giáp.|D|Bỏ qua 30% phòng thủ
+Phun lửa/Hơi thở rồng|V|3|ATK+4 RNG+2 HEAT+2|ATK+0.3||Ăn rất nhiều (FOOD+0.3), sợ nước|Thở ra lửa.|D|
+Hơi thở băng|V|3|ATK+3 RNG+2 COLD+2|||Ăn nhiều (FOOD+0.2)|Thở khí lạnh làm chậm địch.|D|
+Phóng điện/Sét sinh học|V|3|ATK+3 RNG+2|ATK+0.2|Bìu tích điện|Mất máu khi ở nước|Phóng điện vào địch.|D|
+Lưới tơ|V|1|RNG+2 WRK+1||Tuyến tơ|—|Bắn tơ trói địch.|D|
+Kén tơ|V|1|DEF+3||Tuyến tơ|Đứng yên khi làm kén|Bọc mình trong kén.|D|
+Mực đen|V|1|EVA+2 STL+2|||—|Phun mực che mắt địch rồi trốn.|D|
+Khí độc|V|2|ATK+2 TOX+2|||Đồng loại xung quanh cũng mất máu nhẹ|Xả khí độc quanh thân.|D|
+Bào tử nấm|V|2|ATK+1 RES+1|||—|Phát bào tử gây bệnh cho địch.|D|
+Mùi hôi/Mùi hôi kinh hoàng|V|0|DEF+1|||Xã hội giảm (SOC-2)|Mùi khiến địch tránh xa.|D|
+Tiếng thét sóng âm|V|2|ATK+2 RNG+2|||Tự điếc tạm thời|Sóng âm làm choáng.|D|
+Gai độc|V|2|DEF+2 TOX+1||Gai lưng và Túi độc|—|Ai đánh vào bị trúng độc.|D|
+Máu axit|V|3|DEF+2|||Máu ăn mòn chính mình (REG-1)|Ai cắn bị bỏng axit.|D|
+Ánh sáng chói|V|1|EVA+2||Tuyến phát sáng|—|Lóe sáng làm địch mù.|D|
+Chất ru ngủ|V|2|ATK+1 INT+1|||—|Nọc gây buồn ngủ.|D|
+Chất gây ảo giác|V|2|MAG+2|||Đôi khi tự ảo giác (INT-1)|Khiến địch đánh nhầm đồng đội.|D|
+Răng phóng|V|2|RNG+2 ATK+2||Nanh nhọn|Răng mọc lại chậm|Bắn răng như đạn.|D|
+Phun nước áp lực|V|1|RNG+2 ATK+1|||Phải uống nhiều nước|Bắn tia nước.|D|
+Chất keo dính|V|1|ATK+1|||—|Làm địch chậm lại.|D|
+Phấn ngứa|V|0|EVA+1|||—|Rắc phấn khiến địch ngứa ngáy.|D|
+Tự nổ|V|3|ATK+8|||Chết ngay sau khi nổ|Nổ tung khi sắp chết, gây sát thương lớn.|D|
+Chất ăn mòn kim loại|V|2|ATK+2|||—|Phá giáp kim loại, giáp khoáng.|D|Khắc chế Giáp khoáng
+Nhện độc nhả trứng|V|3|ATK+1 FER+1|||Chủ thể yếu đi (HP-2)|Đẻ trứng vào xác địch thành con non.|D|
+Chất làm mục|V|2|ATK+2|||—|Gây thối rữa giảm hồi máu của địch.|D|
+Ký sinh trùng chiến|V|3|ATK+2 MAG+1|||Kháng bệnh giảm (RES-2)|Thả ký sinh vào cơ thể địch.|D|
+Nhựa cháy|V|2|ATK+2 HEAT+1|||—|Phun nhựa bắt lửa.|D|
+Gai xương bắn|V|2|RNG+2 ATK+2||Giáp xương|Giảm phòng thủ sau mỗi lần bắn|Bắn mảnh xương sắc.|D|
+
+# Trao đổi chất & chế độ ăn
+Ăn cỏ|V|0|FOOD+1 FER+1|||Ô không có cỏ/cây thì đói dần|Ăn cỏ, cây trên ô đất.|N|Một loài có thể có nhiều gene ăn; cần ít nhất 1 gene ăn
+Ăn đá|V|1|FOOD+1 DEF+1|||Phải có ô đá/khoáng|Ăn đá, khoáng.|N|Cần Hàm khỏe
+Ăn sắt|V|2|FOOD+1 DEF+2 ATK+1|||Phải có ô khoáng sắt; sinh sản chậm (FER-1)|Ăn quặng sắt.|N|Cần Hàm khỏe
+Ăn xác|V|0|FOOD+1 RES+1|||Phải có xác chết trên lãnh thổ|Ăn xác của con đã chết (trước khi xóa).|N|
+Uống nước|V|0|FOOD+1 REG+1|||Phải có ô nước|Sống chủ yếu bằng nước, khoáng hòa tan.|N|
+Ăn thịt|V|0|FOOD+1 ATK+2|ATK+0.1||Ăn từng cá thể loài khác hoặc chính loài mình; không đủ mồi thì đói|Săn và ăn con khác. Ưu tiên con yếu/già, không ăn anh hùng, không ăn con được đánh dấu bảo vệ.|N|
+Quang hợp|V|2|FOOD+0.5 REG+1|||Phải có ánh sáng; ô tối thì đói|Lấy năng lượng từ ánh sáng.|N|
+Ăn tạp|V|1|FOOD+1|||Không ăn gì đạt hiệu quả tối đa (mỗi nguồn 70%)|Ăn được cỏ, thịt, xác.|N|
+Ăn nấm|V|0|FOOD+1 RES+1|||Cần ô ẩm|Ăn nấm mọc ở ô tối ẩm.|N|
+Ăn ánh trăng|V|4|FOOD+0.3 MAG+2|||Chỉ ăn được ban đêm|Hấp thụ ánh trăng.|N|
+Hút nhựa cây|V|1|FOOD+0.8 STL+1|||Làm cây trên ô hồi phục chậm|Hút nhựa cây.|N|
+Ăn côn trùng|V|0|FOOD+0.8 SPD+1|||Cần ô cỏ|Bắt sâu bọ nhỏ trong cỏ.|N|
+Ăn cá|V|0|FOOD+1 SPD+1|||Cần ô nước|Bắt cá ở ô nước.|N|
+Trao đổi chất nhanh/Lò lửa trong người|V|0|SPD+2 ATK+1 FOOD+0.3|SPD+0.1||Ăn rất nhiều, chết đói nhanh|Đốt năng lượng nhanh.|D|
+Trao đổi chất chậm/Ngủ đá|V|0|FOOD-0.3 SPD-1 LIF+5|||Chậm|Tiêu hao ít.|D|
+Dạ dày kép|V|1|FOOD-0.2 RES+1|||—|Tiêu hóa triệt để.|D|
+Dạ dày sắt|V|1|TOX+3 RES+1|||—|Ăn được đồ ôi thiu, độc.|D|
+Tích mỡ|V|0|HP+2 FOOD-0.1|||Chậm (SPD-0.5)|Dự trữ khi thừa thức ăn, sống qua mùa đói.|D|
+Nhịn đói giỏi/Nhịn đói vô hạn|V|1|FOOD-0.2|||Sinh sản giảm khi đói (FER-1)|Chịu đói nhiều nhịp mới chết.|D|
+Ăn ít|V|0|FOOD-0.3 ATK-1|||Yếu hơn|Ăn rất ít.|D|
+Háu ăn|V|0|FOOD+0.4 HP+3 ATK+1|||Phá ô nhanh cạn|Ăn liên tục.|D|
+Khai thác triệt để|V|1|WRK+1|||Ô cạn kiệt nhanh hơn|Lấy được nhiều thức ăn từ một ô.|D|
+Ăn kiêng hiền hòa|V|1|FOOD-0.1|||—|Ăn vừa đủ, ô hồi phục nhanh hơn.|D|
+Tiêu hóa khoáng|V|1|DEF+1|||—|Thức ăn từ đá cũng tăng giáp.|D|
+Kén ăn|V|0|HP+2 FOOD-0.1|||Chỉ ăn được 1 nguồn duy nhất|Ăn ngon thì khỏe, thiếu nguồn ưa thích thì đói.|D|
+Ăn đồng loại|V|1|ATK+1 FOOD-0.1||Ăn thịt|Xã hội giảm mạnh (SOC-3)|Thích ăn chính loài mình.|D|
+Không ăn đồng loại|V|0|SOC+2|||—|Loài ăn thịt nhưng không bao giờ ăn loài mình.|D|
+Tiêu hóa nhanh|V|0|REG+1 FOOD+0.1|||—|Hồi máu nhanh sau ăn.|D|
+Ruột lọc độc|V|1|TOX+3|||—|Thải độc khỏi thức ăn.|D|
+Sống nhờ đất|V|2|FOOD+0.6 WRK+1|||Chỉ ở ô đất trống màu mỡ|Ăn đất mùn.|N|
+Hấp thụ nhiệt|V|3|FOOD+0.5 HEAT+3|||Lạnh thì đói|Ăn nhiệt từ ô núi lửa, ô nóng.|N|
+Uống máu|V|2|FOOD+0.7 REG+2|||Phải hút máu con khác (gây mất máu cho chúng)|Hút máu không giết mồi.|N|
+Ăn kim loại quý|V|4|FOOD+1 MAG+2 DEF+2|||Chỉ ở ô khoáng quý, hiếm|Ăn vàng, tinh thể.|N|
+Cộng sinh tiêu hóa|V|1|FOOD-0.1 RES+1|||—|Vi khuẩn trong ruột giúp tiêu hóa.|D|
+Nội nhiệt cao|V|1|COLD+2 FOOD+0.2|||Ăn nhiều|Máu nóng tự sưởi.|D|
+Máu lạnh|V|0|FOOD-0.3 COLD-2 SPD-1|||Lạnh thì chậm|Nhiệt độ cơ thể theo môi trường.|D|
+Hiệu suất năng lượng|V|2|FOOD-0.2 SPD+1|||—|Mọi hoạt động tốn ít năng lượng.|D|
+Ăn rác|V|0|FOOD+0.6 RES+1|||Xã hội giảm (SOC-1)|Ăn thức ăn thừa, xác vụn.|N|
+
+# Sinh sản
+Đực|V|0|ATK+1|||Không tự sinh sản; cần ghép với Cái hoặc Lưỡng tính|Giới tính đực.|N|Mỗi con có đúng 1 gene giới tính
+Cái|V|0|FER+1|||Không tự sinh sản; cần ghép với Đực hoặc Lưỡng tính|Giới tính cái, mang con non.|N|Mỗi con có đúng 1 gene giới tính
+Lưỡng tính|V|1|FER+1|||Tự sinh sản cho con giống hệt (không trộn gene, ít đột biến)|Ghép với bất kỳ con nào hoặc tự sinh sản.|N|Mỗi con có đúng 1 gene giới tính
+Vô tính (phân đôi)|V|3|FER+2|||Không ghép được; con giống hệt, chỉ đột biến mới tạo khác biệt|Tự phân đôi.|N|Mỗi con có đúng 1 gene giới tính
+Đẻ nhiều/Đẻ cực nhiều|V|0|FER+2 LIF-5|FER+0.1||Tuổi thọ ngắn|Mỗi lứa nhiều con.|D|
+Đẻ cực nhanh|V|2|FER+4 LIF-15 HP-2|||Tuổi thọ rất ngắn|Thời gian mang thai rất ngắn.|D|
+Đẻ ít con khỏe|V|0|FER-1 HP+2|||Ít con|Mỗi lứa 1 con nhưng con khỏe.|D|Con non nhận +10% chỉ số gốc
+Đẻ trứng|V|0|FER+1 DEF-1|||Trứng dễ bị ăn|Đẻ trứng, mẹ không yếu đi khi mang thai.|D|
+Đẻ con|V|0|FER+0 HP+1|||Mẹ chậm khi mang thai|Đẻ con non trực tiếp.|D|Xung đột Đẻ trứng
+Bảo vệ con non|V|0|DEF+1 SOC+1|||Mẹ hay chết khi bảo vệ|Con non sống sót cao hơn.|D|
+Mùa sinh sản|V|0|FER+2|||Chỉ sinh sản một mùa trong năm|Sinh sản dồn vào một mùa.|D|
+Sinh sản quanh năm|V|1|FER+1|||Ăn nhiều hơn (FOOD+0.1)|Sinh sản bất kỳ lúc nào.|D|
+Trưởng thành sớm/Trưởng thành tức thì|V|1|FER+1 HP-1|||Yếu hơn|Con non sớm đủ tuổi sinh sản.|D|
+Trưởng thành muộn|V|0|FER-1 HP+3 INT+1|||Ít sinh sản|Lớn chậm nhưng khỏe.|D|
+Vô sinh|V|0|FER-99 LIF+10 ATK+1|||Sinh sản = 0|Không thể sinh sản. Gene lặn, chỉ hiện khi nhận từ cả cha và mẹ.|A|
+Sức hút bạn đời|V|0|FER+1 SOC+1|||—|Dễ được chọn ghép cặp.|D|
+Kén bạn đời|V|0|FER-1|||Ít ghép cặp|Chỉ ghép với con có chỉ số cao hơn mình, con non tốt hơn.|D|Con non +5% chỉ số gốc
+Gene trội mạnh|V|2|MUT-1|||Ít đột biến|Gene của con này hay được truyền cho con (60/40 thay vì 50/50).|D|
+Gene đột biến cao/Gene hỗn loạn|V|1|MUT+2|||Con non hay có gene lỗi|Con non có tỉ lệ đột biến cao.|D|
+Gene ổn định|V|1|MUT-2|||Khó tiến hóa|Con non gần giống cha mẹ.|D|
+Sinh đôi|V|1|FER+1|||—|Hay đẻ sinh đôi.|D|
+Đẻ trứng giấu kín|V|1|FER+1 STL+1||Đẻ trứng|—|Trứng khó bị kẻ săn mồi tìm thấy.|D|
+Mẹ hy sinh|V|1|FER+2|||Mẹ chết sau khi sinh|Dồn toàn bộ sức cho con non.|D|
+Bất tử sinh học|V|4|LIF+9999 REG+2 FER-99|||KHÔNG sinh sản được (FER = 0), không truyền gene trừ khi tiêm|Không chết vì già. Vẫn chết vì đánh nhau, đói.|D|Xung đột mọi gene tăng sinh sản
+Trẻ hóa|V|3|LIF+30|||Sinh sản giảm mạnh (FER-2)|Quay về tuổi trẻ một lần khi già.|D|
+Sinh sản bằng bào tử|V|3|FER+3|||Con non rất yếu (HP-3 cho con)|Phát tán bào tử khắp lãnh thổ.|D|Cần Lưỡng tính hoặc Vô tính
+Đổi giới tính|V|2|FER+1|||—|Đực thành Cái hoặc ngược lại khi đàn thiếu.|D|
+Mang thai dài|V|0|FER-1 HP+1|||Ít con|Con sinh ra cấp 2.|D|
+Truyền ký ức|V|3|INT+2|||Ít con (FER-1)|Con non nhận 10% kinh nghiệm của mẹ.|D|
+Con non tinh nhanh|V|1|EVA+1|||—|Con non biết chạy ngay khi sinh.|D|
+Tình mẫu tử mạnh|V|0|SOC+1 DEF+1|||—|Cả đàn bảo vệ con non.|D|
+Lai tạp|V|2|MUT+1|||—|Ghép được với loài khác của người chơi (tỉ lệ thấp), con lai mang gene hai loài.|D|
+Gene trội giới tính|V|1|FER+0|||—|Con non phần lớn cùng giới với con này.|D|
+Hormon tăng trưởng|V|1|HP+2 SIZ+0.1|||Ăn nhiều (FOOD+0.1)|Con non lớn nhanh.|D|
+Đẻ dưới nước|V|0|FER+1||Mang cá|Cần ô nước|Đẻ trứng trong nước.|D|
+Sinh sản theo trăng|V|2|FER+2 MAG+1|||Chỉ sinh vào đêm trăng tròn|Sinh sản theo chu kỳ trăng.|D|
+Tinh trùng mạnh|V|1|FER+1||Đực|—|Ghép cặp hầu như luôn thành công.|D|
+Trứng vỏ cứng|V|1|FER+1 DEF+1||Đẻ trứng|—|Trứng khó vỡ.|D|
+Đẻ ít hiếm muộn|V|0|FER-2 LIF+10 INT+1|||Rất ít con|Ít sinh nhưng sống lâu, khôn.|D|
+Chọn lọc con non|V|2|FER-1|||Ít con|Con non yếu tự chết, con sống sót luôn có chỉ số tốt.|D|
+Sinh sản ký sinh|V|3|FER+2|||Con non hút máu vật chủ|Gửi con vào ổ loài khác.|D|
+
+# Miễn dịch
+Miễn dịch cơ bản|V|0|RES+2|RES+0.1||—|Hệ miễn dịch thường.|N|
+Kháng bệnh/Kháng bệnh mạnh/Bất nhiễm|V|0|RES+3|RES+0.2||Ăn nhiều hơn (FOOD+0.05)|Ít mắc bệnh.|D|
+Kháng độc/Miễn độc|V|1|TOX+3|TOX+0.2||—|Giảm sát thương độc.|D|
+Kháng ký sinh|V|1|RES+2|||—|Ký sinh trùng không bám được.|D|
+Miễn dịch quá mạnh|V|1|RES+4 HP-2|||Tự tấn công cơ thể (HP giảm)|Phản ứng quá mức.|D|
+Miễn dịch yếu|V|0|RES-3 FER+1|||Dễ bệnh|Hệ miễn dịch kém.|D|
+Máu sạch|V|1|RES+2 REG+1|||—|Máu tự lọc mầm bệnh.|D|
+Kháng bức xạ|V|2|RES+2 MUT-1|||—|Chịu được ô nhiễm xạ.|D|
+Kháng nấm|V|0|RES+2|||—|Không bị nấm mốc ăn.|D|
+Sốt chiến đấu|V|1|RES+1 ATK+1|||—|Khi bệnh lại đánh hăng hơn.|D|
+Cách ly bản năng|V|0|RES+1 SOC-1|||Xã hội giảm|Tự tránh xa con bệnh.|D|Dịch bệnh lan chậm trong loài
+Học miễn dịch|V|1|RES+1|RES+0.3||—|Mỗi lần khỏi bệnh kháng thêm.|D|
+Gan mạnh|V|0|TOX+2 FOOD-0.05|||—|Lọc độc trong thức ăn.|D|
+Kháng hóa đá|V|2|MRS+2|||—|Miễn nhiễm phép hóa đá.|D|
+Kháng phép miễn dịch|V|2|MRS+2 RES+1|||—|Giảm thời gian bị yểm phép xấu.|D|
+Thân không bám bụi|V|0|RES+1|||—|Da tự làm sạch.|D|
+Mang mầm bệnh|V|1|RES+3|||Lây bệnh cho con khác cùng ô (đồng loại mất máu nhẹ)|Mang bệnh nhưng không phát.|D|
+Kháng dịch hạch|V|2|RES+4|||—|Sống sót qua đại dịch.|D|
+Cơ thể chống mục|V|1|RES+2 REG+1|||—|Vết thương không bị nhiễm trùng.|D|
+Tuyến nhờn kháng khuẩn|V|1|RES+2||Nhớt trơn|—|Nhớt diệt khuẩn.|D|
+Lọc máu nhanh|V|1|TOX+2 REG+1|||Ăn nhiều (FOOD+0.1)|Độc tố rút nhanh.|D|
+Kháng nọc rắn|V|1|TOX+3|||—|Nọc độc gần như vô hại.|D|
+Hệ miễn dịch chia sẻ|V|2|RES+1 SOC+1|||—|Cả đàn cùng kháng bệnh khi một con khỏi.|D|
+Ngủ để chữa bệnh|V|0|RES+1 REG+1|||Bỏ một nhịp hoạt động khi bệnh|Ngủ say để hồi phục.|D|
+Kháng nguyền|V|3|MRS+3|||—|Lời nguyền không bám được.|D|
+Vi khuẩn cộng sinh|V|1|RES+2 FOOD-0.05|||—|Vi khuẩn bảo vệ cơ thể.|D|
+Tự cách ly vết thương|V|1|REG+1 DEF+1|||—|Phần bị thương tự đóng vảy.|D|
+Kháng biến dị|V|2|MUT-2 RES+1|||Khó tiến hóa|Gene khó bị biến đổi.|D|
+Tế bào gốc|V|3|REG+3 RES+1|REG+0.2||Có tỉ lệ nhỏ sinh khối u (gene lỗi)|Tái tạo mọi mô.|D|
+Đề kháng vết cắn|V|0|DEF+1 RES+1|||—|Vết cắn không nhiễm trùng.|D|
+Thải độc qua da|V|1|TOX+2|||Mùi khó chịu (SOC-1)|Đẩy độc ra ngoài.|D|
+Kháng bùa mê|V|1|MRS+1 INT+1|||—|Không bị thôi miên.|D|
+Thể trạng sắt|V|2|RES+2 HP+3|||—|Hiếm khi ốm.|D|
+Trí nhớ miễn dịch|V|2|RES+3|||—|Không mắc lại bệnh đã từng mắc.|D|
+Kháng nhiễm từ xác|V|0|RES+2|||—|Ăn xác không bị bệnh.|D|Hữu ích cho Ăn xác
+Hạch bạch huyết lớn|V|1|RES+3 SPD-0.5|||Hơi chậm|Nhiều tế bào bảo vệ.|D|
+Cơ thể lạnh diệt khuẩn|V|1|RES+2 COLD+1|||Hơi chậm (SPD-0.5)|Thân nhiệt thấp, vi khuẩn khó sống.|D|
+Máu đông nhanh|V|0|REG+1 DEF+1|||Dễ tắc mạch khi già (LIF-3)|Vết thương ngừng chảy máu nhanh.|D|
+Không bao giờ ốm|V|4|RES+10|||Sinh sản giảm (FER-1)|Miễn nhiễm mọi bệnh thông thường.|D|
+
+# Thích nghi môi trường
+Chịu nóng/Chịu sa mạc/Thân lửa|V|0|HEAT+3|HEAT+0.1||Chịu lạnh kém (COLD-1)|Sống tốt ở ô nóng.|D|
+Chịu lạnh/Chịu băng giá/Thân băng|V|0|COLD+3|COLD+0.1||Chịu nóng kém (HEAT-1)|Sống tốt ở ô lạnh.|D|
+Sống dưới nước|V|1|SPD+1 HEAT+1||Mang cá|Trên cạn mất máu dần|Ở hẳn trong ô nước.|D|
+Lưỡng cư|V|1|SPD+1|||—|Sống cả trên cạn và dưới nước.|D|
+Sống trong hang tối|V|0|PER+1 STL+2|||Ra nắng bị lóa (PER-1)|Ưa ô tối, hang.|D|
+Sống trên núi cao|V|1|HP+2 COLD+1|||—|Phổi lớn, quen khí loãng.|D|
+Sống trong rừng rậm|V|0|STL+2 EVA+1|||—|Di chuyển dễ trong ô rừng.|D|
+Sống trên đồng cỏ|V|0|SPD+2|||Khó ẩn nấp ở rừng|Chạy nhanh ở ô trống.|D|
+Sống ở đầm lầy|V|1|RES+1 STL+1|||—|Không bị lún, quen bùn.|D|
+Chịu hạn/Không cần nước|V|1|HEAT+2 FOOD-0.1|||—|Sống được ô không có nước.|D|
+Chịu ngập|V|1|HP+1|||—|Không chết khi ô bị ngập.|D|
+Chịu độc môi trường|V|1|TOX+3|||—|Sống ở ô ô nhiễm, đầm độc.|D|
+Chịu bóng tối hoàn toàn|V|2|PER+2|||Không chịu được ánh sáng mạnh|Sống ở ô không có ánh sáng.|D|
+Thích nghi nhanh/Thích nghi tức thì|V|2|HEAT+1 COLD+1 MUT+1|||—|Gene thích nghi môi trường dễ được kích hoạt hơn.|D|
+Ưa ánh sáng|V|0|REG+1|||Ô tối thì yếu (ATK-1)|Mạnh lên dưới nắng.|D|
+Sống ở núi lửa|V|3|HEAT+6 DEF+1|||Ô lạnh thì chết dần|Ở được ô dung nham.|D|
+Sống ở vùng băng|V|2|COLD+6|||Ô nóng thì chết dần|Ở được ô băng vĩnh cửu.|D|
+Chịu bão|V|1|DEF+1 HP+1|||—|Không bị thời tiết xấu gây hại.|D|
+Ngủ hè|V|1|HEAT+3 FOOD-0.2|||Mùa nóng không hoạt động|Ngủ suốt mùa khô.|D|
+Kháng phóng xạ môi trường|V|2|RES+2|||—|Sống ở ô nhiễm xạ.|D|
+Chịu áp suất cao|V|2|DEF+2||Mang cá|—|Ở đáy nước sâu.|D|
+Đất lành|V|0|FER+1|||—|Sinh sản nhiều hơn ở ô màu mỡ.|D|
+Sống chung đông đúc|V|1|SOC+2 SIZ-0.1|||Bệnh dễ lan|Chiếm ít chỗ trong ô.|D|Tăng sức chứa thực tế của ô cho loài này
+Cần không gian rộng|V|0|ATK+1 SIZ+0.2|||Chiếm nhiều chỗ|Không chịu ở chật.|D|
+Lãnh thổ riêng|V|0|DEF+1 SOC-1|||Đánh đồng loại khi ô quá đông|Giữ khoảng cách với con khác.|D|
+Ngụy trang theo mùa|V|1|STL+2|||—|Đổi màu lông theo mùa.|D|
+Đồng hồ sinh học/Đồng hồ thời gian|V|0|INT+1|||—|Hoạt động đúng giờ, ít lãng phí.|D|
+Sống về đêm|V|0|STL+2 PER+1|||Ban ngày yếu (ATK-1 ban ngày)|Hoạt động ban đêm.|D|
+Sống ban ngày|V|0|PER+1 SPD+1|||Ban đêm yếu|Hoạt động ban ngày.|D|
+Chịu đói hạn|V|1|FOOD-0.1 HP+1|||—|Sống qua mùa ô cạn kiệt.|D|
+Chịu thiếu khí|V|1|HP+1 STL+1|||—|Ở được hang sâu, nước tù.|D|
+Phổi to|V|0|SPD+1 HP+1|||—|Hô hấp tốt.|D|
+Da chống nắng|V|0|HEAT+2|||—|Không bị cháy nắng.|D|
+Lông trắng tuyết|H|0|STL+2 COLD+1|||Lộ rõ ở ô không có tuyết|Lông trắng như tuyết.|D|
+Thích nghi ô đá|V|0|DEF+1 WRK+1|||—|Di chuyển, sống tốt ở ô đá.|D|
+Thích nghi ô cát|V|0|HEAT+1 SPD+1|||—|Đi nhanh trên cát.|D|
+
+# Trí tuệ
+Bản năng|V|0|INT+1|INT+0.1||—|Trí tuệ cơ bản.|N|
+Thông minh/Rất thông minh/Thiên tài|V|1|INT+3 FOOD+0.1|INT+0.2||Não tốn năng lượng|Học nhanh, nhận thêm kinh nghiệm (+5% mỗi bậc).|D|
+Ngu ngốc|V|0|INT-3 HP+2|||Ít kinh nghiệm|Đầu óc đơn giản.|D|
+Trí nhớ tốt/Trí nhớ hoàn hảo|V|0|INT+2|INT+0.1||—|Nhớ đường, nhớ kẻ thù.|D|
+Học từ chiến đấu|V|1|INT+1|ATK+0.1||—|Kinh nghiệm trận đấu +20%.|D|
+Chiến thuật/Chiến lược gia|V|2|INT+2 SOC+1|INT+0.2||—|Đàn có con này đánh có đội hình.|D|Tăng ATK cả đàn trong trận 3%
+Dùng công cụ|V|1|WRK+3 ATK+1||Tay que|—|Biết dùng que, đá.|D|
+Chế tạo vũ khí|V|2|ATK+3 WRK+2||Dùng công cụ|—|Tự làm vũ khí thô.|D|
+Chế tạo giáp|V|2|DEF+3 WRK+1||Dùng công cụ|—|Tự làm giáp lá, giáp đá.|D|
+Ngôn ngữ/Ngôn ngữ phức tạp|V|2|INT+2 SOC+2|||—|Giao tiếp chính xác trong đàn.|D|
+Tò mò|V|0|INT+1 PER+1|||Hay lạc vào nguy hiểm (HP-1)|Khám phá ô mới.|D|
+Giải đố|V|1|INT+2|||—|Tìm đường, mở bẫy.|D|
+Lập kế hoạch|V|1|INT+2 DEF+1|||—|Tránh trận bất lợi.|D|
+Dự đoán|V|2|EVA+2 INT+1|||—|Đoán đòn của địch.|D|
+Nhớ tổ tiên|V|3|INT+3|||Ít sinh sản (FER-1)|Có ký ức của loài.|D|
+Bắt chước|V|1|INT+1 WRK+1|||—|Học kỹ năng khi thấy con khác làm.|D|
+Học nhanh/Học siêu tốc|V|1|INT+2|INT+0.1||—|Lên cấp nhanh hơn.|D|
+Tự nhận thức|V|3|INT+3 MAG+1|||Hay lo âu (SOC-1)|Biết mình là ai.|D|
+Đếm số|V|1|INT+1|||—|Biết đàn địch đông hay ít.|D|
+Trồng trọt|V|2|WRK+3 INT+1||Dùng công cụ|—|Trồng cỏ trên ô đất trống, ô hồi phục nhanh.|D|Tăng hồi phục ô cỏ
+Chăn nuôi|V|3|WRK+2 INT+2||Trồng trọt|—|Chăm sóc loài khác của người chơi (+sinh sản loài ăn cỏ).|D|
+Thuần hóa|V|3|INT+2 SOC+2|||—|Loài săn mồi không ăn con của loài này.|D|
+Bẫy mồi|V|1|ATK+1 INT+1|||—|Bắt mồi bằng bẫy.|D|
+Kiến trúc|V|2|WRK+3 DEF+1||Dùng công cụ|—|Xây tổ, tăng sức chứa ô thêm 5%.|D|
+Tính toán|V|2|INT+3|||—|Tối ưu khai thác.|D|
+Học từ thất bại|V|1|INT+1|||—|Sống sót qua trận thua cũng nhận đủ kinh nghiệm.|D|
+Giao tiếp liên loài|V|2|SOC+2 INT+1|||—|Phối hợp được với loài khác của người chơi.|D|
+Đầu óc chậm|V|0|INT-1 DEF+1|||Học chậm|Chậm hiểu nhưng bình tĩnh.|D|
+Bộ não lớn|V|2|INT+4 FOOD+0.2 HP-2|INT+0.2||Ăn nhiều, máu thấp|Não khổng lồ.|D|
+Trực giác|V|1|INT+1 EVA+1|||—|Quyết định đúng không cần nghĩ.|D|
+Mất trí nhớ|V|0|INT-2|||Quên kinh nghiệm cũ khi già|Hay quên.|D|
+Thích nghi chiến thuật|V|2|INT+2 DEF+1|||—|Đổi cách đánh giữa trận.|D|
+Phân tích điểm yếu|V|2|INT+1 CRT+2|||—|Tìm điểm yếu của địch.|D|
+Dạy dỗ|V|2|INT+1 SOC+1|||—|Con non trong đàn nhận thêm kinh nghiệm.|D|
+Tập trung cao|V|1|INT+1 CRT+1|||Dễ bị đánh lén (EVA-1)|Tập trung vào một mục tiêu.|D|
+Ghi nhớ địa hình|V|0|INT+1 SPD+1|||—|Đi đường tắt.|D|
+Mưu mẹo|V|2|INT+2 STL+1|||—|Dụ địch vào bẫy.|D|
+Óc thẩm mỹ|V|0|INT+1 SOC+1|||—|Trang trí tổ.|D|
+Tư duy bầy đàn|V|1|INT+1 SOC+2|||Một mình thì ngơ ngác (INT-2 khi đơn độc)|Cả đàn cùng suy nghĩ.|D|
+
+# Xã hội
+Sống đơn độc|V|0|ATK+1 SOC-2|||Không nhận hiệu ứng đàn|Thích ở một mình.|D|Xung đột Sống bầy đàn
+Sống bầy đàn/Đàn lớn|V|0|SOC+3 DEF+1|SOC+0.1||Một mình yếu|Thích ở cùng đồng loại.|D|
+Thủ lĩnh bẩm sinh/Vua của loài|V|2|SOC+4 ATK+1|SOC+0.2||Thách đấu với thủ lĩnh khác trong loài|Đàn có con này tăng sĩ khí.|D|
+Phục tùng|V|0|SOC+1 ATK-1|||Yếu hơn|Nghe lời thủ lĩnh.|D|
+Chia sẻ thức ăn|V|0|SOC+2 FOOD+0.1|||Ăn ít đi cho mình|Chia đồ ăn cho con đói.|D|Giảm chết đói trong loài
+Chăm sóc con non chung|V|0|SOC+1 FER+1|||—|Cả đàn nuôi con non.|D|
+Canh gác|V|1|PER+2 SOC+1|||—|Báo động khi có địch.|D|
+Phân công lao động|V|2|WRK+2 SOC+1|||—|Đàn làm việc hiệu quả hơn.|D|
+Đàn ong/Đàn kiến|V|3|SOC+4 WRK+3 FER-2|||Hầu hết không sinh sản; chỉ con có gene Nữ hoàng sinh|Tổ chức như côn trùng xã hội.|D|
+Nữ hoàng|V|4|FER+6 SOC+3 SPD-3|||Rất chậm, không đánh|Con duy nhất sinh sản cho cả tổ.|D|Cần Cái hoặc Lưỡng tính
+Lính thợ|V|1|WRK+3 FER-99|||Sinh sản = 0|Không sinh sản, chỉ làm việc.|D|
+Lính chiến|V|1|ATK+3 DEF+2 FER-99|||Sinh sản = 0|Không sinh sản, chỉ chiến đấu.|D|
+Hợp tác săn|V|1|ATK+1 SOC+1|||—|Đánh chung tăng sát thương.|D|
+Tranh giành thứ bậc|V|0|ATK+1 SOC-1|||Đôi khi đánh nhau trong loài|Thường thử sức với nhau.|D|
+Hòa đồng|V|0|SOC+2|||—|Không gây gổ với loài khác của người chơi.|D|
+Hung hăng với lạ|V|0|ATK+2 SOC-1|||Không chung sống với loài khác|Tấn công mọi thứ lạ.|D|
+Kết bạn liên loài|V|1|SOC+2|||—|Giảm tỉ lệ bị loài săn mồi của người chơi ăn.|D|
+Đàn che chở|V|1|DEF+2 SOC+1|||—|Con yếu được đứng giữa đàn.|D|
+Truyền thông bằng mùi|V|0|SOC+1 PER+1|||—|Để lại dấu mùi.|D|
+Hát gọi đàn|V|0|SOC+2|||Lộ vị trí (STL-1)|Tiếng hát kết nối đàn.|D|
+Nhảy múa giao tiếp|V|1|SOC+2|||—|Dùng điệu nhảy báo nguồn ăn.|D|Khai thác ô +5%
+Trừng phạt kẻ phản bội|V|1|SOC+1 ATK+1|||—|Đàn giữ kỷ luật.|D|
+Kết bầy chiến|V|2|ATK+2 SOC+2|||Ăn nhiều (FOOD+0.1)|Từ 5 con trở lên cùng trận thì tăng sức đánh.|D|
+Nhường nhịn|V|0|SOC+2 ATK-1|||Yếu|Hiếm khi đánh đồng loại.|D|
+Ganh tị|V|0|ATK+1 SOC-1|||—|Đánh mạnh khi thấy đồng loại mạnh hơn.|D|
+Cô lập con bệnh|V|1|RES+1 SOC+1|||—|Giảm dịch lây.|D|
+Tôn kính anh hùng|V|1|SOC+2|||—|Có anh hùng trong trận thì cả loài mạnh hơn.|D|
+Đàn không lãnh đạo|V|0|SOC+1 INT+1|||—|Quyết định chung, khó bị vỡ trận.|D|
+Phản bội|V|0|ATK+1 SOC-3|||Có thể bỏ trận giữa chừng|Ưu tiên bản thân.|D|
+Hy sinh vì đàn|V|1|SOC+3 DEF+1|||Hay chết sớm|Đứng ra chịu đòn.|D|
+Sống ký sinh xã hội|V|2|FOOD-0.3 SOC-1|||Phụ thuộc loài khác|Ăn nhờ thức ăn của loài khác.|D|
+Tổ chung|V|1|DEF+1 SOC+1 SIZ-0.05|||—|Ở chung tổ, gọn chỗ.|D|
+Lan truyền sĩ khí|V|2|SOC+3|SOC+0.1||—|Sĩ khí lan ra cả loài.|D|
+Gọi cứu viện|V|1|SOC+2|||—|Kêu gọi con khác vào trận.|D|
+Giữ lãnh thổ|V|0|DEF+1 ATK+1|||—|Đánh mạnh hơn trên ô của mình.|D|
+Bầy đàn hỗn loạn|V|0|SOC-1 SPD+1|||Vỡ trận khi bị đánh mạnh|Đàn lộn xộn.|D|
+Chung thủy|V|0|FER+1 SOC+1|||Chỉ ghép với một bạn đời|Ghép cố định với một bạn.|D|
+Giao dịch|V|2|INT+1 SOC+2 WRK+1|||—|Đổi tài nguyên với loài khác.|D|
+
+# Tính cách
+Hiền lành|V|0|SOC+2 ATK-1|||Yếu|Ít gây gổ.|D|
+Hung dữ/Hung bạo/Khát máu|V|0|ATK+2 SOC-1|ATK+0.1||Xã hội giảm|Thích đánh nhau.|D|
+Nhút nhát|V|0|EVA+2 ATK-1|||Hay bỏ chạy|Sợ hãi trước địch.|D|
+Dũng cảm/Can trường/Không biết sợ|V|0|ATK+1 DEF+1|||Không bao giờ rút lui|Không lùi bước.|D|
+Lười biếng|V|0|WRK-2 FOOD-0.2|||Lao động kém|Chỉ thích nằm.|D|
+Chăm chỉ/Cần cù|V|0|WRK+2|WRK+0.1||Ăn nhiều (FOOD+0.1)|Làm việc liên tục.|D|
+Tò mò khám phá|V|0|PER+1 INT+1|||Hay đi lạc|Thích đi xa.|D|
+Bình tĩnh|V|0|DEF+1 CRT+1|||—|Không hoảng loạn.|D|
+Nóng nảy|V|0|ATK+2 DEF-1|||Hở phòng thủ|Dễ nổi giận.|D|
+Kiên nhẫn|V|0|STL+1 CRT+1|||—|Chờ đúng thời cơ.|D|
+Tham ăn|V|0|HP+1 FOOD+0.2|||Ăn nhiều|Ăn mọi lúc.|D|
+Kiêu ngạo|V|0|ATK+1 SOC-1|||Coi thường địch (DEF-1)|Tự tin thái quá.|D|
+Khiêm tốn|V|0|SOC+1 DEF+1|||—|Học hỏi từ con khác.|D|
+Tinh nghịch|V|0|EVA+1 SOC+1|||—|Hay trêu chọc, nhanh nhẹn.|D|
+Đa nghi|V|0|PER+1 SOC-1|||—|Khó bị lừa.|D|
+Trung thành|V|0|SOC+2|||—|Không bỏ trận.|D|
+Ích kỷ|V|0|FOOD-0.1 SOC-2|||—|Giữ đồ ăn cho mình.|D|
+Vị tha|V|0|SOC+2 FOOD+0.1|||—|Nhường đồ ăn.|D|
+Lạc quan|V|0|REG+1 SOC+1|||—|Hồi phục tinh thần nhanh.|D|
+Bi quan|V|0|DEF+1 SOC-1|||Sĩ khí thấp|Luôn chuẩn bị điều xấu nhất.|D|
+Ham chơi|V|0|SOC+1 WRK-1|||—|Thích chơi đùa.|D|
+Nghiêm túc|V|0|WRK+1 SOC-1|||—|Ít đùa.|D|
+Liều lĩnh|V|0|ATK+2 CRT+1 HP-2|||Hay chết|Lao vào nguy hiểm.|D|
+Thận trọng|V|0|DEF+1 EVA+1 ATK-1|||Đánh yếu|Tránh rủi ro.|D|
+Ghen tuông|V|0|ATK+1 FER-1|||Đánh con khác tranh bạn đời|Giữ bạn đời.|D|
+Lãng mạn|V|0|FER+1 SOC+1|||—|Thích ghép cặp.|D|
+Cô độc u sầu|V|0|INT+1 SOC-2|||—|Hay suy tư một mình.|D|
+Thù dai|V|1|ATK+1 INT+1|||—|Nhớ và đánh mạnh hơn kẻ từng đánh mình.|D|
+Tha thứ|V|0|SOC+2|||—|Không đánh lại đồng loại.|D|
+Bướng bỉnh|V|0|DEF+1 INT-1|||Không theo luật tự động của người chơi đôi khi|Khó bảo.|D|
+Ngoan ngoãn|V|0|SOC+1|||—|Luôn theo luật tự động.|D|
+Mơ mộng|V|1|MAG+1 PER-1|||—|Hay mơ, dễ nhạy phép.|D|
+Thực dụng|V|0|WRK+1 MAG-1|||—|Chỉ tin cái thấy được.|D|
+Hiếu chiến|V|0|ATK+1 SPD+1|||Hay gây chiến với loài khác|Tìm đánh nhau.|D|
+Ẩn dật|V|0|STL+2 SOC-1|||—|Tránh xa mọi thứ.|D|
+Tự tin|V|0|ATK+1 SOC+1|||—|Đánh tự nhiên.|D|
+Hay sợ bóng tối|V|0|PER+1|||Yếu ban đêm (ATK-1 ban đêm)|Sợ đêm.|D|
+Điên loạn|V|1|ATK+3 INT-2 SOC-2|||Hành động khó đoán|Không ai hiểu.|D|
+Điềm đạm|V|0|REG+1|||—|Hồi máu nhanh khi nghỉ.|D|
+Tham vọng|V|1|INT+1 ATK+1|||—|Kinh nghiệm +5%.|D|
+
+# Tâm linh - phép thuật
+Linh lực yếu|V|0|MAG+1 MRS+1|MAG+0.1||—|Có chút năng lượng phép, gene nền.|N|
+Thiên phú phép/Pháp sư/Đại pháp sư|V|2|MAG+3 FOOD+0.1|MAG+0.2||Máu thấp (HP-2)|Dùng được phép.|D|Điều kiện cho phần lớn gene phép
+Cầu lửa|V|2|MAG+2 ATK+2 RNG+2||Thiên phú phép|Ăn nhiều|Ném lửa.|D|
+Băng tiễn|V|2|MAG+2 ATK+1 RNG+2||Thiên phú phép|—|Bắn băng làm chậm.|D|
+Sét trời|V|3|MAG+3 ATK+3 RNG+3||Thiên phú phép|Ăn nhiều (FOOD+0.2)|Gọi sét.|D|
+Chữa lành|V|2|MAG+2 REG+2||Thiên phú phép|—|Hồi máu cho đồng loại trong trận.|D|
+Ban phước|V|2|MAG+1 SOC+2||Thiên phú phép|—|Tăng chỉ số đồng loại trong trận.|D|
+Nguyền rủa|V|2|MAG+2|||Bị phản phép thì tự mất máu|Giảm chỉ số địch.|D|
+Thôi miên|V|3|MAG+2 INT+1|||—|Khiến địch đứng im.|D|
+Tàng hình/Vô ảnh|V|3|STL+6 EVA+2|STL+0.2||Máu thấp (HP-3)|Biến mất khỏi tầm nhìn.|D|
+Nhìn thấu linh hồn|V|3|PER+3 MAG+1|||—|Thấy được con tàng hình.|D|Khắc chế Tàng hình
+Khiên linh hồn|V|2|MRS+3 DEF+1|||—|Chắn phép.|D|
+Dịch chuyển linh hồn|V|4|MAG+3 EVA+3|||Ăn nhiều (FOOD+0.3)|Linh hồn rời xác né đòn.|D|
+Triệu hồi linh thú|V|4|MAG+4 SOC+1||Thiên phú phép|Mỗi lần triệu hồi mất máu (HP-3)|Gọi một linh thú tạm thời vào trận.|D|
+Gọi gió|V|2|MAG+2 SPD+1|||—|Tạo gió đẩy địch.|D|
+Điều khiển đất|V|3|MAG+2 DEF+2 WRK+1|||Chậm (SPD-1)|Dựng tường đất.|D|
+Điều khiển nước|V|3|MAG+2 ATK+2|||Cần ô nước|Tạo sóng.|D|
+Điều khiển cây|V|3|MAG+2 WRK+2|||—|Làm cây mọc nhanh, ô cỏ hồi phục nhanh.|D|
+Giao tiếp linh hồn|V|2|MAG+1 INT+2|||—|Nói chuyện với linh hồn anh hùng đã chết.|D|Hồi sinh anh hùng rẻ hơn
+Tiên tri|V|3|INT+2 EVA+2|||—|Biết trước trận đánh.|D|
+Hấp thụ phép|V|3|MRS+3 MAG+1|||—|Nhận phép của địch biến thành năng lượng.|D|
+Phản chiếu phép|V|3|MRS+4|||—|Bật phép lại người dùng.|D|
+Bóng tối|V|2|STL+3 MAG+1|||Ban ngày yếu|Dùng phép bóng tối.|D|
+Ánh sáng thánh|V|3|MAG+2 REG+1|||Ban đêm yếu|Dùng phép ánh sáng.|D|
+Linh hồn mạnh|V|1|MRS+2 HP+1|||—|Khó bị thôi miên, nguyền.|D|
+Hiến tế|V|3|MAG+5|||Mất máu khi dùng phép (HP-4)|Đổi máu lấy phép.|D|
+Ma thuật máu|V|3|MAG+3 ATK+2|||Máu giảm (HP-3)|Dùng máu làm phép.|D|
+Thần giao cách cảm|V|3|INT+2 SOC+2|||—|Cả loài nghe nhau không cần âm thanh.|D|
+Trường sinh linh khí|V|4|LIF+50 MAG+2|||Sinh sản giảm (FER-2)|Linh khí kéo dài tuổi thọ.|D|
+Phép tăng tốc|V|2|SPD+2 MAG+1|||—|Tăng tốc bản thân.|D|
+Phép làm chậm|V|2|MAG+2|||—|Làm chậm địch.|D|
+Phép hóa đá|V|4|MAG+4|||Hồi chiêu rất dài|Biến địch thành đá vài lượt.|D|
+Bùa hộ mệnh|V|2|MRS+2 DEF+1|||—|Bảo vệ khỏi đòn chí mạng đầu.|D|
+Cảm ứng thiên nhiên|V|1|MAG+1 PER+1|||—|Hiểu môi trường xung quanh.|D|
+Phép ảo ảnh|V|3|MAG+2 EVA+3|||—|Tạo bản sao giả.|D|
+Hấp thụ linh hồn|V|4|MAG+3|MAG+0.3||Xã hội giảm (SOC-3)|Giết địch thì tăng phép.|D|
+Gọi mưa|V|3|MAG+2 WRK+1|||—|Tăng nước cho ô lãnh thổ.|D|
+Phép trói buộc|V|3|MAG+2 ATK+1|||—|Trói địch bằng xích phép.|D|
+Không có linh lực|V|0|MAG-99 MRS+3|||Phép = 0|Không dùng được phép nhưng kháng phép.|D|Xung đột mọi gene phép
+Năng lượng tự nhiên|V|1|MAG+1 REG+1|||—|Hồi năng lượng khi đứng trên ô rừng.|D|
+
+# Ngoại hình
+Màu đen que|H|0||||—|Màu nét vẽ mặc định.|N|
+Màu đỏ|H|0||||—|Nét vẽ màu đỏ.|D|
+Màu xanh lá|H|0||||—|Nét vẽ màu xanh lá.|D|
+Màu xanh dương|H|0||||—|Nét vẽ màu xanh dương.|D|
+Màu vàng|H|0||||—|Nét vẽ màu vàng.|D|
+Màu tím|H|1||||—|Nét vẽ màu tím.|D|
+Màu cam|H|0||||—|Nét vẽ màu cam.|D|
+Màu trắng|H|0||||—|Nét vẽ màu trắng.|D|
+Màu hồng|H|1||||—|Nét vẽ màu hồng.|D|
+Màu xám tro|H|0||||—|Nét vẽ màu xám.|D|
+Màu nâu đất|H|0||||—|Nét vẽ màu nâu.|D|
+Màu vàng kim|H|3|SOC+1|||—|Nét vẽ ánh vàng kim.|D|
+Màu bạc|H|2|SOC+1|||—|Nét vẽ ánh bạc.|D|
+Màu cầu vồng|H|4|SOC+2|||Dễ bị thấy (STL-1)|Màu đổi liên tục.|D|
+Màu đen tuyền|H|1|STL+1|||—|Đen bóng.|D|
+Sọc vằn|H|0|STL+1|||—|Có sọc như ngựa vằn.|D|
+Đốm báo|H|0|STL+1|||—|Có đốm.|D|
+Hoa văn rắn|H|1||||—|Hoa văn vảy rắn.|D|
+Nét vẽ dày|H|0|DEF+0.5|||—|Nét que đậm.|D|
+Nét vẽ mảnh|H|0|EVA+0.5|||—|Nét que mảnh.|D|
+Nét vẽ run|H|0||||—|Nét vẽ rung rung như vẽ tay.|D|
+Nét vẽ đứt đoạn|H|1|STL+0.5|||—|Nét gạch đứt.|D|
+Đầu vuông|H|0||||—|Đầu hình vuông thay vì tròn.|D|
+Đầu tam giác|H|0||||—|Đầu hình tam giác.|D|
+Đầu ngôi sao|H|2|SOC+1|||—|Đầu hình ngôi sao.|D|
+Mắt cười|H|0|SOC+0.5|||—|Hai mắt cong cười.|D|
+Mắt chéo|H|0||||—|Mắt dấu X.|D|
+Mắt to tròn|H|0|SOC+0.5|||—|Mắt to dễ thương.|D|
+Miệng răng cưa|H|0|ATK+0.5|||—|Miệng zigzag.|D|
+Không miệng|H|1||||—|Mặt không có miệng.|D|
+Tóc chĩa|H|0||||—|Ba sợi tóc chĩa lên.|D|
+Tóc dài|H|0||||—|Tóc que dài.|D|
+Râu ria|H|0||||—|Có ria mép.|D|
+Vương miện tự nhiên|H|3|SOC+2|||—|Mào xương hình vương miện.|D|
+Vầng hào quang|H|3|MRS+1|||—|Vòng sáng trên đầu.|D|
+Đuôi xoăn|H|0||||—|Đuôi xoăn tít.|D|Chỉ hiện khi có gene đuôi
+Lông xù|H|0|COLD+0.5|||—|Lông xù quanh thân.|D|
+Vệt sáng|H|1||||—|Để lại vệt sáng khi di chuyển.|D|
+Phát sáng nhẹ|H|1|PER+0.5|||Lộ ban đêm (STL-1)|Thân phát sáng mờ.|D|
+Khói bốc lên|H|2||||—|Có làn khói bốc từ thân.|D|
+Bóng ma|H|2|STL+1|||—|Thân mờ như ma.|D|
+Hình xăm bộ lạc|H|1|SOC+1|||—|Hoa văn bộ lạc trên thân.|D|
+Sẹo chằng chịt|H|1|SOC+1|||—|Hiện sẹo sau nhiều trận.|M:sống sót 10 trận|
+Tai thỏ|H|0||||—|Hai tai dài.|D|
+Tai mèo|H|0||||—|Tai nhọn.|D|
+Mũi tròn|H|0||||—|Mũi chấm tròn.|D|
+Thân đối xứng lệch|H|1||||—|Một tay dài một tay ngắn.|D|
+Tư thế oai vệ|H|1|SOC+1|||—|Đứng ngực ưỡn.|D|
+Dáng đi lạch bạch|H|0||||—|Đi lắc lư như vịt.|D|
+Bạch tạng|H|2|PER-1|||Lộ vị trí (STL-1), sợ nắng|Toàn thân trắng, mắt đỏ.|A|
+
+# Lao động
+Lao động cơ bản|V|0|WRK+1|WRK+0.1||—|Làm việc thường.|N|
+Khai thác cỏ/Thợ gặt|V|0|WRK+2|WRK+0.1||—|Thu hoạch cỏ, cây giỏi hơn (+10% mỗi bậc).|D|
+Khai thác đá/Thợ mỏ|V|0|WRK+2 ATK+1|WRK+0.1||—|Đập đá, khai khoáng (+10% mỗi bậc).|D|
+Khai thác nước|V|0|WRK+2|||—|Đào giếng, lấy nước (+10%).|D|
+Đào đất|V|0|WRK+2||Móng vuốt|—|Mở rộng ô đất trống nhanh.|D|
+Xây tổ/Xây thành|V|1|WRK+2 DEF+1|WRK+0.1||—|Nâng cấp ô nhanh hơn.|D|Giảm chi phí nâng cấp ô
+Vận chuyển|V|0|WRK+2 SPD+1|||—|Mang tài nguyên giữa các ô.|D|
+Khỏe như trâu|V|1|WRK+3 HP+2|||Chậm (SPD-1)|Mang vác nặng.|D|
+Tỉ mỉ|V|1|WRK+2 INT+1|||Làm chậm|Làm việc chính xác.|D|
+Làm việc ban đêm|V|0|WRK+1 STL+1|||—|Làm việc không cần ánh sáng.|D|
+Chăm sóc ô đất|V|1|WRK+2|||—|Ô hồi phục nhanh hơn 10%.|D|
+Gieo hạt tự nhiên|V|1|WRK+1|||—|Phân tán hạt khi đi, ô cỏ mới mọc.|D|
+Lọc nước|V|1|WRK+2 RES+1|||—|Nước ô sạch hơn.|D|
+Luyện kim thô|V|3|WRK+3 INT+1||Dùng công cụ|—|Biến khoáng thành vật liệu nâng cấp ô.|D|
+Thợ dệt|V|2|WRK+2||Tuyến tơ|—|Dệt tơ làm tổ.|D|
+Không biết làm|V|0|WRK-99 ATK+1|||Lao động = 0|Không làm việc.|D|
+Làm việc nhóm|V|1|WRK+1 SOC+1|||—|Nhiều con cùng làm thì nhanh hơn.|D|
+Làm không nghỉ|V|1|WRK+3 LIF-5|||Tuổi thọ giảm|Không cần nghỉ.|D|
+Tiết kiệm tài nguyên|V|1|WRK+1 FOOD-0.05|||—|Ít hao hụt khi thu hoạch.|D|
+Phát hiện mỏ|V|1|WRK+1 PER+1|||—|Tìm ra khoáng ẩn trong ô.|D|
+Trữ đồ ăn|V|0|WRK+1|||—|Tích trữ thức ăn cho mùa đói.|D|
+Dọn xác|V|0|WRK+1 RES+1|||—|Dọn xác giảm dịch bệnh trong lãnh thổ.|D|
+Phá hoại|V|0|ATK+1 WRK-1|||—|Đánh tốt công trình địch.|D|
+Bón phân|V|0|WRK+1|||—|Phân thải làm ô cỏ hồi phục nhanh.|D|
+Kỹ sư bẩm sinh|V|3|WRK+4 INT+2|WRK+0.2||Ăn nhiều (FOOD+0.1)|Thiết kế công trình phức tạp.|D|
+Thợ săn|V|0|WRK+1 ATK+1|||—|Săn mồi đem về cho loài ăn thịt.|D|
+Đánh cá|V|0|WRK+2|||Cần ô nước|Bắt cá cho cả lãnh thổ.|D|
+Trồng nấm|V|1|WRK+2|||Cần ô tối|Nuôi nấm trong hang.|D|
+Làm việc dưới nước|V|1|WRK+2||Mang cá|—|Khai thác ô nước.|D|
+Làm cầu|V|1|WRK+2|||—|Nối các ô bị chia cắt.|D|
+Đào kênh|V|2|WRK+3|||—|Đưa nước đến ô khô.|D|
+Thợ đá|V|1|WRK+2 DEF+1|||—|Xây tường đá.|D|
+Cần mẫn tuổi già|V|1|WRK+1|WRK+0.15||—|Càng già càng làm giỏi.|D|
+Học nghề nhanh|V|1|WRK+1 INT+1|||—|Nhận gene lao động mới dễ hơn.|D|
+Làm việc vụng về|V|0|WRK-2|||—|Hay làm hỏng việc.|D|
+Thích nghi công việc|V|1|WRK+2|||—|Làm tốt bất kỳ việc gì.|D|
+Gom tài nguyên rơi|V|0|WRK+1|||—|Nhặt tài nguyên rơi sau trận.|D|
+Tháo dỡ|V|1|WRK+2|||—|Phá công trình cũ lấy lại tài nguyên.|D|
+Canh tác ánh sáng|V|2|WRK+2 MAG+1|||—|Tăng ánh sáng cho ô.|D|
+Sức lao động tập thể|V|2|WRK+2 SOC+2|||—|Mỗi con lao động làm cả loài nhanh hơn 1%.|D|
+
+# Biến đổi đặc biệt
+Lột xác/Lột xác hoàn toàn|V|1|HP+2 REG+1|HP+0.3||Yếu trong lúc lột (DEF-1)|Lột da cũ, lớn lên.|D|
+Biến thái hoàn toàn|V|2|HP+3 ATK+2||Lột xác|Giai đoạn con non rất yếu|Từ sâu thành bướm: con non yếu, trưởng thành mạnh.|D|
+Hóa kén tiến hóa|V|3|MUT+2||Tuyến tơ|Đứng yên một thời gian|Vào kén, khi ra có tỉ lệ nhận gene mới.|D|
+Đột biến tự phát|V|1|MUT+3|||Có thể nhận gene lỗi|Có tỉ lệ nhỏ tự đột biến mỗi lần lên cấp.|D|
+Thức tỉnh gene ẩn|V|2|MUT+1|||—|Gene ẩn dễ được kích hoạt hơn.|D|
+Hấp thụ gene|V|4|MUT+2 ATK+1|||Xã hội giảm (SOC-2)|Ăn kẻ địch có tỉ lệ nhỏ nhận một gene của nó (không di truyền ngay nếu thiếu điều kiện).|D|
+Biến hình chiến đấu|V|3|ATK+3 DEF+2|||Sau trận mệt (REG-2)|Biến to khi vào trận.|D|
+Phân thân|V|4|ATK+1 EVA+2|||Máu chia đôi khi phân thân|Tách ra hai bản trong trận.|D|
+Tự tái sinh từ mảnh|V|4|REG+4|||Ăn rất nhiều (FOOD+0.3)|Mảnh cơ thể mọc thành con mới.|D|
+Hóa đá tự vệ|V|2|DEF+5|||Không di chuyển, không đánh khi hóa đá|Biến thành đá để chịu đòn.|D|
+Thân lỏng|V|3|EVA+4 DEF-2|||Phòng thủ thấp|Cơ thể như chất lỏng.|D|
+Thân khí|V|4|EVA+5 STL+3 HP-5|||Máu rất thấp|Cơ thể như sương khói.|D|
+Thân lửa sống|V|4|ATK+3 HEAT+5 COLD-4|||Chết ở ô nước, ô lạnh|Toàn thân là lửa.|D|
+Thân pha lê|V|3|DEF+3 MRS+3 HP-3|||Vỡ khi bị chí mạng|Thân tinh thể.|D|
+Thân kim loại|V|3|DEF+5 SPD-2 MRS-2|||Chậm, dẫn điện|Cơ thể hóa kim loại.|D|Cần Ăn sắt
+Thân cây|V|3|HP+5 REG+2 SPD-3|||Rất chậm, sợ lửa|Thân hóa gỗ, rễ cắm đất.|D|Cần Quang hợp
+Thu nhỏ tùy ý|V|3|EVA+3 STL+2|||—|Thu nhỏ khi cần trốn.|D|
+Phóng to tùy ý|V|3|HP+4 ATK+2|||Ăn nhiều khi to (FOOD+0.2)|Phóng to khi đánh.|D|
+Thay đổi giới tính tự do|V|2|FER+1|||—|Tự chọn giới khi ghép.|D|
+Gene nhảy|V|2|MUT+2|||Bất ổn (con non hay khác cha mẹ)|Gene thay đổi vị trí ngẫu nhiên.|D|
+Tiến hóa ngược|V|2|HP+2|||Mất ngẫu nhiên một gene đặc trưng mỗi lần lên cấp (tỉ lệ nhỏ)|Quay về dạng nguyên thủy.|A|
+Lai hóa|V|3|MUT+1|||—|Có thể nhận gene của loài khác khi ở cùng ô lâu.|D|
+Bóng song sinh|V|4|EVA+3 ATK+1|||—|Có cái bóng biết đánh.|D|
+Thân hai pha|V|3|ATK+2 DEF+2|||Phải chọn một pha mỗi trận|Pha công và pha thủ.|D|
+Thức tỉnh khi cận tử|V|3|ATK+3|||—|Máu dưới 10% thì đánh mạnh gấp đôi.|D|
+Cơ thể thích ứng|V|3|DEF+1 MRS+1|||—|Kháng dần loại sát thương đã nhận.|D|
+Hấp thụ ánh sáng|V|2|REG+2 MAG+1|||Ô tối thì yếu|Tích ánh sáng thành sức mạnh.|D|
+Khả năng sao chép|V|4|INT+2|||Máu giảm (HP-3)|Học một kỹ năng của địch sau trận.|D|
+Tái sinh khi chết|V|4|LIF+10|||Mất gene này sau khi dùng; không sinh sản được trong 1 ngày|Chết lần đầu sống lại với 1 máu.|D|
+Biến dị ổn định|V|2|MUT+1 RES+1|||—|Đột biến không bao giờ ra gene lỗi.|D|
+Phình to|V|1|DEF+2 SIZ+0.2|||Chiếm chỗ|Phồng người như cá nóc.|D|
+Mọc thêm bộ phận|V|3|MUT+2|||Ăn nhiều (FOOD+0.1)|Mỗi lần lên cấp có tỉ lệ mọc bộ phận mới.|D|
+Tự hủy gene xấu|V|3|MUT-1 RES+2|||—|Có tỉ lệ xóa một gene lỗi khi lên cấp.|D|
+Cộng hưởng gene|V|3|ATK+1 DEF+1|||—|Gene cùng nhóm cộng thêm 10% hiệu quả.|D|
+Thân bóng tối|V|4|STL+5 MAG+2|||Ánh sáng gây sát thương|Hòa vào bóng.|D|
+Đổi da theo địch|V|3|DEF+2|||—|Kháng loại sát thương của địch vừa gặp.|D|
+Siêu tiến hóa|V|4|MUT+4|||Rất dễ ra gene lỗi|Mỗi lần lên cấp có tỉ lệ cao nhận gene mới.|D|
+Tích tụ năng lượng|V|2|ATK+1|ATK+0.3||Lúc đầu trận yếu|Càng đánh lâu càng mạnh.|D|
+Ngủ đông gene|V|2|MUT+1|||—|Giữ gene ẩn qua nhiều thế hệ không mất.|D|
+Biến hình giả dạng|V|3|STL+3 INT+1|||—|Giả làm loài khác.|D|
+
+# Gene lỗi - bệnh di truyền
+Mù bẩm sinh|V|0|PER-5 INT+1|||Gần như không thấy|Không có thị giác.|A|
+Điếc bẩm sinh|V|0|PER-2|||—|Không nghe được.|A|
+Què chân|V|0|SPD-3|||Chậm|Chân yếu từ khi sinh.|A|
+Tim yếu|V|0|HP-4 LIF-10|||Tuổi thọ ngắn|Tim không khỏe.|A|
+Xương giòn|V|0|DEF-3 HP-2|||Dễ gãy|Xương dễ vỡ.|A|
+Máu khó đông|V|0|REG-3|||Chảy máu kéo dài|Vết thương lâu lành.|A|
+Thiếu máu bẩm sinh|V|0|HP-3 SPD-1|||—|Luôn mệt mỏi.|A|
+Động kinh|V|0|EVA-2|||Đôi khi mất lượt trong trận|Co giật ngẫu nhiên.|A|
+Lão hóa sớm|V|0|LIF-20|||Chết sớm|Già nhanh.|A|
+Lùn bệnh lý|V|0|HP-2 ATK-1 SIZ-0.1|||—|Cơ thể không phát triển đủ.|A|
+Khổng lồ bệnh lý|V|0|HP+3 LIF-15 FOOD+0.3|||Ăn nhiều, chết sớm|Lớn không kiểm soát.|A|
+Bạch tạng bệnh lý|V|0|HEAT-2 PER-1|||Sợ nắng|Thiếu sắc tố, yếu dưới nắng.|A|
+Dị ứng thức ăn|V|0|FOOD+0.2|||Một nguồn ăn gây mất máu|Không ăn được một loại.|A|
+Hen suyễn|V|0|SPD-1 HP-1|||—|Khó thở khi chạy.|A|
+Miễn dịch tự công|V|0|RES-3 HP-2|||—|Cơ thể tự hại.|A|
+Đần độn|V|0|INT-4|||Học rất chậm|Trí tuệ rất thấp.|A|
+Hoảng loạn|V|0|SOC-2 EVA+1|||Hay bỏ chạy|Sợ hãi vô cớ.|A|
+Khối u|V|0|HP-3 FOOD+0.1|||—|U phát triển theo tuổi.|A|
+Teo cơ/Teo cơ toàn thân|V|0|ATK-2 SPD-1|ATK-0.05||Càng già càng yếu|Cơ bắp tiêu dần.|A|
+Mắt lác|V|0|PER-1 CRT-1|||—|Nhìn lệch.|A|
+Vô sinh di truyền|V|0|FER-99|||Sinh sản = 0|Không sinh được con. Gene lặn.|A|
+Đẻ non|V|0|FER+1|||Con non sinh ra thiếu máu (HP-3)|Con sinh thiếu tháng.|A|
+Rối loạn thân nhiệt|V|0|HEAT-2 COLD-2|||—|Không giữ được thân nhiệt.|A|
+Dạ dày yếu|V|0|FOOD+0.2 TOX-2|||Ăn nhiều|Tiêu hóa kém.|A|
+Gene câm|V|0|SOC-2|||—|Không phát ra tiếng.|A|
+Mộng du|V|0|STL-1|||Đôi khi đi lạc khỏi ô|Đi khi ngủ.|A|
+Mất ngủ|V|0|REG-2 PER+1|||—|Không ngủ được.|A|
+Thoái hóa khớp|V|0|SPD-1 EVA-2|||—|Khớp đau.|A|
+Rụng lông|V|0|COLD-2|||—|Lông rụng hết.|A|
+Răng yếu|V|0|ATK-1|||Không ăn được đá, sắt|Răng mục.|A|
+Mắt mờ dần|V|0|PER-1|PER-0.05||—|Càng già càng mờ.|A|
+Đa nhân cách|V|0|INT-1 SOC-1|||Hành vi thay đổi giữa các trận|Hai tính cách.|A|
+Chi thừa vô dụng|B|0|FOOD+0.1 SPD-1|||—|Mọc tay chân không cử động.|A|
+Cánh tật|B|0|SPD-1|||Không bay được dù có gene Bay|Cánh nhỏ vô dụng.|A|Vô hiệu gene Bay
+Sừng mọc ngược|B|0|HP-1|||Tự đâm mình|Sừng cong vào trong.|A|
+Nghiện ăn|V|0|FOOD+0.4|||Ăn gấp đôi|Không biết no.|A|
+Mất cảm giác đau bệnh lý|V|0|ATK+1 REG-2|||Không biết rút lui|Không biết mình bị thương.|A|
+Gene tự hủy|V|0|LIF-30|||Chết đột ngột ở tuổi ngẫu nhiên|Đồng hồ chết trong gene.|A|
+Loạn sản tủy|V|0|REG-2 RES-2|||—|Máu kém.|A|
+Hội chứng khổng lồ đầu|B|0|INT+1 SPD-2 HP-2|||—|Đầu quá to so với thân.|A|
+Bệnh da vảy nến|V|0|DEF-1 SOC-1|||—|Da bong tróc.|A|
+Rối loạn sinh sản|V|0|FER-2 MUT+1|||Con non dị dạng|Gene sinh sản hỏng.|A|
+Suy giảm trí nhớ|V|0|INT-2|INT-0.05||—|Quên dần kinh nghiệm.|A|
+Sợ đồng loại|V|0|SOC-3|||Không ghép cặp được dễ dàng|Tránh con cùng loài.|A|
+Dị dạng xương sống|V|0|SPD-1 DEF-1 WRK-1|||—|Cột sống cong.|A|
+Tăng động|V|0|SPD+1 FOOD+0.2 INT-1|||—|Không ngồi yên.|A|
+Run tay|V|0|WRK-2 CRT-1|||—|Tay luôn run.|A|
+Nhược cơ|V|0|ATK-2 WRK-1|||—|Cơ yếu.|A|
+Gene câm lặng hóa|V|0|MUT-3|||Không tiến hóa được|Mọi đột biến bị chặn.|A|
+Bệnh sợ ánh sáng|V|0|PER-2|||Yếu ban ngày|Mắt đau dưới nắng.|A|
+
+# Gene huyền thoại - bí ẩn
+Sát lục/Sát thần|V|3|ATK+4 CRT+3 SOC-2|ATK+0.3||Xã hội giảm, hay đánh đồng loại khi đói|Nhận được khi hạ đủ 20 địch. Di truyền được.|M:hạ 20 địch (bậc 2: hạ 200)|
+Bất diệt chiến binh|V|4|HP+10 DEF+3|HP+1||Sinh sản giảm (FER-2)|Nhận khi sống sót qua 100 trận.|M:sống sót 100 trận|
+Huyết mạch rồng|V|4|ATK+5 HP+8 HEAT+4 MAG+2|ATK+0.3||Ăn cực nhiều (FOOD+0.5), sinh sản giảm (FER-2)|Dòng máu rồng cổ đại.|D|
+Huyết mạch phượng hoàng|V|4|REG+5 HEAT+5|||Sinh sản rất thấp (FER-3)|Khi chết có tỉ lệ hồi sinh từ tro (một lần).|D|
+Con của các vì sao|V|4|MAG+6 INT+3|MAG+0.3||Máu thấp (HP-5)|Năng lượng vũ trụ.|D|
+Linh hồn cổ đại|V|4|INT+5 MRS+4|||Ít sinh sản (FER-2)|Ký ức hàng nghìn năm.|D|
+Vua muôn loài|V|4|SOC+8 ATK+2|SOC+0.3||Chỉ tồn tại 1 con có gene này mỗi người chơi (con mới nhận thì con cũ mất)|Mọi loài của người chơi tăng sĩ khí.|D|
+Chúa tể bóng đêm|V|4|STL+6 ATK+3|||Ban ngày yếu mạnh (ATK-3 ban ngày)|Mạnh tuyệt đối trong đêm.|D|
+Thiên thần sa ngã|V|4|MAG+4 ATK+3 EVA+2||Cánh lông|Xã hội giảm (SOC-3)|Đôi cánh đen.|D|
+Hiền triết|V|4|INT+6|INT+0.3||Sức đánh thấp (ATK-3)|Trí tuệ tối thượng.|M:sống quá 200 ngày|
+Mắt của thần|V|4|PER+8 CRT+3|||—|Thấy mọi thứ trên bản đồ lân cận.|D|
+Kẻ ăn thế giới|V|4|ATK+5 HP+10 SIZ+1|||Ăn cực nhiều (FOOD+1), chiếm 2 chỗ|Đói không bao giờ dứt.|D|
+Tim bất tử|V|4|HP+5 REG+3|||Sinh sản = 0 (FER-99)|Tim không bao giờ ngừng.|D|Giống Bất tử sinh học nhưng hồi máu
+Gene khởi nguyên|V|4|MUT+3 HP+2 ATK+1 DEF+1|||—|Gene của sinh vật đầu tiên. Con mang gene này có thể nhận gene từ bất kỳ nhóm nào khi đột biến.|D|
+Kẻ du hành thời gian|V|4|SPD+5 EVA+4|||Tuổi thọ dao động ngẫu nhiên|Xuất hiện trước khi bị đánh.|D|
+Lời nguyền vĩnh cửu|V|4|ATK+4 MAG+3|||Mất máu mỗi nhịp (HP-1/nhịp)|Mạnh khủng khiếp nhưng tự hủy dần.|D|
+Hơi thở thiên nhiên|V|4|REG+3 WRK+3|||—|Ô đang ở hồi phục gấp đôi.|D|
+Ánh sáng tối thượng|V|4|MAG+5 MRS+3|||Ban đêm yếu|Hiện thân ánh sáng.|D|
+Bóng ma vô hình|V|4|STL+8 EVA+4|||Máu = sàn (HP-8)|Gần như không tồn tại.|D|
+Thần sấm|V|4|ATK+5 RNG+3 MAG+3|||Dẫn điện (MRS-2)|Điều khiển sấm sét.|D|
+Mẹ của muôn loài|V|4|FER+8|||Sức đánh = 0 (ATK-99)|Sinh sản cực nhiều, con non khỏe.|D|Cần Cái hoặc Lưỡng tính
+Giấc ngủ ngàn năm|V|3|LIF+100 REG+2|||Ngủ 1/2 thời gian (không làm, không đánh)|Ngủ triền miên để sống lâu.|A|
+Gene người que nguyên bản|V|4|HP+3 ATK+3 DEF+3 SPD+3 INT+3|||Mọi gene hình ảnh bị ẩn (trở về que đen)|Hình mẫu hoàn hảo đầu tiên.|D|
+Thợ săn huyền thoại|V|3|ATK+3 PER+3 STL+2|||—|Nhận khi ăn được 50 con mồi.|M:ăn 50 con mồi|
+Người sống sót|V|3|HP+5 EVA+3|||—|Nhận khi sống sót khi máu xuống dưới 5% đủ 10 lần.|M:sống sót cận tử 10 lần|
+Thợ cả|V|3|WRK+6|WRK+0.3||—|Nhận khi lao động đủ 1000 nhịp.|M:lao động 1000 nhịp|
+Kẻ sinh sôi|V|3|FER+3|||Tuổi thọ giảm (LIF-10)|Nhận khi có 30 con non.|M:có 30 con non|
+Bạo chúa|V|3|ATK+3 SOC+3|||Đồng loại sợ (FER-1)|Nhận khi thắng 50 trận làm thủ lĩnh.|M:thắng 50 trận khi có Thủ lĩnh|
+Lữ khách|V|3|SPD+3 PER+2|||—|Nhận khi đi qua 100 ô.|M:di chuyển 100 ô|
+Kẻ chịu đói|V|3|FOOD-0.5|||—|Nhận khi sống sót 20 nhịp đói liên tiếp.|M:sống sót 20 nhịp đói|
+Mặt trăng máu|V|4|ATK+4 REG+2|||Chỉ mạnh đêm trăng tròn|Sức mạnh theo trăng.|A|
+Hư không|V|4|MRS+6 EVA+3|||Không dùng được phép (MAG-99)|Hút mọi phép thuật xung quanh.|D|
+Nhịp đập địa cầu|V|4|DEF+5 HP+5 WRK+2|||Chậm (SPD-2)|Kết nối với đất.|D|
+Ngọn lửa vĩnh hằng|V|4|ATK+4 HEAT+6|||Ô nước gây chết|Lửa không bao giờ tắt.|D|
+Bí ẩn chưa giải|V|4|MUT+5|||Không ai biết hiệu ứng thật (ngẫu nhiên mỗi lần lên cấp)|Gene không đọc được.|A|
+Ấn ký tổ tiên|V|3|ATK+2 DEF+2 HP+3|||—|Kích hoạt khi con có đủ 5 gene huyền thoại trong loài.|A|
+Linh hồn anh hùng|V|4|SOC+3 ATK+2 DEF+2|||Chỉ anh hùng mới có|Gene đặc biệt khi thành anh hùng; mất khi không còn là anh hùng.|M:thành anh hùng|
+Thể chất thần thánh|V|4|HP+8 ATK+3 DEF+3|HP+0.5 ATK+0.2 DEF+0.2||Ăn rất nhiều (FOOD+0.5), sinh sản = 0 (FER-99)|Cơ thể của thần.|D|
+Trái tim thế giới|V|4|REG+4 SOC+4|||Chậm (SPD-2)|Mọi loài trong ô hồi máu.|D|
+Ác mộng|V|4|MAG+4 ATK+2|||Xã hội = sàn (SOC-5)|Gieo ác mộng vào địch.|D|
+Gene của kẻ chinh phạt|V|3|ATK+3 SPD+2|||—|Nhận khi chiếm 10 ô mới.|M:chiếm 10 ô|
+Thánh thú|V|4|MAG+3 MRS+3 HP+5|||Không ăn thịt được|Linh vật được thần chọn.|D|
+Đại dương sâu thẳm|V|4|HP+6 COLD+3||Mang cá|Không lên cạn được|Sinh vật từ vực sâu.|D|
+Ký ức vũ trụ|V|4|INT+5 MAG+3|||—|Kích hoạt khi loài tồn tại đủ 100 ngày.|A|
+Thiên tai sống|V|4|ATK+6 HP+5|||Làm ô đang ở cạn kiệt nhanh gấp ba|Mỗi bước là tàn phá.|D|
+Vương miện tiến hóa|V|4|MUT+3 INT+2|||—|Con non của con này có thêm 1 gene đặc trưng ngẫu nhiên.|D|
+Bất tử linh hồn|V|4|MRS+4|||Sinh sản = 0 (FER-99)|Khi chết (nếu là anh hùng), linh hồn không bao giờ tự xóa.|D|Phá luật linh hồn 7 ngày
+Kẻ phá vỡ quy luật|V|4|ATK+2 DEF+2 SPD+2 EVA+2|||Tỉ lệ đột biến ra gene lỗi gấp đôi|Không theo khuôn mẫu.|D|
+Huyền thoại thất truyền|V|4|HP+5 ATK+5|||Không di truyền tự nhiên, chỉ qua tiêm|Gene chỉ có trong mẫu gene cổ.|T|
+Cội nguồn sự sống|V|4|REG+5 FER+3 LIF+30|||Sức đánh = 0 (ATK-99)|Nguồn sống cho cả lãnh thổ.|D|

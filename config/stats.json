@@ -1,0 +1,290 @@
+[
+ {
+  "index": 0,
+  "key": "HP",
+  "name": "Máu",
+  "floor": 1.0,
+  "speciesBase": [
+   8.0,
+   15.0
+  ],
+  "canBeZero": false,
+  "desc": "Hết máu thì chết"
+ },
+ {
+  "index": 1,
+  "key": "ATK",
+  "name": "Sức đánh",
+  "floor": 0.0,
+  "speciesBase": [
+   1.0,
+   4.0
+  ],
+  "canBeZero": true,
+  "desc": "Sát thương mỗi đòn"
+ },
+ {
+  "index": 2,
+  "key": "DEF",
+  "name": "Phòng thủ",
+  "floor": 0.0,
+  "speciesBase": [
+   0.0,
+   3.0
+  ],
+  "canBeZero": true,
+  "desc": "Giảm sát thương nhận vào"
+ },
+ {
+  "index": 3,
+  "key": "SPD",
+  "name": "Tốc độ",
+  "floor": 1.0,
+  "speciesBase": [
+   3.0,
+   6.0
+  ],
+  "canBeZero": false,
+  "desc": "Thứ tự ra đòn, di chuyển, săn/chạy trốn"
+ },
+ {
+  "index": 4,
+  "key": "EVA",
+  "name": "Né tránh",
+  "floor": 0.0,
+  "speciesBase": [
+   0.0,
+   3.0
+  ],
+  "canBeZero": true,
+  "desc": "Tỉ lệ né đòn"
+ },
+ {
+  "index": 5,
+  "key": "CRT",
+  "name": "Chí mạng",
+  "floor": 0.0,
+  "speciesBase": [
+   0.0,
+   2.0
+  ],
+  "canBeZero": true,
+  "desc": "% đòn chí mạng"
+ },
+ {
+  "index": 6,
+  "key": "RNG",
+  "name": "Tầm đánh",
+  "floor": 1.0,
+  "speciesBase": [
+   1.0,
+   1.0
+  ],
+  "canBeZero": false,
+  "desc": "Số ô đánh tới"
+ },
+ {
+  "index": 7,
+  "key": "PER",
+  "name": "Giác quan",
+  "floor": 1.0,
+  "speciesBase": [
+   2.0,
+   4.0
+  ],
+  "canBeZero": false,
+  "desc": "Phát hiện địch, mồi, tài nguyên; phá ẩn nấp"
+ },
+ {
+  "index": 8,
+  "key": "INT",
+  "name": "Trí tuệ",
+  "floor": 0.0,
+  "speciesBase": [
+   1.0,
+   3.0
+  ],
+  "canBeZero": true,
+  "desc": "+1% kinh nghiệm mỗi điểm; hành vi thông minh"
+ },
+ {
+  "index": 9,
+  "key": "MAG",
+  "name": "Phép",
+  "floor": 0.0,
+  "speciesBase": [
+   0.0,
+   1.0
+  ],
+  "canBeZero": true,
+  "desc": "Sức mạnh phép"
+ },
+ {
+  "index": 10,
+  "key": "MRS",
+  "name": "Kháng phép",
+  "floor": 0.0,
+  "speciesBase": [
+   0.0,
+   2.0
+  ],
+  "canBeZero": true,
+  "desc": "Giảm sát thương/hiệu ứng phép"
+ },
+ {
+  "index": 11,
+  "key": "REG",
+  "name": "Hồi máu",
+  "floor": 0.0,
+  "speciesBase": [
+   0.0,
+   1.0
+  ],
+  "canBeZero": true,
+  "desc": "Máu hồi mỗi nhịp"
+ },
+ {
+  "index": 12,
+  "key": "RES",
+  "name": "Miễn dịch",
+  "floor": 0.0,
+  "speciesBase": [
+   1.0,
+   3.0
+  ],
+  "canBeZero": true,
+  "desc": "Kháng bệnh"
+ },
+ {
+  "index": 13,
+  "key": "FER",
+  "name": "Sinh sản",
+  "floor": 0.0,
+  "speciesBase": [
+   1.0,
+   3.0
+  ],
+  "canBeZero": true,
+  "desc": "Tỉ lệ sinh mỗi nhịp (FER × 1%); = 0 là không sinh sản"
+ },
+ {
+  "index": 14,
+  "key": "LIF",
+  "name": "Tuổi thọ",
+  "floor": 1.0,
+  "speciesBase": [
+   10.0,
+   25.0
+  ],
+  "canBeZero": false,
+  "desc": "Tuổi thọ tối đa, tính bằng quý game (18 nhịp). Gốc loài + Thân chuẩn (+30) ≈ 40–55 quý = 10–14 năm game"
+ },
+ {
+  "index": 15,
+  "key": "FOOD",
+  "name": "Nhu cầu ăn",
+  "floor": 0.1,
+  "speciesBase": [
+   0.5,
+   1.5
+  ],
+  "canBeZero": false,
+  "desc": "Đơn vị thức ăn cần mỗi nhịp"
+ },
+ {
+  "index": 16,
+  "key": "SIZ",
+  "name": "Kích thước",
+  "floor": 0.2,
+  "speciesBase": [
+   1.0,
+   1.0
+  ],
+  "canBeZero": false,
+  "desc": "Số chỗ chiếm trong sức chứa ô"
+ },
+ {
+  "index": 17,
+  "key": "WRK",
+  "name": "Lao động",
+  "floor": 0.0,
+  "speciesBase": [
+   1.0,
+   3.0
+  ],
+  "canBeZero": true,
+  "desc": "Hiệu suất khai thác, xây dựng"
+ },
+ {
+  "index": 18,
+  "key": "SOC",
+  "name": "Xã hội / sĩ khí",
+  "floor": 0.0,
+  "speciesBase": [
+   1.0,
+   3.0
+  ],
+  "canBeZero": true,
+  "desc": "Phối hợp đàn, sĩ khí trận"
+ },
+ {
+  "index": 19,
+  "key": "STL",
+  "name": "Ẩn nấp",
+  "floor": 0.0,
+  "speciesBase": [
+   0.0,
+   2.0
+  ],
+  "canBeZero": true,
+  "desc": "Khó bị phát hiện, khó bị săn"
+ },
+ {
+  "index": 20,
+  "key": "HEAT",
+  "name": "Chịu nóng",
+  "floor": 0.0,
+  "speciesBase": [
+   1.0,
+   3.0
+  ],
+  "canBeZero": true,
+  "desc": "Sống ở ô nóng"
+ },
+ {
+  "index": 21,
+  "key": "COLD",
+  "name": "Chịu lạnh",
+  "floor": 0.0,
+  "speciesBase": [
+   1.0,
+   3.0
+  ],
+  "canBeZero": true,
+  "desc": "Sống ở ô lạnh"
+ },
+ {
+  "index": 22,
+  "key": "TOX",
+  "name": "Kháng độc",
+  "floor": 0.0,
+  "speciesBase": [
+   0.0,
+   2.0
+  ],
+  "canBeZero": true,
+  "desc": "Giảm sát thương độc"
+ },
+ {
+  "index": 23,
+  "key": "MUT",
+  "name": "Đột biến",
+  "floor": 0.0,
+  "speciesBase": [
+   2.0,
+   2.0
+  ],
+  "canBeZero": true,
+  "desc": "% đột biến khi sinh con"
+ }
+]

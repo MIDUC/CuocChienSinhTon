@@ -70,6 +70,12 @@ export interface BodyPlan {
   tentacles?: number;
   /** Không vẽ tay (bạch tuộc: xúc tu thay tay). */
   noArms?: boolean;
+  /** Chỗ thân trên người mọc lên khi ghép gene Thân trên người (mặc định: khớp chest). */
+  upperAt?: [number, number];
+  /** Dáng ghép: điểm gốc của thân trên người (thân dưới vẽ như cũ, thân người từ đây lên tới chest). */
+  upper?: [number, number];
+  /** Dáng ghép có form: chỗ vẽ khối nhớt / túi bạch tuộc (vì khớp head đã lên đầu người). */
+  formAt?: [number, number];
 }
 
 const J = (o: Partial<Record<Joint, [number, number]>>): Record<Joint, [number, number]> => ({ ...BASE_SKELETON, ...o });
@@ -130,7 +136,7 @@ export const BODY_PLANS: Record<string, BodyPlan> = {
   },
   HT053: {
     // giọt nhớt (slime): một khối tròn mềm, mặt trên khối, giả chi ngắn hai bên
-    code: "HT053", name: "Giọt nhớt", stance: "blob", armsAreLegs: false, noLegs: true, extraLegHips: [], gait: "ooze", form: "blob",
+    code: "HT053", name: "Giọt nhớt", stance: "blob", armsAreLegs: false, noLegs: true, extraLegHips: [], gait: "ooze", form: "blob", upperAt: [1, -24],
     joints: J({
       pelvis: [0, -6], chest: [0, -18], neck: [2, -24], head: [4, -20], eye: [8, -22], mouth: [10, -16], back: [-8, -30], tailBase: [-16, -6],
       shoulderL: [15, -7], elbowL: [20, -5], handL: [24, -2], shoulderR: [-15, -7], elbowR: [-20, -5], handR: [-24, -2],
@@ -139,7 +145,7 @@ export const BODY_PLANS: Record<string, BodyPlan> = {
   HT054: {
     // bạch tuộc: túi thân to ngả ra sau là đầu-thân, mắt ở dưới túi, 8 xúc tu cong vừa tay vừa chân
     code: "HT054", name: "Bạch tuộc", stance: "octopus", armsAreLegs: false, noLegs: true, noArms: true, extraLegHips: [], gait: "crawl8", form: "octopus", tentacles: 8,
-    headScale: 1.5,
+    headScale: 1.5, upperAt: [-2, -44],
     joints: J({
       pelvis: [0, -10], chest: [0, -16], neck: [-1, -22], head: [-3, -32], eye: [3, -26], mouth: [5, -20], back: [-12, -40], tailBase: [-14, -24],
       shoulderL: [6, -14], elbowL: [14, -8], handL: [22, -2], shoulderR: [-6, -14], elbowR: [-14, -8], handR: [-22, -2],
@@ -155,6 +161,34 @@ export const BODY_PLANS: Record<string, BodyPlan> = {
   },
 };
 export const DEFAULT_BODY_PLAN = "HT039";
+
+/** Gene Thân trên người: ghép thân người (đứng thẳng, hai tay rảnh) lên phía trước thân dưới của mọi dáng. */
+export const HUMAN_UPPER = "HT056";
+/** Khớp thân trên người, tính từ chest (lấy theo BASE_SKELETON). */
+const UPPER_JOINTS: Joint[] = ["chest", "neck", "head", "eye", "mouth", "back", "shoulderL", "elbowL", "handL", "shoulderR", "elbowR", "handR"];
+const hybridCache = new Map<string, BodyPlan>();
+/** Dáng ghép: thân dưới của `lower` + thân trên người. Đứng thẳng / nhân mã giữ nguyên; bò bốn chân thành nhân mã. */
+export function hybridPlan(lower: BodyPlan): BodyPlan {
+  if (lower.stance === "upright" || lower.stance === "centaur") return lower;
+  const key = lower.code;
+  const hit = hybridCache.get(key);
+  if (hit) return hit;
+  let out: BodyPlan;
+  if (lower.code === "HT038") out = { ...BODY_PLANS.HT052!, code: `${lower.code}+${HUMAN_UPPER}`, name: "Nhân mã (ghép)" };
+  else {
+    const at = lower.upperAt ?? lower.joints.chest;
+    const chest: [number, number] = [at[0] + 2, at[1] - 26];
+    const base = BASE_SKELETON.chest;
+    const joints = { ...lower.joints };
+    for (const k of UPPER_JOINTS) joints[k] = [chest[0] + BASE_SKELETON[k][0] - base[0], chest[1] + BASE_SKELETON[k][1] - base[1]];
+    out = {
+      ...lower, code: `${lower.code}+${HUMAN_UPPER}`, name: `${lower.name} thân người`, joints,
+      armsAreLegs: false, noArms: false, headScale: undefined, upper: at, formAt: lower.joints.head,
+    };
+  }
+  hybridCache.set(key, out);
+  return out;
+}
 /** Tư thế chỉ gene dáng cơ thể được dùng. */
 export const PLAN_STANCES = new Set<string>(Object.values(BODY_PLANS).map((p) => p.stance));
 
@@ -451,7 +485,8 @@ export function composeVisual(
   /** Trang bị đang đeo (mã TB…): vẽ sau mọi gene nên đè lên (giáp thay lớp phủ thân, mũ trên đầu, vũ khí trong tay). */
   equip: string[] = [],
 ): ComposedVisual {
-  const plan = BODY_PLANS[genes.find((g) => BODY_PLANS[g.code])?.code ?? DEFAULT_BODY_PLAN]!;
+  const lower = BODY_PLANS[genes.find((g) => BODY_PLANS[g.code])?.code ?? DEFAULT_BODY_PLAN]!;
+  const plan = genes.some((g) => g.code === HUMAN_UPPER) ? hybridPlan(lower) : lower;
   const lk = Object.fromEntries(LOOK_KEYS.map((k, i) => [k, look?.[i] ?? LOOK_RANGE[k].def])) as Record<LookKey, number>;
   const ordered = genes
     .map((g, i) => ({ g, i, v: visuals.get(g.code) }))

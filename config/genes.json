@@ -1067,7 +1067,8 @@
    "HT052",
    "HT053",
    "HT054",
-   "HT055"
+   "HT055",
+   "HT056"
   ],
   "milestone": null
  },
@@ -21060,7 +21061,8 @@
    "HT051",
    "HT053",
    "HT054",
-   "HT055"
+   "HT055",
+   "HT056"
   ],
   "milestone": null
  },
@@ -21166,6 +21168,151 @@
    "HT052",
    "HT053",
    "HT054"
+  ],
+  "milestone": null
+ },
+ {
+  "code": "HT056",
+  "name": "Thân trên người",
+  "group": "Hình thể",
+  "kind": "Bộ phận",
+  "rarity": "Hiếm",
+  "role": "Nền",
+  "base": {
+   "WRK": 2.0,
+   "INT": 1.0,
+   "SOC": 1.0,
+   "DEF": -1.0
+  },
+  "perLevel": {
+   "WRK": 0.1
+  },
+  "prereq": "Tay que",
+  "cost": "Thân trên dễ bị đánh",
+  "interact": "Xung đột Dáng đứng thẳng; Xung đột Dáng nhân mã",
+  "heritable": "Có",
+  "desc": "Thân trên là người: thân đứng thẳng, hai tay rảnh, mọc lên từ phía trước thân dưới. Ghép với dáng nhện, bò nhiều chân, không chân, bạch tuộc, giọt nhớt, bò bốn chân thành nhện người, rết người, rắn người…",
+  "line": "HT056",
+  "tier": 1,
+  "requires": [
+   [
+    "CB001"
+   ]
+  ],
+  "conflicts": [
+   "HT039",
+   "HT052"
+  ],
+  "milestone": null
+ },
+ {
+  "code": "HT057",
+  "name": "Đầu thú",
+  "group": "Hình thể",
+  "kind": "Bộ phận",
+  "rarity": "Ít gặp",
+  "role": "Nền",
+  "base": {
+   "ATK": 1.0,
+   "PER": 1.0,
+   "INT": -1.0
+  },
+  "perLevel": {},
+  "prereq": null,
+  "cost": "Kém thông minh",
+  "interact": "Xung đột Đầu côn trùng; Xung đột Đầu chim; Xung đột Đầu bò sát",
+  "heritable": "Có",
+  "desc": "Đầu có mõm dài, mũi đen, tai nhọn như chó sói, mèo, gấu.",
+  "line": "HT057",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [
+   "HT058",
+   "HT059",
+   "HT060"
+  ],
+  "milestone": null
+ },
+ {
+  "code": "HT058",
+  "name": "Đầu côn trùng",
+  "group": "Hình thể",
+  "kind": "Bộ phận",
+  "rarity": "Ít gặp",
+  "role": "Nền",
+  "base": {
+   "DEF": 1.0,
+   "PER": 1.0,
+   "SOC": -1.0
+  },
+  "perLevel": {},
+  "prereq": null,
+  "cost": "Xã hội kém",
+  "interact": "Xung đột Đầu thú; Xung đột Đầu chim; Xung đột Đầu bò sát",
+  "heritable": "Có",
+  "desc": "Đầu có đôi râu dài và hàm kìm như kiến, bọ.",
+  "line": "HT058",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [
+   "HT057",
+   "HT059",
+   "HT060"
+  ],
+  "milestone": null
+ },
+ {
+  "code": "HT059",
+  "name": "Đầu chim",
+  "group": "Hình thể",
+  "kind": "Bộ phận",
+  "rarity": "Ít gặp",
+  "role": "Nền",
+  "base": {
+   "PER": 2.0,
+   "DEF": -1.0
+  },
+  "perLevel": {},
+  "prereq": null,
+  "cost": "Đầu mỏng",
+  "interact": "Xung đột Đầu thú; Xung đột Đầu côn trùng; Xung đột Đầu bò sát",
+  "heritable": "Có",
+  "desc": "Đầu có mỏ nhọn và chỏm lông.",
+  "line": "HT059",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [
+   "HT057",
+   "HT058",
+   "HT060"
+  ],
+  "milestone": null
+ },
+ {
+  "code": "HT060",
+  "name": "Đầu bò sát",
+  "group": "Hình thể",
+  "kind": "Bộ phận",
+  "rarity": "Ít gặp",
+  "role": "Nền",
+  "base": {
+   "DEF": 1.0,
+   "HEAT": 1.0,
+   "SOC": -1.0
+  },
+  "perLevel": {},
+  "prereq": null,
+  "cost": "Xã hội kém",
+  "interact": "Xung đột Đầu thú; Xung đột Đầu côn trùng; Xung đột Đầu chim",
+  "heritable": "Có",
+  "desc": "Đầu có mõm dẹt dài, gờ mày và gai sau gáy như thằn lằn, cá sấu.",
+  "line": "HT060",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [
+   "HT057",
+   "HT058",
+   "HT059"
   ],
   "milestone": null
  },

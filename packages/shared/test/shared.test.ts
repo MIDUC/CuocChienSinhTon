@@ -133,6 +133,19 @@ describe("hình gene", () => {
   it("mọi ví dụ mẫu hợp lệ", () => {
     for (const v of examples) expect(validateVisual(v, codes)).toEqual([]);
   });
+  it("dáng ghép: Thân trên người mọc trên thân dưới", () => {
+    const vis = new Map<string, VisualDef>();
+    const spider = composeVisual([{ code: "HT055", rarity: "Hiếm" }], vis);
+    const arach = composeVisual([{ code: "HT055", rarity: "Hiếm" }, { code: "HT056", rarity: "Hiếm" }], vis);
+    expect(arach.bodyPlan.upper).toBeDefined();
+    expect(arach.bodyPlan.noArms).toBeFalsy();
+    expect(arach.bodyPlan.legs).toEqual(spider.bodyPlan.legs); // giữ tám chân nhện
+    expect(arach.bodyPlan.joints.head[1]).toBeLessThan(spider.bodyPlan.joints.head[1] - 20); // đầu người cao hơn hẳn
+    const centaur = composeVisual([{ code: "HT038", rarity: "Hiếm" }, { code: "HT056", rarity: "Hiếm" }], vis);
+    expect(centaur.bodyPlan.stance).toBe("centaur");
+    const human = composeVisual([{ code: "HT039", rarity: "Thường" }, { code: "HT056", rarity: "Hiếm" }], vis);
+    expect(human.bodyPlan.code).toBe("HT039");
+  });
   it("dáng nghỉ của vũ khí: cần grip, món sau ghi đè, kiểm tra turn", () => {
     const part = { id: "can", anchor: "handL", layer: "front", follow: true, shapes: [{ t: "line", p: [0, 0, 0, -20] }] } as const;
     const giao = { code: "TB003", pose: { grip: "spear", rest: { grip: "plant", turn: -40, plant: true } }, parts: [part] } as unknown as VisualDef;
@@ -222,6 +235,11 @@ describe("trang bị", () => {
     expect(canEquip(cfg, "TB005", { codes, bodyPlan: "HT039", level: 2 })).toMatch(/cấp 6/);
     expect(canEquip(cfg, "TB005", { codes, bodyPlan: "HT038", level: 9 })).toMatch(/tay/);
     expect(canEquip(cfg, "TB020", { codes, bodyPlan: "HT053", level: 9 })).toMatch(/giáp/);
+    // thân trên người: nhện người cầm được vũ khí, nhớt người mặc được giáp, không làm thú cưỡi
+    expect(canEquip(cfg, "TB005", { codes, bodyPlan: "HT055", level: 9 })).toMatch(/tay/);
+    expect(canEquip(cfg, "TB005", { codes: [...codes, "HT056"], bodyPlan: "HT055", level: 9 })).toBeNull();
+    expect(canEquip(cfg, "TB020", { codes: [...codes, "HT056"], bodyPlan: "HT053", level: 9 })).toBeNull();
+    expect(canEquip(cfg, "TB080", { codes: [...codes, "HT056"], bodyPlan: "HT055", level: 9 })).toMatch(/cưỡi/);
     expect(canEquip(cfg, "TB080", { codes, bodyPlan: "HT039", level: 9 })).toMatch(/thú cưỡi/);
     expect(canEquip(cfg, "TB080", { codes, bodyPlan: "HT038", level: 9 })).toBeNull();
     expect(canEquip(cfg, "TB002", { codes, bodyPlan: "HT039", level: 9, equipped: ["TB005"] })).toMatch(/Kiếm sắt/);

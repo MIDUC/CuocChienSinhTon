@@ -51,6 +51,13 @@ Khe gene nền **Dáng cơ thể** có 8 lựa chọn. Mỗi dáng có bộ vị
 
 Dáng côn trùng/nhện khai báo chân bằng `legs` (chuỗi điểm hông → gối → bàn chân, chỉ phía gần; phía xa tự sinh). `spineW` cho độ dày từng đốt thân, `headScale` cho cỡ đầu, `form` cho thân không phải que (`blob`, `octopus`). Part gắn `head` ở hai dáng này nằm trên khối thân/túi thân.
 
+### Ghép thân trên + thân dưới + đầu (loài lai)
+
+Dáng cơ thể ở trên là **thân dưới**. Ghép thêm hai phần bằng gene thường (không phải khe nền, có được qua đột biến/lai):
+
+- **Thân trên người (HT056):** thân người đứng thẳng có hai tay rảnh mọc lên từ phía trước thân dưới (`hybridPlan()` trong `visual.ts`; chỗ mọc = `upperAt` của dáng, mặc định khớp `chest`). Nhện + HT056 = nhện người, Bò nhiều chân + HT056 = rết người, Không chân + HT056 = rắn người, Bạch tuộc + HT056, Giọt nhớt + HT056; Bò bốn chân + HT056 = nhân mã. Có HT056 thì có tay (cầm vũ khí, cưỡi thú), nhớt người mặc được giáp, và không làm thú cưỡi.
+- **Kiểu đầu:** Đầu thú (HT057: mõm, mũi đen, tai nhọn), Đầu côn trùng (HT058: râu, hàm kìm, mắt kép), Đầu chim (HT059: mỏ, chỏm lông), Đầu bò sát (HT060: mõm dẹt dài, gai gáy). Không có = đầu que. Hợp với mọi dáng: người đầu thú = Đứng thẳng + Đầu thú (+ lông), nhện người đầu côn trùng = Nhện + HT056 + HT058. Hình đầu là part gắn `head`, nên vẽ thêm kiểu đầu mới chỉ cần thêm gene + JSON.
+
 Với gene số chân (dòng Chân thứ ba → Bốn chân → Tám chân): Đứng thẳng thành 3/4/8 chân (8 chân như thân dưới nhện); Bò 4 chân và Nhân mã thêm cặp chân dọc thân; Bò nhiều chân chỉ đổi khi có Tám chân; Không chân xung đột với cả dòng.
 
 `pose.stance` các giá trị `upright` `quadruped` `centaur` `multiLeg` `spider` `slither` `blob` `octopus` **chỉ** gene dáng được dùng. Gene khác chỉ đổi **tư thế** trên nền dáng đó: `hunched` (gù), `crouch` (khom), `proud` (ưỡn ngực), `oneLeg`, `sway`, `float`.

@@ -4,7 +4,7 @@
  */
 import type { EquipDef, GameConfig } from "./config.js";
 import type { Rng } from "./rng.js";
-import { BODY_PLANS } from "./visual.js";
+import { BODY_PLANS, HUMAN_UPPER } from "./visual.js";
 import { STAT_INDEX, toFixed, type StatArray, type StatKey } from "./stats.js";
 
 /** Dáng không có tay rảnh để cầm vũ khí hay cưỡi thú. */
@@ -12,15 +12,18 @@ export const NO_HANDS_PLANS = ["HT038", "HT051", "HT055", "HT053", "HT054"];
 /** Dáng không đội mũ, mặc giáp được (khối nhớt). */
 export const NO_ARMOR_PLANS = ["HT053"];
 
-/** Có tay rảnh: có Tay que và dáng không dùng tay làm chân. */
+/** Có tay rảnh: có Tay que và dáng không dùng tay làm chân, hoặc có Thân trên người (dáng ghép: nhện người, rắn người…). */
 export function hasHands(codes: Iterable<string>, bodyPlan: string): boolean {
-  return new Set(codes).has("CB001") && !NO_HANDS_PLANS.includes(bodyPlan);
+  const has = new Set(codes);
+  return has.has("CB001") && (!NO_HANDS_PLANS.includes(bodyPlan) || has.has(HUMAN_UPPER));
 }
 
 /** Dáng cưỡi được: bảng mountPlans, hoặc có cánh mà không phải dáng đứng thẳng/giọt nhớt. */
 export function isMountable(cfg: GameConfig, codes: Iterable<string>, bodyPlan: string): boolean {
+  const list = [...codes];
+  if (list.includes(HUMAN_UPPER)) return false; // có thân người thì là người cưỡi, không làm thú cưỡi
   if ((cfg.sim.mountPlans ?? []).includes(bodyPlan)) return true;
-  const fly = [...codes].some((c) => (cfg.sim.flight?.[c] ?? 0) >= 1);
+  const fly = list.some((c) => (cfg.sim.flight?.[c] ?? 0) >= 1);
   return fly && bodyPlan !== "HT039" && bodyPlan !== "HT053";
 }
 
@@ -43,7 +46,7 @@ export function canEquip(cfg: GameConfig, code: string, t: EquipTarget): string 
   if (it.needs === "legs" && (BODY_PLANS[t.bodyPlan]?.noLegs ?? false)) return "Không có chân để gắn";
   if (Array.isArray(it.needs) && !it.needs.some((c) => t.codes.includes(c)))
     return `Cần bộ phận để gắn: ${it.needs.map((c) => cfg.genes.get(c)?.name ?? c).join(" hoặc ")}`;
-  if ((it.slot === "giap" || it.slot === "mu") && NO_ARMOR_PLANS.includes(t.bodyPlan)) return "Dáng này không mặc giáp, đội mũ được";
+  if ((it.slot === "giap" || it.slot === "mu") && NO_ARMOR_PLANS.includes(t.bodyPlan) && !t.codes.includes(HUMAN_UPPER)) return "Dáng này không mặc giáp, đội mũ được";
   if (it.slot === "yen" && !isMountable(cfg, t.codes, t.bodyPlan)) return "Chỉ thú cưỡi được mới đeo yên";
   const clash = (t.equipped ?? []).filter((c) => c !== code).map((c) => cfg.equipment.get(c)).find((e) => e?.slot === it.slot);
   if (clash) return `Ô ${it.slot} đã có ${clash.name}`;

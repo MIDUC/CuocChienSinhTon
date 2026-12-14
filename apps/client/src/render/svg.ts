@@ -173,7 +173,7 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
 
   /** Khối nhớt: vòm tròn đáy bẹt, mép dưới nhỏ giọt, bóng loáng. Trả về chỗ vẽ mặt. */
   function drawBlob(): { h: P; R: number } {
-    const R0 = 17 * r.scale * r.thick.body, cx = j.chest[0], cy = -R0 * 0.78;
+    const R0 = 17 * r.scale * r.thick.body, cx = plan.upper ? plan.upper[0] : j.chest[0], cy = -R0 * 0.78;
     const pts: P[] = [];
     for (let a = 0; a < 360; a += 10) {
       const t = (a * Math.PI) / 180, bottom = Math.sin(t) > 0;
@@ -198,7 +198,7 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
   }
   /** Túi thân bạch tuộc (là đầu luôn). Trả về chỗ vẽ mặt (phía dưới túi). */
   function drawMantle(): { h: P; R: number } {
-    const h = j.head, Rm = r.headR * 1.1;
+    const h: P = plan.formAt ? [plan.formAt[0], plan.formAt[1]] : j.head, Rm = (plan.upper ? 10 * 1.5 * r.scale : r.headR) * 1.1;
     const tr = `rotate(-18 ${f1(h[0])} ${f1(h[1])})`;
     const cov = coversFor(v.covers, "head").concat(coversFor(v.covers, "body"));
     cov.forEach((c, ci) => out.push(coverHead(c, h, Rm * 1.05, C, true, 900 + ci * 53)));
@@ -263,7 +263,7 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
   if (form === "blob") formFace = drawBlob();
   else if (form === "octopus") formFace = drawMantle();
   const spine: P[] = form ? [] : plan.spine
-    ? plan.spine.map((p, i, a) => (i === a.length - 1 && (plan.stance === "centaur" || plan.stance === "slither") ? j.chest : [p[0], p[1] - (plan.noLegs ? 0 : j.footL[1] - plan.joints.footL[1] + 0)] as P))
+    ? plan.spine.map((p, i, a) => (i === a.length - 1 && !plan.upper && (plan.stance === "centaur" || plan.stance === "slither") ? j.chest : [p[0], p[1] - (plan.noLegs ? 0 : j.footL[1] - plan.joints.footL[1] + 0)] as P))
     : [j.pelvis, [(j.pelvis[0] + j.chest[0]) / 2 - r.lean * 0.12, (j.pelvis[1] + j.chest[1]) / 2], j.chest];
   if (plan.spine && !plan.noLegs) {
     const dy = j.footL[1] - plan.joints.footL[1];
@@ -273,6 +273,13 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
   const tw = spine.map((_, i, a) =>
     plan.spineW ? torsoW * (plan.spineW[i] ?? 1) : plan.stance === "slither" ? torsoW * (0.45 + (0.75 * i) / (a.length - 1)) : plan.stance === "upright" ? torsoW * (0.95 + ((0.15 + Math.max(0, r.thick.body - 1) * 0.35) * i) / (a.length - 1)) : torsoW); // vạm vỡ: ngực nở hình chữ V
   if (spine.length) drawLimb({ pts: spine, w: tw, region: "body", salt: salt++ });
+  // thân trên người (dáng ghép): từ chỗ nối trên thân dưới mọc thẳng lên tới ngực
+  if (plan.upper) {
+    const dy = plan.noLegs ? 0 : j.footL[1] - plan.joints.footL[1];
+    const a: P = [plan.upper[0], plan.upper[1] + dy], c = j.chest;
+    const uw = (style === "day" ? W * 2.4 : W * 1.35) * r.thick.body;
+    drawLimb({ pts: [a, [(a[0] + c[0]) / 2 - r.lean * 0.1, (a[1] + c[1]) / 2], c], w: [uw * 1.15, uw * 0.95, uw * 1.1], region: "body", salt: salt++ });
+  }
   // vạch đốt trên bụng kiến/nhện
   if (plan.spineW && !neon) {
     const a = spine[0]!, b = spine[1]!, w = tw[1]!;
@@ -296,7 +303,7 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
     }
   }
   // cổ
-  if (!form && !r.legs.length) drawLimb({ pts: [j.chest, j.neck], w: [W * 1.1 * r.thick.neck, W * 0.9 * r.thick.neck], region: "neck", salt: salt++ });
+  if ((!form && !r.legs.length) || plan.upper) drawLimb({ pts: [j.chest, j.neck], w: [W * 1.1 * r.thick.neck, W * 0.9 * r.thick.neck], region: "neck", salt: salt++ });
   layer("body");
   // tay chân phía gần
   if (r.legs.length) for (const l of r.legs) drawLimb(insectLeg(l, false));
@@ -310,9 +317,10 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
 
   // ---- đầu + mặt ----
   const h = j.head, R = r.headR * (style === "day" ? 1.3 : style === "muc" ? 1.15 : 1);
-  const headCov = neon || form ? [] : coversFor(v.covers, "head");
+  const formHead = !!form && !plan.upper; // đầu nằm trong khối nhớt / túi bạch tuộc
+  const headCov = neon || formHead ? [] : coversFor(v.covers, "head");
   headCov.forEach((c, ci) => out.push(coverHead(c, h, R, C, true, 900 + ci * 53)));
-  if (form) { /* đầu nằm trong thân (khối nhớt / túi bạch tuộc) */ }
+  if (formHead) { /* đầu nằm trong thân (khối nhớt / túi bạch tuộc) */ }
   else if (neon) out.push(`<circle cx="${f1(h[0])}" cy="${f1(h[1])}" r="${f1(R)}" fill="#0d1020" stroke="${C.line}" stroke-width="${f1(W)}" filter="url(#${id}-glow)"/>`);
   else {
     out.push(`<circle cx="${f1(h[0])}" cy="${f1(h[1])}" r="${f1(R + OUT)}" fill="${C.outline}"/>`);
@@ -321,7 +329,7 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
     out.push(`<ellipse cx="${f1(h[0] - R * 0.35)}" cy="${f1(h[1] - R * 0.45)}" rx="${f1(R * 0.28)}" ry="${f1(R * 0.16)}" fill="#fff" opacity=".45" transform="rotate(-30 ${f1(h[0] - R * 0.35)} ${f1(h[1] - R * 0.45)})"/>`);
   }
   headCov.forEach((c, ci) => out.push(coverHead(c, h, R, C, false, 900 + ci * 53)));
-  out.push(formFace ? face(v, formFace.h, formFace.R, r, neon, id) : face(v, h, R, r, neon, id));
+  out.push(formFace && formHead ? face(v, formFace.h, formFace.R, r, neon, id) : face(v, h, R, r, neon, id));
   layer("head");
   layer("front");
   // ---- hiệu ứng ----

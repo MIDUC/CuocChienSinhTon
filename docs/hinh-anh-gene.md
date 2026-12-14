@@ -82,9 +82,36 @@ Mỗi con có mặt nhìn góc 3/4: 2 mắt (mắt xa nhỏ hơn), lông mày, m
 - `eyeColor`: màu tròng mắt
 Nhiều gene cùng đổi mặt thì gene hiếm hơn thắng từng thuộc tính. Đã viết sẵn cho 23 gene Tính cách và 7 gene mắt.
 
+## 4b2. Lớp phủ và dáng thân: que không cố định
+
+Hình gene phải đổi **đường viền** của con, không chỉ đổi màu.
+
+**Độ dày, độ dài.** `skeleton.scale` với `body`, `arms`, `legs`, `neck`: `x` = độ DÀY, `y` = độ DÀI (%). Thân mảnh: x 55–60. Thân vạm vỡ: x 165–230, ngực tự nở hình chữ V. Thân tròn: thân x 200, y 70 và thêm part hình tròn. Với `all`, `head`: x, y là kích thước.
+
+**Lớp phủ** (`style.cover`): vẽ dọc theo thân, tay chân, đầu, thò ra ngoài viền que.
+
+| kind | trông thế nào | gene ví dụ |
+|---|---|---|
+| `fur` | túm lông ngắn, xù khắp viền | Lông dày, Lông trắng tuyết, Lông độc |
+| `shaggy` | lông dài rủ xuống | Lông xù |
+| `mane` | bờm to (thường `where: "head"`) | Lông bờm sư tử |
+| `feathers` | lông vũ xếp lớp | |
+| `scales` / `hide` | vảy tròn / da sần | Vảy cá, Vảy rồng / Da dày |
+| `spikes` / `quills` | gai tam giác / lông kim dài (chỉ phía lưng) | Gai lưng, Gai toàn thân / Lông nhím |
+| `plates` / `metal` | tấm giáp lưng / giáp thép có đinh tán | Da sừng, Giáp xương / Giáp kim loại |
+| `rock` / `bark` | mảng đá / vỏ cây | Da đá, Giáp khoáng / Giáp vỏ cây |
+| `crystal` | tinh thể mọc ra | Thân pha lê |
+| `slime` | giọt nhớt chảy | Thân lỏng |
+| `wisps` / `flame` | khói / lửa liếm viền | Thân khí, Khói mù, Thân bóng tối |
+| `leaves` / `moss` | lá / rêu | Thân cây |
+
+Trường: `kind`, `where` (`all` · `body` · `head` · `limbs` · `back` · `neck`), `length` 1–10, `density` 1–10, `color` (mặc định màu nét). Mỗi con hiện tối đa 2 lớp phủ; cùng `where` thì gene hiếm hơn thắng.
+
+Mai, vỏ ốc, bướu, bụng phệ là **part** (khối lớn ở `back`/`pelvis`), có thể kèm lớp phủ. Xem `pnpm lop-phu`. File mẫu: `design/hinh-anh/gene/lop-phu.json`, `dang-than.json`.
+
 ## 4c. Phong cách vẽ và hiệu năng
 
-Bộ vẽ hỗ trợ 3 hướng (xem `pnpm so-sanh`): A nét mực thuôn, B que đầy đặn (khối bo tròn, viền, đổ bóng 2 tông), C neon. Đều có: tay chân thuôn dần, khớp tròn, viền tối, ánh sáng từ trên-trái, bóng đổ mềm, đầu có biểu cảm, nền ô isometric.
+**Đã chốt kiểu A (nét mực thuôn)** làm mặc định. B, C chỉ còn để so sánh (`pnpm so-sanh`). Đều có: tay chân thuôn dần, khớp tròn, viền tối, ánh sáng từ trên-trái, bóng đổ mềm, đầu có biểu cảm, nền ô isometric.
 
 Hiệu năng: mỗi cá thể được vẽ **một lần** thành ảnh nhỏ (texture) và lưu cache theo (bộ gene hiệu lực + nét dáng); bản đồ chỉ vẽ lại ảnh đó. Vì vậy độ chi tiết của từng con không làm chậm bản đồ đông con; chỉ vẽ lại khi con đó đổi gene/lên cấp. Hoạt ảnh (đi, thở) chạy bằng cách xoay các mảnh tay chân đã cache.
 

@@ -1,0 +1,43 @@
+/** Xem lớp phủ và dáng thân ở kiểu A (nét mực). Chạy: pnpm lop-phu → design/hinh-anh/xem-lop-phu.html */
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { COLOR_PALETTE, LOOK_KEYS, Rng, composeVisual, effectiveGenes, gene, type VisualDef } from "../packages/shared/src/index.js";
+import { config } from "../apps/server/src/config.js";
+import { addSpecies, emptyTerritory, founder, randomSpeciesTemplate, type Individual } from "../apps/server/src/sim/index.js";
+import { stickmanSvg } from "../apps/client/src/render/svg.js";
+import visualsJson from "../config/visuals.json" with { type: "json" };
+
+const visuals = new Map((visualsJson as VisualDef[]).map((v) => [v.code, v]));
+const rng = new Rng(7);
+const t = emptyTerritory(7);
+const mauSlot = config.sim.slots.find((s) => s.name === "Màu")!.codes;
+const slotCodes = new Set(config.sim.slots.flatMap((s) => s.codes));
+const mk = (plan: string, add: string[], curve = 4): Individual => {
+  const tpl = randomSpeciesTemplate(config, rng, { bodyPlan: plan });
+  const sp = addSpecies(t, "x", tpl);
+  const ind = founder(config, t, sp, tpl, rng);
+  ind.genes = ind.genes.filter((g) => slotCodes.has(g.code) && !(mauSlot.includes(g.code) && add.some((a) => mauSlot.includes(a))));
+  for (const c of add) ind.genes.push({ code: c, tier: 1, hidden: false });
+  ind.look[LOOK_KEYS.indexOf("backCurve")] = curve;
+  return ind;
+};
+const name = (c: string) => gene(config, c).name;
+const groups: [string, [string, string[]][]][] = [
+  ["Lông", [["HT039", ["NH011", "PT007"]], ["HT039", ["NH008", "NH037"]], ["HT038", ["NH007", "PT008", "TK003"]], ["HT038", ["NH010", "TN041"]], ["HT039", ["NH003", "VK035", "HT011"]], ["HT051", ["NH001", "CB043", "PT029"]]]],
+  ["Vảy, gai, giáp", [["CB014", ["NH003", "PT005"]], ["HT038", ["NH002", "PT006", "CB043"]], ["HT039", ["NH010", "TA002", "PT011", "HT011"]], ["HT038", ["NH005", "HT032"]], ["HT038", ["NH011", "TA002", "PT010"]], ["HT052", ["NH006", "CB044"]]]],
+  ["Thân đặc biệt", [["HT039", ["BD015"]], ["HT039", ["BD012", "NH004"]], ["HT039", ["BD013", "NH008"]], ["HT039", ["BD017"]], ["HT039", ["BD036"]], ["HT039", ["BD016", "HT011"]]]],
+  ["Dáng thân (không chỉ là que)", [["HT039", ["HT009", "NH004"]], ["HT039", ["HT011", "NH002"]], ["HT039", ["HT030", "NH009"]], ["HT039", ["HT014", "HT002", "NH011"]], ["HT039", ["HT013", "HT017", "NH010"]], ["HT038", ["HT015", "HT009", "NH005"]]]],
+];
+let n = 0;
+const html = groups.map(([g, cast]) => `<h2>${g}</h2><div class="row">${cast.map(([plan, add]) => {
+  const ind = mk(plan, add);
+  const eff = effectiveGenes(config, ind.genes).map((x) => ({ code: x.code, rarity: gene(config, x.code).rarity }));
+  const c = composeVisual(eff, visuals, ind.look);
+  const col = COLOR_PALETTE[eff.find((x) => COLOR_PALETTE[x.code])?.code ?? "NH001"]!;
+  const label = add.filter((a) => !mauSlot.includes(a)).map(name).join(", ");
+  return `<div class="cell">${stickmanSvg(c, { palette: { line: col }, size: 300, style: "muc", ground: true, id: `p${n++}` })}<div class="lb">${label}</div></div>`;
+}).join("")}</div>`).join("");
+writeFileSync(join(import.meta.dirname, "../design/hinh-anh/xem-lop-phu.html"),
+  `<!doctype html><meta charset="utf-8"><style>body{font-family:sans-serif;background:#f4f1ea;margin:14px}h2{margin:10px 0 4px;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:6px}.cell{background:#e3ddd0;border-radius:8px;padding:2px;width:258px;text-align:center}.lb{font-size:12px;padding:0 4px 4px}</style>${html}`);
+console.log("ok");

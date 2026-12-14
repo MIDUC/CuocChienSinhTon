@@ -8,6 +8,7 @@
  */
 import type { ComposedVisual, Joint, Part, Shape } from "@gameque/shared";
 import { buildRig, shadeHex, type P, type Rig } from "./rig.js";
+import { coverHead, coverSegment, coversFor, type Region } from "./cover.js";
 
 export type ArtStyle = "muc" | "day" | "neon";
 
@@ -32,19 +33,20 @@ function taper(a: P, b: P, wa: number, wb: number): string {
     [a[0] + (nx * wa) / 2, a[1] + (ny * wa) / 2], [b[0] + (nx * wb) / 2, b[1] + (ny * wb) / 2],
     [b[0] - (nx * wb) / 2, b[1] - (ny * wb) / 2], [a[0] - (nx * wa) / 2, a[1] - (ny * wa) / 2],
   ] as P[];
-  return `M${pt(q[0]!)} L${pt(q[1]!)} A${f1(wb / 2)},${f1(wb / 2)} 0 0 1 ${pt(q[2]!)} L${pt(q[3]!)} A${f1(wa / 2)},${f1(wa / 2)} 0 0 1 ${pt(q[0]!)} Z`;
+  return `M${pt(q[0]!)} L${pt(q[1]!)} A${f1(wb / 2)},${f1(wb / 2)} 0 0 0 ${pt(q[2]!)} L${pt(q[3]!)} A${f1(wa / 2)},${f1(wa / 2)} 0 0 0 ${pt(q[0]!)} Z`;
 }
 
-interface Limb { pts: P[]; w: number[]; far?: boolean }
+interface Limb { pts: P[]; w: number[]; far?: boolean; region?: Region; salt?: number }
 
 export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
-  const style = opt.style ?? "day";
+  const style = opt.style ?? "muc"; // kiểu A là mặc định
   const id = opt.id ?? "s";
   const r = buildRig(v, opt.palette.line);
   const { j, colors: C } = r;
   const plan = v.bodyPlan;
   const defs: string[] = [];
   const out: string[] = [];
+  const bg: string[] = []; // nền: nằm ngoài nhóm nhân vật để không bị mờ/phát sáng theo
   const neon = style === "neon";
 
   // ---- độ dày theo phong cách ----
@@ -64,10 +66,10 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
   // ---- nền ô isometric ----
   if (opt.ground) {
     defs.push(`<linearGradient id="${id}-grass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${neon ? "#1c2340" : "#a9cf72"}"/><stop offset="1" stop-color="${neon ? "#111628" : "#6f9e45"}"/></linearGradient>`);
-    out.push(`<path d="M0,-22 L56,6 L0,34 L-56,6 Z" transform="translate(0,-6)" fill="url(#${id}-grass)" stroke="${neon ? "#2c3a66" : "#5f8a3a"}" stroke-width="1"/>`);
-    out.push(`<path d="M-56,0 L0,28 L56,0 L56,6 L0,34 L-56,6 Z" fill="${neon ? "#0b0f1d" : "#7a5a3a"}" opacity=".9"/>`);
+    bg.push(`<path d="M0,-22 L56,6 L0,34 L-56,6 Z" transform="translate(0,-6)" fill="url(#${id}-grass)" stroke="${neon ? "#2c3a66" : "#5f8a3a"}" stroke-width="1"/>`);
+    bg.push(`<path d="M-56,0 L0,28 L56,0 L56,6 L0,34 L-56,6 Z" fill="${neon ? "#0b0f1d" : "#7a5a3a"}" opacity=".9"/>`);
     if (!neon) for (const [x, y] of [[-30, -4], [22, 8], [-8, 14], [34, -6], [-40, 4]] as P[])
-      out.push(`<path d="M${x},${y} l1.5,-4 l1,4 l1.5,-3 l0.5,3" fill="none" stroke="#5e8f36" stroke-width=".8"/>`);
+      bg.push(`<path d="M${x},${y} l1.5,-4 l1,4 l1.5,-3 l0.5,3" fill="none" stroke="#5e8f36" stroke-width=".8"/>`);
   }
   // ---- bóng đổ (nắng chiếu từ trên-trái) ----
   const wide = plan.stance === "upright" ? 13 : plan.stance === "slither" ? 30 : 24;
@@ -120,6 +122,14 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
       return;
     }
     const segs = l.pts.slice(1).map((b, i) => taper(l.pts[i]!, b, l.w[i]!, l.w[i + 1]!));
+    // lớp phủ nằm dưới que: làm đổi đường viền (lông xù, gai, vảy…)
+    const cov = l.region ? coversFor(v.covers, l.region) : [];
+    const covPass = (under: boolean) => {
+      const CC = l.far ? { ...C, line: farTint(C.line), accent: farTint(C.accent) } : C;
+      cov.forEach((c, ci) => l.pts.slice(1).forEach((b, i) =>
+        out.push(coverSegment(c, l.pts[i]!, b, l.w[i]!, l.w[i + 1]!, CC, under, (l.salt ?? 0) * 101 + i * 17 + ci * 7))));
+    };
+    covPass(true);
     // viền
     for (const d of segs) out.push(`<path d="${d}" fill="${C.outline}" stroke="${C.outline}" stroke-width="${f1(OUT * 2)}" stroke-linejoin="round"/>`);
     // màu
@@ -128,10 +138,13 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
     // khớp tròn
     if (style === "day") for (let i = 1; i < l.pts.length - 1; i++) out.push(`<circle cx="${f1(l.pts[i]![0])}" cy="${f1(l.pts[i]![1])}" r="${f1(l.w[i]! / 2)}" fill="${l.far ? col : C.line}"/>`);
     // ánh sáng: một nét sáng mảnh phía trên-trái
-    if (!l.far) out.push(`<polyline points="${l.pts.map((p) => pt([p[0] - l.w[0]! * 0.18, p[1] - l.w[0]! * 0.18])).join(" ")}" fill="none" stroke="${C.light}" stroke-width="${f1(Math.max(0.5, l.w[l.w.length - 1]! * 0.22))}" stroke-linecap="round" opacity=".7"/>`);
+    if (!l.far) out.push(`<polyline points="${l.pts.map((p, i) => pt([p[0] - l.w[i]! * 0.2, p[1] - l.w[i]! * 0.2])).join(" ")}" fill="none" stroke="${C.light}" stroke-width="${f1(Math.min(1.1, Math.max(0.5, l.w[l.w.length - 1]! * 0.22)))}" stroke-linecap="round" opacity=".7"/>`);
+    covPass(false);
   };
-  const arm = (s: Joint, e: Joint, h: Joint, far = false): Limb => ({ pts: [j[s], j[e], j[h]], w: [W * 1.05, W * 0.85, W * (plan.armsAreLegs ? 0.8 : 0.65)], far });
-  const leg = (h: P, kn: P, f: P, far = false): Limb => ({ pts: [h, kn, f], w: [W * 1.25, W * 0.95, W * 0.75], far });
+  let salt = 1;
+  const TA = r.thick.arms, TL = r.thick.legs;
+  const arm = (s: Joint, e: Joint, h: Joint, far = false): Limb => ({ pts: [j[s], j[e], j[h]], w: [W * 1.05 * TA, W * 0.85 * TA, W * (plan.armsAreLegs ? 0.8 : 0.65) * Math.sqrt(TA)], far, region: "limbs", salt: salt++ });
+  const leg = (h: P, kn: P, f: P, far = false): Limb => ({ pts: [h, kn, f], w: [W * 1.25 * TL, W * 0.95 * TL, W * 0.75 * Math.sqrt(TL)], far, region: "limbs", salt: salt++ });
 
   layer("back");
   // tay chân phía xa
@@ -153,10 +166,10 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
     const dy = j.footL[1] - plan.joints.footL[1];
     for (let i = 0; i < spine.length; i++) if (!(i === spine.length - 1 && plan.stance === "centaur")) spine[i] = [plan.spine[i]![0], plan.spine[i]![1] + dy];
   }
-  const torsoW = style === "day" ? (plan.stance === "upright" ? W * 2.4 : W * 2.6) : W * (plan.stance === "upright" ? 1.35 : 1.7);
+  const torsoW = (style === "day" ? (plan.stance === "upright" ? W * 2.4 : W * 2.6) : W * (plan.stance === "upright" ? 1.35 : 1.7)) * r.thick.body;
   const tw = spine.map((_, i, a) =>
-    plan.stance === "slither" ? torsoW * (0.45 + (0.75 * i) / (a.length - 1)) : plan.stance === "upright" ? torsoW * (0.95 + (0.15 * i) / (a.length - 1)) : torsoW);
-  drawLimb({ pts: spine, w: tw });
+    plan.stance === "slither" ? torsoW * (0.45 + (0.75 * i) / (a.length - 1)) : plan.stance === "upright" ? torsoW * (0.95 + ((0.15 + Math.max(0, r.thick.body - 1) * 0.35) * i) / (a.length - 1)) : torsoW); // vạm vỡ: ngực nở hình chữ V
+  drawLimb({ pts: spine, w: tw, region: "body", salt: salt++ });
   if (plan.stance === "multiLeg" && !neon) for (const p of spine.slice(0, -1)) out.push(`<path d="M${f1(p[0] + 7)},${f1(p[1] - torsoW / 2)} l0,${f1(torsoW)}" stroke="${C.dark}" stroke-width="1"/>`);
   if (plan.stance === "slither" && !neon) for (let i = 0; i < spine.length - 1; i++) {
     const a = spine[i]!, b = spine[i + 1]!;
@@ -176,18 +189,20 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
     }
   }
   // cổ
-  drawLimb({ pts: [j.chest, j.neck], w: [W * 1.1, W * 0.9] });
+  drawLimb({ pts: [j.chest, j.neck], w: [W * 1.1 * r.thick.neck, W * 0.9 * r.thick.neck], region: "neck", salt: salt++ });
   layer("body");
   // tay chân phía gần
   if (!plan.noLegs) drawLimb(leg(j.hipL, j.kneeL, j.footL));
   drawLimb(arm("shoulderL", "elbowL", "handL"));
-  for (let i = 0; i < r.extraArms; i++) drawLimb({ pts: [j.shoulderL, [j.elbowL[0] + 3, j.elbowL[1] + 4 + i * 3], [j.handL[0] + 5, j.handL[1] + 2 + i * 3]], w: [W, W * 0.8, W * 0.6] });
+  for (let i = 0; i < r.extraArms; i++) drawLimb({ pts: [j.shoulderL, [j.elbowL[0] + 3, j.elbowL[1] + 4 + i * 3], [j.handL[0] + 5, j.handL[1] + 2 + i * 3]], w: [W * TA, W * 0.8 * TA, W * 0.6], region: "limbs", salt: salt++ });
   // bàn tay/bàn chân tròn nhỏ (phong cách đầy đặn)
   if (style === "day") for (const p of [j.handL, ...(plan.noLegs ? [] : [j.footL])]) out.push(`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(W * 0.55)}" fill="${C.line}" stroke="${C.outline}" stroke-width="${OUT}"/>`);
   layer("nearLimb");
 
   // ---- đầu + mặt ----
   const h = j.head, R = r.headR * (style === "day" ? 1.3 : style === "muc" ? 1.15 : 1);
+  const headCov = neon ? [] : coversFor(v.covers, "head");
+  headCov.forEach((c, ci) => out.push(coverHead(c, h, R, C, true, 900 + ci * 53)));
   if (neon) out.push(`<circle cx="${f1(h[0])}" cy="${f1(h[1])}" r="${f1(R)}" fill="#0d1020" stroke="${C.line}" stroke-width="${f1(W)}" filter="url(#${id}-glow)"/>`);
   else {
     out.push(`<circle cx="${f1(h[0])}" cy="${f1(h[1])}" r="${f1(R + OUT)}" fill="${C.outline}"/>`);
@@ -195,6 +210,7 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
     if (style === "muc") out.push(`<circle cx="${f1(h[0])}" cy="${f1(h[1])}" r="${f1(R - W * 0.35)}" fill="none" stroke="${C.line}" stroke-width="${f1(W * 0.7)}"/>`);
     out.push(`<ellipse cx="${f1(h[0] - R * 0.35)}" cy="${f1(h[1] - R * 0.45)}" rx="${f1(R * 0.28)}" ry="${f1(R * 0.16)}" fill="#fff" opacity=".45" transform="rotate(-30 ${f1(h[0] - R * 0.35)} ${f1(h[1] - R * 0.45)})"/>`);
   }
+  headCov.forEach((c, ci) => out.push(coverHead(c, h, R, C, false, 900 + ci * 53)));
   out.push(face(v, h, R, r, neon, id));
   layer("head");
   layer("front");
@@ -231,6 +247,7 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
   const size = opt.size ?? 200;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${opt.ground ? "-52 -116 104 148" : "-60 -128 120 138"}" width="${f1(size * 0.86)}" height="${size}"${neon ? ' style="background:#0a0d1a"' : ""}>
 <defs>${defs.join("")}</defs>
+${bg.join("")}
 <g opacity="${(v.style.alpha ?? 100) / 100}"${glow}>${body}</g>
 ${opt.label ? `<text x="0" y="${opt.ground ? 30 : 8}" font-size="5.5" text-anchor="middle" font-family="sans-serif" fill="${neon ? "#9aa" : "#444"}">${opt.label}</text>` : ""}
 </svg>`;

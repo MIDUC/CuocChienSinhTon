@@ -1,5 +1,30 @@
 [
  {
+  "code": "BD012",
+  "style": {
+   "alpha": 85,
+   "cover": {
+    "kind": "slime",
+    "where": "all",
+    "length": 6
+   }
+  },
+  "note": "Thân lỏng: nhớt chảy, hơi trong."
+ },
+ {
+  "code": "BD013",
+  "style": {
+   "alpha": 55,
+   "cover": {
+    "kind": "wisps",
+    "where": "all",
+    "length": 7,
+    "density": 7
+   }
+  },
+  "note": "Thân khí: mờ ảo, viền khói."
+ },
+ {
   "code": "BD014",
   "style": {
    "line": "#ff5a1f",
@@ -28,6 +53,65 @@
    }
   ],
   "note": "Thân lửa sống: toàn thân là lửa."
+ },
+ {
+  "code": "BD015",
+  "style": {
+   "line": "#7fd8f0",
+   "glow": {
+    "color": "#bff3ff",
+    "size": 3
+   },
+   "cover": {
+    "kind": "crystal",
+    "where": "all",
+    "length": 6
+   }
+  },
+  "note": "Thân pha lê: tinh thể mọc khắp người."
+ },
+ {
+  "code": "BD016",
+  "style": {
+   "line": "#9aa4ae",
+   "cover": {
+    "kind": "metal",
+    "where": "all",
+    "length": 5
+   }
+  },
+  "note": "Thân kim loại."
+ },
+ {
+  "code": "BD017",
+  "style": {
+   "line": "#7a5230",
+   "cover": {
+    "kind": "leaves",
+    "where": "all",
+    "length": 6,
+    "density": 5
+   }
+  },
+  "note": "Thân cây: thân nâu, lá mọc khắp người."
+ },
+ {
+  "code": "BD036",
+  "style": {
+   "line": "#1a1428",
+   "glow": {
+    "color": "#6a3fd1",
+    "size": 4
+   },
+   "cover": {
+    "kind": "wisps",
+    "where": "all",
+    "length": 7,
+    "density": 7,
+    "color": "#1a1030"
+   }
+  },
+  "note": "Thân bóng tối: khói đen bao quanh."
  },
  {
   "code": "CB004",
@@ -182,6 +266,29 @@
   "note": "Một sừng nhỏ trên đỉnh đầu, hơi nghiêng về trước."
  },
  {
+  "code": "CB043",
+  "style": {
+   "cover": {
+    "kind": "spikes",
+    "where": "back",
+    "length": 5
+   }
+  },
+  "note": "Gai lưng: hàng gai dọc lưng."
+ },
+ {
+  "code": "CB044",
+  "style": {
+   "cover": {
+    "kind": "spikes",
+    "where": "all",
+    "length": 5,
+    "density": 6
+   }
+  },
+  "note": "Gai toàn thân."
+ },
+ {
   "code": "GL047",
   "anim": [
    {
@@ -254,6 +361,24 @@
   "note": "Mắt nhỏ ti hí."
  },
  {
+  "code": "HT002",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 115,
+    "y": 70
+   },
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 120,
+    "y": 80
+   }
+  ],
+  "note": "Thân lùn: chân ngắn, thân ngắn mập."
+ },
+ {
   "code": "HT005",
   "skeleton": [
    {
@@ -264,6 +389,359 @@
    }
   ],
   "note": "Thân cao bậc 1: cao hơn 25%. Bậc 2–4 (HT006–HT008) tăng dần: 140, 160, 185."
+ },
+ {
+  "code": "HT006",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "all",
+    "x": 120,
+    "y": 140
+   }
+  ],
+  "note": "Thân cao lớn."
+ },
+ {
+  "code": "HT007",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "all",
+    "x": 140,
+    "y": 160
+   },
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 130
+   }
+  ],
+  "note": "Thân khổng lồ."
+ },
+ {
+  "code": "HT009",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 55
+   },
+   {
+    "op": "scale",
+    "target": "arms",
+    "x": 60,
+    "y": 110
+   },
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 60,
+    "y": 110
+   }
+  ],
+  "note": "Thân mảnh: que gầy, tay chân dài."
+ },
+ {
+  "code": "HT011",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 230
+   },
+   {
+    "op": "scale",
+    "target": "arms",
+    "x": 190
+   },
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 165
+   },
+   {
+    "op": "scale",
+    "target": "neck",
+    "x": 180,
+    "y": 70
+   }
+  ],
+  "note": "Thân vạm vỡ: thân, tay, chân to bè, cổ ngắn."
+ },
+ {
+  "code": "HT013",
+  "pose": {
+   "stance": "hunched"
+  },
+  "parts": [
+   {
+    "id": "buou",
+    "anchor": "back",
+    "layer": "body",
+    "stroke": "line",
+    "fill": "line",
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       -2,
+       2
+      ],
+      "rx": 5,
+      "ry": 6
+     }
+    ]
+   }
+  ],
+  "note": "Lưng gù: còng lưng, có bướu."
+ },
+ {
+  "code": "HT014",
+  "parts": [
+   {
+    "id": "bung",
+    "anchor": "pelvis",
+    "layer": "body",
+    "stroke": "line",
+    "fill": "line",
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       3,
+       -6
+      ],
+      "rx": 7,
+      "ry": 7.5
+     }
+    ]
+   }
+  ],
+  "note": "Bụng phệ: bụng tròn nhô ra trước."
+ },
+ {
+  "code": "HT015",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "neck",
+    "x": 90,
+    "y": 220
+   }
+  ],
+  "note": "Cổ dài."
+ },
+ {
+  "code": "HT017",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "head",
+    "x": 140,
+    "y": 140
+   }
+  ],
+  "note": "Đầu to."
+ },
+ {
+  "code": "HT018",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "head",
+    "x": 185,
+    "y": 185
+   }
+  ],
+  "note": "Đầu khổng lồ."
+ },
+ {
+  "code": "HT019",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "head",
+    "x": 70,
+    "y": 70
+   }
+  ],
+  "note": "Đầu nhỏ."
+ },
+ {
+  "code": "HT030",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 200,
+    "y": 70
+   },
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 120,
+    "y": 75
+   }
+  ],
+  "note": "Thân tròn: thân là một khối tròn, tay chân ngắn.",
+  "parts": [
+   {
+    "id": "than_tron",
+    "anchor": "pelvis",
+    "layer": "body",
+    "stroke": "line",
+    "fill": "line",
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       1,
+       -7
+      ],
+      "rx": 10,
+      "ry": 10
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "code": "HT032",
+  "style": {
+   "cover": {
+    "kind": "plates",
+    "where": "back",
+    "length": 9,
+    "color": "#6b8e3d"
+   }
+  },
+  "note": "Mai rùa: mai tròn xanh rêu có vân lục giác, gai tấm nhỏ dọc lưng.",
+  "parts": [
+   {
+    "id": "mai",
+    "anchor": "back",
+    "layer": "body",
+    "stroke": "line",
+    "fill": "#6b8e3d",
+    "far": true,
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       -1,
+       -1
+      ],
+      "rx": 11,
+      "ry": 8
+     },
+     {
+      "t": "poly",
+      "p": [
+       -5,
+       -4,
+       0,
+       -6,
+       5,
+       -4,
+       5,
+       1,
+       0,
+       3,
+       -5,
+       1
+      ],
+      "closed": true
+     },
+     {
+      "t": "line",
+      "p": [
+       -5,
+       -4,
+       -10,
+       -3
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       5,
+       -4,
+       9,
+       -4
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       0,
+       3,
+       0,
+       6
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "code": "HT033",
+  "style": {
+   "cover": {
+    "kind": "rock",
+    "where": "back",
+    "length": 10
+   }
+  },
+  "note": "Mai đá: mai đá nứt, mảng đá sần dọc lưng.",
+  "parts": [
+   {
+    "id": "mai",
+    "anchor": "back",
+    "layer": "body",
+    "stroke": "line",
+    "fill": "#8d8a85",
+    "far": true,
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       -1,
+       -1
+      ],
+      "rx": 11,
+      "ry": 8
+     },
+     {
+      "t": "line",
+      "p": [
+       -6,
+       -5,
+       -1,
+       0
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       -1,
+       0,
+       4,
+       -6
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       -1,
+       0,
+       0,
+       6
+      ]
+     }
+    ]
+   }
+  ]
  },
  {
   "code": "HT038",
@@ -492,6 +970,30 @@
   "note": "Vầng hào quang trên đầu."
  },
  {
+  "code": "NH037",
+  "style": {
+   "cover": {
+    "kind": "shaggy",
+    "where": "all",
+    "length": 7,
+    "density": 6
+   }
+  },
+  "note": "Lông xù: lông dài rủ xuống, xù xì."
+ },
+ {
+  "code": "NH040",
+  "style": {
+   "cover": {
+    "kind": "wisps",
+    "where": "back",
+    "length": 6,
+    "color": "#9a9a9a"
+   }
+  },
+  "note": "Khói bốc lên từ lưng."
+ },
+ {
   "code": "NH049",
   "anim": [
    {
@@ -503,6 +1005,205 @@
    }
   ],
   "note": "Đi lắc lư như vịt."
+ },
+ {
+  "code": "PT002",
+  "style": {
+   "cover": {
+    "kind": "hide",
+    "where": "body",
+    "length": 3
+   }
+  },
+  "note": "Da dày: thân viền sần, dày hơn."
+ },
+ {
+  "code": "PT003",
+  "style": {
+   "cover": {
+    "kind": "plates",
+    "where": "back",
+    "length": 4
+   }
+  },
+  "note": "Da sừng: các tấm sừng nhỏ dọc lưng."
+ },
+ {
+  "code": "PT004",
+  "style": {
+   "cover": {
+    "kind": "plates",
+    "where": "all",
+    "length": 6
+   }
+  },
+  "note": "Da tê giác: tấm giáp da khắp người."
+ },
+ {
+  "code": "PT005",
+  "style": {
+   "cover": {
+    "kind": "scales",
+    "where": "all",
+    "length": 4
+   }
+  },
+  "note": "Vảy cá: vảy tròn nhỏ viền khắp người."
+ },
+ {
+  "code": "PT006",
+  "style": {
+   "cover": {
+    "kind": "scales",
+    "where": "all",
+    "length": 7,
+    "color": "accent"
+   }
+  },
+  "note": "Vảy rồng: vảy to, màu nhấn."
+ },
+ {
+  "code": "PT007",
+  "style": {
+   "cover": {
+    "kind": "fur",
+    "where": "all",
+    "length": 5,
+    "density": 6
+   }
+  },
+  "note": "Lông dày: que xù lông khắp người."
+ },
+ {
+  "code": "PT008",
+  "style": {
+   "cover": {
+    "kind": "mane",
+    "where": "head",
+    "length": 9,
+    "density": 8
+   }
+  },
+  "note": "Lông bờm sư tử: bờm to quanh đầu."
+ },
+ {
+  "code": "PT009",
+  "style": {
+   "cover": {
+    "kind": "plates",
+    "where": "back",
+    "length": 6,
+    "color": "#e8dfc8"
+   }
+  },
+  "note": "Giáp xương: tấm xương trắng ngà dọc lưng."
+ },
+ {
+  "code": "PT010",
+  "style": {
+   "cover": {
+    "kind": "rock",
+    "where": "all",
+    "length": 5
+   }
+  },
+  "note": "Giáp khoáng: mảng đá khoáng khắp người."
+ },
+ {
+  "code": "PT011",
+  "style": {
+   "cover": {
+    "kind": "metal",
+    "where": "all",
+    "length": 6
+   }
+  },
+  "note": "Giáp kim loại: giáp thép có đinh tán."
+ },
+ {
+  "code": "PT028",
+  "style": {
+   "cover": {
+    "kind": "slime",
+    "where": "limbs",
+    "length": 3
+   }
+  },
+  "note": "Vỏ ốc xoắn trên lưng.",
+  "parts": [
+   {
+    "id": "vo_oc",
+    "anchor": "back",
+    "layer": "body",
+    "stroke": "line",
+    "fill": "#d9b77e",
+    "far": true,
+    "shapes": [
+     {
+      "t": "circle",
+      "c": [
+       -2,
+       -3
+      ],
+      "r": 9
+     },
+     {
+      "t": "arc",
+      "c": [
+       -2,
+       -3
+      ],
+      "r": 5.5,
+      "a0": 0,
+      "a1": 300
+     },
+     {
+      "t": "arc",
+      "c": [
+       -1,
+       -3
+      ],
+      "r": 2.5,
+      "a0": 120,
+      "a1": 420
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "code": "PT029",
+  "style": {
+   "cover": {
+    "kind": "quills",
+    "where": "back",
+    "length": 8,
+    "density": 7
+   }
+  },
+  "note": "Lông nhím: lông kim dài dựng trên lưng."
+ },
+ {
+  "code": "PT042",
+  "style": {
+   "cover": {
+    "kind": "rock",
+    "where": "body",
+    "length": 6
+   }
+  },
+  "note": "Da đá: thân phủ đá."
+ },
+ {
+  "code": "PT046",
+  "style": {
+   "cover": {
+    "kind": "bark",
+    "where": "body",
+    "length": 5
+   }
+  },
+  "note": "Giáp vỏ cây: vỏ cây sần trên thân."
  },
  {
   "code": "TK001",
@@ -744,5 +1445,55 @@
    }
   ],
   "note": "Điên loạn: mắt lệch, cười dại."
+ },
+ {
+  "code": "TN041",
+  "style": {
+   "cover": {
+    "kind": "fur",
+    "where": "all",
+    "length": 6,
+    "density": 7,
+    "color": "#f4f4f4"
+   }
+  },
+  "note": "Lông trắng tuyết."
+ },
+ {
+  "code": "VK019",
+  "style": {
+   "cover": {
+    "kind": "spikes",
+    "where": "back",
+    "length": 6,
+    "color": "#9b3fd1"
+   }
+  },
+  "note": "Gai độc: gai tím."
+ },
+ {
+  "code": "VK035",
+  "style": {
+   "cover": {
+    "kind": "fur",
+    "where": "all",
+    "length": 5,
+    "color": "#7fcf3a"
+   }
+  },
+  "note": "Lông độc: lông xanh độc."
+ },
+ {
+  "code": "VK038",
+  "style": {
+   "cover": {
+    "kind": "wisps",
+    "where": "all",
+    "length": 6,
+    "density": 8,
+    "color": "#b0b0b0"
+   }
+  },
+  "note": "Khói mù quanh người."
  }
 ]

@@ -133,7 +133,8 @@ export type Limb = (typeof LIMBS)[number];
 export const SCALE_TARGETS = ["all", "body", "neck", "head", "arms", "legs", "tail", "eyes"] as const;
 
 export type SkeletonOp =
-  | { op: "scale"; target: (typeof SCALE_TARGETS)[number]; x?: number; y?: number } // % (100 = giữ nguyên)
+  /** % (100 = giữ nguyên). Với body/arms/legs/neck/tail: x = ĐỘ DÀY, y = ĐỘ DÀI. Với all/head/eyes: x, y là kích thước. */
+  | { op: "scale"; target: (typeof SCALE_TARGETS)[number]; x?: number; y?: number }
   | { op: "addLimb"; limb: Limb; count: number; at?: Joint }
   | { op: "removeLimb"; limb: Limb }
   | { op: "segments"; target: "body" | "arms" | "legs" | "tail" | "neck"; count: number };
@@ -157,6 +158,23 @@ export interface Part {
   far?: boolean;
 }
 
+/**
+ * Lớp phủ: thay đổi ĐƯỜNG VIỀN của que (không chỉ màu). Vẽ dọc theo thân, tay chân, đầu.
+ * length / density: 1–10. where: phủ ở đâu. Mỗi con hiện tối đa 2 lớp phủ (khác vị trí), lấy gene hiếm nhất.
+ */
+export const COVERS = [
+  "fur", "shaggy", "mane", "feathers", "scales", "spikes", "quills", "plates", "bark", "rock", "crystal",
+  "slime", "wisps", "leaves", "moss", "hide", "metal", "flame",
+] as const;
+export const COVER_WHERE = ["all", "body", "head", "limbs", "back", "neck"] as const;
+export interface CoverOp {
+  kind: (typeof COVERS)[number];
+  where?: (typeof COVER_WHERE)[number];
+  length?: number;
+  density?: number;
+  color?: ColorRef;
+}
+
 export const PATTERNS = ["stripes", "spots", "scales", "fur", "tattoo", "cracks", "feathers", "veins", "glyphs"] as const;
 export interface StyleOp {
   line?: ColorRef;
@@ -171,6 +189,7 @@ export interface StyleOp {
   patternColor?: ColorRef;
   rainbow?: boolean;
   glow?: { color: ColorRef; size: number };
+  cover?: CoverOp;
 }
 
 export const STANCES = ["upright", "hunched", "quadruped", "centaur", "multiLeg", "crouch", "float", "slither", "oneLeg", "proud", "sway"] as const;
@@ -300,6 +319,12 @@ export function validateVisual(v: VisualDef, knownCodes?: Set<string>): string[]
     if (st.pattern && !PATTERNS.includes(st.pattern)) at(`style.pattern lạ: ${st.pattern}`);
     if (st.jitter !== undefined && !(isNum(st.jitter) && st.jitter >= 0 && st.jitter <= 5)) at("style.jitter phải 0–5");
     if (st.glow && !isColor(st.glow.color)) at("style.glow.color sai");
+    if (st.cover) {
+      if (!COVERS.includes(st.cover.kind)) at(`style.cover.kind lạ: ${st.cover.kind}`);
+      if (st.cover.where && !COVER_WHERE.includes(st.cover.where)) at(`style.cover.where lạ: ${st.cover.where}`);
+      for (const n of [st.cover.length, st.cover.density]) if (n !== undefined && !(isNum(n) && n >= 1 && n <= 10)) at("cover length/density phải 1–10");
+      if (st.cover.color && !isColor(st.cover.color)) at("style.cover.color sai");
+    }
   }
   if (v.pose?.stance && !STANCES.includes(v.pose.stance)) at(`pose.stance lạ: ${v.pose.stance}`);
   if (v.pose?.stance && ["upright", "quadruped", "centaur", "multiLeg", "slither"].includes(v.pose.stance) && !BODY_PLANS[v.code])
@@ -327,6 +352,7 @@ export interface ComposedVisual {
   skeleton: SkeletonOp[];
   parts: (Part & { gene: string })[];
   style: StyleOp;
+  covers: CoverOp[];
   face: FaceOp;
   anim: AnimOp[];
   fx: FxOp[];
@@ -349,14 +375,20 @@ export function composeVisual(
     .map((g, i) => ({ g, i, v: visuals.get(g.code) }))
     .filter((x): x is { g: { code: string; rarity: string }; i: number; v: VisualDef } => !!x.v)
     .sort((a, b) => (RARITY_RANK[a.g.rarity] ?? 0) - (RARITY_RANK[b.g.rarity] ?? 0) || a.i - b.i); // thấp → cao, cao ghi đè
-  const out: ComposedVisual = { bodyPlan: plan, look: lk, skeleton: [], parts: [], style: {}, face: {}, pose: { stance: plan.stance }, anim: [], fx: [] };
+  const out: ComposedVisual = { bodyPlan: plan, look: lk, skeleton: [], parts: [], style: {}, covers: [], face: {}, pose: { stance: plan.stance }, anim: [], fx: [] };
   const patterns: StyleOp["pattern"][] = [];
   for (const { g, v } of ordered) {
     if (v.skeleton) out.skeleton.push(...v.skeleton);
     if (v.face) Object.assign(out.face, v.face);
     for (const p of v.parts ?? []) out.parts.push({ ...p, gene: g.code });
+    if (v.style?.cover) {
+      const c = v.style.cover;
+      const where = c.where ?? "all";
+      out.covers = out.covers.filter((x) => (x.where ?? "all") !== where); // cùng vị trí: gene sau/hiếm hơn thắng
+      out.covers.push(c);
+    }
     if (v.style) {
-      const { pattern, ...rest } = v.style;
+      const { pattern, cover: _c, ...rest } = v.style;
       Object.assign(out.style, rest);
       if (pattern) patterns.push(pattern);
     }
@@ -378,6 +410,7 @@ export function composeVisual(
   }
   // chỉ 1 hoa văn và tối đa 2 fx, lấy của gene hiếm nhất (cuối danh sách)
   if (patterns.length) out.style.pattern = patterns[patterns.length - 1];
+  out.covers = out.covers.slice(-2);
   out.fx = out.fx.slice(-VISUAL_LIMITS.maxFxPerIndividual);
   // bỏ part gắn vào chi đã bị xóa
   const removed = new Set(out.skeleton.filter((s) => s.op === "removeLimb").map((s) => (s as { limb: Limb }).limb));

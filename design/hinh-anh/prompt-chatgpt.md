@@ -27,7 +27,9 @@ interface VisualDef {
   style?: { line?: Color; fill?: Color; accent?: Color; eye?: Color; width?: number; alpha?: number;
             dash?: [number, number]; jitter?: number /* 0–5 */;
             pattern?: "stripes"|"spots"|"scales"|"fur"|"tattoo"|"cracks"|"feathers"|"veins"|"glyphs";
-            patternColor?: Color; rainbow?: boolean; glow?: { color: Color; size: number } };
+            patternColor?: Color; rainbow?: boolean; glow?: { color: Color; size: number };
+            cover?: { kind: "fur"|"shaggy"|"mane"|"feathers"|"scales"|"spikes"|"quills"|"plates"|"bark"|"rock"|"crystal"|"slime"|"wisps"|"leaves"|"moss"|"hide"|"metal"|"flame";
+                      where?: "all"|"body"|"head"|"limbs"|"back"|"neck"; length?: number /* 1–10 */; density?: number /* 1–10 */; color?: Color } };  // lớp phủ: đổi ĐƯỜNG VIỀN que
   pose?: { stance?: "hunched"|"crouch"|"float"|"oneLeg"|"proud"|"sway";   // tư thế; KHÔNG dùng upright/quadruped/centaur/multiLeg/slither (đó là dáng cơ thể)
            lean?: number; headTilt?: number; armsSpread?: number };   // độ
   anim?: { on: "idle"|"walk"|"attack"|"hurt"|"always";
@@ -51,14 +53,15 @@ type Color = "line" | "fill" | "accent" | "eye" | "none" | "#rrggbb";
 ```
 
 ## Quy tắc
-1. Tối giản, đọc được khi người que chỉ cao khoảng 30 px. Nhận ra gene qua DÁNG, không qua chi tiết nhỏ.
+1. Tối giản, đọc được khi người que chỉ cao khoảng 30 px. Nhận ra gene qua DÁNG, không qua chi tiết nhỏ. Gene về thân, da, lông phải đổi đường viền (dày/mảnh, xù, gai, mai), không chỉ đổi màu.
 2. Màu: line = màu nét (màu chính của loài), fill = màu tô (mặc định không tô), accent = màu bộ phận (mặc định line sáng hơn), eye = màu mắt. Dùng màu vai trò để bộ phận đổi màu theo loài; chỉ dùng hex khi bộ phận luôn cố định màu (ngà, lửa, băng, xương).
 3. Bộ phận có cặp (tai, cánh, móng, gai vai) chỉ vẽ bên L, đặt "pair": true.
 4. Bậc trong cùng dòng (cột "Các bậc trong dòng"): giữ CÙNG hình dạng, bậc sau to hơn hoặc thêm chi tiết; hệ số gợi ý 100% → 130% → 160% → 200%.
 5. Theo nhóm:
    - Hình thể: dùng skeleton.scale và pose.
    - Chi và bộ phận: dùng parts hoặc addLimb.
-   - Phòng thủ: dùng style.pattern, cộng 1 part ở back nếu có mai.
+   - Hình thể: scale body/arms/legs/neck thì x = ĐỘ DÀY, y = ĐỘ DÀI (vd Thân vạm vỡ: body x 230, arms x 190). Bụng, bướu, thân tròn: thêm part tròn ở pelvis/back.
+   - Phòng thủ và da/lông: dùng style.cover (lông = fur/shaggy/mane, vảy = scales, gai = spikes, giáp = plates/metal, đá = rock…), cộng 1 part ở back nếu có mai/vỏ. KHÔNG chỉ đổi màu.
    - Ngoại hình: màu chính đã có sẵn; gene màu phụ chỉ dùng style.fill/accent; hoa văn dùng pattern (mỗi con hiện 1 hoa văn); dáng đi dùng anim.
    - Tính cách và Xã hội: dùng face (biểu cảm) + pose/anim nhẹ (lean ≤ 10, amp nhỏ), không thêm part.
    - Giác quan về mắt: dùng face.eyes / eyeColor; tai, râu, lỗ cảm nhiệt dùng parts.

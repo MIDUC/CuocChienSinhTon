@@ -120,4 +120,19 @@ describe("hình gene", () => {
     const bad = validateVisual({ code: "TK006", pose: { stance: "quadruped" } }, new Set(cfg.genes.keys()));
     expect(bad.length).toBe(1);
   });
+  it("lớp phủ: cùng vị trí thì gene hiếm hơn thắng, tối đa 2, kiểm tra giá trị", () => {
+    const vis = new Map<string, VisualDef>([
+      ["PT007", { code: "PT007", style: { cover: { kind: "fur" } } }],
+      ["PT005", { code: "PT005", style: { cover: { kind: "scales", where: "all" } } }],
+      ["CB043", { code: "CB043", style: { cover: { kind: "spikes", where: "back" } } }],
+      ["PT008", { code: "PT008", style: { cover: { kind: "mane", where: "head" } } }],
+    ]);
+    const c = composeVisual([{ code: "PT005", rarity: "Hiếm" }, { code: "PT007", rarity: "Thường" }, { code: "CB043", rarity: "Ít gặp" }], vis);
+    expect(c.covers.map((x) => x.kind)).toEqual(["spikes", "scales"]);
+    const c2 = composeVisual([{ code: "PT007", rarity: "Thường" }, { code: "CB043", rarity: "Ít gặp" }, { code: "PT008", rarity: "Hiếm" }], vis);
+    expect(c2.covers.length).toBe(2);
+    expect(c2.covers.at(-1)!.kind).toBe("mane");
+    const bad = validateVisual({ code: "PT007", style: { cover: { kind: "lông" as "fur", length: 20 } } }, new Set(cfg.genes.keys()));
+    expect(bad.length).toBe(2);
+  });
 });

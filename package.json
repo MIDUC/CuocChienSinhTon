@@ -12,7 +12,8 @@
     "sim": "pnpm --filter @gameque/server sim",
     "hinh": "tsx tools/kiem-tra-hinh.ts",
     "xem": "tsx tools/xem-loai.ts",
-    "so-sanh": "tsx tools/so-sanh.ts"
+    "so-sanh": "tsx tools/so-sanh.ts",
+    "lop-phu": "tsx tools/xem-lop-phu.ts"
   },
   "devDependencies": {
     "typescript": "^5.7.0",

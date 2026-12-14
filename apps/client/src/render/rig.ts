@@ -43,6 +43,7 @@ export interface Rig {
   lean: number;
   width: number; // độ dày nét chuẩn
   scale: number; // scale "all"
+  thick: { body: number; arms: number; legs: number; neck: number };
   extraLegHips: P[];
   extraArms: number;
   colors: Colors;
@@ -54,15 +55,18 @@ export function buildRig(v: ComposedVisual, baseLine: string): Rig {
   const j = Object.fromEntries(Object.entries(plan.joints).map(([k, p]) => [k, [...p] as P])) as Record<Joint, P>;
   const look = v.look;
   let all = 1, body = 1, arms = 1, legs = 1, head = 1, neck = 1, extraLegs = 0, extraArms = 0;
+  const thick = { body: 1, arms: 1, legs: 1, neck: 1 };
   for (const s of v.skeleton) {
     if (s.op === "scale") {
-      const k = ((s.y ?? s.x ?? 100) as number) / 100;
-      if (s.target === "all") all *= k;
-      else if (s.target === "body") body *= k;
-      else if (s.target === "arms") arms *= k;
-      else if (s.target === "legs") legs *= k;
-      else if (s.target === "head") head *= k;
-      else if (s.target === "neck") neck *= k;
+      // body/arms/legs/neck: x = độ dày, y = độ dài; all/head: cỡ
+      const len = (s.y ?? (s.target === "all" || s.target === "head" ? s.x : undefined) ?? 100) / 100;
+      const th = (s.x ?? 100) / 100;
+      if (s.target === "all") all *= len;
+      else if (s.target === "body") { body *= len; thick.body *= th; }
+      else if (s.target === "arms") { arms *= len; thick.arms *= th; }
+      else if (s.target === "legs") { legs *= len; thick.legs *= th; }
+      else if (s.target === "head") head *= len;
+      else if (s.target === "neck") { neck *= len; thick.neck *= th; }
     } else if (s.op === "addLimb" && s.limb === "leg") extraLegs += s.count;
     else if (s.op === "addLimb" && s.limb === "arm") extraArms += s.count;
   }
@@ -72,7 +76,10 @@ export function buildRig(v: ComposedVisual, baseLine: string): Rig {
   for (const [b, ids] of [["hipL", ["kneeL", "footL"]], ["hipR", ["kneeR", "footR"]]] as const)
     for (const id of ids) j[id] = scaleFrom(j[id], j[b], legs * limbK);
   if (body !== 1) for (const id of UPPER) j[id] = scaleFrom(j[id], j.pelvis, body);
-  if (neck !== 1) for (const id of ["head", "eye", "mouth"] as Joint[]) j[id] = scaleFrom(j[id], j.neck, neck);
+  if (neck !== 1) { // kéo dài đoạn ngực→cổ, đầu đi theo
+    const nn = scaleFrom(j.neck, j.chest, neck), dx = nn[0] - j.neck[0], dy = nn[1] - j.neck[1];
+    for (const id of ["neck", "head", "eye", "mouth"] as Joint[]) j[id] = [j[id][0] + dx, j[id][1] + dy];
+  }
   let footY = 0;
   if (!plan.noLegs) {
     footY = Math.max(j.footL[1], j.footR[1], plan.armsAreLegs ? Math.max(j.handL[1], j.handR[1]) : -999);
@@ -105,6 +112,6 @@ export function buildRig(v: ComposedVisual, baseLine: string): Rig {
     !c ? def : c === "line" ? colors.line : c === "fill" ? colors.fill : c === "accent" ? colors.accent : c === "eye" ? colors.eye : c === "none" ? "none" : c;
   return {
     j, headR: BASE_HEAD_RADIUS * head * (look.headSize / 100), lean,
-    width: BASE_LINE_WIDTH * ((v.style.width ?? 100) / 100), scale: all, extraLegHips, extraArms, colors, color,
+    width: BASE_LINE_WIDTH * ((v.style.width ?? 100) / 100), scale: all, thick, extraLegHips, extraArms, colors, color,
   };
 }

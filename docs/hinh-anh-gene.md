@@ -36,19 +36,24 @@ Kiểu dữ liệu và bộ kiểm tra nằm ở `packages/shared/src/visual.ts`
 
 ## 3. Dáng cơ thể
 
-Khe gene nền **Dáng cơ thể** có 5 lựa chọn. Mỗi dáng có bộ vị trí khớp riêng (`BODY_PLANS` trong `visual.ts`). **Tên khớp giữ nguyên ở mọi dáng**, nên bộ phận gắn vào `head`, `back`, `tailBase`, `handL`… tự đi đúng chỗ; gene bộ phận **không cần** viết riêng cho từng dáng.
+Khe gene nền **Dáng cơ thể** có 8 lựa chọn. Mỗi dáng có bộ vị trí khớp riêng (`BODY_PLANS` trong `visual.ts`). **Tên khớp giữ nguyên ở mọi dáng**, nên bộ phận gắn vào `head`, `back`, `tailBase`, `handL`… tự đi đúng chỗ; gene bộ phận **không cần** viết riêng cho từng dáng.
 
 | Gene | Dáng | Bộ xương | Tay | Dáng đi |
 |---|---|---|---|---|
 | HT039 | Đứng thẳng (mặc định) | như bảng mục 2 | rảnh | hai chân bước xen kẽ |
 | HT038 | Bò bốn chân | lưng nằm ngang cao ~30, đầu chìa trước | thành chân trước chạm đất | đi chéo cặp (trot) |
 | HT052 | Nhân mã | thân dưới thú 4 chân nằm ngang; thân trên đứng thẳng từ phía trước | rảnh | phi nước kiệu (gallop) |
-| HT051 | Bò nhiều chân | thân ngang thấp chia 3 đốt, 6 chân | thành càng phía trước | chân bước theo sóng (wave) |
-| CB014 | Không chân | thân dài nhiều đốt nằm đất, nửa trên ngóc lên | còn, ở nửa trên | trườn uốn sóng (slither) |
+| HT051 | Bò nhiều chân (kiến, rết) | bụng to phía sau, eo thắt, ngực mang 3 cặp chân gối cao tỏa trước/giữa/sau | râu/hàm ngắn trước đầu | chân bước theo sóng (wave) |
+| HT055 | Nhện | bụng tròn to, đầu ngực nhỏ, 4 cặp chân dài gối cao vượt lưng | chân xúc giác ngắn | bò 8 chân (crawl8) |
+| CB014 | Không chân (rắn, giun) | thân dài nhiều đốt nằm đất, nửa trên ngóc lên | còn, ở nửa trên | trườn uốn sóng (slither) |
+| HT053 | Giọt nhớt (slime) | một khối vòm mềm đáy bẹt, mép nhỏ giọt, mặt nằm trên khối, không có đầu riêng | giả chi ngắn hai bên | nhún nhảy (ooze) |
+| HT054 | Bạch tuộc | túi thân to ngả ra sau (là đầu), mắt ở dưới túi, 8 xúc tu cong có giác hút | không, xúc tu thay tay | bò bằng xúc tu (crawl8) |
+
+Dáng côn trùng/nhện khai báo chân bằng `legs` (chuỗi điểm hông → gối → bàn chân, chỉ phía gần; phía xa tự sinh). `spineW` cho độ dày từng đốt thân, `headScale` cho cỡ đầu, `form` cho thân không phải que (`blob`, `octopus`). Part gắn `head` ở hai dáng này nằm trên khối thân/túi thân.
 
 Với gene số chân (dòng Chân thứ ba → Bốn chân → Tám chân): Đứng thẳng thành 3/4/8 chân (8 chân như thân dưới nhện); Bò 4 chân và Nhân mã thêm cặp chân dọc thân; Bò nhiều chân chỉ đổi khi có Tám chân; Không chân xung đột với cả dòng.
 
-`pose.stance` các giá trị `upright` `quadruped` `centaur` `multiLeg` `slither` **chỉ** gene dáng được dùng. Gene khác chỉ đổi **tư thế** trên nền dáng đó: `hunched` (gù), `crouch` (khom), `proud` (ưỡn ngực), `oneLeg`, `sway`, `float`.
+`pose.stance` các giá trị `upright` `quadruped` `centaur` `multiLeg` `spider` `slither` `blob` `octopus` **chỉ** gene dáng được dùng. Gene khác chỉ đổi **tư thế** trên nền dáng đó: `hunched` (gù), `crouch` (khom), `proud` (ưỡn ngực), `oneLeg`, `sway`, `float`.
 
 ### Nét dáng riêng từng con
 

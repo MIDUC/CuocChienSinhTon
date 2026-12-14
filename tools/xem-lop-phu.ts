@@ -23,6 +23,8 @@ const mk = (plan: string, add: string[], curve = 4): Individual => {
 };
 const name = (c: string) => gene(config, c).name;
 const groups: [string, [string, string[]][]][] = [
+  ["Dáng cơ thể: bò nhiều chân, nhện, không chân", [["HT051", ["NH001"]], ["HT051", ["NH002", "PT005"]], ["HT055", ["NH011"]], ["HT055", ["NH001", "NH037"]], ["CB014", ["NH003"]], ["CB014", ["NH006", "CB043"]]]],
+  ["Dáng cơ thể: giọt nhớt, bạch tuộc", [["HT053", ["NH003"]], ["HT053", ["NH004", "PT007"]], ["HT053", ["NH014", "BD015"]], ["HT054", ["NH002"]], ["HT054", ["NH006", "PT005"]], ["HT054", ["NH007", "TK003"]]]],
   ["Lông", [["HT039", ["NH011", "PT007"]], ["HT039", ["NH008", "NH037"]], ["HT038", ["NH007", "PT008", "TK003"]], ["HT038", ["NH010", "TN041"]], ["HT039", ["NH003", "VK035", "HT011"]], ["HT051", ["NH001", "CB043", "PT029"]]]],
   ["Vảy, gai, giáp", [["CB014", ["NH003", "PT005"]], ["HT038", ["NH002", "PT006", "CB043"]], ["HT039", ["NH010", "TA002", "PT011", "HT011"]], ["HT038", ["NH005", "HT032"]], ["HT038", ["NH011", "TA002", "PT010"]], ["HT052", ["NH006", "CB044"]]]],
   ["Thân đặc biệt", [["HT039", ["BD015"]], ["HT039", ["BD012", "NH004"]], ["HT039", ["BD013", "NH008"]], ["HT039", ["BD017"]], ["HT039", ["BD036"]], ["HT039", ["BD016", "HT011"]]]],
@@ -34,7 +36,7 @@ const html = groups.map(([g, cast]) => `<h2>${g}</h2><div class="row">${cast.map
   const eff = effectiveGenes(config, ind.genes).map((x) => ({ code: x.code, rarity: gene(config, x.code).rarity }));
   const c = composeVisual(eff, visuals, ind.look);
   const col = COLOR_PALETTE[eff.find((x) => COLOR_PALETTE[x.code])?.code ?? "NH001"]!;
-  const label = add.filter((a) => !mauSlot.includes(a)).map(name).join(", ");
+  const label = [plan, ...add.filter((a) => !mauSlot.includes(a))].map(name).join(", ");
   return `<div class="cell">${stickmanSvg(c, { palette: { line: col }, size: 300, style: "muc", ground: true, id: `p${n++}` })}<div class="lb">${label}</div></div>`;
 }).join("")}</div>`).join("");
 writeFileSync(join(import.meta.dirname, "../design/hinh-anh/xem-lop-phu.html"),

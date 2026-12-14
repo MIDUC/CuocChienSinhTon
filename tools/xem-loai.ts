@@ -25,7 +25,7 @@ function draw(ind: Individual, label: string): string {
   const colorGene = eff.find((g) => COLOR_PALETTE[g.code]);
   return stickmanSvg(comp, { palette: { line: COLOR_PALETTE[colorGene?.code ?? "NH001"]! }, size: 200, label, style: "muc", ground: true, id: `c${idN++}` });
 }
-const plans = ["HT039", "HT038", "HT052", "HT051", "CB014"];
+const plans = ["HT039", "HT038", "HT052", "HT051", "HT055", "CB014", "HT053", "HT054"];
 const cards: string[] = [];
 for (let s = 0; s < 10; s++) {
   const tpl = randomSpeciesTemplate(config, rng, { bodyPlan: plans[s % plans.length] });

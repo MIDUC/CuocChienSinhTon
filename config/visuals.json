@@ -780,7 +780,7 @@
     "target": "head"
    }
   ],
-  "note": "Bò nhiều chân: thân ngang 3 đốt, 6 chân bước theo sóng, tay thành càng."
+  "note": "Bò nhiều chân (kiến, rết): bụng to phía sau, eo thắt, ngực mang 3 cặp chân gối cao tỏa ra trước-giữa-sau, tay thành râu/hàm ngắn."
  },
  {
   "code": "HT052",
@@ -797,6 +797,61 @@
    }
   ],
   "note": "Nhân mã: thân trên đứng, thân dưới bốn chân, phi nước kiệu."
+ },
+ {
+  "code": "HT053",
+  "pose": {
+   "stance": "blob"
+  },
+  "anim": [
+   {
+    "on": "idle",
+    "kind": "stretch",
+    "amp": 6,
+    "speed": 60,
+    "target": "all"
+   },
+   {
+    "on": "walk",
+    "kind": "pulse",
+    "amp": 10,
+    "speed": 90,
+    "target": "all"
+   }
+  ],
+  "note": "Giọt nhớt (slime): một khối tròn mềm, mặt trên khối, giả chi ngắn hai bên, nhún nhảy khi đi."
+ },
+ {
+  "code": "HT054",
+  "pose": {
+   "stance": "octopus"
+  },
+  "anim": [
+   {
+    "on": "idle",
+    "kind": "sway",
+    "amp": 5,
+    "speed": 50,
+    "target": "all"
+   }
+  ],
+  "note": "Bạch tuộc: túi thân to ngả ra sau, mắt dưới túi, 8 xúc tu cong có giác hút."
+ },
+ {
+  "code": "HT055",
+  "pose": {
+   "stance": "spider"
+  },
+  "anim": [
+   {
+    "on": "idle",
+    "kind": "twitch",
+    "amp": 1,
+    "speed": 150,
+    "target": "all"
+   }
+  ],
+  "note": "Nhện: bụng tròn to, đầu ngực nhỏ, 4 cặp chân dài gối cao vượt lưng, tay thành chân xúc giác."
  },
  {
   "code": "NH001",

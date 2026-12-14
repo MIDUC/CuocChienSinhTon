@@ -5,7 +5,7 @@ Bạn là người thiết kế hình cho game người que tiến hóa. Mỗi n
 - Tọa độ của shape tính TỪ khớp gắn (anchor), nằm trong −80…80.
 - Khớp và vị trí chuẩn: head (0,−88) bán kính 10; eye (5,−90); mouth (8,−85); neck (0,−76); chest (0,−68); back (−3,−62); pelvis (0,−40); tailBase (−3,−40); shoulderL (1,−70), elbowL (7,−56), handL (11,−43); shoulderR (−1,−70), elbowR (−6,−56), handR (−9,−43); hipL (1,−40), kneeL (5,−20), footL (8,0); hipR (−1,−40), kneeR (−4,−20), footR (−6,0). L = phía gần người xem, R = phía xa.
 - Người que nền (đầu tròn, thân, 2 tay, 2 chân, mắt chấm) đã có sẵn. KHÔNG vẽ lại.
-- DÁNG CƠ THỂ và MÀU CHÍNH đã làm sẵn, KHÔNG làm lại. Có 5 dáng: đứng thẳng, bò 4 chân (tay thành chân trước), nhân mã (thân trên đứng + thân dưới 4 chân), bò nhiều chân (thân ngang 3 đốt, 6 chân), không chân (trườn như rắn). Tên khớp GIỐNG NHAU ở mọi dáng (chỉ vị trí khác), nên bộ phận gắn theo tên khớp sẽ tự đúng chỗ ở mọi dáng: chỉ cần vẽ một lần cho dáng đứng thẳng.
+- DÁNG CƠ THỂ và MÀU CHÍNH đã làm sẵn, KHÔNG làm lại. Có 8 dáng: đứng thẳng, bò 4 chân (tay thành chân trước), nhân mã (thân trên đứng + thân dưới 4 chân), bò nhiều chân (kiến/rết, 6 chân), nhện (8 chân gối cao), không chân (trườn như rắn), giọt nhớt (khối slime, mặt trên khối), bạch tuộc (túi thân + 8 xúc tu, không tay). Tên khớp GIỐNG NHAU ở mọi dáng (chỉ vị trí khác), nên bộ phận gắn theo tên khớp sẽ tự đúng chỗ ở mọi dáng: chỉ cần vẽ một lần cho dáng đứng thẳng.
 - Mỗi con có độ cong lưng riêng (0–40°) và màu chính riêng; gene chỉ CỘNG THÊM (pose.lean) hoặc dùng màu vai trò.
 
 ## Định dạng (TypeScript)
@@ -30,7 +30,7 @@ interface VisualDef {
             patternColor?: Color; rainbow?: boolean; glow?: { color: Color; size: number };
             cover?: { kind: "fur"|"shaggy"|"mane"|"feathers"|"scales"|"spikes"|"quills"|"plates"|"bark"|"rock"|"crystal"|"slime"|"wisps"|"leaves"|"moss"|"hide"|"metal"|"flame";
                       where?: "all"|"body"|"head"|"limbs"|"back"|"neck"; length?: number /* 1–10 */; density?: number /* 1–10 */; color?: Color } };  // lớp phủ: đổi ĐƯỜNG VIỀN que
-  pose?: { stance?: "hunched"|"crouch"|"float"|"oneLeg"|"proud"|"sway";   // tư thế; KHÔNG dùng upright/quadruped/centaur/multiLeg/slither (đó là dáng cơ thể)
+  pose?: { stance?: "hunched"|"crouch"|"float"|"oneLeg"|"proud"|"sway";   // tư thế; KHÔNG dùng upright/quadruped/centaur/multiLeg/spider/slither/blob/octopus (đó là dáng cơ thể)
            lean?: number; headTilt?: number; armsSpread?: number };   // độ
   anim?: { on: "idle"|"walk"|"attack"|"hurt"|"always";
            kind: "bob"|"shake"|"tremble"|"waddle"|"hop"|"flap"|"pulse"|"spin"|"flicker"|"stretch"|"sway"|"twitch";

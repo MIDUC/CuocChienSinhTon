@@ -7,7 +7,7 @@ Luật chơi đầy đủ: `design/GameQue_QuyTac_Gene.xlsx`. Kế hoạch: `doc
 - `packages/shared` — kiểu dữ liệu, RNG theo seed, tính chỉ số, đánh nhau. Dùng chung server + client. Không import Node hay DOM.
 - `apps/server` — Node.js + PostgreSQL. `src/sim/` là mô phỏng nhịp thuần (không DB): genetics, tick, world; hằng số cân bằng ở `src/sim/rules.ts`. `sql/` là migration (đánh số 001_, 002_…).
 - `apps/client` — TypeScript + PixiJS (Vite). Đóng gói Capacitor sau.
-- `config/*.json` — dữ liệu tĩnh SINH TỪ bảng Excel bằng `pnpm config`. Không sửa tay.
+- `config/*.json` — dữ liệu tĩnh SINH TỪ bảng Excel bằng `pnpm run config`. Không sửa tay.
 - `design/hinh-anh/` — hình gene (JSON do ChatGPT/người viết), quy tắc ở `docs/hinh-anh-gene.md`, kiểm tra bằng `pnpm hinh`.
 - `design/` — bảng Excel và script Python sinh bảng (`design/nguon`). Bảng loại ô, chế độ ăn, khe gene nền, mốc hành động nằm ở `design/nguon/extra.py`.
 
@@ -24,8 +24,8 @@ Luật chơi đầy đủ: `design/GameQue_QuyTac_Gene.xlsx`. Kế hoạch: `doc
 - `pnpm sim [seed] [năm]` — mô phỏng lãnh thổ mẫu trên terminal, in dân số mỗi năm game
 - `pnpm dev:server` · `pnpm dev:client`
 - `docker compose up -d db` — PostgreSQL cục bộ (tự chạy `apps/server/sql`)
-- `pnpm config` — xuất lại `config/*.json` từ `design/GameQue_QuyTac_Gene.xlsx` (cần `pip install openpyxl`)
+- `pnpm run config` — xuất lại `config/*.json` từ `design/GameQue_QuyTac_Gene.xlsx` (cần `pip install openpyxl`)
 
 ## Khi thay đổi
 - Mọi công thức mới trong `shared` phải có test, gồm test "cùng seed cùng kết quả".
-- Đổi luật: sửa `design/nguon/rules.py` → chạy `python3 build.py` trong `design/nguon` → `pnpm config`.
+- Đổi luật: sửa `design/nguon/rules.py` → chạy `python3 build.py` trong `design/nguon` → `pnpm run config`.

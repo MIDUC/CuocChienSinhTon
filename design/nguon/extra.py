@@ -54,7 +54,7 @@ TERRAINS=[
 ("SA_MAC","Sa mạc",10,{"DA":(200,10),"SANG":(400,400)}),
 ]
 # Khe gene nền: tên khe, các mã được phép (chọn đúng 1)
-SLOTS=[("Hình thể",["HT001"]),("Dáng cơ thể",["HT039","HT038","HT052","HT051","CB014"]),("Tay",["CB001"]),("Chân",["CB002"]),("Mắt",["CB003"]),
+SLOTS=[("Hình thể",["HT001"]),("Dáng cơ thể",["HT039","HT038","HT052","HT051","CB014","HT053","HT054","HT055"]),("Tay",["CB001"]),("Chân",["CB002"]),("Mắt",["CB003"]),
 ("Di chuyển",["DC001"]),("Tấn công",["TC001"]),("Phòng thủ",["PT001"]),("Chế độ ăn",list(DIETS)),
 ("Giới tính",["SS001","SS002","SS003","SS004"]),("Miễn dịch",["MD001"]),("Trí tuệ",["TT001"]),("Phép",["PP001"]),
 ("Màu",["NH001","NH002","NH003","NH004","NH005","NH006","NH007","NH008","NH009","NH010","NH011","NH012","NH013","NH014","NH015"]),("Lao động",["LD001"])]

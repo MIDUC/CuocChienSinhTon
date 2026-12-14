@@ -120,6 +120,21 @@ describe("hình gene", () => {
     const bad = validateVisual({ code: "TK006", pose: { stance: "quadruped" } }, new Set(cfg.genes.keys()));
     expect(bad.length).toBe(1);
   });
+  it("dáng mới: nhện, giọt nhớt, bạch tuộc", () => {
+    const vis = new Map<string, VisualDef>();
+    const spider = composeVisual([{ code: "HT055", rarity: "Hiếm" }], vis);
+    expect(spider.pose.stance).toBe("spider");
+    expect(spider.bodyPlan.legs?.length).toBe(4);
+    const blob = composeVisual([{ code: "HT053", rarity: "Hiếm" }], vis);
+    expect(blob.bodyPlan.form).toBe("blob");
+    expect(blob.bodyPlan.noLegs).toBe(true);
+    const oct = composeVisual([{ code: "HT054", rarity: "Hiếm" }], vis);
+    expect(oct.bodyPlan.noArms).toBe(true);
+    // mọi dáng trong khe gene nền đều có BODY_PLANS
+    const slot = cfg.sim.slots.find((x) => x.name === "Dáng cơ thể")!;
+    for (const c of slot.codes) expect(composeVisual([{ code: c, rarity: "Thường" }], vis).bodyPlan.code).toBe(c);
+    expect(validateVisual({ code: "TK006", pose: { stance: "blob" } }, new Set(cfg.genes.keys())).length).toBe(1);
+  });
   it("lớp phủ: cùng vị trí thì gene hiếm hơn thắng, tối đa 2, kiểm tra giá trị", () => {
     const vis = new Map<string, VisualDef>([
       ["PT007", { code: "PT007", style: { cover: { kind: "fur" } } }],

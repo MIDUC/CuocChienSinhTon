@@ -45,6 +45,8 @@ export interface Rig {
   scale: number; // scale "all"
   thick: { body: number; arms: number; legs: number; neck: number };
   extraLegHips: P[];
+  /** Chân kiểu côn trùng/nhện (phía gần), mỗi chân là chuỗi điểm. */
+  legs: P[][];
   extraArms: number;
   colors: Colors;
   color: (c: ColorRef | undefined, def: string) => string;
@@ -80,6 +82,7 @@ export function buildRig(v: ComposedVisual, baseLine: string): Rig {
     const nn = scaleFrom(j.neck, j.chest, neck), dx = nn[0] - j.neck[0], dy = nn[1] - j.neck[1];
     for (const id of ["neck", "head", "eye", "mouth"] as Joint[]) j[id] = [j[id][0] + dx, j[id][1] + dy];
   }
+  const insect: P[][] = (plan.legs ?? []).map((pts) => pts.map((p) => scaleFrom([p[0], p[1]] as P, [pts[0]![0], pts[0]![1]] as P, legs * limbK)));
   let footY = 0;
   if (!plan.noLegs) {
     footY = Math.max(j.footL[1], j.footR[1], plan.armsAreLegs ? Math.max(j.handL[1], j.handR[1]) : -999);
@@ -92,6 +95,7 @@ export function buildRig(v: ComposedVisual, baseLine: string): Rig {
     for (const id of ids) j[id] = rot(j[id], pivot, lean * 0.6);
     for (const id of ["neck", "head", "eye", "mouth"] as Joint[]) j[id] = rot(j[id], j.chest, lean * 0.4);
   }
+  const legsOut = insect.map((pts) => pts.map((p) => [p[0], p[1] - footY] as P));
   const extraLegHips: P[] = plan.extraLegHips.map((h) => [h[0], h[1] - footY] as P);
   for (let i = 0; i < extraLegs; i++) extraLegHips.push([j.pelvis[0] + (plan.stance === "upright" ? 2 : 8 + 6 * i), j.pelvis[1]]);
 
@@ -111,7 +115,7 @@ export function buildRig(v: ComposedVisual, baseLine: string): Rig {
   const color = (c: ColorRef | undefined, def: string) =>
     !c ? def : c === "line" ? colors.line : c === "fill" ? colors.fill : c === "accent" ? colors.accent : c === "eye" ? colors.eye : c === "none" ? "none" : c;
   return {
-    j, headR: BASE_HEAD_RADIUS * head * (look.headSize / 100), lean,
+    j, headR: BASE_HEAD_RADIUS * head * (plan.headScale ?? 1) * (look.headSize / 100), lean, legs: legsOut,
     width: BASE_LINE_WIDTH * ((v.style.width ?? 100) / 100), scale: all, thick, extraLegHips, extraArms, colors, color,
   };
 }

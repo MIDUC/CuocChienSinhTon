@@ -19,7 +19,7 @@ Làm một mình, chia nhỏ. Mỗi giai đoạn kết thúc bằng một thứ 
 - **Cân bằng trên terminal trước, vẽ sau.** Giai đoạn 1 là nơi chỉnh số. Đừng vẽ gì khi loài chưa sống ổn trong `pnpm sim`.
 - **Logic game không dùng `Math.random()` và hạn chế số thực.** Dùng `Rng` theo seed và chỉ số nguyên ×100, để server và client ra cùng kết quả.
 - **Mọi công thức dùng chung nằm trong `packages/shared`**, không phụ thuộc Node hay DOM.
-- **Bảng Excel là nguồn gốc dữ liệu tĩnh.** Sửa bảng → `pnpm config` → commit cả JSON. Không sửa JSON bằng tay.
+- **Bảng Excel là nguồn gốc dữ liệu tĩnh.** Sửa bảng → `pnpm run config` → commit cả JSON. Không sửa JSON bằng tay.
 - **Thứ tự chỉ số / bộ đếm chỉ thêm vào cuối.** Mã gene đã phát hành không đổi, không dùng lại.
 - Mỗi giai đoạn một nhánh + một PR nhỏ; test cho mọi công thức.
 

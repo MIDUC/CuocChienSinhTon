@@ -1033,7 +1033,10 @@
    "CB014",
    "HT039",
    "HT051",
-   "HT052"
+   "HT052",
+   "HT053",
+   "HT054",
+   "HT055"
   ],
   "milestone": null
  },
@@ -1061,7 +1064,10 @@
    "CB014",
    "HT038",
    "HT051",
-   "HT052"
+   "HT052",
+   "HT053",
+   "HT054",
+   "HT055"
   ],
   "milestone": null
  },
@@ -1575,7 +1581,10 @@
    "HT038",
    "HT039",
    "HT051",
-   "HT052"
+   "HT052",
+   "HT053",
+   "HT054",
+   "HT055"
   ],
   "milestone": null
  },
@@ -21013,7 +21022,10 @@
    "CB014",
    "HT038",
    "HT039",
-   "HT052"
+   "HT052",
+   "HT053",
+   "HT054",
+   "HT055"
   ],
   "milestone": null
  },
@@ -21045,7 +21057,115 @@
    "CB014",
    "HT038",
    "HT039",
-   "HT051"
+   "HT051",
+   "HT053",
+   "HT054",
+   "HT055"
+  ],
+  "milestone": null
+ },
+ {
+  "code": "HT053",
+  "name": "Dáng giọt nhớt",
+  "group": "Hình thể",
+  "kind": "Bộ phận",
+  "rarity": "Hiếm",
+  "role": "Nền",
+  "base": {
+   "HP": 4.0,
+   "RES": 2.0,
+   "SPD": -3.0,
+   "STL": 1.0
+  },
+  "perLevel": {
+   "HP": 0.2
+  },
+  "prereq": null,
+  "cost": "Rất chậm",
+  "interact": "Xung đột Dáng đứng thẳng; Xung đột Dáng bò bốn chân; Xung đột Không chân; Xung đột Dáng bò nhiều chân; Xung đột Dáng nhân mã",
+  "heritable": "Có",
+  "desc": "Dáng cơ thể: một khối nhớt tròn mềm, không tay chân rõ, lết trên đất, thò giả chi khi cần.",
+  "line": "HT053",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [
+   "CB014",
+   "HT038",
+   "HT039",
+   "HT051",
+   "HT052",
+   "HT054",
+   "HT055"
+  ],
+  "milestone": null
+ },
+ {
+  "code": "HT054",
+  "name": "Dáng bạch tuộc",
+  "group": "Hình thể",
+  "kind": "Bộ phận",
+  "rarity": "Hiếm",
+  "role": "Nền",
+  "base": {
+   "EVA": 2.0,
+   "WRK": 2.0,
+   "STL": 2.0,
+   "DEF": -2.0
+  },
+  "perLevel": {
+   "EVA": 0.1
+  },
+  "prereq": null,
+  "cost": "Phòng thủ kém",
+  "interact": "Xung đột Dáng đứng thẳng; Xung đột Dáng bò bốn chân; Xung đột Không chân; Xung đột Dáng bò nhiều chân; Xung đột Dáng nhân mã; Xung đột Dáng giọt nhớt",
+  "heritable": "Có",
+  "desc": "Dáng cơ thể: đầu-thân tròn to, tám xúc tu mềm vừa làm tay vừa làm chân.",
+  "line": "HT054",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [
+   "CB014",
+   "HT038",
+   "HT039",
+   "HT051",
+   "HT052",
+   "HT053",
+   "HT055"
+  ],
+  "milestone": null
+ },
+ {
+  "code": "HT055",
+  "name": "Dáng nhện",
+  "group": "Hình thể",
+  "kind": "Bộ phận",
+  "rarity": "Hiếm",
+  "role": "Nền",
+  "base": {
+   "SPD": 2.0,
+   "STL": 2.0,
+   "EVA": 1.0,
+   "SOC": -1.0
+  },
+  "perLevel": {
+   "SPD": 0.1
+  },
+  "prereq": null,
+  "cost": "Xã hội kém",
+  "interact": "Xung đột Dáng đứng thẳng; Xung đột Dáng bò bốn chân; Xung đột Không chân; Xung đột Dáng bò nhiều chân; Xung đột Dáng nhân mã; Xung đột Dáng giọt nhớt; Xung đột Dáng bạch tuộc",
+  "heritable": "Có",
+  "desc": "Dáng cơ thể: thân hai đốt (đầu ngực nhỏ, bụng tròn to), tám chân dài gập cao tỏa ra hai bên.",
+  "line": "HT055",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [
+   "CB014",
+   "HT038",
+   "HT039",
+   "HT051",
+   "HT052",
+   "HT053",
+   "HT054"
   ],
   "milestone": null
  },

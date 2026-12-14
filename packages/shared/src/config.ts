@@ -1,4 +1,4 @@
-/** Kiểu dữ liệu của file cấu hình JSON trong /config (sinh bằng `pnpm config`). */
+/** Kiểu dữ liệu của file cấu hình JSON trong /config (sinh bằng `pnpm run config`). */
 import type { CounterKey, StatKey } from "./stats.js";
 
 export type StatDelta = Partial<Record<StatKey, number>>;

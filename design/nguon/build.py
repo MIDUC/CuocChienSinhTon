@@ -162,14 +162,15 @@ ws.append([])
 ws.append(["","Bay",", ".join(f"{c} {nm(c)}: {'lượn' if v==1 else 'bay cao'}" for c,v in FLIGHT.items())])
 ws.append(["","Gai phản đòn",", ".join(f"{c} {nm(c)}: {v/100:g} máu" for c,v in THORNS.items())+"; da độc: "+", ".join(f"{c} {nm(c)}" for c in POISON_SKIN)])
 ws.append(["","Cưỡi được","Dáng "+", ".join(f"{c} {nm(c)}" for c in MOUNT_PLANS)+", và con có cánh không phải dáng đứng thẳng/giọt nhớt; to bằng hoặc hơn người cưỡi."])
-from extra import EQUIPMENT, EQUIP_SLOTS, EQUIP_LEVEL, EQUIP_BREAK
-O=dict(EQUIP_SLOTS); AN={a[0]:a[1] for a in ATTACKS}
+from extra import EQUIPMENT, EQUIP_SLOTS, EQUIP_LEVEL, EQUIP_BREAK, WEAPON_KINDS, WEAPON_KIND
+O=dict(EQUIP_SLOTS); LK=dict(WEAPON_KINDS); AN={a[0]:a[1] for a in ATTACKS}
 ws=wb.create_sheet("Trang bị")
 CAN=lambda nd: "Tay rảnh (cầm tay)" if nd=="tay" else "Có chân (gắn vào chân)" if nd=="chan" else ("Gắn vào: "+" hoặc ".join(NAMES[c] for c in nd.split())) if nd else ""
-sheet(ws,["Mã","Tên","Ô","Độ hiếm","Cấp cần","Cộng thẳng","Cộng %","Đòn mở","Cần","Hình"],
-      [[c,n,O[sl],r,EQUIP_LEVEL[r],f,(" ".join(x+"%" for x in p.split()) if p else ""),(f"{a} {AN[a]}" if a else ""),CAN(nd),d] for c,n,sl,r,f,p,a,d,nd in EQUIPMENT],[8,18,10,11,8,26,12,18,34,40])
+sheet(ws,["Mã","Tên","Ô","Loại","Độ hiếm","Cấp cần","Cộng thẳng","Cộng %","Đòn mở","Cần","Hình"],
+      [[c,n,O[sl],LK.get(WEAPON_KIND.get(c),""),r,EQUIP_LEVEL[r],f,(" ".join(x+"%" for x in p.split()) if p else ""),(f"{a} {AN[a]}" if a else ""),CAN(nd),d] for c,n,sl,r,f,p,a,d,nd in EQUIPMENT],[8,18,10,13,11,8,26,12,18,34,40])
 ws.append([])
 ws.append(["","Luật","Mỗi cá thể đeo mỗi ô tối đa 1 món. Vũ khí cầm tay cần tay rảnh (dáng đứng thẳng, nhân mã, không chân); con không có tay dùng vũ khí gắn ngoài (móng sắt gắn chân, bọc sừng, nanh bạc, lưỡi đuôi, ngòi độc) nếu có bộ phận tương ứng; giọt nhớt không mặc giáp, đội mũ; yên chỉ đeo cho thú cưỡi được. Cộng thẳng trước, cộng % sau (trên chỉ số đã có gene)."])
+ws.append(["","Kiểu dáng","Mỗi loại vũ khí có nhiều kiểu (mã khác nhau, hình khác nhau). Cùng loại thì cùng dáng cầm và cùng đòn, chỉ số lệch nhau theo kiểu."])
 ws.append(["","Khi chết",f"Đồ về kho người chơi; chết trong trận thì mỗi món có {EQUIP_BREAK//10}% bị vỡ."])
 ws=wb.create_sheet("Bể quay")
 sheet(ws,["Vé","Giá (Điểm Tín Ngưỡng)","Vật phẩm","Nhóm","Tỉ lệ đề xuất","Ghi chú"],POOLS,[10,12,34,16,12,50])

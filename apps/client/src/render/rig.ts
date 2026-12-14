@@ -27,7 +27,7 @@ export function luminance(hex: string): number {
 /** Tư thế cầm: [khuỷu, bàn tay] tính từ vai, đơn vị bộ xương chuẩn. R = tay xa (cung, nỏ). */
 const GRIP_POSE: Record<NonNullable<ComposedVisual["pose"]["grip"]>, { L: [P, P]; R?: [P, P] }> = {
   ready: { L: [[4, 13], [12, 8]] },
-  spear: { L: [[3, 13], [11, 13]] },
+  spear: { L: [[0, 14], [11, 10]], R: [[-4, 12], [6.6, 17.7]] }, // hai tay trên cán, giáo chéo 40°
   bow: { L: [[8, 6], [17, 4]], R: [[5, 8], [9, 2]] },
   shoulder: { L: [[6, 11], [7, 1]] },
   staff: { L: [[5, 12], [12, 10]] },

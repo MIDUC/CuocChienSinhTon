@@ -107,7 +107,8 @@ equipment = {
     "slots": [{"id": i, "name": n} for i, n in extra.EQUIP_SLOTS],
     "levelByRarity": extra.EQUIP_LEVEL,
     "breakChance": extra.EQUIP_BREAK,
-    "items": [{"code": c, "name": n, "slot": sl, "rarity": r, "flat": parse_stats(f), "pct": parse_stats(p), "attack": a or None, "look": d,
+    "kinds": [{"id": i, "name": n} for i, n in extra.WEAPON_KINDS],
+    "items": [{"code": c, "name": n, "slot": sl, "rarity": r, "kind": extra.WEAPON_KIND.get(c), "flat": parse_stats(f), "pct": parse_stats(p), "attack": a or None, "look": d,
                "needs": ("hands" if nd == "tay" else "legs" if nd == "chan" else nd.split() if nd else None)}
               for c, n, sl, r, f, p, a, d, nd in extra.EQUIPMENT],
 }

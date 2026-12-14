@@ -161,4 +161,42 @@ EQUIPMENT=[
  ("TB064","Tim phượng hoàng","bua","Huyền thoại","HP+15 REG+5","HP+25","","Viên đá lửa đập như tim.",""),
  ("TB080","Yên da","yen","Ít gặp","SPD+2 DEF+2","","","Yên da cho thú cưỡi.",""),
  ("TB081","Yên chiến","yen","Sử thi","SPD+4 DEF+5 HP+5","","","Yên có giáp cho thú cưỡi.",""),
+ # Kiểu dáng khác của cùng loại vũ khí: cùng đòn, cùng dáng cầm, chỉ số lệch nhau một chút
+ ("TB100","Đao cong","vu_khi","Hiếm","ATK+5 CRT+8","","CHEM","Lưỡi cong một cạnh, chém nhanh.","tay"),
+ ("TB101","Kiếm rộng","vu_khi","Hiếm","ATK+8 CRT+3 SPD-1","","CHEM","Lưỡi bản to, nặng tay.","tay"),
+ ("TB102","Kiếm răng cưa","vu_khi","Sử thi","ATK+9 CRT+6","","CHEM","Một cạnh răng cưa, vết chém khó cầm máu.","tay"),
+ ("TB103","Rìu chiến hai lưỡi","vu_khi","Hiếm","ATK+7 CRT+4 SPD-1","","CHEM","Rìu sắt hai lưỡi trăng khuyết.","tay"),
+ ("TB104","Thương sắt","vu_khi","Hiếm","ATK+6 RNG+1 CRT+3","","DAM","Cán gỗ sẫm, mũi sắt dài, tua đỏ.","tay"),
+ ("TB105","Đinh ba","vu_khi","Hiếm","ATK+5 RNG+1 DEF+1","","DAM","Ba mũi nhọn có ngạnh.","tay"),
+ ("TB106","Kích","vu_khi","Sử thi","ATK+9 RNG+1 CRT+5","","DAM","Mũi giáo kèm lưỡi trăng khuyết một bên.","tay"),
+ ("TB107","Cung dài","vu_khi","Hiếm","ATK+3 RNG+6","","CUNG","Cung cao gần bằng người, bắn xa.","tay"),
+ ("TB108","Cung sừng","vu_khi","Sử thi","ATK+6 RNG+5 CRT+5","","CUNG","Cung ghép sừng, hai đầu cong ngược.","tay"),
+ ("TB109","Chùy gai","vu_khi","Hiếm","ATK+7 CRT+3","","DAP","Quả chùy tròn tua gai.","tay"),
+ ("TB110","Búa thần sấm","vu_khi","Huyền thoại","ATK+14 SPD-1","ATK+20","DAP","Búa đầu vuông viền vàng, tia sét quanh đầu búa.","tay"),
+ ("TB111","Gậy gai","vu_khi","Ít gặp","ATK+4","","GAY","Gậy đầu to đóng đinh.","tay"),
+ ("TB112","Trượng xương","vu_khi","Hiếm","MAG+4 TOX+2","","QUAPHEP","Trượng xương, đầu là sọ thú, lửa xanh lục.","tay"),
+ ("TB113","Nỏ liên châu","vu_khi","Sử thi","ATK+5 RNG+4 SPD+2","","NO","Nỏ có hộp tên trên lưng, bắn liên tiếp.","tay"),
+ ("TB114","Vuốt hổ","vu_khi","Ít gặp","ATK+4 CRT+5","","VUOT","Ba lưỡi thẳng dài buộc vào bàn chân.","chan"),
 ]
+
+# Loại vũ khí: mỗi loại có nhiều kiểu dáng (món khác mã). Cùng loại thì cùng dáng cầm và cùng đòn.
+WEAPON_KINDS=[("kiem","Kiếm"),("riu","Rìu"),("gay","Gậy"),("giao","Giáo"),("cung","Cung"),("no","Nỏ"),("bua","Búa, chùy"),
+              ("truong","Trượng"),("mong","Móng gắn chân"),("sung","Bọc sừng"),("nanh","Bọc nanh"),("duoi","Lưỡi đuôi"),("ngoi","Ngòi độc")]
+WEAPON_KIND={
+ "TB001":"gay","TB111":"gay",
+ "TB002":"riu","TB103":"riu",
+ "TB003":"giao","TB104":"giao","TB105":"giao","TB106":"giao",
+ "TB004":"cung","TB107":"cung","TB108":"cung",
+ "TB005":"kiem","TB009":"kiem","TB100":"kiem","TB101":"kiem","TB102":"kiem",
+ "TB006":"no","TB113":"no",
+ "TB007":"bua","TB109":"bua","TB110":"bua",
+ "TB008":"truong","TB112":"truong",
+ "TB010":"mong","TB014":"mong","TB016":"mong","TB114":"mong",
+ "TB011":"sung","TB012":"nanh","TB013":"duoi","TB015":"ngoi",
+}
+assert set(WEAPON_KIND)=={e[0] for e in EQUIPMENT if e[2]=="vu_khi"}, "mỗi vũ khí phải có loại"
+
+# Món nào mở đòn nào: tự thêm mã món vào danh sách gene của đòn, khỏi chép tay ở ATTACKS
+for _i,_a in enumerate(ATTACKS):
+    _codes=_a[2].split()+[e[0] for e in EQUIPMENT if e[6]==_a[0] and e[0] not in _a[2].split()]
+    ATTACKS[_i]=(_a[0],_a[1]," ".join(_codes))+_a[3:]

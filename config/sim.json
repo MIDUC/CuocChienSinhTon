@@ -436,7 +436,8 @@
     "CB038",
     "TB010",
     "TB014",
-    "TB016"
+    "TB016",
+    "TB114"
    ],
    "mode": "gan",
    "reach": 1,
@@ -617,7 +618,8 @@
    "name": "Gậy, đá cầm tay",
    "genes": [
     "TT011",
-    "TB001"
+    "TB001",
+    "TB111"
    ],
    "mode": "gan",
    "reach": 1,
@@ -651,7 +653,11 @@
    "genes": [
     "TB002",
     "TB005",
-    "TB009"
+    "TB009",
+    "TB100",
+    "TB101",
+    "TB102",
+    "TB103"
    ],
    "mode": "gan",
    "reach": 1,
@@ -669,7 +675,10 @@
    "id": "DAM",
    "name": "Đâm giáo",
    "genes": [
-    "TB003"
+    "TB003",
+    "TB104",
+    "TB105",
+    "TB106"
    ],
    "mode": "gan",
    "reach": 2,
@@ -683,7 +692,9 @@
    "id": "DAP",
    "name": "Đập búa",
    "genes": [
-    "TB007"
+    "TB007",
+    "TB109",
+    "TB110"
    ],
    "mode": "gan",
    "reach": 1,
@@ -701,7 +712,8 @@
    "id": "NO",
    "name": "Bắn nỏ",
    "genes": [
-    "TB006"
+    "TB006",
+    "TB113"
    ],
    "mode": "xa",
    "reach": 4,
@@ -719,7 +731,8 @@
    "id": "QUAPHEP",
    "name": "Cầu phép",
    "genes": [
-    "TB008"
+    "TB008",
+    "TB112"
    ],
    "mode": "xa",
    "reach": 4,
@@ -762,7 +775,9 @@
    "name": "Bắn cung",
    "genes": [
     "TT052",
-    "TB004"
+    "TB004",
+    "TB107",
+    "TB108"
    ],
    "mode": "xa",
    "reach": 5,

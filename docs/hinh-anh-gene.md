@@ -118,8 +118,10 @@ Mai, vỏ ốc, bướu, bụng phệ là **part** (khối lớn ở `back`/`pel
 
 Trang bị (mã `TB…`, bảng ở `config/equipment.json`) có hình ở `design/hinh-anh/trang-bi.json`, cùng định dạng với hình gene, và `pnpm hinh` cũng kiểm tra file này. Hình trang bị được vẽ **sau mọi gene**, nên đè lên:
 
-- Vũ khí cầm tay: đặt `pose.grip` để đổi tư thế tay: `ready` giơ kiếm/rìu/gậy chếch lên trước, `spear` cầm giáo chĩa tới, `bow` giương cung (tay xa kéo dây), `shoulder` vác búa lên vai, `staff` chống trượng, `crossbow` hai tay nâng nỏ. Part gắn `handL`, lớp `front` (phần nằm sau lưng như đầu búa: lớp `back`), đặt `follow: true` để xoay theo độ cong lưng. Vẽ món đồ theo tư thế tay đó.
-- Vũ khí gắn ngoài: móng gắn `footL`/`handL` có `pair`, bọc sừng gắn `head`, nanh gắn `mouth`, lưỡi đuôi và ngòi gắn `tailBase`.
+- Vũ khí cầm tay: đặt `pose.grip` để đổi tư thế tay: `ready` giơ kiếm/rìu/gậy chếch lên trước, `spear` hai tay cầm giáo chéo 40° (đuôi thấp sau lưng, mũi cao trước mặt, giáo dài hơn người), `bow` giương cung (tay xa kéo dây), `shoulder` vác búa lên vai, `staff` chống trượng, `crossbow` hai tay nâng nỏ. Part gắn `handL`, lớp `front` (phần nằm sau lưng như đầu búa: lớp `back`), đặt `follow: true` để xoay theo độ cong lưng. Vẽ món đồ theo tư thế tay đó.
+- Mỗi loại vũ khí (`kind` trong equipment.json: kiem, riu, gay, giao, cung, no, bua, truong, mong…) có nhiều kiểu dáng, mỗi kiểu một mã riêng. Cùng loại thì cùng `grip`, chỉ khác hình.
+- Hình vũ khí cầm tay và móng được **sinh bằng script** `python3 tools/tao-hinh-trang-bi.py` (vẽ theo trục dọc vũ khí rồi xoay theo góc của dáng cầm). Sửa script rồi chạy lại, đừng sửa tay các mã đó trong trang-bi.json.
+- Vũ khí gắn ngoài: móng gắn `footL`/`handL` có `pair`: ba vuốt cong hình trăng khuyết chĩa tới và chúi xuống, kèm đai buộc ở cổ chân để thấy là đồ đeo, bọc sừng gắn `head`, nanh gắn `mouth`, lưỡi đuôi và ngòi gắn `tailBase`.
 - Giáp: `style.cover` với `where: "body"` (thay lớp phủ thân của gene).
 - Mũ: part gắn `head`, lớp `head`. Bùa: part gắn `neck`. Yên: part gắn `back`.
 

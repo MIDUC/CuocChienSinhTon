@@ -180,6 +180,20 @@ describe("nhịp", () => {
 });
 
 describe("trang bị", () => {
+  it("vũ khí nào cũng có loại; cùng loại thì cùng đòn, cùng cách đeo; đòn mở đúng bằng món", () => {
+    const weapons = [...cfg.equipment.values()].filter((e) => e.slot === "vu_khi");
+    const byKind = new Map<string, typeof weapons>();
+    for (const w of weapons) {
+      expect(w.kind, w.code).toBeTruthy();
+      byKind.set(w.kind!, [...(byKind.get(w.kind!) ?? []), w]);
+      expect(cfg.sim.attacks!.find((a) => a.id === w.attack)!.genes).toContain(w.code);
+    }
+    for (const [, list] of byKind) {
+      expect(new Set(list.map((w) => w.attack)).size).toBe(1);
+      expect(new Set(list.map((w) => JSON.stringify(w.needs))).size).toBe(1);
+    }
+    expect(byKind.get("kiem")!.length).toBeGreaterThanOrEqual(4);
+  });
   it("đeo từ kho thì chỉ số tăng, đổi món cùng ô thì món cũ về kho", () => {
     const rng = new Rng(9);
     const t = emptyTerritory(9);

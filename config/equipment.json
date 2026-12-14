@@ -29,12 +29,67 @@
   "Huyền thoại": 15
  },
  "breakChance": 200,
+ "kinds": [
+  {
+   "id": "kiem",
+   "name": "Kiếm"
+  },
+  {
+   "id": "riu",
+   "name": "Rìu"
+  },
+  {
+   "id": "gay",
+   "name": "Gậy"
+  },
+  {
+   "id": "giao",
+   "name": "Giáo"
+  },
+  {
+   "id": "cung",
+   "name": "Cung"
+  },
+  {
+   "id": "no",
+   "name": "Nỏ"
+  },
+  {
+   "id": "bua",
+   "name": "Búa, chùy"
+  },
+  {
+   "id": "truong",
+   "name": "Trượng"
+  },
+  {
+   "id": "mong",
+   "name": "Móng gắn chân"
+  },
+  {
+   "id": "sung",
+   "name": "Bọc sừng"
+  },
+  {
+   "id": "nanh",
+   "name": "Bọc nanh"
+  },
+  {
+   "id": "duoi",
+   "name": "Lưỡi đuôi"
+  },
+  {
+   "id": "ngoi",
+   "name": "Ngòi độc"
+  }
+ ],
  "items": [
   {
    "code": "TB001",
    "name": "Gậy gỗ",
    "slot": "vu_khi",
    "rarity": "Thường",
+   "kind": "gay",
    "flat": {
     "ATK": 2.0
    },
@@ -48,6 +103,7 @@
    "name": "Rìu đá",
    "slot": "vu_khi",
    "rarity": "Thường",
+   "kind": "riu",
    "flat": {
     "ATK": 3.0,
     "CRT": 2.0
@@ -62,6 +118,7 @@
    "name": "Giáo tre",
    "slot": "vu_khi",
    "rarity": "Ít gặp",
+   "kind": "giao",
    "flat": {
     "ATK": 3.0,
     "RNG": 1.0
@@ -76,6 +133,7 @@
    "name": "Cung gỗ",
    "slot": "vu_khi",
    "rarity": "Ít gặp",
+   "kind": "cung",
    "flat": {
     "ATK": 2.0,
     "RNG": 4.0
@@ -90,6 +148,7 @@
    "name": "Kiếm sắt",
    "slot": "vu_khi",
    "rarity": "Hiếm",
+   "kind": "kiem",
    "flat": {
     "ATK": 6.0,
     "CRT": 5.0
@@ -104,6 +163,7 @@
    "name": "Nỏ",
    "slot": "vu_khi",
    "rarity": "Hiếm",
+   "kind": "no",
    "flat": {
     "ATK": 4.0,
     "RNG": 4.0
@@ -118,6 +178,7 @@
    "name": "Búa chiến",
    "slot": "vu_khi",
    "rarity": "Hiếm",
+   "kind": "bua",
    "flat": {
     "ATK": 8.0,
     "SPD": -1.0
@@ -132,6 +193,7 @@
    "name": "Trượng phép",
    "slot": "vu_khi",
    "rarity": "Sử thi",
+   "kind": "truong",
    "flat": {
     "MAG": 6.0,
     "MRS": 2.0
@@ -148,6 +210,7 @@
    "name": "Kiếm rồng",
    "slot": "vu_khi",
    "rarity": "Huyền thoại",
+   "kind": "kiem",
    "flat": {
     "ATK": 10.0,
     "CRT": 10.0
@@ -164,6 +227,7 @@
    "name": "Móng sắt",
    "slot": "vu_khi",
    "rarity": "Thường",
+   "kind": "mong",
    "flat": {
     "ATK": 3.0,
     "CRT": 3.0
@@ -178,6 +242,7 @@
    "name": "Bọc sừng sắt",
    "slot": "vu_khi",
    "rarity": "Ít gặp",
+   "kind": "sung",
    "flat": {
     "ATK": 5.0,
     "DEF": 1.0
@@ -196,6 +261,7 @@
    "name": "Nanh bạc",
    "slot": "vu_khi",
    "rarity": "Ít gặp",
+   "kind": "nanh",
    "flat": {
     "ATK": 4.0,
     "CRT": 6.0
@@ -214,6 +280,7 @@
    "name": "Lưỡi đuôi",
    "slot": "vu_khi",
    "rarity": "Hiếm",
+   "kind": "duoi",
    "flat": {
     "ATK": 6.0,
     "EVA": 1.0
@@ -232,6 +299,7 @@
    "name": "Móng thép liềm",
    "slot": "vu_khi",
    "rarity": "Sử thi",
+   "kind": "mong",
    "flat": {
     "ATK": 9.0,
     "CRT": 8.0,
@@ -247,6 +315,7 @@
    "name": "Ngòi thép độc",
    "slot": "vu_khi",
    "rarity": "Hiếm",
+   "kind": "ngoi",
    "flat": {
     "ATK": 4.0,
     "TOX": 4.0
@@ -263,6 +332,7 @@
    "name": "Móng rồng",
    "slot": "vu_khi",
    "rarity": "Huyền thoại",
+   "kind": "mong",
    "flat": {
     "ATK": 12.0,
     "CRT": 10.0
@@ -279,6 +349,7 @@
    "name": "Giáp lá",
    "slot": "giap",
    "rarity": "Thường",
+   "kind": null,
    "flat": {
     "DEF": 2.0
    },
@@ -292,6 +363,7 @@
    "name": "Giáp da",
    "slot": "giap",
    "rarity": "Thường",
+   "kind": null,
    "flat": {
     "DEF": 3.0,
     "HP": 2.0
@@ -306,6 +378,7 @@
    "name": "Giáp đá",
    "slot": "giap",
    "rarity": "Ít gặp",
+   "kind": null,
    "flat": {
     "DEF": 5.0,
     "SPD": -1.0
@@ -320,6 +393,7 @@
    "name": "Giáp xích",
    "slot": "giap",
    "rarity": "Hiếm",
+   "kind": null,
    "flat": {
     "DEF": 7.0,
     "HP": 4.0
@@ -334,6 +408,7 @@
    "name": "Giáp vảy rồng",
    "slot": "giap",
    "rarity": "Sử thi",
+   "kind": null,
    "flat": {
     "DEF": 10.0,
     "HP": 8.0,
@@ -349,6 +424,7 @@
    "name": "Giáp thần",
    "slot": "giap",
    "rarity": "Huyền thoại",
+   "kind": null,
    "flat": {
     "DEF": 12.0,
     "HP": 10.0
@@ -365,6 +441,7 @@
    "name": "Mũ lá",
    "slot": "mu",
    "rarity": "Thường",
+   "kind": null,
    "flat": {
     "DEF": 1.0,
     "COLD": 1.0
@@ -379,6 +456,7 @@
    "name": "Mũ sừng",
    "slot": "mu",
    "rarity": "Ít gặp",
+   "kind": null,
    "flat": {
     "DEF": 2.0,
     "ATK": 2.0
@@ -393,6 +471,7 @@
    "name": "Mũ sắt",
    "slot": "mu",
    "rarity": "Hiếm",
+   "kind": null,
    "flat": {
     "DEF": 4.0,
     "HP": 3.0
@@ -407,6 +486,7 @@
    "name": "Vương miện",
    "slot": "mu",
    "rarity": "Sử thi",
+   "kind": null,
    "flat": {
     "SOC": 5.0,
     "INT": 3.0,
@@ -422,6 +502,7 @@
    "name": "Mũ chiến thần",
    "slot": "mu",
    "rarity": "Huyền thoại",
+   "kind": null,
    "flat": {
     "DEF": 6.0,
     "ATK": 5.0,
@@ -437,6 +518,7 @@
    "name": "Vòng răng thú",
    "slot": "bua",
    "rarity": "Thường",
+   "kind": null,
    "flat": {
     "ATK": 1.0,
     "CRT": 3.0
@@ -451,6 +533,7 @@
    "name": "Bùa gió",
    "slot": "bua",
    "rarity": "Ít gặp",
+   "kind": null,
    "flat": {
     "SPD": 3.0,
     "EVA": 3.0
@@ -465,6 +548,7 @@
    "name": "Bùa máu",
    "slot": "bua",
    "rarity": "Hiếm",
+   "kind": null,
    "flat": {
     "HP": 8.0,
     "REG": 2.0
@@ -479,6 +563,7 @@
    "name": "Ngọc tinh linh",
    "slot": "bua",
    "rarity": "Sử thi",
+   "kind": null,
    "flat": {
     "MAG": 5.0,
     "MRS": 5.0,
@@ -494,6 +579,7 @@
    "name": "Tim phượng hoàng",
    "slot": "bua",
    "rarity": "Huyền thoại",
+   "kind": null,
    "flat": {
     "HP": 15.0,
     "REG": 5.0
@@ -510,6 +596,7 @@
    "name": "Yên da",
    "slot": "yen",
    "rarity": "Ít gặp",
+   "kind": null,
    "flat": {
     "SPD": 2.0,
     "DEF": 2.0
@@ -524,6 +611,7 @@
    "name": "Yên chiến",
    "slot": "yen",
    "rarity": "Sử thi",
+   "kind": null,
    "flat": {
     "SPD": 4.0,
     "DEF": 5.0,
@@ -533,6 +621,239 @@
    "attack": null,
    "look": "Yên có giáp cho thú cưỡi.",
    "needs": null
+  },
+  {
+   "code": "TB100",
+   "name": "Đao cong",
+   "slot": "vu_khi",
+   "rarity": "Hiếm",
+   "kind": "kiem",
+   "flat": {
+    "ATK": 5.0,
+    "CRT": 8.0
+   },
+   "pct": {},
+   "attack": "CHEM",
+   "look": "Lưỡi cong một cạnh, chém nhanh.",
+   "needs": "hands"
+  },
+  {
+   "code": "TB101",
+   "name": "Kiếm rộng",
+   "slot": "vu_khi",
+   "rarity": "Hiếm",
+   "kind": "kiem",
+   "flat": {
+    "ATK": 8.0,
+    "CRT": 3.0,
+    "SPD": -1.0
+   },
+   "pct": {},
+   "attack": "CHEM",
+   "look": "Lưỡi bản to, nặng tay.",
+   "needs": "hands"
+  },
+  {
+   "code": "TB102",
+   "name": "Kiếm răng cưa",
+   "slot": "vu_khi",
+   "rarity": "Sử thi",
+   "kind": "kiem",
+   "flat": {
+    "ATK": 9.0,
+    "CRT": 6.0
+   },
+   "pct": {},
+   "attack": "CHEM",
+   "look": "Một cạnh răng cưa, vết chém khó cầm máu.",
+   "needs": "hands"
+  },
+  {
+   "code": "TB103",
+   "name": "Rìu chiến hai lưỡi",
+   "slot": "vu_khi",
+   "rarity": "Hiếm",
+   "kind": "riu",
+   "flat": {
+    "ATK": 7.0,
+    "CRT": 4.0,
+    "SPD": -1.0
+   },
+   "pct": {},
+   "attack": "CHEM",
+   "look": "Rìu sắt hai lưỡi trăng khuyết.",
+   "needs": "hands"
+  },
+  {
+   "code": "TB104",
+   "name": "Thương sắt",
+   "slot": "vu_khi",
+   "rarity": "Hiếm",
+   "kind": "giao",
+   "flat": {
+    "ATK": 6.0,
+    "RNG": 1.0,
+    "CRT": 3.0
+   },
+   "pct": {},
+   "attack": "DAM",
+   "look": "Cán gỗ sẫm, mũi sắt dài, tua đỏ.",
+   "needs": "hands"
+  },
+  {
+   "code": "TB105",
+   "name": "Đinh ba",
+   "slot": "vu_khi",
+   "rarity": "Hiếm",
+   "kind": "giao",
+   "flat": {
+    "ATK": 5.0,
+    "RNG": 1.0,
+    "DEF": 1.0
+   },
+   "pct": {},
+   "attack": "DAM",
+   "look": "Ba mũi nhọn có ngạnh.",
+   "needs": "hands"
+  },
+  {
+   "code": "TB106",
+   "name": "Kích",
+   "slot": "vu_khi",
+   "rarity": "Sử thi",
+   "kind": "giao",
+   "flat": {
+    "ATK": 9.0,
+    "RNG": 1.0,
+    "CRT": 5.0
+   },
+   "pct": {},
+   "attack": "DAM",
+   "look": "Mũi giáo kèm lưỡi trăng khuyết một bên.",
+   "needs": "hands"
+  },
+  {
+   "code": "TB107",
+   "name": "Cung dài",
+   "slot": "vu_khi",
+   "rarity": "Hiếm",
+   "kind": "cung",
+   "flat": {
+    "ATK": 3.0,
+    "RNG": 6.0
+   },
+   "pct": {},
+   "attack": "CUNG",
+   "look": "Cung cao gần bằng người, bắn xa.",
+   "needs": "hands"
+  },
+  {
+   "code": "TB108",
+   "name": "Cung sừng",
+   "slot": "vu_khi",
+   "rarity": "Sử thi",
+   "kind": "cung",
+   "flat": {
+    "ATK": 6.0,
+    "RNG": 5.0,
+    "CRT": 5.0
+   },
+   "pct": {},
+   "attack": "CUNG",
+   "look": "Cung ghép sừng, hai đầu cong ngược.",
+   "needs": "hands"
+  },
+  {
+   "code": "TB109",
+   "name": "Chùy gai",
+   "slot": "vu_khi",
+   "rarity": "Hiếm",
+   "kind": "bua",
+   "flat": {
+    "ATK": 7.0,
+    "CRT": 3.0
+   },
+   "pct": {},
+   "attack": "DAP",
+   "look": "Quả chùy tròn tua gai.",
+   "needs": "hands"
+  },
+  {
+   "code": "TB110",
+   "name": "Búa thần sấm",
+   "slot": "vu_khi",
+   "rarity": "Huyền thoại",
+   "kind": "bua",
+   "flat": {
+    "ATK": 14.0,
+    "SPD": -1.0
+   },
+   "pct": {
+    "ATK": 20.0
+   },
+   "attack": "DAP",
+   "look": "Búa đầu vuông viền vàng, tia sét quanh đầu búa.",
+   "needs": "hands"
+  },
+  {
+   "code": "TB111",
+   "name": "Gậy gai",
+   "slot": "vu_khi",
+   "rarity": "Ít gặp",
+   "kind": "gay",
+   "flat": {
+    "ATK": 4.0
+   },
+   "pct": {},
+   "attack": "GAY",
+   "look": "Gậy đầu to đóng đinh.",
+   "needs": "hands"
+  },
+  {
+   "code": "TB112",
+   "name": "Trượng xương",
+   "slot": "vu_khi",
+   "rarity": "Hiếm",
+   "kind": "truong",
+   "flat": {
+    "MAG": 4.0,
+    "TOX": 2.0
+   },
+   "pct": {},
+   "attack": "QUAPHEP",
+   "look": "Trượng xương, đầu là sọ thú, lửa xanh lục.",
+   "needs": "hands"
+  },
+  {
+   "code": "TB113",
+   "name": "Nỏ liên châu",
+   "slot": "vu_khi",
+   "rarity": "Sử thi",
+   "kind": "no",
+   "flat": {
+    "ATK": 5.0,
+    "RNG": 4.0,
+    "SPD": 2.0
+   },
+   "pct": {},
+   "attack": "NO",
+   "look": "Nỏ có hộp tên trên lưng, bắn liên tiếp.",
+   "needs": "hands"
+  },
+  {
+   "code": "TB114",
+   "name": "Vuốt hổ",
+   "slot": "vu_khi",
+   "rarity": "Ít gặp",
+   "kind": "mong",
+   "flat": {
+    "ATK": 4.0,
+    "CRT": 5.0
+   },
+   "pct": {},
+   "attack": "VUOT",
+   "look": "Ba lưỡi thẳng dài buộc vào bàn chân.",
+   "needs": "legs"
   }
  ]
 }

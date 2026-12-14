@@ -79,6 +79,8 @@ export interface EquipDef {
   name: string;
   slot: EquipSlot;
   rarity: GeneDef["rarity"];
+  /** Loại vũ khí (kiem, giao, cung…): nhiều món cùng loại = nhiều kiểu dáng, cùng dáng cầm và cùng đòn. null nếu không phải vũ khí. */
+  kind?: string | null;
   /** Cộng thẳng (đơn vị chỉ số, chưa ×100). */
   flat: StatDelta;
   /** Cộng % trên chỉ số sau gene + cộng thẳng. */
@@ -95,6 +97,8 @@ export interface EquipConfig {
   levelByRarity: Record<string, number>;
   /** ‰ món đồ vỡ khi con đeo chết trong trận. */
   breakChance: number;
+  /** Các loại vũ khí. */
+  kinds?: { id: string; name: string }[];
   items: EquipDef[];
 }
 

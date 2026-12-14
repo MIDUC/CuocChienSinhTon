@@ -200,8 +200,20 @@ export interface FxOp {
   density?: number; // 1–10
 }
 
+export const MOODS = ["neutral", "happy", "angry", "sad", "fear", "crazy", "sleepy", "proud", "calm"] as const;
+export const EYE_KINDS = ["dot", "round", "big", "slit", "compound", "glow", "squint", "wink", "none"] as const;
+export const MOUTH_KINDS = ["none", "line", "smile", "frown", "fangs", "open", "beak", "grin"] as const;
+/** Khuôn mặt: biểu cảm (tính cách), kiểu mắt (giác quan), kiểu miệng. Gene hiếm hơn thắng từng thuộc tính. */
+export interface FaceOp {
+  mood?: (typeof MOODS)[number];
+  eyes?: (typeof EYE_KINDS)[number];
+  mouth?: (typeof MOUTH_KINDS)[number];
+  eyeColor?: ColorRef;
+}
+
 export interface VisualDef {
   code: string;
+  face?: FaceOp;
   skeleton?: SkeletonOp[];
   parts?: Part[];
   style?: StyleOp;
@@ -233,7 +245,13 @@ export function validateVisual(v: VisualDef, knownCodes?: Set<string>): string[]
     return e;
   }
   if (knownCodes && !knownCodes.has(v.code)) at("mã gene không có trong genes.json");
-  const allowed = ["code", "skeleton", "parts", "style", "pose", "anim", "fx", "note"];
+  const allowed = ["code", "skeleton", "parts", "style", "pose", "anim", "fx", "face", "note"];
+  if (v.face) {
+    if (v.face.mood && !MOODS.includes(v.face.mood)) at(`face.mood lạ: ${v.face.mood}`);
+    if (v.face.eyes && !EYE_KINDS.includes(v.face.eyes)) at(`face.eyes lạ: ${v.face.eyes}`);
+    if (v.face.mouth && !MOUTH_KINDS.includes(v.face.mouth)) at(`face.mouth lạ: ${v.face.mouth}`);
+    if (v.face.eyeColor && !isColor(v.face.eyeColor)) at("face.eyeColor sai");
+  }
   for (const k of Object.keys(v)) if (!allowed.includes(k)) at(`trường lạ "${k}"`);
   const inRange = (n: unknown) => isNum(n) && n >= VISUAL_LIMITS.coordMin && n <= VISUAL_LIMITS.coordMax;
   let shapes = 0;
@@ -296,7 +314,7 @@ export function validateVisual(v: VisualDef, knownCodes?: Set<string>): string[]
     if (!isColor(f.color)) at("fx.color sai");
     if (f.at !== "all" && !JOINTS.includes(f.at)) at(`fx.at sai: ${f.at}`);
   }
-  if (!v.skeleton && !v.parts && !v.style && !v.pose && !v.anim && !v.fx) at("không có nội dung hình nào");
+  if (!v.skeleton && !v.parts && !v.style && !v.pose && !v.anim && !v.fx && !v.face) at("không có nội dung hình nào");
   return e;
 }
 
@@ -309,6 +327,7 @@ export interface ComposedVisual {
   skeleton: SkeletonOp[];
   parts: (Part & { gene: string })[];
   style: StyleOp;
+  face: FaceOp;
   anim: AnimOp[];
   fx: FxOp[];
 }
@@ -330,10 +349,11 @@ export function composeVisual(
     .map((g, i) => ({ g, i, v: visuals.get(g.code) }))
     .filter((x): x is { g: { code: string; rarity: string }; i: number; v: VisualDef } => !!x.v)
     .sort((a, b) => (RARITY_RANK[a.g.rarity] ?? 0) - (RARITY_RANK[b.g.rarity] ?? 0) || a.i - b.i); // thấp → cao, cao ghi đè
-  const out: ComposedVisual = { bodyPlan: plan, look: lk, skeleton: [], parts: [], style: {}, pose: { stance: plan.stance }, anim: [], fx: [] };
+  const out: ComposedVisual = { bodyPlan: plan, look: lk, skeleton: [], parts: [], style: {}, face: {}, pose: { stance: plan.stance }, anim: [], fx: [] };
   const patterns: StyleOp["pattern"][] = [];
   for (const { g, v } of ordered) {
     if (v.skeleton) out.skeleton.push(...v.skeleton);
+    if (v.face) Object.assign(out.face, v.face);
     for (const p of v.parts ?? []) out.parts.push({ ...p, gene: g.code });
     if (v.style) {
       const { pattern, ...rest } = v.style;

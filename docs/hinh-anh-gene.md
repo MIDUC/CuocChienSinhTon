@@ -73,6 +73,21 @@ Ngoài gene, mỗi con có 4 số **nét dáng** (`LOOK_KEYS`, lưu cột `look`
 - Hoa văn (Sọc vằn, Đốm báo, Hoa văn rắn, Hình xăm…) là gene đặc trưng; mỗi con hiện **1 hoa văn** (gene hiếm nhất).
 - Gene đổi độ trong, phát sáng, ngụy trang chỉnh `alpha` hoặc `glow`. Nhiều gene cùng đổi một thuộc tính màu thì **gene hiếm hơn thắng**.
 
+## 4b. Khuôn mặt
+
+Mỗi con có mặt nhìn góc 3/4: 2 mắt (mắt xa nhỏ hơn), lông mày, miệng. Gene đổi mặt bằng mục `face`:
+- `mood` (biểu cảm, chủ yếu nhóm Tính cách): `neutral` `happy` `angry` `sad` `fear` `crazy` `sleepy` `proud` `calm`
+- `eyes` (kiểu mắt, nhóm Giác quan): `round` (mặc định) `big` `dot` `slit` (đồng tử dọc) `compound` (mắt kép) `glow` (phát sáng) `squint` (ti hí) `wink` `none`
+- `mouth`: `line` `smile` `grin` `frown` `open` `fangs` `beak` `none` (bỏ trống thì suy từ mood)
+- `eyeColor`: màu tròng mắt
+Nhiều gene cùng đổi mặt thì gene hiếm hơn thắng từng thuộc tính. Đã viết sẵn cho 23 gene Tính cách và 7 gene mắt.
+
+## 4c. Phong cách vẽ và hiệu năng
+
+Bộ vẽ hỗ trợ 3 hướng (xem `pnpm so-sanh`): A nét mực thuôn, B que đầy đặn (khối bo tròn, viền, đổ bóng 2 tông), C neon. Đều có: tay chân thuôn dần, khớp tròn, viền tối, ánh sáng từ trên-trái, bóng đổ mềm, đầu có biểu cảm, nền ô isometric.
+
+Hiệu năng: mỗi cá thể được vẽ **một lần** thành ảnh nhỏ (texture) và lưu cache theo (bộ gene hiệu lực + nét dáng); bản đồ chỉ vẽ lại ảnh đó. Vì vậy độ chi tiết của từng con không làm chậm bản đồ đông con; chỉ vẽ lại khi con đó đổi gene/lên cấp. Hoạt ảnh (đi, thở) chạy bằng cách xoay các mảnh tay chân đã cache.
+
 ## 5. Lớp vẽ (từ sau ra trước)
 
 `shadow` → `back` (cánh, đuôi, mai) → `farLimb` (tay chân phía xa) → `body` (thân, giáp, vảy) → `nearLimb` (tay chân phía gần) → `head` (sừng, tai, nanh, mắt) → `front` (hào quang, vũ khí cầm tay) → `fx` (lửa, khói, lấp lánh).

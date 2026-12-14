@@ -35,6 +35,9 @@ interface VisualDef {
            amp: number; speed: number /* %, 100 chuẩn */; target?: Joint | "all" | "part:<id>" }[];
   fx?: { kind: "aura"|"fire"|"smoke"|"sparkle"|"drip"|"glow"|"shadow"|"bubbles"|"lightning"|"ghost"|"frost"|"leaves"|"blood";
          color: Color; at: Joint | "all"; size: number; density?: number /* 1–10 */ }[];
+  face?: { mood?: "neutral"|"happy"|"angry"|"sad"|"fear"|"crazy"|"sleepy"|"proud"|"calm";
+           eyes?: "round"|"big"|"dot"|"slit"|"compound"|"glow"|"squint"|"wink"|"none";
+           mouth?: "line"|"smile"|"grin"|"frown"|"open"|"fangs"|"beak"|"none"; eyeColor?: Color };  // khuôn mặt
   note?: string;                 // 1 câu tiếng Việt mô tả hình
 }
 type Shape =
@@ -57,7 +60,9 @@ type Color = "line" | "fill" | "accent" | "eye" | "none" | "#rrggbb";
    - Chi và bộ phận: dùng parts hoặc addLimb.
    - Phòng thủ: dùng style.pattern, cộng 1 part ở back nếu có mai.
    - Ngoại hình: màu chính đã có sẵn; gene màu phụ chỉ dùng style.fill/accent; hoa văn dùng pattern (mỗi con hiện 1 hoa văn); dáng đi dùng anim.
-   - Tính cách và Xã hội: chỉ pose/anim nhẹ (lean ≤ 10, amp nhỏ), không thêm part.
+   - Tính cách và Xã hội: dùng face (biểu cảm) + pose/anim nhẹ (lean ≤ 10, amp nhỏ), không thêm part.
+   - Giác quan về mắt: dùng face.eyes / eyeColor; tai, râu, lỗ cảm nhiệt dùng parts.
+   - Gene có miệng/mỏ/nanh: dùng face.mouth (fangs, beak) nếu đủ, chỉ thêm part khi cần to hơn.
    - Gene lỗi: anim run/giật, style nhạt hoặc jitter.
    - Biến đổi đặc biệt, Huyền thoại, Phép: được dùng fx và glow.
 6. Gene có "Cần gene" (vd Bay cần Cánh): chỉ mô tả phần THÊM (vd hoạt ảnh bay), không vẽ lại cánh.

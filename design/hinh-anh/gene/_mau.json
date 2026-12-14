@@ -199,7 +199,10 @@
       "stance": "proud",
       "lean": 5
     },
-    "note": "Dũng cảm: đứng thẳng, hơi chồm về trước. Tính cách chỉ đổi dáng nhẹ."
+    "note": "Dũng cảm: đứng thẳng, hơi chồm về trước. Tính cách chỉ đổi dáng nhẹ.",
+    "face": {
+      "mood": "proud"
+    }
   },
   {
     "code": "GL047",

@@ -22,7 +22,7 @@ function draw(ind: Individual, label: string): string {
   const eff = effectiveGenes(config, ind.genes).map((g) => ({ code: g.code, rarity: gene(config, g.code).rarity }));
   const comp = composeVisual(eff, visuals, ind.look);
   const colorGene = eff.find((g) => COLOR_PALETTE[g.code]);
-  return stickmanSvg(comp, { palette: { line: COLOR_PALETTE[colorGene?.code ?? "NH001"]! }, size: 200, label });
+  return stickmanSvg(comp, { palette: { line: COLOR_PALETTE[colorGene?.code ?? "NH001"]! }, size: 200, label, style: "day", ground: false, id: `c${Math.floor(Math.random()*1e9)}` });
 }
 const plans = ["HT039", "HT038", "HT052", "HT051", "CB014"];
 const cards: string[] = [];

@@ -12,6 +12,7 @@
  * Cưỡi thú: người cưỡi đi theo tốc độ, sức bay của thú, đòn gần mạnh thêm (đà lao); còn thú thì đòn gần không nhắm được người cưỡi.
  */
 import type { AttackDef, GameConfig } from "./config.js";
+import { hasHands, isMountable } from "./equipment.js";
 import { Rng } from "./rng.js";
 import { STAT_INDEX as I, type StatArray } from "./stats.js";
 
@@ -72,16 +73,16 @@ export const FLY_LOW_CHANCE = 400;
 export const MOUNTED_CHARGE = 125;
 
 export const PUNCH: AttackDef = { id: "DANH", name: "Đấm, đá", genes: [], mode: "gan", reach: 1, power: 100, dmg: "vat", hands: false, targets: 1, effect: null };
-/** Dáng không có tay rảnh để cầm vũ khí hay cưỡi. */
-export const NO_HANDS_PLANS = ["HT038", "HT051", "HT055", "HT053", "HT054"];
-
-/** Dựng Fighter từ gene hiệu lực + chỉ số + dáng cơ thể. Có tay = có Tay que và dáng còn tay rảnh. */
-export function buildFighter(cfg: GameConfig, id: string, side: 0 | 1, codes: string[], stats: StatArray, bodyPlan: string): Fighter {
+/**
+ * Dựng Fighter từ gene hiệu lực + chỉ số (đã gồm trang bị) + dáng cơ thể + trang bị đang đeo.
+ * Có tay = có Tay que và dáng còn tay rảnh. Vũ khí mở đòn của nó (Chém, Đâm giáo, Bắn nỏ…).
+ */
+export function buildFighter(cfg: GameConfig, id: string, side: 0 | 1, codes: string[], stats: StatArray, bodyPlan: string, equip: string[] = []): Fighter {
   const sim = cfg.sim;
-  const has = new Set(codes);
+  const has = new Set([...codes, ...equip]);
   let fly: FlyLevel = 0;
   for (const c of codes) fly = Math.max(fly, sim.flight?.[c] ?? 0) as FlyLevel;
-  const hands = has.has("CB001") && !NO_HANDS_PLANS.includes(bodyPlan);
+  const hands = hasHands(codes, bodyPlan);
   const attacks = (sim.attacks ?? [PUNCH]).filter((a) => {
     if (a.genes.length && !a.genes.some((g) => has.has(g))) return false;
     if (a.hands && !hands) return false;
@@ -95,7 +96,7 @@ export function buildFighter(cfg: GameConfig, id: string, side: 0 | 1, codes: st
     id, side, stats, attacks, fly, thorns,
     poisonSkin: codes.some((c) => sim.poisonSkin?.includes(c)),
     rider: has.has("TT051") && hands,
-    mountable: (sim.mountPlans ?? []).includes(bodyPlan) || (fly >= 1 && bodyPlan !== "HT039" && bodyPlan !== "HT053"),
+    mountable: isMountable(cfg, codes, bodyPlan),
   };
 }
 

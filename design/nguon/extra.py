@@ -20,16 +20,20 @@ _B=[
 ]
 BUILDINGS=[[f"CT{i+1:03d}",n,t,r,"Quay vé 1000đ / sự kiện / ải","Đề xuất"] for i,(n,t,r) in enumerate(_B)]
 POOLS=[
-["10đ",10,"Tăng tốc ngắn (tua 6–12 nhịp)","Tăng tốc","40%","EV điểm thụ động phải < 10đ"],
-["10đ",10,"Thức ăn","Tiêu hao","30%",""],
+["10đ",10,"Tăng tốc ngắn (tua 6–12 nhịp)","Tăng tốc","35%","EV điểm thụ động phải < 10đ"],
+["10đ",10,"Thức ăn","Tiêu hao","25%",""],
+["10đ",10,"Trang bị Thường","Trang bị","10%","Đeo cho một cá thể"],
 ["10đ",10,"Mẫu gene Thường","Gene","22%",""],
 ["10đ",10,"Vé thách đấu","Vé","8%","Hiếm của bể; bảo hiểm sau 10 lần"],
-["100đ",100,"Tăng tốc dài (tua 72 nhịp hoặc ×2/×3 trong 1 giờ)","Tăng tốc","35%","EV điểm thụ động phải < 100đ"],
-["100đ",100,"Mẫu gene Hiếm","Gene","25%",""],
+["100đ",100,"Tăng tốc dài (tua 72 nhịp hoặc ×2/×3 trong 1 giờ)","Tăng tốc","25%","EV điểm thụ động phải < 100đ"],
+["100đ",100,"Mẫu gene Hiếm","Gene","20%",""],
+["100đ",100,"Trang bị Ít gặp / Hiếm","Trang bị","15%","Hiếm 1/3 số lần"],
 ["100đ",100,"Công trình thường","Công trình","20%",""],
 ["100đ",100,"Hồi sinh","Vật phẩm","12%",""],
 ["100đ",100,"Ô tài nguyên","Lãnh thổ","8%","Hiếm của bể; bảo hiểm sau 20 lần"],
-["1000đ",1000,"Mẫu gene Sử thi","Gene","45%",""],
+["1000đ",1000,"Mẫu gene Sử thi","Gene","33%",""],
+["1000đ",1000,"Trang bị Sử thi","Trang bị","10%",""],
+["1000đ",1000,"Trang bị Huyền thoại","Trang bị","2%",""],
 ["1000đ",1000,"Thăng anh hùng","Vật phẩm","25%",""],
 ["1000đ",1000,"Ô cấp cao","Lãnh thổ","15%",""],
 ["1000đ",1000,"Công trình đặc biệt","Công trình","10%",""],
@@ -69,27 +73,32 @@ MILESTONES={"NH043":("battlesSurvived",10),"HY001":("kills",20),"HY002":("kills"
 FLIGHT={"CB004":1,"CB005":1,"CB006":1,"CB007":1,"DC007":1,"DC008":2,"DC009":2,"DC010":2}
 
 # Đòn đánh: mỗi con có đòn "Đấm/đá" + mọi đòn mà gene của nó mở. Mỗi lượt tự chọn đòn hợp nhất.
-# (mã, tên, gene mở (một trong), kiểu, tầm ô, sức % ATK hoặc MAG, loại vat/phep, cần tay, số mục tiêu, hiệu ứng (loại, tỉ lệ ‰, số lượt) hoặc None)
+# (mã, tên, gene hoặc trang bị mở (một trong), kiểu, tầm ô, sức % ATK hoặc MAG, loại vat/phep, cần tay, số mục tiêu, hiệu ứng (loại, tỉ lệ ‰, số lượt) hoặc None)
 # kiểu: gan = phải áp sát · xa = bắn/ném/phun khi khoảng cách ≤ tầm · lao = có cánh lao xuống từ trên cao, bất kể khoảng cách
 # hiệu ứng: doc (mất máu theo TOX mỗi lượt), bong (bỏng), mau (chảy máu), choang (mất lượt), troi (bị trói, mất lượt), giap (giảm 30% phòng thủ)
 ATTACKS=[
  ("DANH","Đấm, đá","", "gan",1,100,"vat",False,1,None),
- ("CAN","Cắn","CB023 CB024 CB025 TC007 TC008","gan",1,115,"vat",False,1,("mau",300,2)),
- ("VUOT","Cào vuốt","CB036 CB037 CB038","gan",1,120,"vat",False,1,("mau",400,2)),
- ("HUC","Húc sừng","CB020 CB021 CB022 TC009 TC046","gan",1,125,"vat",False,1,("choang",150,1)),
+ ("CAN","Cắn","CB023 CB024 CB025 TC007 TC008 TB012","gan",1,115,"vat",False,1,("mau",300,2)),
+ ("VUOT","Cào vuốt","CB036 CB037 CB038 TB010 TB014 TB016","gan",1,120,"vat",False,1,("mau",400,2)),
+ ("HUC","Húc sừng","CB020 CB021 CB022 TC009 TC046 TB011","gan",1,125,"vat",False,1,("choang",150,1)),
  ("MO","Mổ","CB028","gan",1,110,"vat",False,1,None),
  ("DA","Đá xoáy","TC005 TC006","gan",1,110,"vat",False,1,None),
- ("DUOI","Quật đuôi","CB017 CB019 TC011","gan",2,95,"vat",False,2,None),
+ ("DUOI","Quật đuôi","CB017 CB019 TC011 TB013","gan",2,95,"vat",False,2,None),
  ("XUCTU","Quất xúc tu","CB047 CB048","gan",2,105,"vat",False,1,("troi",200,1)),
  ("SIET","Siết chặt","TC036","gan",1,110,"vat",False,1,("troi",500,1)),
- ("NOC","Chích nọc độc","VK001 VK002","gan",1,90,"vat",False,1,("doc",1000,3)),
+ ("NOC","Chích nọc độc","VK001 VK002 TB015","gan",1,90,"vat",False,1,("doc",1000,3)),
  ("NOCTE","Nọc tê liệt","VK037","gan",1,80,"vat",False,1,("choang",400,1)),
  ("KHIDOC","Xả khí độc","VK014","gan",1,60,"vat",False,3,("doc",1000,2)),
- ("GAY","Gậy, đá cầm tay","TT011","gan",1,125,"vat",True,1,None),
+ ("GAY","Gậy, đá cầm tay","TT011 TB001","gan",1,125,"vat",True,1,None),
  ("VUKHI","Vũ khí thô","TT012","gan",1,155,"vat",True,1,("mau",300,2)),
+ ("CHEM","Chém","TB002 TB005 TB009","gan",1,140,"vat",True,1,("mau",300,2)),
+ ("DAM","Đâm giáo","TB003","gan",2,125,"vat",True,1,None),
+ ("DAP","Đập búa","TB007","gan",1,150,"vat",True,1,("choang",250,1)),
+ ("NO","Bắn nỏ","TB006","xa",4,115,"vat",True,1,("choang",100,1)),
+ ("QUAPHEP","Cầu phép","TB008","xa",4,120,"phep",True,1,None),
  ("NEMDA","Ném đá","TC012","xa",3,65,"vat",True,1,None),
  ("NEMLAO","Ném lao","TC013","xa",5,80,"vat",True,1,None),
- ("CUNG","Bắn cung","TT052","xa",5,95,"vat",True,1,None),
+ ("CUNG","Bắn cung","TT052 TB004","xa",5,95,"vat",True,1,None),
  ("BANGAI","Bắn gai","TC034 VK034","xa",3,80,"vat",False,1,None),
  ("RANGPHONG","Răng phóng","VK024","xa",2,95,"vat",False,1,("mau",300,2)),
  ("PHUNDOC","Phun độc","VK003","xa",3,70,"vat",False,1,("doc",1000,3)),
@@ -108,3 +117,48 @@ THORNS={"CB043":50,"CB044":100,"VK019":50}
 POISON_SKIN=["VK019","VK035"]
 # Dáng cưỡi được (gene Cưỡi thú): thêm mọi con có cánh không phải dáng đứng thẳng
 MOUNT_PLANS=["HT038","HT051","HT055","CB014"]
+
+# ---- Trang bị: đeo cho TỪNG cá thể, tăng mạnh chỉ số ----
+# Ô: vu_khi, giap, mu (mọi dáng trừ giọt nhớt), bua (ai cũng đeo), yen (đeo cho thú cưỡi được). Mỗi ô 1 món.
+# Vũ khí có 2 loại theo cột "cần": "tay" = cầm tay (cần tay rảnh); còn lại là vũ khí GẮN NGOÀI cho con không cần tay:
+#   "chan" = gắn vào chân (dáng có chân), hoặc danh sách gene bộ phận để gắn vào (sừng, nanh, đuôi, ngòi độc).
+# (mã, tên, ô, độ hiếm, cộng thẳng, cộng %, đòn mở, mô tả hình, cần)
+EQUIP_SLOTS=[("vu_khi","Vũ khí"),("giap","Giáp"),("mu","Mũ"),("bua","Bùa"),("yen","Yên cưỡi")]
+EQUIP_LEVEL={"Thường":1,"Ít gặp":3,"Hiếm":6,"Sử thi":10,"Huyền thoại":15}   # cấp cá thể tối thiểu để đeo
+EQUIP_BREAK=200   # ‰: chết trong trận thì món đồ vỡ; còn lại (và mọi cái chết khác) đồ trở về kho
+EQUIPMENT=[
+ ("TB001","Gậy gỗ","vu_khi","Thường","ATK+2","","GAY","Cây gậy cầm tay.","tay"),
+ ("TB002","Rìu đá","vu_khi","Thường","ATK+3 CRT+2","","CHEM","Rìu lưỡi đá buộc dây.","tay"),
+ ("TB003","Giáo tre","vu_khi","Ít gặp","ATK+3 RNG+1","","DAM","Giáo dài, đâm xa 2 ô.","tay"),
+ ("TB004","Cung gỗ","vu_khi","Ít gặp","ATK+2 RNG+4","","CUNG","Cung và ống tên.","tay"),
+ ("TB005","Kiếm sắt","vu_khi","Hiếm","ATK+6 CRT+5","","CHEM","Thanh kiếm sắt.","tay"),
+ ("TB006","Nỏ","vu_khi","Hiếm","ATK+4 RNG+4","","NO","Nỏ bắn tên nặng, có thể làm choáng.","tay"),
+ ("TB007","Búa chiến","vu_khi","Hiếm","ATK+8 SPD-1","","DAP","Búa nặng, đập choáng.","tay"),
+ ("TB008","Trượng phép","vu_khi","Sử thi","MAG+6 MRS+2","MAG+20","QUAPHEP","Trượng gắn ngọc, bắn cầu phép.","tay"),
+ ("TB009","Kiếm rồng","vu_khi","Huyền thoại","ATK+10 CRT+10","ATK+25","CHEM","Kiếm lưỡi đỏ rực, tỏa hơi nóng.","tay"),
+ ("TB010","Móng sắt","vu_khi","Thường","ATK+3 CRT+3","","VUOT","Bộ móng sắt buộc vào bàn chân trước.","chan"),
+ ("TB011","Bọc sừng sắt","vu_khi","Ít gặp","ATK+5 DEF+1","","HUC","Chụp sắt nhọn trên sừng.","CB020 CB021 CB022"),
+ ("TB012","Nanh bạc","vu_khi","Ít gặp","ATK+4 CRT+6","","CAN","Bọc bạc cho nanh.","CB023 CB024 CB025"),
+ ("TB013","Lưỡi đuôi","vu_khi","Hiếm","ATK+6 EVA+1","","DUOI","Lưỡi dao buộc đầu đuôi, quật 2 ô.","CB016 CB017 CB019"),
+ ("TB014","Móng thép liềm","vu_khi","Sử thi","ATK+9 CRT+8 SPD+1","","VUOT","Móng thép cong như lưỡi liềm.","chan"),
+ ("TB015","Ngòi thép độc","vu_khi","Hiếm","ATK+4 TOX+4","","NOC","Ngòi thép tẩm độc gắn đuôi/bụng.","CB045"),
+ ("TB016","Móng rồng","vu_khi","Huyền thoại","ATK+12 CRT+10","ATK+25","VUOT","Móng đen của rồng, cào xé cả giáp.","chan"),
+ ("TB020","Giáp lá","giap","Thường","DEF+2","","","Áo kết lá.",""),
+ ("TB021","Giáp da","giap","Thường","DEF+3 HP+2","","","Áo da thú.",""),
+ ("TB022","Giáp đá","giap","Ít gặp","DEF+5 SPD-1","","","Tấm đá buộc ngực.",""),
+ ("TB023","Giáp xích","giap","Hiếm","DEF+7 HP+4","","","Áo lưới sắt.",""),
+ ("TB024","Giáp vảy rồng","giap","Sử thi","DEF+10 HP+8 HEAT+3","","","Giáp vảy đỏ.",""),
+ ("TB025","Giáp thần","giap","Huyền thoại","DEF+12 HP+10","HP+20","","Giáp vàng phát sáng.",""),
+ ("TB040","Mũ lá","mu","Thường","DEF+1 COLD+1","","","Mũ kết lá.",""),
+ ("TB041","Mũ sừng","mu","Ít gặp","DEF+2 ATK+2","","","Mũ gắn hai sừng.",""),
+ ("TB042","Mũ sắt","mu","Hiếm","DEF+4 HP+3","","","Mũ sắt tròn.",""),
+ ("TB043","Vương miện","mu","Sử thi","SOC+5 INT+3 MAG+2","","","Vương miện vàng.",""),
+ ("TB044","Mũ chiến thần","mu","Huyền thoại","DEF+6 ATK+5 CRT+10","","","Mũ có mào lông đỏ.",""),
+ ("TB060","Vòng răng thú","bua","Thường","ATK+1 CRT+3","","","Vòng cổ xâu răng.",""),
+ ("TB061","Bùa gió","bua","Ít gặp","SPD+3 EVA+3","","","Bùa lông chim.",""),
+ ("TB062","Bùa máu","bua","Hiếm","HP+8 REG+2","","","Bùa đá đỏ.",""),
+ ("TB063","Ngọc tinh linh","bua","Sử thi","MAG+5 MRS+5 PER+3","","","Ngọc xanh phát sáng.",""),
+ ("TB064","Tim phượng hoàng","bua","Huyền thoại","HP+15 REG+5","HP+25","","Viên đá lửa đập như tim.",""),
+ ("TB080","Yên da","yen","Ít gặp","SPD+2 DEF+2","","","Yên da cho thú cưỡi.",""),
+ ("TB081","Yên chiến","yen","Sử thi","SPD+4 DEF+5 HP+5","","","Yên có giáp cho thú cưỡi.",""),
+]

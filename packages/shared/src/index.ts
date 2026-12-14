@@ -5,4 +5,5 @@ export * from "./geneCode.js";
 export * from "./config.js";
 export * from "./statCalc.js";
 export * from "./battle.js";
+export * from "./equipment.js";
 export * from "./visual.js";

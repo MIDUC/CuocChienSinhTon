@@ -3,7 +3,7 @@ import { Rng, STAT_INDEX as S, TICK_MS, effectiveGenes } from "@gameque/shared";
 import { config as cfg } from "../src/config.js";
 import {
   FLAG, addSpecies, advance, breed, capacityTotal, capacityUsed, catchUp, emptyTerritory, founder, makeTerritory,
-  makeTile, mutate, randomSpeciesTemplate, runTick, slotOf, xpToNext,
+  makeTile, mutate, randomSpeciesTemplate, runTick, slotOf, xpToNext, equipItem, unequipItem, recalc,
 } from "../src/sim/index.js";
 
 const scenario = (seed: number) =>
@@ -176,5 +176,27 @@ describe("nhịp", () => {
     const t = scenario(11);
     advance(cfg, t, 72 * 3);
     for (const i of t.individuals) expect(effectiveGenes(cfg, i.genes).length).toBeGreaterThan(0);
+  });
+});
+
+describe("trang bị", () => {
+  it("đeo từ kho thì chỉ số tăng, đổi món cùng ô thì món cũ về kho", () => {
+    const rng = new Rng(9);
+    const t = emptyTerritory(9);
+    const tpl = randomSpeciesTemplate(cfg, rng, { bodyPlan: "HT039" });
+    const sp = addSpecies(t, "x", tpl);
+    const ind = founder(cfg, t, sp, tpl, rng);
+    ind.level = 6;
+    recalc(cfg, sp, ind);
+    t.stash.set("TB005", 1).set("TB002", 1);
+    const atk0 = ind.stats[S.ATK]!;
+    expect(equipItem(cfg, t, ind, "TB005")).toBeNull();
+    expect(ind.stats[S.ATK]! - atk0).toBeGreaterThanOrEqual(600);
+    expect(equipItem(cfg, t, ind, "TB002")).toBeNull(); // cùng ô vũ khí: Kiếm sắt về kho
+    expect(ind.equip).toEqual(["TB002"]);
+    expect(t.stash.get("TB005")).toBe(1);
+    expect(unequipItem(cfg, t, ind, "TB002")).toBe(true);
+    expect(ind.stats[S.ATK]).toBe(atk0);
+    expect(equipItem(cfg, t, ind, "TB099")).toMatch(/Kho/);
   });
 });

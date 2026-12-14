@@ -72,22 +72,52 @@ export interface AttackDef {
   effect: { kind: string; chance: number; turns: number } | null;
 }
 
+/** Trang bị (config/equipment.json). Đeo cho từng cá thể, mỗi ô một món. */
+export type EquipSlot = "vu_khi" | "giap" | "mu" | "bua" | "yen";
+export interface EquipDef {
+  code: string;
+  name: string;
+  slot: EquipSlot;
+  rarity: GeneDef["rarity"];
+  /** Cộng thẳng (đơn vị chỉ số, chưa ×100). */
+  flat: StatDelta;
+  /** Cộng % trên chỉ số sau gene + cộng thẳng. */
+  pct: StatDelta;
+  /** Mã đòn đánh mở ra (bảng attacks). */
+  attack: string | null;
+  look: string;
+  /** Vũ khí: "hands" = cầm tay, "legs" = gắn vào chân, danh sách gene = gắn vào bộ phận (cần một trong). */
+  needs: "hands" | "legs" | string[] | null;
+}
+export interface EquipConfig {
+  slots: { id: EquipSlot; name: string }[];
+  /** Cấp cá thể tối thiểu theo độ hiếm. */
+  levelByRarity: Record<string, number>;
+  /** ‰ món đồ vỡ khi con đeo chết trong trận. */
+  breakChance: number;
+  items: EquipDef[];
+}
+
 export interface GameConfig {
   stats: StatDef[];
   genes: Map<string, GeneDef>;
   sim: SimConfig;
+  equipment: Map<string, EquipDef>;
+  equipRules: Omit<EquipConfig, "items">;
   /** Các dòng gene: mã bậc 1 → danh sách mã theo bậc tăng dần. */
   lines: Map<string, string[]>;
 }
 
-export function buildConfig(stats: StatDef[], genes: GeneDef[], sim: SimConfig): GameConfig {
+const NO_EQUIP: EquipConfig = { slots: [], levelByRarity: {}, breakChance: 0, items: [] };
+export function buildConfig(stats: StatDef[], genes: GeneDef[], sim: SimConfig, equip: EquipConfig = NO_EQUIP): GameConfig {
   const lines = new Map<string, string[]>();
   for (const g of [...genes].sort((a, b) => a.tier - b.tier)) {
     const l = lines.get(g.line) ?? [];
     l.push(g.code);
     lines.set(g.line, l);
   }
-  return { stats, genes: new Map(genes.map((g) => [g.code, g])), sim, lines };
+  const { items, ...equipRules } = equip;
+  return { stats, genes: new Map(genes.map((g) => [g.code, g])), sim, lines, equipment: new Map(items.map((e) => [e.code, e])), equipRules };
 }
 
 export function gene(cfg: GameConfig, code: string): GeneDef {

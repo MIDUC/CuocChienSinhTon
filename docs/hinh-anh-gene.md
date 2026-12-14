@@ -114,6 +114,17 @@ Trường: `kind`, `where` (`all` · `body` · `head` · `limbs` · `back` · `n
 
 Mai, vỏ ốc, bướu, bụng phệ là **part** (khối lớn ở `back`/`pelvis`), có thể kèm lớp phủ. Xem `pnpm lop-phu`. File mẫu: `design/hinh-anh/gene/lop-phu.json`, `dang-than.json`.
 
+## 4b3. Hình trang bị
+
+Trang bị (mã `TB…`, bảng ở `config/equipment.json`) có hình ở `design/hinh-anh/trang-bi.json`, cùng định dạng với hình gene, và `pnpm hinh` cũng kiểm tra file này. Hình trang bị được vẽ **sau mọi gene**, nên đè lên:
+
+- Vũ khí cầm tay: part gắn vào `handL`, lớp `front`.
+- Vũ khí gắn ngoài: móng gắn `footL`/`handL` có `pair`, bọc sừng gắn `head`, nanh gắn `mouth`, lưỡi đuôi và ngòi gắn `tailBase`.
+- Giáp: `style.cover` với `where: "body"` (thay lớp phủ thân của gene).
+- Mũ: part gắn `head`, lớp `head`. Bùa: part gắn `neck`. Yên: part gắn `back`.
+
+Xem bằng `pnpm lop-phu`.
+
 ## 4c. Phong cách vẽ và hiệu năng
 
 **Đã chốt kiểu A (nét mực thuôn)** làm mặc định. B, C chỉ còn để so sánh (`pnpm so-sanh`). Đều có: tay chân thuôn dần, khớp tròn, viền tối, ánh sáng từ trên-trái, bóng đổ mềm, đầu có biểu cảm, nền ô isometric.

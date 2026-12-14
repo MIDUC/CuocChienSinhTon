@@ -412,7 +412,8 @@
     "CB024",
     "CB025",
     "TC007",
-    "TC008"
+    "TC008",
+    "TB012"
    ],
    "mode": "gan",
    "reach": 1,
@@ -432,7 +433,10 @@
    "genes": [
     "CB036",
     "CB037",
-    "CB038"
+    "CB038",
+    "TB010",
+    "TB014",
+    "TB016"
    ],
    "mode": "gan",
    "reach": 1,
@@ -454,7 +458,8 @@
     "CB021",
     "CB022",
     "TC009",
-    "TC046"
+    "TC046",
+    "TB011"
    ],
    "mode": "gan",
    "reach": 1,
@@ -503,7 +508,8 @@
    "genes": [
     "CB017",
     "CB019",
-    "TC011"
+    "TC011",
+    "TB013"
    ],
    "mode": "gan",
    "reach": 2,
@@ -555,7 +561,8 @@
    "name": "Chích nọc độc",
    "genes": [
     "VK001",
-    "VK002"
+    "VK002",
+    "TB015"
    ],
    "mode": "gan",
    "reach": 1,
@@ -609,7 +616,8 @@
    "id": "GAY",
    "name": "Gậy, đá cầm tay",
    "genes": [
-    "TT011"
+    "TT011",
+    "TB001"
    ],
    "mode": "gan",
    "reach": 1,
@@ -636,6 +644,90 @@
     "chance": 300,
     "turns": 2
    }
+  },
+  {
+   "id": "CHEM",
+   "name": "Chém",
+   "genes": [
+    "TB002",
+    "TB005",
+    "TB009"
+   ],
+   "mode": "gan",
+   "reach": 1,
+   "power": 140,
+   "dmg": "vat",
+   "hands": true,
+   "targets": 1,
+   "effect": {
+    "kind": "mau",
+    "chance": 300,
+    "turns": 2
+   }
+  },
+  {
+   "id": "DAM",
+   "name": "Đâm giáo",
+   "genes": [
+    "TB003"
+   ],
+   "mode": "gan",
+   "reach": 2,
+   "power": 125,
+   "dmg": "vat",
+   "hands": true,
+   "targets": 1,
+   "effect": null
+  },
+  {
+   "id": "DAP",
+   "name": "Đập búa",
+   "genes": [
+    "TB007"
+   ],
+   "mode": "gan",
+   "reach": 1,
+   "power": 150,
+   "dmg": "vat",
+   "hands": true,
+   "targets": 1,
+   "effect": {
+    "kind": "choang",
+    "chance": 250,
+    "turns": 1
+   }
+  },
+  {
+   "id": "NO",
+   "name": "Bắn nỏ",
+   "genes": [
+    "TB006"
+   ],
+   "mode": "xa",
+   "reach": 4,
+   "power": 115,
+   "dmg": "vat",
+   "hands": true,
+   "targets": 1,
+   "effect": {
+    "kind": "choang",
+    "chance": 100,
+    "turns": 1
+   }
+  },
+  {
+   "id": "QUAPHEP",
+   "name": "Cầu phép",
+   "genes": [
+    "TB008"
+   ],
+   "mode": "xa",
+   "reach": 4,
+   "power": 120,
+   "dmg": "phep",
+   "hands": true,
+   "targets": 1,
+   "effect": null
   },
   {
    "id": "NEMDA",
@@ -669,7 +761,8 @@
    "id": "CUNG",
    "name": "Bắn cung",
    "genes": [
-    "TT052"
+    "TT052",
+    "TB004"
    ],
    "mode": "xa",
    "reach": 5,

@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest";
 import stats from "../../../config/stats.json";
 import genes from "../../../config/genes.json";
 import sim from "../../../config/sim.json";
+import equipment from "../../../config/equipment.json";
 import {
   Rng, STAT_KEYS, buildConfig, calcStats, emptyStats, formatGeneList, getStat, parseGeneList,
-  simulateBattle, buildFighter, effectiveGenes, type Fighter, type GeneDef, type SimConfig, type StatDef,
+  simulateBattle, buildFighter, effectiveGenes, canEquip, dropEquipment, type Fighter, type GeneDef, type SimConfig, type StatDef, type EquipConfig,
 } from "../src/index.js";
 
-const cfg = buildConfig(stats as StatDef[], genes as unknown as GeneDef[], sim as SimConfig);
+const cfg = buildConfig(stats as StatDef[], genes as unknown as GeneDef[], sim as SimConfig, equipment as unknown as EquipConfig);
 
 describe("cấu hình", () => {
   it("thứ tự chỉ số trong JSON khớp STAT_KEYS", () => {
@@ -189,5 +190,45 @@ describe("hình gene", () => {
     expect(c2.covers.at(-1)!.kind).toBe("mane");
     const bad = validateVisual({ code: "PT007", style: { cover: { kind: "lông" as "fur", length: 20 } } }, new Set(cfg.genes.keys()));
     expect(bad.length).toBe(2);
+  });
+});
+
+describe("trang bị", () => {
+  const g = parseGeneList("HT001:1,CB001:1,CB002:1");
+  const codes = effectiveGenes(cfg, g).map((x) => x.code);
+  it("cộng thẳng rồi cộng %, tăng mạnh chỉ số", () => {
+    const a = calcStats(cfg, emptyStats(), g, 5);
+    const b = calcStats(cfg, emptyStats(), g, 5, undefined, ["TB005", "TB023"]); // Kiếm sắt + Giáp xích
+    expect(getStat(b, "ATK") - getStat(a, "ATK")).toBeCloseTo(6, 5);
+    expect(getStat(b, "DEF") - getStat(a, "DEF")).toBeCloseTo(7, 5);
+    const c = calcStats(cfg, emptyStats(), g, 5, undefined, ["TB009"]); // Kiếm rồng: +10 rồi +25%
+    expect(getStat(c, "ATK")).toBeCloseTo((getStat(a, "ATK") + 10) * 1.25, 1);
+  });
+  it("điều kiện đeo: cấp, tay, dáng, trùng ô", () => {
+    expect(canEquip(cfg, "TB005", { codes, bodyPlan: "HT039", level: 6 })).toBeNull();
+    expect(canEquip(cfg, "TB005", { codes, bodyPlan: "HT039", level: 2 })).toMatch(/cấp 6/);
+    expect(canEquip(cfg, "TB005", { codes, bodyPlan: "HT038", level: 9 })).toMatch(/tay/);
+    expect(canEquip(cfg, "TB020", { codes, bodyPlan: "HT053", level: 9 })).toMatch(/giáp/);
+    expect(canEquip(cfg, "TB080", { codes, bodyPlan: "HT039", level: 9 })).toMatch(/thú cưỡi/);
+    expect(canEquip(cfg, "TB080", { codes, bodyPlan: "HT038", level: 9 })).toBeNull();
+    expect(canEquip(cfg, "TB002", { codes, bodyPlan: "HT039", level: 9, equipped: ["TB005"] })).toMatch(/Kiếm sắt/);
+    // vũ khí gắn ngoài cho con không có tay
+    expect(canEquip(cfg, "TB010", { codes, bodyPlan: "HT038", level: 9 })).toBeNull(); // móng sắt: có chân
+    expect(canEquip(cfg, "TB010", { codes, bodyPlan: "HT053", level: 9 })).toMatch(/chân/);
+    expect(canEquip(cfg, "TB011", { codes, bodyPlan: "HT038", level: 9 })).toMatch(/Sừng/); // bọc sừng cần sừng
+    expect(canEquip(cfg, "TB011", { codes: [...codes, "CB020"], bodyPlan: "HT038", level: 9 })).toBeNull();
+    const q = buildFighter(cfg, "q", 0, codes, calcStats(cfg, emptyStats(), g, 9, undefined, ["TB010"]), "HT038", ["TB010"]);
+    expect(q.attacks!.map((a) => a.id)).toContain("VUOT");
+  });
+  it("vũ khí mở đòn; chết trong trận có thể vỡ, cùng seed cùng kết quả", () => {
+    const f = buildFighter(cfg, "a", 0, codes, calcStats(cfg, emptyStats(), g, 6, undefined, ["TB003"]), "HT039", ["TB003"]);
+    expect(f.attacks!.map((a) => a.id)).toContain("DAM");
+    const d = (seed: number) => dropEquipment(cfg, new Rng(seed), ["TB001", "TB020", "TB040", "TB060"], true);
+    expect(d(5)).toEqual(d(5));
+    let broken = 0;
+    for (let s = 0; s < 500; s++) broken += d(s).broken.length;
+    expect(broken / 2000).toBeGreaterThan(0.15);
+    expect(broken / 2000).toBeLessThan(0.25);
+    expect(dropEquipment(cfg, new Rng(1), ["TB001"], false)).toEqual({ back: ["TB001"], broken: [] });
   });
 });

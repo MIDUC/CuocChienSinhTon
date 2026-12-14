@@ -1,0 +1,1377 @@
+[
+ {
+  "code": "TB001",
+  "parts": [
+   {
+    "id": "gay",
+    "anchor": "handL",
+    "layer": "front",
+    "stroke": "#7a5230",
+    "fill": "none",
+    "width": 110,
+    "shapes": [
+     {
+      "t": "line",
+      "p": [
+       -2,
+       6,
+       3,
+       -16
+      ]
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Gậy gỗ cầm tay, chĩa lên."
+ },
+ {
+  "code": "TB002",
+  "parts": [
+   {
+    "id": "can",
+    "anchor": "handL",
+    "layer": "front",
+    "stroke": "#7a5230",
+    "fill": "none",
+    "width": 90,
+    "shapes": [
+     {
+      "t": "line",
+      "p": [
+       0,
+       5,
+       0,
+       -14
+      ]
+     }
+    ],
+    "far": true
+   },
+   {
+    "id": "luoi",
+    "anchor": "handL",
+    "layer": "front",
+    "stroke": "#2b2b2b",
+    "fill": "#8d8a85",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       0,
+       -14,
+       6,
+       -16,
+       7,
+       -10,
+       0,
+       -9
+      ],
+      "closed": true
+     }
+    ],
+    "far": false
+   }
+  ],
+  "note": "Rìu: cán gỗ, lưỡi đá."
+ },
+ {
+  "code": "TB003",
+  "parts": [
+   {
+    "id": "can",
+    "anchor": "handL",
+    "layer": "front",
+    "stroke": "#c8b06a",
+    "fill": "none",
+    "width": 80,
+    "shapes": [
+     {
+      "t": "line",
+      "p": [
+       -4,
+       8,
+       6,
+       -24
+      ]
+     }
+    ],
+    "far": true
+   },
+   {
+    "id": "mui",
+    "anchor": "handL",
+    "layer": "front",
+    "stroke": "#2b2b2b",
+    "fill": "#d8d8d8",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       5,
+       -23,
+       9,
+       -30,
+       7,
+       -22
+      ],
+      "closed": true
+     }
+    ],
+    "far": false
+   }
+  ],
+  "note": "Giáo tre dài, mũi nhọn."
+ },
+ {
+  "code": "TB004",
+  "parts": [
+   {
+    "id": "cung",
+    "anchor": "handL",
+    "layer": "front",
+    "stroke": "#7a5230",
+    "fill": "none",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       2,
+       -14,
+       9,
+       -2,
+       2,
+       10
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       2,
+       -14,
+       2,
+       10
+      ]
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Cung gỗ cong, dây căng."
+ },
+ {
+  "code": "TB005",
+  "parts": [
+   {
+    "id": "kiem",
+    "anchor": "handL",
+    "layer": "front",
+    "stroke": "#2b2b2b",
+    "fill": "#c9d1d9",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -1,
+       -1,
+       1,
+       -1,
+       1.3,
+       -15,
+       0,
+       -18,
+       -1.3,
+       -15
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   },
+   {
+    "id": "chuoi",
+    "anchor": "handL",
+    "layer": "front",
+    "stroke": "#5a3a1a",
+    "fill": "none",
+    "width": 80,
+    "shapes": [
+     {
+      "t": "line",
+      "p": [
+       0,
+       -1,
+       0,
+       4
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       -3.5,
+       -1,
+       3.5,
+       -1
+      ]
+     }
+    ],
+    "far": false
+   }
+  ],
+  "note": "Kiếm sắt dựng đứng."
+ },
+ {
+  "code": "TB006",
+  "parts": [
+   {
+    "id": "no",
+    "anchor": "handL",
+    "layer": "front",
+    "stroke": "#5a3a1a",
+    "fill": "none",
+    "width": 90,
+    "shapes": [
+     {
+      "t": "line",
+      "p": [
+       -2,
+       0,
+       10,
+       -2
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       8,
+       -8,
+       11,
+       -2,
+       8,
+       4
+      ]
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Nỏ cầm ngang."
+ },
+ {
+  "code": "TB007",
+  "parts": [
+   {
+    "id": "can",
+    "anchor": "handL",
+    "layer": "front",
+    "stroke": "#7a5230",
+    "fill": "none",
+    "width": 90,
+    "shapes": [
+     {
+      "t": "line",
+      "p": [
+       0,
+       5,
+       0,
+       -14
+      ]
+     }
+    ],
+    "far": true
+   },
+   {
+    "id": "dau",
+    "anchor": "handL",
+    "layer": "front",
+    "stroke": "#2b2b2b",
+    "fill": "#6f747a",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -5,
+       -14,
+       5,
+       -14,
+       5,
+       -20,
+       -5,
+       -20
+      ],
+      "closed": true
+     }
+    ],
+    "far": false
+   }
+  ],
+  "note": "Búa chiến đầu sắt to."
+ },
+ {
+  "code": "TB008",
+  "parts": [
+   {
+    "id": "truong",
+    "anchor": "handL",
+    "layer": "front",
+    "stroke": "#5b3f8c",
+    "fill": "none",
+    "width": 80,
+    "shapes": [
+     {
+      "t": "line",
+      "p": [
+       0,
+       8,
+       0,
+       -20
+      ]
+     }
+    ],
+    "far": true
+   },
+   {
+    "id": "ngoc",
+    "anchor": "handL",
+    "layer": "front",
+    "stroke": "#2b2b2b",
+    "fill": "#7fe0ff",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "circle",
+      "c": [
+       0,
+       -22
+      ],
+      "r": 2.6
+     }
+    ],
+    "far": false
+   }
+  ],
+  "note": "Trượng gắn ngọc xanh.",
+  "fx": [
+   {
+    "kind": "glow",
+    "color": "#7fe0ff",
+    "at": "handL",
+    "size": 6
+   }
+  ]
+ },
+ {
+  "code": "TB009",
+  "parts": [
+   {
+    "id": "kiem",
+    "anchor": "handL",
+    "layer": "front",
+    "stroke": "#2b2b2b",
+    "fill": "#ff5a3a",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -1,
+       -1,
+       1,
+       -1,
+       1.3,
+       -18,
+       0,
+       -21,
+       -1.3,
+       -18
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   },
+   {
+    "id": "chuoi",
+    "anchor": "handL",
+    "layer": "front",
+    "stroke": "#5a3a1a",
+    "fill": "none",
+    "width": 80,
+    "shapes": [
+     {
+      "t": "line",
+      "p": [
+       0,
+       -1,
+       0,
+       4
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       -3.5,
+       -1,
+       3.5,
+       -1
+      ]
+     }
+    ],
+    "far": false
+   }
+  ],
+  "note": "Kiếm rồng lưỡi đỏ rực.",
+  "fx": [
+   {
+    "kind": "glow",
+    "color": "#ff7a00",
+    "at": "handL",
+    "size": 7
+   }
+  ]
+ },
+ {
+  "code": "TB010",
+  "parts": [
+   {
+    "id": "mong",
+    "anchor": "footL",
+    "layer": "nearLimb",
+    "stroke": "#2b2b2b",
+    "fill": "#b8c0c8",
+    "width": 60,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       1,
+       0,
+       6,
+       1,
+       2,
+       -1.5
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       1,
+       -2,
+       5.5,
+       -3,
+       2,
+       -3.5
+      ],
+      "closed": true
+     }
+    ],
+    "far": false,
+    "pair": true
+   },
+   {
+    "id": "mong_tay",
+    "anchor": "handL",
+    "layer": "nearLimb",
+    "stroke": "#2b2b2b",
+    "fill": "#b8c0c8",
+    "width": 60,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       1,
+       0,
+       6,
+       1,
+       2,
+       -1.5
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       1,
+       -2,
+       5.5,
+       -3,
+       2,
+       -3.5
+      ],
+      "closed": true
+     }
+    ],
+    "far": false,
+    "pair": true
+   }
+  ],
+  "note": "Móng sắt gắn ở bàn chân (và chân trước của thú 4 chân)."
+ },
+ {
+  "code": "TB011",
+  "parts": [
+   {
+    "id": "boc",
+    "anchor": "head",
+    "layer": "head",
+    "stroke": "#2b2b2b",
+    "fill": "#9aa4ae",
+    "width": 60,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       2,
+       -13,
+       6,
+       -19,
+       5,
+       -12
+      ],
+      "closed": true
+     }
+    ],
+    "far": false
+   }
+  ],
+  "note": "Chụp sắt nhọn trên đầu sừng."
+ },
+ {
+  "code": "TB012",
+  "parts": [
+   {
+    "id": "nanh",
+    "anchor": "mouth",
+    "layer": "head",
+    "stroke": "#2b2b2b",
+    "fill": "#e6eef5",
+    "width": 60,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -1,
+       0,
+       0,
+       3.5,
+       1,
+       0
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       1.5,
+       0,
+       2.5,
+       3,
+       3.5,
+       0
+      ],
+      "closed": true
+     }
+    ],
+    "far": false
+   }
+  ],
+  "note": "Nanh bọc bạc thò khỏi miệng."
+ },
+ {
+  "code": "TB013",
+  "parts": [
+   {
+    "id": "luoi",
+    "anchor": "tailBase",
+    "layer": "back",
+    "stroke": "#2b2b2b",
+    "fill": "#c9d1d9",
+    "width": 60,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -22,
+       -5,
+       -31,
+       -11,
+       -25,
+       -2
+      ],
+      "closed": true
+     }
+    ],
+    "far": false
+   }
+  ],
+  "note": "Lưỡi dao ở đầu đuôi."
+ },
+ {
+  "code": "TB014",
+  "parts": [
+   {
+    "id": "liem",
+    "anchor": "footL",
+    "layer": "nearLimb",
+    "stroke": "#c9d1d9",
+    "fill": "none",
+    "width": 110,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       1,
+       0,
+       8,
+       -1,
+       7,
+       4
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       1,
+       -2,
+       8,
+       -4,
+       8,
+       1
+      ]
+     }
+    ],
+    "far": false,
+    "pair": true
+   },
+   {
+    "id": "liem_tay",
+    "anchor": "handL",
+    "layer": "nearLimb",
+    "stroke": "#c9d1d9",
+    "fill": "none",
+    "width": 110,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       1,
+       0,
+       8,
+       -1,
+       7,
+       4
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       1,
+       -2,
+       8,
+       -4,
+       8,
+       1
+      ]
+     }
+    ],
+    "far": false,
+    "pair": true
+   }
+  ],
+  "note": "Móng thép cong như lưỡi liềm."
+ },
+ {
+  "code": "TB015",
+  "parts": [
+   {
+    "id": "ngoi",
+    "anchor": "tailBase",
+    "layer": "back",
+    "stroke": "#2b2b2b",
+    "fill": "#7a5aa0",
+    "width": 60,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -1,
+       -1,
+       -9,
+       3,
+       -2,
+       2
+      ],
+      "closed": true
+     }
+    ],
+    "far": false
+   }
+  ],
+  "note": "Ngòi thép tẩm độc ở đuôi/bụng."
+ },
+ {
+  "code": "TB016",
+  "parts": [
+   {
+    "id": "mong",
+    "anchor": "footL",
+    "layer": "nearLimb",
+    "stroke": "#2b2b2b",
+    "fill": "#1e1a22",
+    "width": 60,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       1,
+       0,
+       9.0,
+       1,
+       2,
+       -1.5
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       1,
+       -2,
+       8.2,
+       -4.800000000000001,
+       2,
+       -3.5
+      ],
+      "closed": true
+     }
+    ],
+    "far": false,
+    "pair": true
+   },
+   {
+    "id": "mong_tay",
+    "anchor": "handL",
+    "layer": "nearLimb",
+    "stroke": "#2b2b2b",
+    "fill": "#1e1a22",
+    "width": 60,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       1,
+       0,
+       9.0,
+       1,
+       2,
+       -1.5
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       1,
+       -2,
+       8.2,
+       -4.800000000000001,
+       2,
+       -3.5
+      ],
+      "closed": true
+     }
+    ],
+    "far": false,
+    "pair": true
+   }
+  ],
+  "fx": [
+   {
+    "kind": "glow",
+    "color": "#a13cff",
+    "at": "footL",
+    "size": 5
+   }
+  ],
+  "note": "Móng rồng đen, ánh tím."
+ },
+ {
+  "code": "TB020",
+  "style": {
+   "cover": {
+    "kind": "leaves",
+    "where": "body",
+    "length": 4
+   }
+  },
+  "note": "Giáp lá: lá phủ thân."
+ },
+ {
+  "code": "TB021",
+  "style": {
+   "cover": {
+    "kind": "hide",
+    "where": "body",
+    "length": 5,
+    "color": "#8b5a2b"
+   }
+  },
+  "note": "Giáp da nâu."
+ },
+ {
+  "code": "TB022",
+  "style": {
+   "cover": {
+    "kind": "rock",
+    "where": "body",
+    "length": 5
+   }
+  },
+  "note": "Giáp đá."
+ },
+ {
+  "code": "TB023",
+  "style": {
+   "cover": {
+    "kind": "metal",
+    "where": "body",
+    "length": 5
+   }
+  },
+  "note": "Giáp xích sắt."
+ },
+ {
+  "code": "TB024",
+  "style": {
+   "cover": {
+    "kind": "scales",
+    "where": "body",
+    "length": 6,
+    "color": "#b83a2a"
+   }
+  },
+  "note": "Giáp vảy rồng đỏ."
+ },
+ {
+  "code": "TB025",
+  "style": {
+   "cover": {
+    "kind": "plates",
+    "where": "body",
+    "length": 7,
+    "color": "#ffd24a"
+   }
+  },
+  "fx": [
+   {
+    "kind": "glow",
+    "color": "#ffe680",
+    "at": "chest",
+    "size": 10
+   }
+  ],
+  "note": "Giáp thần vàng phát sáng."
+ },
+ {
+  "code": "TB040",
+  "parts": [
+   {
+    "id": "mu",
+    "anchor": "head",
+    "layer": "head",
+    "stroke": "#2b2b2b",
+    "fill": "#4f9d3a",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -11,
+       -5,
+       -6,
+       -14,
+       -1,
+       -8,
+       3,
+       -15,
+       7,
+       -8,
+       11,
+       -5
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Mũ kết lá."
+ },
+ {
+  "code": "TB041",
+  "parts": [
+   {
+    "id": "mu",
+    "anchor": "head",
+    "layer": "head",
+    "stroke": "#2b2b2b",
+    "fill": "#8b5a2b",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -12.5,
+       -1,
+       -11,
+       -6,
+       -7,
+       -10.5,
+       0,
+       -12.8,
+       7,
+       -10.5,
+       11,
+       -6,
+       12.5,
+       -1
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   },
+   {
+    "id": "sung",
+    "anchor": "head",
+    "layer": "head",
+    "stroke": "#2b2b2b",
+    "fill": "#efe6cf",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -9,
+       -8,
+       -15,
+       -18,
+       -6,
+       -11
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       9,
+       -8,
+       15,
+       -18,
+       6,
+       -11
+      ],
+      "closed": true
+     }
+    ],
+    "far": false
+   }
+  ],
+  "note": "Mũ da gắn hai sừng."
+ },
+ {
+  "code": "TB042",
+  "parts": [
+   {
+    "id": "mu",
+    "anchor": "head",
+    "layer": "head",
+    "stroke": "#2b2b2b",
+    "fill": "#9aa4ae",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -12.5,
+       -1,
+       -11,
+       -6,
+       -7,
+       -10.5,
+       0,
+       -12.8,
+       7,
+       -10.5,
+       11,
+       -6,
+       12.5,
+       -1
+      ],
+      "closed": true
+     },
+     {
+      "t": "line",
+      "p": [
+       0,
+       -12.8,
+       0,
+       -1
+      ]
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Mũ sắt tròn có sống giữa."
+ },
+ {
+  "code": "TB043",
+  "parts": [
+   {
+    "id": "mien",
+    "anchor": "head",
+    "layer": "head",
+    "stroke": "#2b2b2b",
+    "fill": "#ffd24a",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -7,
+       -9,
+       -8,
+       -17,
+       -4,
+       -12,
+       0,
+       -18,
+       4,
+       -12,
+       8,
+       -17,
+       7,
+       -9
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Vương miện vàng ba chóp."
+ },
+ {
+  "code": "TB044",
+  "parts": [
+   {
+    "id": "mu",
+    "anchor": "head",
+    "layer": "head",
+    "stroke": "#2b2b2b",
+    "fill": "#e0b13a",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -12.5,
+       -1,
+       -11,
+       -6,
+       -7,
+       -10.5,
+       0,
+       -12.8,
+       7,
+       -10.5,
+       11,
+       -6,
+       12.5,
+       -1
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   },
+   {
+    "id": "mao",
+    "anchor": "head",
+    "layer": "head",
+    "stroke": "#d93b3b",
+    "fill": "none",
+    "width": 260,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       -2,
+       -13,
+       -12,
+       -22,
+       -18,
+       -10
+      ]
+     }
+    ],
+    "far": false
+   }
+  ],
+  "note": "Mũ chiến thần vàng, mào lông đỏ."
+ },
+ {
+  "code": "TB060",
+  "parts": [
+   {
+    "id": "vong",
+    "anchor": "neck",
+    "layer": "front",
+    "stroke": "#efe6cf",
+    "fill": "#efe6cf",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "arc",
+      "c": [
+       0,
+       -1
+      ],
+      "r": 4,
+      "a0": 20,
+      "a1": 160
+     },
+     {
+      "t": "poly",
+      "p": [
+       -1,
+       3,
+       0,
+       6,
+       1,
+       3
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Vòng cổ xâu răng thú."
+ },
+ {
+  "code": "TB061",
+  "parts": [
+   {
+    "id": "bua",
+    "anchor": "neck",
+    "layer": "front",
+    "stroke": "#3a3a3a",
+    "fill": "#e8e0c8",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       0,
+       2,
+       -2,
+       8,
+       2,
+       8
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Bùa lông chim ở cổ."
+ },
+ {
+  "code": "TB062",
+  "parts": [
+   {
+    "id": "bua",
+    "anchor": "neck",
+    "layer": "front",
+    "stroke": "#2b2b2b",
+    "fill": "#d93b3b",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "circle",
+      "c": [
+       0,
+       4
+      ],
+      "r": 2
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Bùa đá đỏ ở cổ."
+ },
+ {
+  "code": "TB063",
+  "parts": [
+   {
+    "id": "bua",
+    "anchor": "neck",
+    "layer": "front",
+    "stroke": "#2b2b2b",
+    "fill": "#7fe0ff",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "circle",
+      "c": [
+       0,
+       4
+      ],
+      "r": 2.2
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Ngọc xanh ở cổ.",
+  "fx": [
+   {
+    "kind": "glow",
+    "color": "#7fe0ff",
+    "at": "neck",
+    "size": 5
+   }
+  ]
+ },
+ {
+  "code": "TB064",
+  "parts": [
+   {
+    "id": "bua",
+    "anchor": "neck",
+    "layer": "front",
+    "stroke": "#2b2b2b",
+    "fill": "#ff7a00",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "circle",
+      "c": [
+       0,
+       4
+      ],
+      "r": 2.4
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Tim phượng hoàng rực lửa.",
+  "fx": [
+   {
+    "kind": "fire",
+    "color": "#ff7a00",
+    "at": "neck",
+    "size": 5
+   }
+  ]
+ },
+ {
+  "code": "TB080",
+  "parts": [
+   {
+    "id": "yen",
+    "anchor": "back",
+    "layer": "body",
+    "stroke": "#2b2b2b",
+    "fill": "#7a4a24",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -7,
+       1,
+       7,
+       1,
+       8,
+       -3,
+       4,
+       -2,
+       -4,
+       -2,
+       -8,
+       -3
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Yên da trên lưng thú."
+ },
+ {
+  "code": "TB081",
+  "parts": [
+   {
+    "id": "yen",
+    "anchor": "back",
+    "layer": "body",
+    "stroke": "#2b2b2b",
+    "fill": "#6f747a",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -8,
+       2,
+       8,
+       2,
+       9,
+       -4,
+       4,
+       -2,
+       -4,
+       -2,
+       -9,
+       -4
+      ],
+      "closed": true
+     },
+     {
+      "t": "line",
+      "p": [
+       -8,
+       2,
+       -8,
+       7
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       8,
+       2,
+       8,
+       7
+      ]
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Yên chiến bọc sắt."
+ }
+]

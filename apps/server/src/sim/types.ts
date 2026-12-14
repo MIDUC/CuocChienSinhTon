@@ -25,6 +25,8 @@ export interface Individual {
   stats: StatArray; // ×100, tính sẵn
   counters: Int32Array; // theo COUNTER_KEYS
   look: Int16Array; // nét dáng theo LOOK_KEYS (chỉ ảnh hưởng hình)
+  /** Trang bị đang đeo (mã TB…), mỗi ô một món. */
+  equip: string[];
 }
 
 export interface Species {
@@ -55,4 +57,6 @@ export interface Territory {
   species: Map<number, Species>;
   individuals: Individual[];
   nextId: number;
+  /** Kho trang bị chưa đeo của người chơi: mã → số lượng. */
+  stash: Map<string, number>;
 }

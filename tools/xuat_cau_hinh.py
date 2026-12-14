@@ -101,6 +101,16 @@ sim = {
     "mountPlans": extra.MOUNT_PLANS,
 }
 
+def parse_stats(t):
+    return {k: float(v) for k, v in re.findall(r"([A-Z]+)([+-][\d.]+)", t or "")}
+equipment = {
+    "slots": [{"id": i, "name": n} for i, n in extra.EQUIP_SLOTS],
+    "levelByRarity": extra.EQUIP_LEVEL,
+    "breakChance": extra.EQUIP_BREAK,
+    "items": [{"code": c, "name": n, "slot": sl, "rarity": r, "flat": parse_stats(f), "pct": parse_stats(p), "attack": a or None, "look": d,
+               "needs": ("hands" if nd == "tay" else "legs" if nd == "chan" else nd.split() if nd else None)}
+              for c, n, sl, r, f, p, a, d, nd in extra.EQUIPMENT],
+}
 buildings = [{"code": r["Mã"], "name": r["Tên"], "effect": r["Tác dụng (đề xuất)"], "risk": none_if_dash(r["Rủi ro / cái giá"]),
               "source": r["Nguồn"], "status": r["Trạng thái"]} for r in rows(wb["Công trình"])]
 gacha = [{"ticket": r["Vé"], "price": r["Giá (Điểm Tín Ngưỡng)"], "item": r["Vật phẩm"], "category": r["Nhóm"],
@@ -108,6 +118,6 @@ gacha = [{"ticket": r["Vé"], "price": r["Giá (Điểm Tín Ngưỡng)"], "item
          for r in rows(wb["Bể quay"])]
 
 OUT.mkdir(exist_ok=True)
-for name, data in [("stats", stats), ("genes", genes), ("buildings", buildings), ("gacha", gacha), ("sim", sim)]:
+for name, data in [("stats", stats), ("genes", genes), ("buildings", buildings), ("gacha", gacha), ("sim", sim), ("equipment", equipment)]:
     (OUT / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf8")
     print(f"config/{name}.json: {len(data)}")

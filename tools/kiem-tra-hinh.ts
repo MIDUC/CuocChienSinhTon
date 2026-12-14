@@ -42,10 +42,23 @@ for (const f of readdirSync(dir).filter((f) => f.endsWith(".json")).sort()) {
   }
 }
 
+// hình trang bị (mã TB…): cùng định dạng, vẽ đè lên sau mọi gene
+const equipItems: { code: string }[] = JSON.parse(readFileSync(join(root, "config/equipment.json"), "utf8")).items;
+const equipCodes = new Set(equipItems.map((e) => e.code));
+const eqFile = join(root, "design/hinh-anh/trang-bi.json");
+for (const v of JSON.parse(readFileSync(eqFile, "utf8")) as VisualDef[]) {
+  const errs = validateVisual(v, equipCodes);
+  for (const e of errs) console.log(`✗ trang-bi.json: ${e}`);
+  errors += errs.length;
+  if (errs.length === 0) all.set(v.code, v);
+}
+const eqMissing = equipItems.filter((e) => !all.has(e.code)).map((e) => e.code);
+console.log(`Trang bị có hình: ${equipItems.length - eqMissing.length}/${equipItems.length}${eqMissing.length ? ` (thiếu ${eqMissing.join(", ")})` : ""}.`);
+
 const missing = need.filter((g) => !all.has(g.code));
 const byGroup = new Map<string, string[]>();
 for (const g of missing) byGroup.set(g.code.slice(0, 2), [...(byGroup.get(g.code.slice(0, 2)) ?? []), g.code]);
-console.log(`\nĐã có ${all.size}/${need.length} gene có hình. Lỗi: ${errors}.`);
+console.log(`\nĐã có ${need.length - missing.length}/${need.length} gene có hình. Lỗi: ${errors}.`);
 for (const [grp, list] of byGroup) console.log(`  còn thiếu ${grp}: ${list.length} (${list.slice(0, 8).join(", ")}${list.length > 8 ? ", …" : ""})`);
 
 // danh sách gene còn thiếu hình, để dán cho ChatGPT

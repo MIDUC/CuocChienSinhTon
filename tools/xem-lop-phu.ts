@@ -17,12 +17,14 @@ const mk = (plan: string, add: string[], curve = 4): Individual => {
   const sp = addSpecies(t, "x", tpl);
   const ind = founder(config, t, sp, tpl, rng);
   ind.genes = ind.genes.filter((g) => slotCodes.has(g.code) && !(mauSlot.includes(g.code) && add.some((a) => mauSlot.includes(a))));
-  for (const c of add) ind.genes.push({ code: c, tier: 1, hidden: false });
+  for (const c of add) if (!c.startsWith("TB")) ind.genes.push({ code: c, tier: 1, hidden: false });
   ind.look[LOOK_KEYS.indexOf("backCurve")] = curve;
   return ind;
 };
-const name = (c: string) => gene(config, c).name;
+const name = (c: string) => (c.startsWith("TB") ? config.equipment.get(c)!.name : gene(config, c).name);
 const groups: [string, [string, string[]][]][] = [
+  ["Trang bị cầm tay", [["HT039", ["NH010", "TB005", "TB023", "TB042"]], ["HT039", ["NH007", "TB004", "TB021", "TB040", "TB061"]], ["HT039", ["NH011", "TB007", "TB022", "TB041"]], ["HT039", ["NH006", "TB008", "TB063", "TB043"]], ["HT052", ["NH012", "TB003", "TB024", "TB044"]], ["HT039", ["NH002", "TB009", "TB025", "TB064"]]]],
+  ["Vũ khí gắn ngoài (con không có tay)", [["HT038", ["NH010", "TB010", "TB080"]], ["HT038", ["NH011", "CB020", "TB011", "TB081"]], ["HT038", ["NH007", "CB023", "TB012", "TK003"]], ["HT038", ["NH003", "CB016", "TB013"]], ["HT051", ["NH001", "TB014"]], ["HT038", ["NH015", "TB016", "TB024"]]]],
   ["Dáng cơ thể: bò nhiều chân, nhện, không chân", [["HT051", ["NH001"]], ["HT051", ["NH002", "PT005"]], ["HT055", ["NH011"]], ["HT055", ["NH001", "NH037"]], ["CB014", ["NH003"]], ["CB014", ["NH006", "CB043"]]]],
   ["Dáng cơ thể: giọt nhớt, bạch tuộc", [["HT053", ["NH003"]], ["HT053", ["NH004", "PT007"]], ["HT053", ["NH014", "BD015"]], ["HT054", ["NH002"]], ["HT054", ["NH006", "PT005"]], ["HT054", ["NH007", "TK003"]]]],
   ["Lông", [["HT039", ["NH011", "PT007"]], ["HT039", ["NH008", "NH037"]], ["HT038", ["NH007", "PT008", "TK003"]], ["HT038", ["NH010", "TN041"]], ["HT039", ["NH003", "VK035", "HT011"]], ["HT051", ["NH001", "CB043", "PT029"]]]],
@@ -34,7 +36,7 @@ let n = 0;
 const html = groups.map(([g, cast]) => `<h2>${g}</h2><div class="row">${cast.map(([plan, add]) => {
   const ind = mk(plan, add);
   const eff = effectiveGenes(config, ind.genes).map((x) => ({ code: x.code, rarity: gene(config, x.code).rarity }));
-  const c = composeVisual(eff, visuals, ind.look);
+  const c = composeVisual(eff, visuals, ind.look, add.filter((a) => a.startsWith("TB")));
   const col = COLOR_PALETTE[eff.find((x) => COLOR_PALETTE[x.code])?.code ?? "NH001"]!;
   const label = [plan, ...add.filter((a) => !mauSlot.includes(a))].map(name).join(", ");
   return `<div class="cell">${stickmanSvg(c, { palette: { line: col }, size: 300, style: "muc", ground: true, id: `p${n++}` })}<div class="lb">${label}</div></div>`;

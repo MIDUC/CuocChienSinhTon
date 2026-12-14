@@ -425,6 +425,8 @@ export function composeVisual(
   genes: { code: string; rarity: string }[],
   visuals: Map<string, VisualDef>,
   look?: ArrayLike<number>,
+  /** Trang bị đang đeo (mã TB…): vẽ sau mọi gene nên đè lên (giáp thay lớp phủ thân, mũ trên đầu, vũ khí trong tay). */
+  equip: string[] = [],
 ): ComposedVisual {
   const plan = BODY_PLANS[genes.find((g) => BODY_PLANS[g.code])?.code ?? DEFAULT_BODY_PLAN]!;
   const lk = Object.fromEntries(LOOK_KEYS.map((k, i) => [k, look?.[i] ?? LOOK_RANGE[k].def])) as Record<LookKey, number>;
@@ -432,6 +434,10 @@ export function composeVisual(
     .map((g, i) => ({ g, i, v: visuals.get(g.code) }))
     .filter((x): x is { g: { code: string; rarity: string }; i: number; v: VisualDef } => !!x.v)
     .sort((a, b) => (RARITY_RANK[a.g.rarity] ?? 0) - (RARITY_RANK[b.g.rarity] ?? 0) || a.i - b.i); // thấp → cao, cao ghi đè
+  for (const code of equip) {
+    const v = visuals.get(code);
+    if (v) ordered.push({ g: { code, rarity: "Trang bị" }, i: ordered.length, v });
+  }
   const out: ComposedVisual = { bodyPlan: plan, look: lk, skeleton: [], parts: [], style: {}, covers: [], face: {}, pose: { stance: plan.stance }, anim: [], fx: [] };
   const patterns: StyleOp["pattern"][] = [];
   for (const { g, v } of ordered) {

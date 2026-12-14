@@ -13,7 +13,7 @@ export function makeTile(cfg: GameConfig, id: number, terrain: string): Tile {
 }
 
 export function emptyTerritory(seed: number, playerLevel = 1): Territory {
-  return { seed: seed >>> 0, tick: 0, playerLevel, faith: 0, faithCarry: 0, tiles: [], species: new Map(), individuals: [], nextId: 1 };
+  return { seed: seed >>> 0, tick: 0, playerLevel, faith: 0, faithCarry: 0, tiles: [], species: new Map(), individuals: [], nextId: 1, stash: new Map() };
 }
 
 export interface SeedSpecies {

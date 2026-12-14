@@ -5,6 +5,7 @@
  */
 import { gene, type GameConfig } from "./config.js";
 import type { GeneRef } from "./geneCode.js";
+import { applyEquipment } from "./equipment.js";
 import { STAT_INDEX, STAT_KEYS, emptyStats, toFixed, type StatArray, type StatKey } from "./stats.js";
 
 /**
@@ -62,6 +63,8 @@ export function calcStats(
   genes: GeneRef[],
   level: number,
   individualSeed?: number,
+  /** Trang bị đang đeo (mã TB…): cộng sau gene, trước sàn. */
+  equip: string[] = [],
 ): StatArray {
   const out = Int32Array.from(speciesBase);
   const forceFloor = new Set<StatKey>();
@@ -76,6 +79,7 @@ export function calcStats(
       out[STAT_INDEX[k]]! += toFixed(v) * (level - 1);
     }
   }
+  if (equip.length) applyEquipment(cfg, out, equip);
   for (const def of cfg.stats) {
     const i = def.index;
     const floor = toFixed(def.floor);

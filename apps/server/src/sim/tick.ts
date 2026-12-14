@@ -5,7 +5,7 @@
  */
 import {
   ADULT_AGE_TICKS, COUNTER_KEYS, Rng, STAT_INDEX as S, TICKS_PER_QUARTER, TICKS_PER_YEAR,
-  effectiveGenes, gene, type FoodSource, type GameConfig, type ResourceKey,
+  dropEquipment, effectiveGenes, gene, type FoodSource, type GameConfig, type ResourceKey,
 } from "@gameque/shared";
 import { breed, hasEffective, recalc, sexOf } from "./genetics.js";
 import {
@@ -209,6 +209,8 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
     if (!w.dead) continue;
     t.species.get(w.ind.speciesId)!.deaths[w.dead]++;
     rep.deaths[w.dead]++;
+    // trang bị của con chết: về kho (chết trong trận thì có thể vỡ)
+    if (w.ind.equip.length) for (const c of dropEquipment(cfg, rng, w.ind.equip, w.dead === "battle").back) t.stash.set(c, (t.stash.get(c) ?? 0) + 1);
   }
   t.individuals = work.filter((w) => !w.dead).map((w) => w.ind).concat(babies);
   for (const tile of t.tiles) tile.res.XAC = 0;

@@ -120,6 +120,7 @@ export function makeIndividual(cfg: GameConfig, t: Territory, sp: Species, genes
     stats: emptyStats(),
     counters: new Int32Array(COUNTER_KEYS.length),
     look: look ?? lookAround(sp.look, rng),
+    equip: [],
   };
   recalc(cfg, sp, ind);
   ind.hp = ind.stats[STAT_INDEX.HP]!;
@@ -127,7 +128,7 @@ export function makeIndividual(cfg: GameConfig, t: Territory, sp: Species, genes
 }
 
 export function recalc(cfg: GameConfig, sp: Species, ind: Individual): void {
-  ind.stats = calcStats(cfg, sp.base, ind.genes, ind.level, ind.seed);
+  ind.stats = calcStats(cfg, sp.base, ind.genes, ind.level, ind.seed, ind.equip);
 }
 
 /** Cá thể sáng lập: gene nền theo khe + mỗi gene đặc trưng của loài có 80% + gene ẩn. */

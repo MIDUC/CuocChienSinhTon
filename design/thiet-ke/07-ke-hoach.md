@@ -57,7 +57,7 @@ Kế hoạch này **không thay** `docs/ke-hoach.md` trong repo (Giai đoạn 0�
 
 ## 4. Những điểm cần Duc quyết (đã chọn mặc định, đổi được)
 
-1. **Cốt truyện tối giản**: bạn là thần rảnh rỗi tự tạo thế giới (bình thường) để chơi; các thần khác cũng vậy nên mới có PvP. PvE là Tử Địa, đất của các thần đã bỏ chơi.
+1. **Cốt truyện**: bạn là thần cần tín ngưỡng nên tạo ra thế giới (bình thường); tín ngưỡng dùng để trao đổi vật phẩm với các vị thần khác ở Thiên Giới (vé quay = dâng tín ngưỡng cho một vị thần). Các thần tranh đất nên có PvP; PvE là Tử Địa, thế giới của các thần đã cạn tín ngưỡng.
 2. **Thêm lớp công trình thường xây bằng nguyên liệu.** Luật cũ chỉ có công trình đặc biệt không bán; lớp mới không bán bằng tiền, chỉ xây bằng nguyên liệu từ lao động, nên không phá luật kinh tế.
 3. **Phép thần tiêu Tín Ngưỡng.** Thêm một chỗ tiêu tiền ngoài vé quay; nếu sợ loãng, có thể bỏ và chỉ giữ vé.
 4. **Mùa giải 4 tuần, không xóa loài.** Chỉ đặt lại bảng xếp hạng và (tùy chọn) ô vùng tranh chấp.

@@ -67,7 +67,7 @@ Một ngày thật = một mùa trong game = 4 năm game (khoảng 3–4 thế h
 - **Mùa đổi** (xuân → hạ → thu → đông): sản lượng ô và gene thích nghi được lợi/bị hại thay đổi (xem 06). Người chơi chuẩn bị trước: "mai là đông, loài ăn cỏ của mình không có Lớp mỡ dày".
 - **Nhiệm vụ ngày** (3 cái, đổi lúc 0 giờ): vd "Ghép 5 cặp", "Thắng 2 ải", "Có 1 con non mang gene Hiếm". Thưởng Tín Ngưỡng nhỏ + 1 rương nguyên liệu.
 - **Điểm danh 7 ngày**: ngày 7 cho một mẫu gene Hiếm chọn được từ 3 cái.
-- **Lễ Cầu miễn phí**: 1 vé 10đ mỗi ngày.
+- **Quà Thiên Giới mỗi ngày**: 1 vé 10đ miễn phí.
 - **Thương nhân lang thang** (đề xuất): ghé lãnh thổ ngẫu nhiên 1–2 lần/ngày, đổi nguyên liệu lấy mẫu gene Thường/Ít gặp. Không bán ô, không bán công trình đặc biệt (giữ luật kinh tế).
 
 ## 5. Vòng lặp mùa giải (meta, 4 tuần)
@@ -100,7 +100,7 @@ Không đặt lại loài: loài là thứ người chơi gắn bó nhất, xóa
 | Phút 5–15 | Ghép cặp đầu tiên, thấy con non mang gene mới | Tua nhanh miễn phí 12 nhịp để thấy kết quả |
 | Giờ 1 | Thắng ải 1-1, nhận ô thứ 4 | Ải PvE, trang bị đầu tiên |
 | Ngày 1 | Có anh hùng đầu tiên (đảm bảo bằng nhiệm vụ), qua mùa đầu | Công trình thường, nhiệm vụ ngày |
-| Ngày 2–3 | Loài thứ hai (ăn thịt hoặc khác chế độ ăn) | Chuỗi thức ăn, Lễ Cầu 100đ |
+| Ngày 2–3 | Loài thứ hai (ăn thịt hoặc khác chế độ ăn) | Chuỗi thức ăn, vé 100đ |
 | Ngày 4–5 | Thắng trùm chương 1 | Biome mới, công trình đặc biệt đầu tiên |
 | Ngày 7 | Thách đấu PvP đầu tiên (với đối thủ gợi ý cùng sức) | PvP, bảng xếp hạng |
 

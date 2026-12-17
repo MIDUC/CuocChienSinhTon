@@ -4,6 +4,7 @@ import { FLAG, breed, capacityUsed, equipItem, makeIndividual, recalc, unequipIt
 import { GameError, individual, type GameCommand, type PlayerGame } from "./model.js";
 import { acceleratedTicks, addTile, BUILDING_NAMES, recordDeath, seedSpecies, tileOf, WORLD_RULES } from "./world.js";
 import { emptySocial } from "../sim/socialTypes.js";
+import { bump, claimQuest } from "./quests.js";
 
 export const SHOP = [
   {code:"FOOD",name:"Khẩu phần đa năng",price:5,desc:"Bổ sung dự trữ cho các con trên một ô."},
@@ -19,7 +20,8 @@ export const SHOP = [
   {code:"DNA",name:"Tinh chất gene",price:10,desc:"Dùng nhân mẫu gene tại Kho Gene."},
   {code:"INSURANCE",name:"Bảo hiểm quay",price:10,desc:"Lần quay tiếp theo tăng thêm một bước bảo hiểm."},
 ] as const;
-export const itemName = (code:string):string => SHOP.find((x)=>x.code===code)?.name ?? BUILDING_NAMES[code] ?? (code.startsWith("GENE:")?cfg.genes.get(code.slice(5))?.name:undefined) ?? cfg.equipment.get(code)?.name ?? code;
+const EXTRA_NAMES:Record<string,string>={TILE:"Vé mở ô",TILE_HIGH:"Vé ô màu mỡ",SAMPLE:"Lấy mẫu gene",TRAIN:"Đánh tập"};
+export const itemName = (code:string):string => SHOP.find((x)=>x.code===code)?.name ?? EXTRA_NAMES[code] ?? BUILDING_NAMES[code] ?? (code.startsWith("GENE:")?cfg.genes.get(code.slice(5))?.name:undefined) ?? cfg.equipment.get(code)?.name ?? code;
 export function quantity(g:PlayerGame,code:string):number{return g.world.stash.get(code)??0;}
 export function grant(g:PlayerGame,code:string,count=1):void{g.world.stash.set(code,quantity(g,code)+count);}
 export function spend(g:PlayerGame,code:string,count=1):void{if(quantity(g,code)<count)throw new GameError(`Không đủ ${itemName(code)}.`);g.world.stash.set(code,quantity(g,code)-count);}
@@ -62,20 +64,21 @@ export function applyCommand(g:PlayerGame,c:GameCommand,now:number):{message:str
   const rng=random(g),t=g.world;
   switch(c.type){
     case"social":{const social=t.social??=emptySocial();social.policy=c.policy;social.migration=c.migration;return{message:"Đã lưu chính sách xã hội và di cư của lãnh thổ."};}
-    case"rename":{individual(g,c.id).name=c.name.trim();return{message:"Đã đặt tên cá thể."};}
-    case"flags":{for(const id of c.ids){const i=individual(g,id);if(c.breed!==undefined)i.flags=c.breed?i.flags|FLAG.BREED:i.flags&~FLAG.BREED;if(c.protected!==undefined)i.flags=c.protected?i.flags|FLAG.PROTECTED:i.flags&~FLAG.PROTECTED;}return{message:"Đã lưu chế độ chăm sóc."};}
-    case"equip":{const why=equipItem(cfg,t,individual(g,c.id),c.code);if(why)throw new GameError(why);return{message:"Đã đeo trang bị."};}
+    case"rename":{individual(g,c.id).name=c.name.trim();bump(g,"rename");return{message:"Đã đặt tên cá thể."};}
+    case"flags":{bump(g,"breedToggle");for(const id of c.ids){const i=individual(g,id);if(c.breed!==undefined)i.flags=c.breed?i.flags|FLAG.BREED:i.flags&~FLAG.BREED;if(c.protected!==undefined)i.flags=c.protected?i.flags|FLAG.PROTECTED:i.flags&~FLAG.PROTECTED;}return{message:"Đã lưu chế độ chăm sóc."};}
+    case"equip":{const why=equipItem(cfg,t,individual(g,c.id),c.code);if(why)throw new GameError(why);bump(g,"equip");return{message:"Đã đeo trang bị."};}
     case"unequip":{if(!unequipItem(cfg,t,individual(g,c.id),c.code))throw new GameError("Cá thể không đeo món này.");return{message:"Đã trả trang bị về kho."};}
-    case"move":{const tile=tileOf(g,c.tileId);let size=0;for(const id of c.ids){const i=individual(g,id);if(i.tileId===tile.id)continue;const old=tileOf(g,i.tileId??0);if(Math.abs((old.x??0)-(tile.x??0))+Math.abs((old.y??0)-(tile.y??0))>1&&old.building!=="CT014"&&tile.building!=="CT014")throw new GameError("Chỉ di chuyển sang ô cạnh bên hoặc qua Cổng Di Cư.");size+=i.stats[S.SIZ]!;}room(g,tile.id,size);for(const id of c.ids){const i=individual(g,id);if(i.tileId!==tile.id){i.tileId=tile.id;i.lastMigrationTick=t.tick;i.counters[COUNTER_KEYS.indexOf("tilesVisited")]!++;}}return{message:"Đã chuyển cá thể sang ô mới."};}
-    case"species":{if(t.individuals.length+4>WORLD_RULES.maxPopulation)throw new GameError("Đã đạt giới hạn dân số.");charge(g,WORLD_RULES.speciesPrice/100);const source=c.diet==="TA002"?"NUI_DA":c.diet==="TA005"?"HO":"DONG_CO";const tile=t.tiles.find((x)=>x.terrain===source&&x.capacity-t.individuals.filter((i)=>i.tileId===x.id).reduce((n,i)=>n+i.stats[S.SIZ]!,0)>=1600);if(!tile)throw new GameError("Cần một ô phù hợp còn ít nhất 16 sức chứa.");seedSpecies(g,c.name,c.diet,c.body,tile.id,4,c.social);g.xp+=10;return{message:"Một loài mới đã xuất hiện."};}
-    case"buy":{const item=SHOP.find((x)=>x.code===c.code);if(!item)throw new GameError("Mặt hàng không tồn tại.");charge(g,item.price*c.count);grant(g,c.code,c.count);return{message:`Đã mua ${c.count} ${item.name}.`};}
-    case"roll":{const reward=roll(g,c.price);return{message:`Nhận được ${reward.name}.`,reward};}
+    case"move":{const tile=tileOf(g,c.tileId);let size=0;for(const id of c.ids){const i=individual(g,id);if(i.tileId===tile.id)continue;const old=tileOf(g,i.tileId??0);if(Math.abs((old.x??0)-(tile.x??0))+Math.abs((old.y??0)-(tile.y??0))>1&&old.building!=="CT014"&&tile.building!=="CT014")throw new GameError("Chỉ di chuyển sang ô cạnh bên hoặc qua Cổng Di Cư.");size+=i.stats[S.SIZ]!;}room(g,tile.id,size);for(const id of c.ids){const i=individual(g,id);if(i.tileId!==tile.id){i.tileId=tile.id;i.lastMigrationTick=t.tick;i.counters[COUNTER_KEYS.indexOf("tilesVisited")]!++;}}bump(g,"move");return{message:"Đã chuyển cá thể sang ô mới."};}
+    case"species":{if(t.individuals.length+4>WORLD_RULES.maxPopulation)throw new GameError("Đã đạt giới hạn dân số.");charge(g,WORLD_RULES.speciesPrice/100);const source=c.diet==="TA002"?"NUI_DA":c.diet==="TA005"?"HO":"DONG_CO";const tile=t.tiles.find((x)=>x.terrain===source&&x.capacity-t.individuals.filter((i)=>i.tileId===x.id).reduce((n,i)=>n+i.stats[S.SIZ]!,0)>=1600);if(!tile)throw new GameError("Cần một ô phù hợp còn ít nhất 16 sức chứa.");seedSpecies(g,c.name,c.diet,c.body,tile.id,4,c.social);g.xp+=10;bump(g,"species");return{message:"Một loài mới đã xuất hiện."};}
+    case"buy":{const item=SHOP.find((x)=>x.code===c.code);if(!item)throw new GameError("Mặt hàng không tồn tại.");charge(g,item.price*c.count);grant(g,c.code,c.count);bump(g,"buy");return{message:`Đã mua ${c.count} ${item.name}.`};}
+    case"roll":{const reward=roll(g,c.price);bump(g,"roll");return{message:`Nhận được ${reward.name}.`,reward};}
     case"defense":{for(const id of c.ids)individual(g,id);g.defense=[...c.ids];return{message:"Đã lưu đội hình phòng thủ."};}
-    case"upgrade":{const tile=tileOf(g,c.tileId),level=tile.level??1;if(level>=10)throw new GameError("Ô đã đạt cấp tối đa.");charge(g,10*level);spend(g,"WOOD",20*level);spend(g,"STONE",15*level);tile.level=level+1;tile.capacity+=Math.floor(cfg.sim.terrains.find((d)=>d.code===tile.terrain)!.capacity*50);g.xp+=5;return{message:`Ô đã lên cấp ${tile.level}.`};}
-    case"build":{const tile=tileOf(g,c.tileId);if(!BUILDING_NAMES[c.code])throw new GameError("Công trình không tồn tại.");if(tile.building)throw new GameError("Ô đã có công trình.");if(t.tiles.filter((x)=>x.building).length>=t.playerLevel+1)throw new GameError("Cần lên cấp người chơi để xây thêm.");spend(g,c.code);spend(g,"WOOD",20);spend(g,"STONE",10);tile.building=c.code;tile.buildingState=[Math.floor(t.tick/288)%4,0,0];return{message:`Đã xây ${BUILDING_NAMES[c.code]}.`};}
+    case"upgrade":{const tile=tileOf(g,c.tileId),level=tile.level??1;if(level>=10)throw new GameError("Ô đã đạt cấp tối đa.");charge(g,10*level);spend(g,"WOOD",20*level);spend(g,"STONE",15*level);bump(g,"upgrade");tile.level=level+1;tile.capacity+=Math.floor(cfg.sim.terrains.find((d)=>d.code===tile.terrain)!.capacity*50);g.xp+=5;return{message:`Ô đã lên cấp ${tile.level}.`};}
+    case"build":{const tile=tileOf(g,c.tileId);if(!BUILDING_NAMES[c.code])throw new GameError("Công trình không tồn tại.");if(tile.building)throw new GameError("Ô đã có công trình.");if(t.tiles.filter((x)=>x.building).length>=t.playerLevel+1)throw new GameError("Cần lên cấp người chơi để xây thêm.");spend(g,c.code);spend(g,"WOOD",20);spend(g,"STONE",10);bump(g,"build");tile.building=c.code;tile.buildingState=[Math.floor(t.tick/288)%4,0,0];return{message:`Đã xây ${BUILDING_NAMES[c.code]}.`};}
+    case"quest":return{message:claimQuest(g,c.action,c.index,now,itemName)};
     case"recover":{if(t.individuals.length)throw new GameError("Chỉ khởi tạo lại đàn khi lãnh thổ không còn cá thể.");const tile=t.tiles.find((x)=>x.terrain==="DONG_CO");if(!tile)throw new GameError("Cần một ô đồng cỏ.");seedSpecies(g,"Mầm Sống Mới","TA001","HT039",tile.id,4);return{message:"Bốn cá thể mới đã được ban cho lãnh thổ."};}
     case"use":{
-      const code=c.code;
+      const code=c.code;bump(g,"useItem");if(code==="FOOD")bump(g,"feed");if(code.startsWith("GENE:"))bump(g,"gene");
       if(code==="FOOD"){const tile=tileOf(g,c.tileId??0);spend(g,code);let budget=20000;for(const i of t.individuals.filter((i)=>i.tileId===tile.id)){const add=Math.min(budget,Math.max(0,i.stats[S.FOOD]!*48-i.store));i.store+=add;budget-=add;if(!budget)break;}return{message:"Đã bổ sung thức ăn dự trữ."};}
       if(code==="SPEED6"||code==="SPEED72"){spend(g,code);acceleratedTicks(g,code==="SPEED6"?6:72,now,code==="SPEED6"?1000:10000);return{message:"Lãnh thổ đã tiến thêm thời gian."};}
       if(code==="SPEED2"||code==="SPEED3"){if(g.speedUntil>now)throw new GameError("Gia tốc hiện tại vẫn còn hiệu lực.");spend(g,code);g.speedMult=code==="SPEED2"?2:3;g.speedUntil=now+3600000;g.speedBudget=10000;return{message:`Đã bật gia tốc ×${g.speedMult} trong một giờ.`};}

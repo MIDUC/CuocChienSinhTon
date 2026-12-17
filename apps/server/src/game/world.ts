@@ -65,7 +65,7 @@ export function seedSpecies(g: PlayerGame, name: string, diet: string, body: str
 }
 
 export function newGame(id: string, username: string, name: string, seed: number, now: number): PlayerGame {
-  const g:PlayerGame={id,username,name,world:emptyTerritory(seed),lastTickAt:now,version:0,xp:0,pveLevel:0,speedUntil:0,speedMult:1,speedBudget:0,pity:[0,0,0],defense:[],souls:[]};
+  const g:PlayerGame={id,username,name,world:emptyTerritory(seed),lastTickAt:now,version:0,xp:0,pveLevel:0,speedUntil:0,speedMult:1,speedBudget:0,pity:[0,0,0],defense:[],souls:[],progress:[],quest:{day:-1,base:[],claimed:0,story:0,checkinDay:-1,streak:0}};
   for (const terrain of ["DONG_CO","DONG_CO","DONG_CO","RUNG","HO","NUI_DA","DONG_CO","RUNG","DONG_CO"]) addTile(g,terrain);
   seedSpecies(g,"Tộc Mầm","TA001","HT039",1,6);
   seedSpecies(g,"Lộc Rừng","TA001","HT038",4,6);

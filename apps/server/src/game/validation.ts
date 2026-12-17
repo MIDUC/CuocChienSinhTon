@@ -21,6 +21,7 @@ export function command(input:unknown):GameCommand{
     case"build":return{type,tileId:integer(c.tileId),code:text(c.code,5,5)};
     case"defense":return{type,ids:ids(c.ids)};
     case"recover":return{type};
+    case"quest":{if(!["daily","bonus","story","checkin"].includes(String(c.action)))throw new GameError("Loại nhiệm vụ không hợp lệ.");return{type,action:c.action as "daily",index:c.index===undefined?undefined:integer(c.index,0,9)};}
     case "social": {
       const { policy, migration } = c;
       if ((policy !== "balanced" && policy !== "cooperate" && policy !== "wild") || typeof migration !== "boolean")

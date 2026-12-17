@@ -5,6 +5,7 @@ import { GameError, individual, type BattleSummary, type PlayerGame } from "./mo
 import { addTile, recordDeath } from "./world.js";
 import type { BattleOutcome } from "../tasks/execute.js";
 import { activeCodes } from "../sim/effectiveCache.js";
+import { CHAPTERS, stageInfo } from "./chapters.js";
 
 export const MAX_ARMY=10000;
 export function army(g:PlayerGame,ids:number[]|undefined,side:0|1):{fighters:Fighter[];appearances:BattleSummary["appearances"]}{
@@ -36,17 +37,20 @@ export function army(g:PlayerGame,ids:number[]|undefined,side:0|1):{fighters:Fig
 }
 
 export function encounter(g:PlayerGame):{fighters:Fighter[];appearances:BattleSummary["appearances"]}{
-  const stage=g.pveLevel+1;
+  const stage=g.pveLevel+1,info=stageInfo(stage),chapter=CHAPTERS[Math.min(info.chapter,CHAPTERS.length)-1]!;
   const rng=new Rng(g.world.seed^Math.imul(stage,0x27d4eb2d));
   const t=emptyTerritory(rng.nextU32());
-  const count=Math.min(2000,2+stage*2);
-  const body=["HT039","HT038","HT055","CB014"][Math.floor((stage-1)/3)%4]!;
+  // Trùm: ít quân hơn nhưng mỗi con rất trâu và đánh đau; ải thường: bầy đông.
+  const count=info.boss?Math.min(400,1+Math.floor(stage/3)):Math.min(2000,2+stage*2);
+  const body=chapter.body[(info.inChapter-1)%chapter.body.length]!;
   const tpl=randomSpeciesTemplate(cfg,rng,{diet:"TA001",bodyPlan:body});
   tpl.specialty=stage<4?[]:tpl.specialty.slice(0,Math.min(10,stage));tpl.hidden=[];
-  const sp=addSpecies(t,`Thủ vệ ải ${stage}`,tpl);
+  const sp=addSpecies(t,info.enemy,tpl);
   for(let n=0;n<count;n++){
     const i=founder(cfg,t,sp,tpl,rng);i.level=Math.max(1,Math.floor(stage/3));recalc(cfg,sp,i);
     if(stage===1){i.stats[S.HP]=250;i.stats[S.ATK]=80;i.stats[S.DEF]=0;i.stats[S.EVA]=0;}
+    if(info.boss&&n===0){i.name=info.enemy;i.stats[S.HP]=i.stats[S.HP]!*(4+info.chapter);i.stats[S.ATK]=i.stats[S.ATK]!*2;i.stats[S.DEF]=i.stats[S.DEF]!*2;}
+    else if(info.boss)i.name=`Hộ vệ ${info.enemy}`;
     i.hp=i.stats[S.HP]!;t.individuals.push(i);
   }
   const enemy={...g,world:t,defense:[]} as PlayerGame;

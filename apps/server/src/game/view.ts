@@ -5,6 +5,8 @@ import { BUILDING_NAMES } from "./world.js";
 import type { PlayerGame } from "./model.js";
 import { emptySocial } from "../sim/socialTypes.js";
 import { dietOf } from "../sim/diet.js";
+import { questView } from "./quests.js";
+import { unlockedLore, LORE_COUNT, CHAPTERS } from "./chapters.js";
 
 export function snapshot(g:PlayerGame,now:number){
   const social=g.world.social??emptySocial(),first=new Map<number,typeof g.world.individuals[number]>();for(const i of g.world.individuals)if(!first.has(i.speciesId))first.set(i.speciesId,i);
@@ -24,6 +26,7 @@ export function snapshot(g:PlayerGame,now:number){
     species:[...g.world.species.values()].map((s)=>({id:s.id,name:s.name,sexMode:s.sexMode,population:counts.get(s.id)?.count??0,averageLevel:(counts.get(s.id)?.levels??0)/Math.max(1,counts.get(s.id)?.count??0),born:s.born,deaths:s.deaths})),
     units,inventory:[...g.world.stash].filter(([,qty])=>qty>0).map(([code,qty])=>({code,qty,name:itemName(code)})),
     souls:g.souls.map((s)=>({id:s.id,name:s.name??g.world.species.get(s.speciesId)?.name,expiresAt:s.expiresAt,speciesId:s.speciesId})),
+    quests:questView(g,now),lore:{unlocked:unlockedLore(g.pveLevel),total:LORE_COUNT,chapters:CHAPTERS.map((c)=>({name:c.name,region:c.region,boss:c.boss}))},
     shop:SHOP,buildings:Object.entries(BUILDING_NAMES).map(([code,name])=>({code,name})),
     social:{policy:social.policy,migration:social.migration,groups:social.groups,relations:[...social.relations.values()].sort((a,b)=>b.lastTick-a.lastTick||b.tension-a.tension).slice(0,64),events:social.events.slice(-40).reverse(),relationCount:social.relations.size,
       foodWeb:[...g.world.species.values()].map((sp)=>({speciesId:sp.id,sources:first.has(sp.id)?dietOf(cfg,first.get(sp.id)!.genes).map((d)=>d.source):[]})),

@@ -9,6 +9,8 @@ import { json, loadGame, saveGame } from "./repository.js";
 import { addTile, newGame } from "./world.js";
 import { army, captureTile, encounter, settleArmy } from "./combat.js";
 import { grant, spend } from "./economy.js";
+import { CHAPTERS, stageInfo, unlockedLore } from "./chapters.js";
+import { bump, syncQuestDay } from "./quests.js";
 import type { Snapshot } from "./view.js";
 
 export class GameService{
@@ -24,7 +26,7 @@ export class GameService{
   }
   private async advance(g:PlayerGame,now:number):Promise<{game:PlayerGame;ticks:number}>{return this.executor.run({type:"advance",game:g,now});}
   async state(id:string,now:number):Promise<Snapshot>{
-    const g=await this.db.transaction(async(tx)=>{let g=await loadGame(tx,id);const result=await this.advance(g,now);g=result.game;if(result.ticks)await saveGame(tx,g);return g;});
+    const g=await this.db.transaction(async(tx)=>{let g=await loadGame(tx,id);const result=await this.advance(g,now);g=result.game;const newDay=syncQuestDay(g,now);if(result.ticks||newDay)await saveGame(tx,g);return g;});
     return this.executor.run({type:"view",game:g,now});
   }
   async transact(id:string,key:string,c:GameCommand,now:number){
@@ -48,17 +50,21 @@ export class GameService{
       const fighters=[...a.fighters,...b.fighters];
       const outcome=await this.executor.run<BattleOutcome>({type:"battle",seed,fighters});
       const losses=settleArmy(g,outcome,0,now);
-      const reward={faith:outcome.winner===0?(50+g.pveLevel*20)*100:0,tile:undefined as string|undefined};
+      const info=stageInfo(g.pveLevel+1),chapter=CHAPTERS[Math.min(info.chapter,CHAPTERS.length)-1]!;
+      const reward={faith:outcome.winner===0?(50+g.pveLevel*20)*100*(info.boss?3:1):0,tile:undefined as string|undefined,lore:undefined as string|undefined,boss:info.boss};
+      bump(g,"pveFight");
       if(outcome.winner===0){
-        g.world.faith+=reward.faith;g.xp+=40+g.pveLevel*5;g.pveLevel++;
-        if(g.world.tiles.length<256){const rng=new Rng(seed^0xabcd);reward.tile=rng.pick(["DONG_CO","RUNG","NUI_DA","HO","SA_MAC"]);addTile(g,reward.tile);}
+        g.world.faith+=reward.faith;g.xp+=(40+g.pveLevel*5)*(info.boss?2:1);g.pveLevel++;bump(g,"pveWin");
+        if(g.world.tiles.length<256){const rng=new Rng(seed^0xabcd);reward.tile=rng.pick(chapter.terrain);const tile=addTile(g,reward.tile);if(info.boss){tile.level=3;tile.capacity*=2;}}
         if(g.pveLevel%3===0)grant(g,"CHALLENGE");
+        if(info.boss){grant(g,"DNA",5);grant(g,"SPEED72");}
+        reward.lore=unlockedLore(g.pveLevel).length===g.pveLevel?unlockedLore(g.pveLevel).at(-1):undefined;
       }
       const battleId=randomUUID();
       const summary:BattleSummary={winner:outcome.winner,fighters,casualties:[losses,new Map(outcome.hp).size?outcome.hp.filter(([fid,hp])=>fid.startsWith("1:")&&hp===0).length:0],rewards:reward,eventCount:outcome.events,appearances:[...a.appearances,...b.appearances]};
       await this.storeBattle(tx,battleId,id,undefined,"pve",seed,summary,now);
       await saveGame(tx,g);
-      return{g,battleId,message:outcome.winner===0?`Thắng ải ${g.pveLevel}, nhận ${reward.faith/100} điểm tín ngưỡng và ô đất mới.`:outcome.winner===null?"Trận đấu kết thúc hòa.":"Đội hình đã thua. Cá thể sống sót trở về lãnh thổ.",duplicate:false};
+      return{g,battleId,message:outcome.winner===0?`${info.boss?`Đã hạ ${info.enemy}! `:""}Thắng ải ${info.chapter}-${info.inChapter}, nhận ${reward.faith/100} điểm tín ngưỡng và ô đất mới.${reward.lore?` Mở được ${reward.lore.split(":")[0]}.`:""}`:outcome.winner===null?"Trận đấu kết thúc hòa.":"Đội hình đã thua. Cá thể sống sót trở về lãnh thổ.",duplicate:false};
     });
     return{message:result.message,battleId:result.battleId,duplicate:result.duplicate,state:await this.executor.run<Snapshot>({type:"view",game:result.g,now})};
   }
@@ -109,7 +115,7 @@ export class GameService{
       const outcome=await this.executor.run<BattleOutcome>({type:"battle",seed,fighters});
       const casualties:[number,number]=[settleArmy(a,outcome,0,now),settleArmy(b,outcome,1,now)];
       const reward=outcome.winner===0?10000:outcome.winner===1?5000:0;
-      if(outcome.winner===0){captureTile(a,b,c.tile_id,now);a.world.faith+=reward;a.xp+=50;}else if(outcome.winner===1){b.world.faith+=reward;b.xp+=30;}
+      if(outcome.winner===0){captureTile(a,b,c.tile_id,now);a.world.faith+=reward;a.xp+=50;bump(a,"pvpWin");}else if(outcome.winner===1){b.world.faith+=reward;b.xp+=30;bump(b,"pvpWin");}
       for(const tile of b.world.tiles)if(tile.building==="CT017"){tile.building=undefined;tile.buildingState=[];}
       const battleId=randomUUID();
       await this.storeBattle(tx,battleId,a.id,b.id,"pvp",seed,{winner:outcome.winner,fighters,casualties,rewards:{faith:reward},eventCount:outcome.events,appearances:[...aa.appearances,...bb.appearances]},now);

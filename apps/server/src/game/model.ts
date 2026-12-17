@@ -6,18 +6,21 @@ export interface Soul {
   id: number; speciesId: number; seed: number; name?: string; flags: number;
   genes: GeneRef[]; stats: StatArray; look: Int16Array; expiresAt: number | null;
 }
+export interface QuestState { day: number; base: number[]; claimed: number; story: number; checkinDay: number; streak: number }
 export const MAX_PLAYER_LEVEL=50;
 export function promotePlayer(g:PlayerGame):void{while(g.world.playerLevel<MAX_PLAYER_LEVEL&&g.xp>=g.world.playerLevel*100){g.xp-=g.world.playerLevel*100;g.world.playerLevel++;}}
 export interface PlayerGame {
   id: string; username: string; name: string; world: Territory;
   lastTickAt: number; version: number; xp: number; pveLevel: number;
   speedUntil: number; speedMult: number; speedBudget: number; pity: number[]; defense: number[]; souls: Soul[];
+  /** Bộ đếm trọn đời cho nhiệm vụ (thứ tự PROGRESS_KEYS chỉ thêm cuối) và trạng thái nhiệm vụ. */
+  progress?: number[]; quest?: QuestState;
 }
 export interface BattleSummary {
   winner: 0 | 1 | null;
   fighters: Fighter[];
   casualties: [number, number];
-  rewards: { faith: number; tile?: string };
+  rewards: { faith: number; tile?: string; lore?: string; boss?: boolean };
   eventCount: number;
   appearances: {fighterId:string;id:number;side:0|1;name:string;codes:string[];look:number[];equip:string[]}[];
 }
@@ -35,6 +38,7 @@ export type GameCommand =
   | { type: "build"; tileId: number; code: string }
   | { type: "defense"; ids: number[] }
   | { type: "recover" }
+  | { type: "quest"; action: "daily" | "bonus" | "story" | "checkin"; index?: number }
   | { type: "social"; policy:"balanced"|"cooperate"|"wild"; migration:boolean };
 
 export class GameError extends Error {

@@ -38,7 +38,8 @@ export async function loadGame(sql: Sql, id: string, lock = true): Promise<Playe
   };
   return { id, username: row.username, name: row.display_name, world, lastTickAt: Number(row.last_tick_at), version: row.version,
     xp: row.xp, pveLevel: row.pve_level, speedUntil: Number(row.speed_until), speedMult: row.speed_mult, speedBudget: Number(row.speed_budget),
-    pity: row.pity, defense: row.defense, souls: souls.rows.map((s) => ({ id: s.id, speciesId: s.species_id, seed: Number(s.seed), name: s.name ?? undefined,
+    pity: row.pity, defense: row.defense, progress: row.progress ?? [],
+    quest: { day: row.quest_day ?? -1, base: row.quest_base ?? [], claimed: row.quest_claimed ?? 0, story: row.story_step ?? 0, checkinDay: row.checkin_day ?? -1, streak: row.checkin_streak ?? 0 }, souls: souls.rows.map((s) => ({ id: s.id, speciesId: s.species_id, seed: Number(s.seed), name: s.name ?? undefined,
       flags: s.flags, lockedGene:s.locked_gene??undefined, genes: parseGeneList(s.genes.join(",")), stats: Int32Array.from(s.stats), look: Int16Array.from(s.look), expiresAt: s.expires_at === null ? null : Number(s.expires_at) })) };
 }
 
@@ -73,6 +74,8 @@ export async function saveGame(sql: Sql, g: PlayerGame): Promise<void> {
     [g.id,s.id,s.speciesId,s.seed,s.name ?? null,s.flags,formatGeneList(s.genes).split(",").filter(Boolean),[...s.stats],[...s.look],s.expiresAt,s.lockedGene??null]));
   const social=t.social??emptySocial();
   await sql.query("UPDATE game_worlds SET social_policy=$2,social_migration=$3,social_seq=$4 WHERE account_id=$1",[g.id,social.policy,social.migration,social.nextEvent]);
+  const q=g.quest;
+  await sql.query("UPDATE game_worlds SET progress=$2,quest_day=$3,quest_base=$4,quest_claimed=$5,story_step=$6,checkin_day=$7,checkin_streak=$8 WHERE account_id=$1",[g.id,g.progress??[],q?.day??-1,q?.base??[],q?.claimed??0,q?.story??0,q?.checkinDay??-1,q?.streak??0]);
   for(const table of ["game_social_groups","game_relations","game_social_events"])await sql.query(`DELETE FROM ${table} WHERE account_id=$1`,[g.id]);
   await insertRows(sql,"game_social_groups",["account_id","tile_id","species_id","population","leader_id","cohesion","morale","hungry","young","workers","guards","carers","shared","work_bonus","births","deaths"],social.groups.map((x)=>[g.id,x.tileId,x.speciesId,x.count,x.leaderId,x.cohesion,x.morale,x.hungry,x.young,x.workers,x.guards,x.carers,x.shared,x.workBonus,x.births,x.deaths]));
   await insertRows(sql,"game_relations",["account_id","relation_key","tile_a","tile_b","species_a","species_b","bond","tension","meetings","shared","trade","hunts_a","hunts_b","last_tick","relation_order"],[...social.relations].map(([key,x],order)=>[g.id,key,x.tileA,x.tileB,x.a,x.b,x.bond,x.tension,x.meetings,x.shared,x.trade,x.huntsA,x.huntsB,x.lastTick,order]));

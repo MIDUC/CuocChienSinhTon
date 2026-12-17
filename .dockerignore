@@ -1,0 +1,12 @@
+**/node_modules
+**/dist
+**/android
+**/ios
+**/.gradle
+**/build
+.git
+.env
+data
+tools
+design
+docs

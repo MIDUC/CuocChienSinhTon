@@ -13,12 +13,21 @@
     "hinh": "tsx tools/kiem-tra-hinh.ts",
     "xem": "tsx tools/xem-loai.ts",
     "so-sanh": "tsx tools/so-sanh.ts",
-    "lop-phu": "tsx tools/xem-lop-phu.ts"
+    "lop-phu": "tsx tools/xem-lop-phu.ts",
+    "bo-phan": "tsx tools/tao-hinh-bo-phan.ts",
+    "dau": "tsx tools/tao-hinh-dau.ts",
+    "bieu-hien": "tsx tools/tao-hinh-bieu-hien.ts",
+    "icon": "tsx tools/tao-icon.ts",
+    "bench": "tsx tools/benchmark.ts",
+    "bench:battle": "tsx tools/benchmark-battle.ts",
+    "bench:game": "tsx tools/benchmark-game.ts",
+    "bench:social": "tsx tools/benchmark-social.ts"
   },
   "devDependencies": {
-    "typescript": "^5.7.0",
-    "vitest": "^3.0.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^22.0.0",
     "tsx": "^4.19.0",
-    "@types/node": "^22.0.0"
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
   }
 }

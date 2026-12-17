@@ -12,3 +12,21 @@
 - Dân số dao động (có lên xuống) chứ không chạm trần sức chứa mãi.
 - Có test chạy 3 seed cố định khẳng định không tuyệt chủng sau 5 năm.
 - Ghi bảng kết quả vào cuối file này.
+
+## Kết quả (Claude, 17/12)
+
+Lệnh mới: `pnpm sim:quet [số seed] [số năm] [san]` chạy lãnh thổ khởi đầu của game thật (`newGame` + `worldTick`), cờ `san` thả thêm loài săn 4 con vào năm 2 như người chơi.
+
+Đã đổi:
+- Bảo vệ đàn giống tính theo **tổng số con của loài trong lãnh thổ** (≤ 4 thì không bị săn), không theo từng ô nữa: mồi rải mỏng vẫn săn được, loài sắp tuyệt chủng thì không bị ăn hết.
+- Di cư: ô đầy quá 3/4 sức chứa thì đàn tỏa ra ô bên cạnh (trước là 9/10, đàn kẹt dưới ngưỡng nên không sinh thêm). Đàn nhỏ (≤ 4) được rời ô cùng nhau khi cả đàn đói; kẻ săn ở ô hết mồi đi tìm mồi sớm.
+- Kẻ săn đi săn khi bụng còn dưới 24 nhịp ăn (`HUNT_STORE_TICKS`), chỉ sinh sản khi mồi trên ô ≥ số con cùng loài (`PREY_PER_PREDATOR`); `PREY_REFUGE` 15 → 8.
+- Loài khởi đầu có tuổi lệch nhau (không chết già cùng lúc); loài ăn khoáng được sẵn gene Chịu lạnh + Sống trên núi cao (trước đó Thạch Tộc chết sạch ở mùa đông đầu trên núi đá).
+
+| Quét 20 seed × 14 năm | Trước | Sau |
+|---|---|---|
+| Lãnh thổ khởi đầu, đủ cả 3 loài | Thạch Tộc chết ở mùa đông năm 13 ở phần lớn seed | **18/20**, 20/20 còn loài |
+| Có thả loài săn năm 2: loài mồi còn sống | — | **20/20** (không loài mồi nào tuyệt chủng do săn) |
+| Có thả loài săn: loài săn còn sống sau 14 năm | 0/8 | 5/20 |
+
+Còn lại: loài săn vẫn hay chết đói khi cả lãnh thổ đầy sức chứa (không còn chỗ di cư). Đây là việc người chơi phải quản lý (khẩu phần, nâng ô, chuyển đàn); có thể chỉnh tiếp sau T04/T05. Test: `apps/server/test/balance.test.ts`.

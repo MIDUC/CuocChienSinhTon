@@ -5,7 +5,9 @@ export const CORPSE_FOOD_PER_SIZ = 500; // ×100: mỗi 1 SIZ xác = 5 đơn v�
 export const PREY_FOOD_PER_SIZ = 4800; // ×100: săn được 1 SIZ mồi = 48 đơn vị
 export const HUNGRY_BREED_MIN = 50; // % đủ ăn tối thiểu để sinh sản
 export const BREED_STORE_TICKS = 36; // cần dự trữ trong bụng ≥ 36 nhịp ăn mới sinh sản
-export const PREY_REFUGE = 15; // mồi ít thì khó săn: tỉ lệ × n / (n + 15)
+export const HUNT_STORE_TICKS = 24; // kẻ săn đi săn khi dự trữ trong bụng dưới 24 nhịp ăn
+export const PREY_PER_PREDATOR = 1; // kẻ săn chỉ sinh sản khi mồi săn được trên ô ≥ 1 × số con cùng loài
+export const PREY_REFUGE = 8; // mồi ít thì khó săn: tỉ lệ × n / (n + 8)
 export const SPECIALTY_MIN = 10;
 export const SPECIALTY_MAX = 30;
 export const MILESTONE_CHANCE = 200; // phần nghìn

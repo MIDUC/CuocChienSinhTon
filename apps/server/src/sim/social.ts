@@ -120,12 +120,17 @@ export function finishSocial(cfg:GameConfig,t:Territory,frame:SocialFrame):void{
     const at=new Map(t.tiles.map((tile)=>[`${tile.x??0},${tile.y??0}`,tile])),incoming=new Set<number>();
     for(const g of frame.groups){
       if(incoming.has(g.tileId))continue;
-      if(g.count<=SOCIAL_RULES.refuge||!(g.hungry>0||(used.get(g.tileId)??0)>g.tile.capacity*9/10))continue;
+      // Kẻ săn ở ô không còn mồi thì đi tìm mồi sớm, không đợi đói lả.
+      const noPrey=g.sources.has("THIT")&&(preyCount.get(g.tileId)??0)-(preySpecies.get(groupKey(g.tileId,g.speciesId))??0)<=0;
+      if(!(g.hungry>0||noPrey||(used.get(g.tileId)??0)>g.tile.capacity*3/4))continue;
+      // Đàn nhỏ chỉ rời ô khi cả đàn đang đói hoặc hết mồi (bỏ đi cùng nhau, không để lại vài con lẻ).
+      const exodus=g.count<=SOCIAL_RULES.refuge&&(noPrey||g.hungry*2>=g.count);
+      if(g.count<=SOCIAL_RULES.refuge&&!exodus)continue;
       const neighbors=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>at.get(`${(g.tile.x??0)+dx!},${(g.tile.y??0)+dy!}`)).filter((tile):tile is Tile=>!!tile&&tile.building!=="CT013");
-      let budget=Math.min(SOCIAL_RULES.maxMigrate,Math.max(1,Math.floor(g.count/10)),g.count-SOCIAL_RULES.refuge),moved=0;
-      for(const i of g.members){if(!budget)break;if(!aliveIds.has(i.id)||i.tileId!==g.tileId||t.tick-(i.lastMigrationTick??-1000)<SOCIAL_RULES.migrationCooldown||i.flags&(FLAG.PROTECTED|FLAG.HERO)||i.age<ADULT_AGE_TICKS&&g.carers>0)continue;if(i.hunger<3&&(used.get(g.tileId)??0)<=g.tile.capacity*9/10&&!has(g,"XH050"))continue;
+      let budget=exodus?g.count:Math.min(SOCIAL_RULES.maxMigrate,Math.max(1,Math.floor(g.count/10)),g.count-SOCIAL_RULES.refuge),moved=0;
+      for(const i of g.members){if(!budget)break;if(!aliveIds.has(i.id)||i.tileId!==g.tileId||t.tick-(i.lastMigrationTick??-1000)<SOCIAL_RULES.migrationCooldown||i.flags&(FLAG.PROTECTED|FLAG.HERO)||i.age<ADULT_AGE_TICKS&&g.carers>0)continue;if(i.hunger<3&&!noPrey&&(used.get(g.tileId)??0)<=g.tile.capacity*3/4&&!has(g,"XH050"))continue;
         let best:Tile|undefined,bestScore=-1;
-        for(const tile of neighbors){const after=(used.get(tile.id)??0)+i.stats[S.SIZ]!;if(after>tile.capacity)continue;if(i.hunger<3&&after*g.tile.capacity>=(used.get(g.tileId)??0)*tile.capacity)continue;let score=0;for(const diet of dietOf(cfg,i.genes))score+=diet.source==="THIT"?((preyCount.get(tile.id)??0)-(preySpecies.get(groupKey(tile.id,i.speciesId))??0))*100:Math.floor((tile.res[diet.source]??0)*diet.eff/100);if(score>bestScore){best=tile;bestScore=score;}}
+        for(const tile of neighbors){const after=(used.get(tile.id)??0)+i.stats[S.SIZ]!;if(after>tile.capacity)continue;if(i.hunger<3&&!noPrey&&after*g.tile.capacity>=(used.get(g.tileId)??0)*tile.capacity)continue;let score=0;for(const diet of dietOf(cfg,i.genes))score+=diet.source==="THIT"?((preyCount.get(tile.id)??0)-(preySpecies.get(groupKey(tile.id,i.speciesId))??0))*100:Math.floor((tile.res[diet.source]??0)*diet.eff/100);if(score>bestScore){best=tile;bestScore=score;}}
         if(!best||bestScore<=0)continue;i.tileId=best.id;i.lastMigrationTick=t.tick;incoming.add(best.id);used.set(g.tileId,(used.get(g.tileId)??0)-i.stats[S.SIZ]!);used.set(best.id,(used.get(best.id)??0)+i.stats[S.SIZ]!);budget--;moved++;
       }
       if(moved)socialEvent(s,t.tick,g.tileId,"migration",g.speciesId,null,moved);

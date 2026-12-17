@@ -12,7 +12,7 @@ import { PopulationIndex } from "./populationIndex.js";
 import { breed, hasEffective, recalc, sexOf } from "./genetics.js";
 import {
   BREED_STORE_TICKS, CORPSE_FOOD_PER_SIZ, FAITH_PER_INDIVIDUAL_YEAR, HERO_CHANCE, HERO_GENE, HUNGRY_BREED_MIN, MILESTONE_CHANCE,
-  PREY_FOOD_PER_SIZ, PREY_REFUGE, STARVE_TICKS, STORE_TICKS, XP, xpToNext,
+  PREY_FOOD_PER_SIZ, PREY_REFUGE, HUNT_STORE_TICKS, PREY_PER_PREDATOR, STARVE_TICKS, STORE_TICKS, XP, xpToNext,
 } from "./rules.js";
 import { FLAG, type DeathCause, type Individual, type Territory } from "./types.js";
 import { pairKey, type HuntSocialContext } from "./socialTypes.js";
@@ -110,7 +110,7 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
     for (const { source, eff } of dietOf(cfg, ind.genes)) {
       if (got >= target) break;
       if (source === "THIT") {
-        if (got >= w.need) continue; // chỉ săn khi còn đói
+        if (got >= w.need && ind.store >= w.need * HUNT_STORE_TICKS) continue; // chỉ săn khi đói hoặc bụng dự trữ đã vơi
         got += Math.floor((hunt(rng, w, prey, rep, kill,t.socialContext) * eff) / 100);
       } else {
         const raw = take(t, resourceCursor, source, Math.ceil(((target - got) * 100) / eff));
@@ -151,6 +151,8 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
     matePositions.set(w, list.length);
     list.push(w);
   }
+  const speciesCount = new Map<number, number>();
+  for (const w of work) if (!w.dead) speciesCount.set(w.ind.speciesId, (speciesCount.get(w.ind.speciesId) ?? 0) + 1);
   for (const w of shuffle(rng, [...work])) {
     const ind = w.ind;
     if(t.individuals.length+babies.length>=(t.populationLimit??Infinity))break;
@@ -160,6 +162,8 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
     if (fed < HUNGRY_BREED_MIN) continue;
     if (ind.store < w.need * BREED_STORE_TICKS) continue; // phải dư dả mới sinh con
     const sp = t.species.get(ind.speciesId)!;
+    // Kẻ săn chỉ sinh khi mồi đủ nhiều so với bầy săn (tránh bùng nổ rồi chết đói cả bầy).
+    if (carnivore(cfg, ind) && prey.countExcluding(ind.speciesId) < PREY_PER_PREDATOR * (speciesCount.get(ind.speciesId) ?? 0)) continue;
     const sex = sexOf(cfg, ind);
     if (sp.sexMode === "DUC_CAI" && sex !== "SS002") continue; // chỉ con cái mang thai
     // FER × 1% mỗi nhịp × hệ số đủ ăn  → phần nghìn = FER(×100)/10 × fed/100
@@ -244,6 +248,13 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
 
   t.tick++;
   return rep;
+}
+
+const carnivoreCache = new WeakMap<Individual, boolean>();
+function carnivore(cfg: GameConfig, ind: Individual): boolean {
+  let v = carnivoreCache.get(ind);
+  if (v === undefined) { const d = dietOf(cfg, ind.genes); v = d.length > 0 && d.every((x) => x.source === "THIT" || x.source === "XAC"); carnivoreCache.set(ind, v); }
+  return v;
 }
 
 /** Săn một con mồi khác loài. Trả về lượng thức ăn (×100). */

@@ -45,6 +45,8 @@ export function seedSpecies(g: PlayerGame, name: string, diet: string, body: str
   const profile=social??(diet==="TA006"?"hunter":body==="HT051"?"colony":body==="HT038"?"herd":"cooperate");
   const socialGenes={cooperate:["XH007","XH010","XH018","XH041"],herd:["XH002","XH008","XH009","XH021"],solitary:["XH001"],colony:["XH011","XH013","XH008","XH010"],hunter:["XH002","XH016","XH049"]}[profile];
   tpl.specialty.push(...socialGenes);
+  // Loài ăn khoáng chỉ sống được trên núi đá, nơi mùa đông lạnh nhất: cho sẵn gene chịu lạnh để không chết cả loài ở mùa đông đầu.
+  if (diet === "TA002") for (const code of ["TN004","TN010"]) if (!tpl.specialty.includes(code)) tpl.specialty.push(code);
   tpl.hidden = tpl.hidden.slice(0,1);
   tpl.look[0] = rng.range(2,10);
   const sp = addSpecies(g.world,name,tpl);
@@ -54,7 +56,9 @@ export function seedSpecies(g: PlayerGame, name: string, diet: string, body: str
     if (sex) sex.code=n%2 ? "SS001" : "SS002";
     if (diet === "TA002" && !ind.genes.some((ref) => ref.code === "CB026")) ind.genes.push({code:"CB026",tier:1,hidden:false});
     recalc(cfg,sp,ind);
-    ind.hp=ind.stats[S.HP]!; ind.tileId=tileId; ind.age=TICKS_PER_YEAR;
+    ind.hp=ind.stats[S.HP]!; ind.tileId=tileId;
+    // Tuổi lệch nhau để cả đàn không cùng chết già một lúc (thế hệ gối đầu).
+    ind.age=TICKS_PER_YEAR+rng.int(TICKS_PER_YEAR*3);
     ind.store=ind.stats[S.FOOD]!*24;
     g.world.individuals.push(ind);
   }
@@ -107,17 +111,19 @@ export function worldTick(g:PlayerGame,now:number):void {
   const survivors:Individual[]=[];
   let roomLeft=Math.max(0,WORLD_RULES.maxPopulation-t.individuals.length);
   let heroes=t.individuals.filter((i)=>i.flags&FLAG.HERO).length+g.souls.length;
+  // Bảo vệ đàn giống theo tổng số con của loài trong cả lãnh thổ (không theo từng ô), để mồi rải mỏng vẫn săn được
+  // nhưng loài sắp tuyệt chủng thì không bị ăn hết.
+  const speciesTotal=new Map<number,number>();
+  for(const i of t.individuals)speciesTotal.set(i.speciesId,(speciesTotal.get(i.speciesId)??0)+1);
   for (const tile of t.tiles) {
     const members=groups.get(tile.id)??[];
     if(tile.building==="CT013") { survivors.push(...members); continue; }
     const old=new Map(members.map((i) => [i.id,i]));
-    const population=new Map<number,number>();
-    for(const i of members)population.set(i.speciesId,(population.get(i.speciesId)??0)+1);
     const originalFlags=new Map(members.map((i)=>[i.id,i.flags]));
     const temporary=new Map<Individual,{stats:Int32Array;mut:number;fer:number;food:number}>();
     let foodBudget=3000;
     for(const i of members){
-      if((population.get(i.speciesId)??0)<=WORLD_RULES.breedingRefuge)i.flags|=FLAG.PROTECTED;
+      if((speciesTotal.get(i.speciesId)??0)<=WORLD_RULES.breedingRefuge)i.flags|=FLAG.PROTECTED;
       const colony=social.byKey.get(`${tile.id}:${i.speciesId}`);if(colony?.queenId!==undefined&&colony.queenId!==i.id&&((colony.traits.get("XH011")??0)>0||(colony.traits.get("XH012")??0)>0))i.flags&=~FLAG.BREED;
       if(tile.building==="CT001"){const bonus=Math.min(foodBudget,i.stats[S.FOOD]!);i.store+=bonus;foodBudget-=bonus;}
       if(tile.building==="CT007"||tile.building==="CT012"){

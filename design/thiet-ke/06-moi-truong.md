@@ -34,21 +34,21 @@ Phạt riêng: ô nước với con không có `Sống dưới nước`/`Lưỡn
 | BIEN_SAU | Biển sâu | −1 | nước | 14 | NUOC 1000/60 | Chỉ con sống dưới nước ở được; áp suất | Sống dưới nước, Chịu áp suất cao, Đại dương sâu thẳm |
 | BAI_BIEN | Bãi biển | +1 | ướt | 14 | NUOC 300/30, DA 150/10, XAC (cá dạt) | Cầu nối đất – biển | Lưỡng cư, Đánh cá |
 | DAT_DOC | Đất Độc | +1 | ướt | 8 | CO 300/20 (cỏ độc: con TOX < 3 mất máu khi ăn) | Mọi con −1 máu/nhịp nếu TOX < 2 | Chịu độc môi trường, Kháng độc, Tích lũy độc |
-| VUNG_TAY | Vùng Tẩy | 0 | — | 6 | Không tài nguyên tự nhiên; rơi Mảnh Giấy Trắng | Mỗi nhịp −1% chỉ số tạm; chỉ đánh ải | Hư không, Bóng ma vô hình |
+| TU_DIA | Tử Địa | 0 | — | 6 | Không tài nguyên tự nhiên; rơi Tro Tử Địa | Mỗi nhịp −1% chỉ số tạm; chỉ đánh ải | Hư không, Bóng ma vô hình |
 | DAT_THIENG | Đất Thiêng | 0 | thường | 12 | CO 300/30, NUOC 200/20, SANG 300/300 | +20% Tín Ngưỡng thụ động, +1% tỉ lệ thành anh hùng | (mở ở chương 6, rất hiếm) |
 
 ## 3. Vùng đất lớn (biome) trên bản đồ thế giới
 
 Bản đồ chung chia thành các **vùng**, mỗi vùng là cụm ô có tỉ lệ loại ô riêng, tương ứng một chương truyện:
 
-| Vùng | Tỉ lệ ô | Quái Bản Nháp chính | Ý đồ thiết kế |
+| Vùng | Tỉ lệ ô | Thú Tử Địa chính | Ý đồ thiết kế |
 |---|---|---|---|
-| Trang Đầu Tiên | Đồng cỏ 60%, Rừng 30%, Hồ 10% | Gạch Xóa | Học cơ bản, ít áp lực môi trường |
-| Mép Giấy Ẩm | Hồ 30%, Đầm lầy 40%, Rừng Nấm 20%, Bãi biển 10% | Nét Lem | Học dịch bệnh, chế độ ăn nước/xác |
-| Nét Đá | Núi đá 50%, Hang tối 30%, Hang Pha Lê 10%, Núi cao 10% | Bút Chì Cùn | Học khai thác, rèn, phép |
-| Trang Cháy | Sa mạc 50%, Núi lửa 30%, Đất Độc 20% | Phác Thảo Dở | Chịu nóng, kháng độc, ngày đêm |
-| Trang Gấp Mép | Băng giá 50%, Núi cao 30%, Biển sâu 20% | Hình Phạt Đỏ | Chịu lạnh, mùa đông khắc nghiệt |
-| Bìa Sau | Vùng Tẩy 70%, Đất Thiêng 5%, còn lại ngẫu nhiên | Mọi phe + trùm | Nội dung cuối, PvP gắt |
+| Đồng Cỏ Khởi Nguyên | Đồng cỏ 60%, Rừng 30%, Hồ 10% | Bầy Gặm | Học cơ bản, ít áp lực môi trường |
+| Đầm Sương | Hồ 30%, Đầm lầy 40%, Rừng Nấm 20%, Bãi biển 10% | Nhớt Độc | Học dịch bệnh, chế độ ăn nước/xác |
+| Núi Xám | Núi đá 50%, Hang tối 30%, Hang Pha Lê 10%, Núi cao 10% | Khổng Thạch | Học khai thác, rèn, phép |
+| Sa Mạc Lửa | Sa mạc 50%, Núi lửa 30%, Đất Độc 20% | Bóng Sương | Chịu nóng, kháng độc, ngày đêm |
+| Băng Nguyên | Băng giá 50%, Núi cao 30%, Biển sâu 20% | Hồng Huyết | Chịu lạnh, mùa đông khắc nghiệt |
+| Hố Sao | Tử Địa 70%, Đất Thiêng 5%, còn lại ngẫu nhiên | Mọi phe + trùm | Nội dung cuối, PvP gắt |
 
 ## 4. Ngày và đêm (chu kỳ 1 giờ thật, đã có)
 
@@ -82,7 +82,7 @@ Trận PvP lấy thời điểm thách đấu để quyết định ngày hay đ
 | Sương mù | Đầm lầy, Rừng Nấm | PER −3, STL +3 mọi con | Định vị tiếng vang |
 | Tuyết | Băng giá, Núi cao (đông) | nhiệt −1, SPD −1 | Lông trắng tuyết (+ẩn nấp) |
 | Bão sét | Núi cao, Đồng cỏ | Sét đánh ngẫu nhiên; Cột Thu Lôi thu năng lượng | Sét sinh học, Thần sấm |
-| Mưa mực | Gần Vùng Tẩy | Tăng đột biến ×2 trên ô | Gene lỗi xuất hiện nhiều hơn |
+| Mưa bụi sao | Gần Tử Địa | Tăng đột biến ×2 trên ô | Gene lỗi xuất hiện nhiều hơn |
 
 ## 7. Thiên tai (hiếm, có báo trước 1 giờ thật)
 
@@ -90,14 +90,14 @@ Thiên tai tạo câu chuyện ("năm đó núi lửa phun, chỉ con chịu nó
 
 | Thiên tai | Tỉ lệ | Tác dụng | Cách chống |
 |---|---|---|---|
-| Hạn hán | 2%/ngày ở Sa mạc, Đồng cỏ | NUOC và CO về 10% trong 1 năm game | Giếng Que, Kho Hạt, Chịu hạn |
+| Hạn hán | 2%/ngày ở Sa mạc, Đồng cỏ | NUOC và CO về 10% trong 1 năm game | Giếng Đá, Kho Hạt, Chịu hạn |
 | Lũ lụt | 2%/ngày ở Hồ, Đầm lầy, Bãi biển | Con không bơi được trên ô −30% máu; ô liền kề ngập 1 năm game | Đắp đê (gene), Chịu ngập |
 | Phun trào | 1%/ngày ở Núi lửa | 20% con trên ô chết nếu HEAT < 3; ô liền kề nhận Than Hồng | Thân lửa, Sống ở núi lửa |
 | Dịch bệnh | theo mật độ (đông > 90% sức chứa) | Lây mỗi nhịp theo RES; con bệnh −chỉ số | Cô lập con bệnh, Lều Thuốc, Miễn dịch |
 | Lở đất | 1%/ngày ở Núi đá, Mỏ Sâu | Vài con chết, ô mất 1 cấp 1 ngày | Đào đất, Thợ đá |
 | Băng hà | sự kiện mùa | Cả vùng nhiệt −2 trong 1 ngày | Chịu lạnh, Hầm Ngủ Đông |
 | Mưa sao | sự kiện hiếm | Mọi ô +đột biến; 1% con non mang Con của các vì sao | (thiên tai tốt) |
-| Vết Tẩy tràn | theo mùa giải | Ô mép bản đồ bị tẩy dần | Tháp Mực Đen, ải đẩy lùi |
+| Tử Địa tràn | theo mùa giải | Ô mép bản đồ chết dần | Cột Tổ Linh, ải đẩy lùi |
 
 ## 8. Sinh vật hoang dã (không thuộc người chơi)
 
@@ -106,13 +106,13 @@ Mỗi vùng có vài **loài hoang** do máy chủ nuôi bằng chính mô phỏ
 - Là kẻ săn đe dọa ô biên của người chơi (áp lực PvE thụ động).
 - Bắt được qua ải (có gene Thuần hóa) để đưa vào Vườn Thú Thần (CT020) và lai.
 
-Gợi ý 6 loài hoang đầu tiên (tên gốc, hình từ hệ người que):
+Gợi ý 6 loài hoang đầu tiên (tên gốc, vẽ bằng nét que như mọi sinh vật khác):
 
 | Loài hoang | Vùng | Dáng | Vai trò |
 |---|---|---|---|
-| Thỏ Que Tai Dài | Đồng cỏ | Bò bốn chân, Thân lùn | Con mồi đông, sinh nhanh |
+| Thỏ Tai Dài | Đồng cỏ | Bò bốn chân, Thân lùn | Con mồi đông, sinh nhanh |
 | Rết Lá Khô | Rừng | Bò nhiều chân | Ăn xác, độc nhẹ |
-| Ếch Mực | Đầm lầy | Bò bốn chân, Lưỡng cư | Con mồi, phun nước |
+| Ếch Phun Nước | Đầm lầy | Bò bốn chân, Lưỡng cư | Con mồi, phun nước |
 | Rùa Đá Ngủ Gật | Núi đá | Bò bốn chân, Mai đá | Rất trâu, ít đánh |
-| Kền Kền Que | Sa mạc | Đứng thẳng, Cánh lông, Bay | Kẻ săn từ trên cao |
+| Kền Kền Cát | Sa mạc | Đứng thẳng, Cánh lông, Bay | Kẻ săn từ trên cao |
 | Mực Băng | Biển sâu, Băng giá | Bạch tuộc | Kẻ săn dưới nước |

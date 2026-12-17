@@ -6,7 +6,7 @@ Sức mạnh chia **5 tầng**. Mỗi tầng có nguồn riêng và giới hạn
 |---|---|---|---|
 | 1. Cá thể | một con | cấp, gene ẩn kích hoạt, mốc hành động, trang bị, anh hùng | tuổi thọ, chết, đồ vỡ |
 | 2. Loài | cả dòng giống | chọn giống, đột biến, tiêm gene, cường hóa gene | cái giá của gene, môi trường |
-| 3. Lãnh thổ | các ô | ô mới, nâng cấp ô, công trình | sức chứa, Vết Tẩy, PvP |
+| 3. Lãnh thổ | các ô | ô mới, nâng cấp ô, công trình | sức chứa, Tử Địa, PvP |
 | 4. Thần (người chơi) | tài khoản | Cấp Thần, phép thần, Sách Loài | Tín Ngưỡng có hạn |
 | 5. Mùa giải | theo mùa | danh hiệu, chủ đề mùa | đặt lại mỗi mùa |
 
@@ -49,7 +49,7 @@ Anh hùng nhận 1 **Ấn Thần** (khe đặc biệt) khi thành anh hùng và 
 - **Mục tiêu giống**: người chơi đánh dấu 3–5 gene "muốn giữ"; luật tự động ưu tiên ghép con mang các gene đó.
 
 ### 2b. Tiêm gene
-Đã có: mẫu gene tiêm cho 1 con, lan qua sinh sản ~50%. Thêm vật phẩm phụ trợ (xem 04): Thuốc Kích Hoạt (bật gene ẩn), Kéo Cắt Nét (bỏ 1 gene, vd gene lỗi), Mực Ổn Định (giảm đột biến lần sinh kế tiếp).
+Đã có: mẫu gene tiêm cho 1 con, lan qua sinh sản ~50%. Thêm vật phẩm phụ trợ (xem 04): Thuốc Kích Hoạt (bật gene ẩn), Thuốc Cắt Gene (bỏ 1 gene, vd gene lỗi), Thuốc Ổn Định Gene (giảm đột biến lần sinh kế tiếp).
 
 ### 2c. Cường hóa gene (dùng phần `:bậc` đang để dành)
 CLAUDE.md ghi `:bậc` hiện luôn là 1, để dành cho cường hóa. Đề xuất:
@@ -59,8 +59,8 @@ CLAUDE.md ghi `:bậc` hiện luôn là 1, để dành cho cường hóa. Đề 
 | 1 | ×1.00 | — |
 | 2 | ×1.15 | 2 mẫu gene trùng + nguyên liệu |
 | 3 | ×1.30 | 4 mẫu trùng |
-| 4 | ×1.45 | 8 mẫu trùng + Mực Vàng |
-| 5 | ×1.60 | 16 mẫu trùng + Nét Mực Gốc |
+| 4 | ×1.45 | 8 mẫu trùng + Hổ Phách Cổ |
+| 5 | ×1.60 | 16 mẫu trùng + Lõi Hồng Tinh |
 
 - Cường hóa áp lên **một cá thể**, di truyền được: con non nhận gene thì có 50% giữ bậc, 50% tụt 1 bậc. Bậc cao lan dần trong loài qua nhiều thế hệ.
 - Cái giá của gene **không** nhân theo (để cường hóa đáng tiền), trừ gene Sử thi/Huyền thoại thì cái giá ×1.15 mỗi bậc để giữ luật "gene mạnh phải có giá".
@@ -105,10 +105,10 @@ Tác động lên lãnh thổ của mình, có thời gian hồi. Giá tăng the
 |---|---|---|---|
 | Mưa Lành | 5 | Một ô hồi đầy CO và NUOC | 12 giờ |
 | Ban Phước Sinh | 10 | ×2 tỉ lệ sinh trên một ô trong 1 năm game | 1 ngày |
-| Nét Bảo Hộ | 15 | Một con không chết vì đói/già trong 1 năm game | 1 ngày |
+| Che Chở Tổ Tiên | 15 | Một con không chết vì đói/già trong 1 năm game | 1 ngày |
 | Thiên Tai Nhỏ | 20 | Gây động đất/hạn lên ô của đối thủ trước khi thách đấu (−10% chỉ số phòng thủ trận đó) | 1 ngày |
 | Đột Biến Thần | 25 | Lần sinh kế tiếp của một cặp chắc chắn có 1 đột biến thêm gene | 2 ngày |
-| Đẩy Lùi Vết Tẩy | 30 | Hồi lại một ô đang bị tẩy | 3 ngày |
+| Đẩy Lùi Tử Địa | 30 | Hồi lại một ô đang bị Tử Địa lan vào | 3 ngày |
 
 Phải tuân luật chống lạm phát: phép không sinh ra Tín Ngưỡng.
 

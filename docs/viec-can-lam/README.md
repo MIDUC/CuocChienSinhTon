@@ -2,6 +2,10 @@
 
 Thư mục này dành cho ChatGPT/người code. Đọc file này trước, rồi `tasks/T00-doc-truoc-dinh-chinh.md`. Thứ tự làm: T00 → T01 → T15 → T02 … T14. Mỗi lần chỉ làm một task, xong thì dừng lại báo.
 
+## Bối cảnh (đổi 17/12)
+
+Thế giới game là **thế giới tự nhiên bình thường**, không phải "thế giới que" hay cuốn sổ vẽ. Nét que chỉ là **cách vẽ**. Dùng tên mới theo `design/thiet-ke/` (vd Thần Tổ, Tử Địa, Thú Tử Địa, ô `TU_DIA`, Bụi Sao, Hổ Phách Cổ, Lõi Hồng Tinh, Tro Tử Địa). Không dùng tên cũ: Vết Tẩy, Bản Nháp, Mực…, Mảnh Giấy Trắng, `VUNG_TAY`, Người Vẽ, Lật Trang.
+
 ## Cách làm việc (bắt buộc)
 
 1. Đọc `CLAUDE.md` và tuân theo mọi "Quy tắc bất biến" (không `Math.random()`, số nguyên ×100, `STAT_KEYS` chỉ thêm cuối, Excel là nguồn dữ liệu, không sửa tay `config/*.json`).

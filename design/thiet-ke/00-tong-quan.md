@@ -16,7 +16,7 @@
 
 ## Game này là gì (một câu)
 
-Bạn là một **vị thần nhỏ** trong một cuốn sổ vẽ đã bị bỏ dở. Những người que trong sổ đã tự sống dậy; bạn nuôi, chọn giống và dẫn dắt các loài của mình **sinh tồn, tiến hóa và giành lãnh thổ** trước khi Vết Tẩy xóa trắng mọi thứ.
+Một thế giới tự nhiên bình thường sau khi sao chổi Hồng Tinh rơi làm muông thú đột biến nhanh. Bạn là **Thần Tổ** của một loài: nuôi, chọn giống và dẫn dắt loài **sinh tồn, tiến hóa và giành lãnh thổ** trước khi Tử Địa lan khắp Đại Lục. Nét que chỉ là phong cách vẽ, không phải một phần của truyện.
 
 ## Ba trụ cột
 

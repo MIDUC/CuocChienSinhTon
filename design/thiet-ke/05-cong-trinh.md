@@ -15,18 +15,18 @@ Mỗi cái có 3 cấp. Xây và nâng cấp cần nguyên liệu, cần con có
 
 | Mã | Tên | Tác dụng cấp 1 → 3 | Nguyên liệu chính | Ghi chú |
 |---|---|---|---|---|
-| XD001 | Tổ Que | +5 / +10 / +15% sức chứa ô | Cành Que | Công trình đầu tiên trong hướng dẫn |
-| XD002 | Kho Hạt | Giữ 20 / 35 / 50% thức ăn dư không bị mất khi ô đầy | Cành Que, Đá Đẽo | Giúp vượt mùa đông |
-| XD003 | Giếng Que | +20 / 40 / 60% NUOC tối đa | Đá Đẽo | |
-| XD004 | Ruộng Cỏ | +20 / 40 / 60% hồi CO mỗi nhịp | Cành Que, Nước | Cần gene Trồng trọt hoặc Gieo hạt tự nhiên để đạt cấp 3 |
+| XD001 | Hang Ổ | +5 / +10 / +15% sức chứa ô | Gỗ Cành | Công trình đầu tiên trong hướng dẫn |
+| XD002 | Kho Hạt | Giữ 20 / 35 / 50% thức ăn dư không bị mất khi ô đầy | Gỗ Cành, Đá Đẽo | Giúp vượt mùa đông |
+| XD003 | Giếng Đá | +20 / 40 / 60% NUOC tối đa | Đá Đẽo | |
+| XD004 | Ruộng Cỏ | +20 / 40 / 60% hồi CO mỗi nhịp | Gỗ Cành, Nước | Cần gene Trồng trọt hoặc Gieo hạt tự nhiên để đạt cấp 3 |
 | XD005 | Bãi Đá Lát | +1 SPD cho mọi con trên ô; giảm 10/20/30% thời gian di cư | Đá Đẽo | Gene Rải đá lát đường giảm giá |
-| XD006 | Hàng Rào Gai | Kẻ địch tấn công ô nhận 1/2/3 máu mỗi lượt đầu trận | Cành Que, Xương | Phòng thủ PvP |
-| XD007 | Tháp Canh | Phát hiện kẻ săn lẻn vào; +3/+6/+9 PER khi phòng thủ | Cành Que, Đá Đẽo | Khắc chế loài ẩn nấp |
+| XD006 | Hàng Rào Gai | Kẻ địch tấn công ô nhận 1/2/3 máu mỗi lượt đầu trận | Gỗ Cành, Xương | Phòng thủ PvP |
+| XD007 | Tháp Canh | Phát hiện kẻ săn lẻn vào; +3/+6/+9 PER khi phòng thủ | Gỗ Cành, Đá Đẽo | Khắc chế loài ẩn nấp |
 | XD008 | Lò Rèn Xương | Mở rèn trang bị Thường / Ít gặp / Hiếm và nâng cấp +1…+5 | Xương, Đá Đẽo, Quặng | Mở khóa ở chương 3 |
-| XD009 | Lều Thuốc | Rèn thuốc gene (Mực Ổn Định, Mực Lem, Bùa Xua Dịch); giảm 10/20/30% nguy cơ dịch trên ô | Nấm, Nước | |
-| XD010 | Bàn Thờ Nhỏ | +5 / 10 / 15% Tín Ngưỡng thụ động từ con trên ô | Đá Đẽo, Cành Que | Giới hạn 1 mỗi lãnh thổ để không thành nguồn tiền chính |
-| XD011 | Bãi Tập | Con trên ô +10 / 20 / 30% kinh nghiệm lao động và sống | Cành Que, Da | Bản nhẹ, an toàn hơn Đấu Trường (CT009) |
-| XD012 | Cầu Que | Nối hai ô cách nhau 1 ô nước, cho loài không bơi được di chuyển | Cành Que, Sợi Tơ | Gene Làm cầu giảm giá |
+| XD009 | Lều Thuốc | Rèn thuốc gene (Thuốc Ổn Định Gene, Thuốc Kích Biến, Bùa Xua Dịch); giảm 10/20/30% nguy cơ dịch trên ô | Nấm, Nước | |
+| XD010 | Bàn Thờ Nhỏ | +5 / 10 / 15% Tín Ngưỡng thụ động từ con trên ô | Đá Đẽo, Gỗ Cành | Giới hạn 1 mỗi lãnh thổ để không thành nguồn tiền chính |
+| XD011 | Bãi Tập | Con trên ô +10 / 20 / 30% kinh nghiệm lao động và sống | Gỗ Cành, Da | Bản nhẹ, an toàn hơn Đấu Trường (CT009) |
+| XD012 | Cầu Gỗ | Nối hai ô cách nhau 1 ô nước, cho loài không bơi được di chuyển | Gỗ Cành, Sợi Tơ | Gene Làm cầu giảm giá |
 
 ## 2. Công trình đặc biệt có sẵn (CT001–CT017), đề xuất chia hạng
 
@@ -50,18 +50,18 @@ Chọn theo tiêu chí: **mỗi cái mở một kiểu chơi mới**, không ch�
 | Mã | Tên | Tác dụng | Rủi ro / cái giá | Hạng |
 |---|---|---|---|---|
 | CT018 | **Cối Xay Mùa** | Ô này đi trước 1 mùa so với thế giới (đông đến sớm, xuân đến sớm) | Không chọn được mùa, chỉ lệch | Ít gặp |
-| CT019 | **Gương Soi Nét** | Xem trước toàn bộ gene của con non trước khi sinh, được hủy lần sinh đó (1 lần/ngày) | Hủy thì cặp đó không sinh 1 năm game | Hiếm |
+| CT019 | **Gương Soi Gene** | Xem trước toàn bộ gene của con non trước khi sinh, được hủy lần sinh đó (1 lần/ngày) | Hủy thì cặp đó không sinh 1 năm game | Hiếm |
 | CT020 | **Vườn Thú Thần** | Giữ 3–6 con của **loài hoang** (bắt từ ải) để lai với loài mình qua Lò Lai Ghép | Con hoang ăn gấp đôi | Hiếm |
 | CT021 | **Tổ Mẫu Hậu** | Một con Cái/Lưỡng tính thành Mẫu Hậu: đẻ ×3, không đánh, không lao động; mọi con non trên ô nhận +1 gene trội từ Mẫu Hậu | Mẫu Hậu chết thì ô mất 50% sĩ khí 1 năm | Sử thi |
 | CT022 | **Cột Thu Lôi** | Bão sét trên biome thành năng lượng: +SANG lớn trên ô; con có gene Sét sinh học +ATK | Cháy ô rừng liền kề 5% mỗi bão | Ít gặp |
 | CT023 | **Mỏ Sâu** | Ô núi đá/hang có thêm tài nguyên DA vô hạn tốc độ thấp và 1% mỗi nhịp ra Tinh Thể | Tăng sụt lở: 1% mỗi ngày mất vài con trên ô | Hiếm |
-| CT024 | **Tháp Mực Đen** | Ô này không bị Vết Tẩy lan vào; đẩy lùi Vết Tẩy ở ô liền kề chậm dần | Ô không sinh Tín Ngưỡng thụ động | Sử thi |
+| CT024 | **Cột Tổ Linh** | Ô này không bị Tử Địa lan vào; đẩy lùi Tử Địa ở ô liền kề chậm dần | Ô không sinh Tín Ngưỡng thụ động | Sử thi |
 | CT025 | **Chợ Thần** | Đổi mẫu gene với người chơi khác (1 đổi 1 cùng độ hiếm), 3 lần/ngày | Thuế 10% Tín Ngưỡng theo giá trị vé tương ứng | Hiếm |
 | CT026 | **Đài Thiên Văn** | Biết trước biến cố môi trường và sự kiện 1 ngày; mở gene Tiên tri trong bể đột biến của ô | — | Ít gặp |
 | CT027 | **Lò Ấp Trứng Cổ** | Mỗi tuần nở 1 con của **loài cổ đại** ngẫu nhiên mang 1 gene Huyền thoại ẩn | Con cổ đại vô sinh 70% | Sử thi |
 | CT028 | **Bảo Tàng Hóa Thạch** | Mỗi loài tuyệt chủng của mình để lại hóa thạch; trưng bày cho +1% Tín Ngưỡng/hóa thạch (tối đa 10) và rút được 1 gene thừa kế | Chỉ tính loài sống ≥ 3 ngày thật | Hiếm |
-| CT029 | **Đền Người Vẽ** | ×2 điểm Sách Loài; anh hùng trên ô có thể học thêm 1 Ấn Thần | Cần Cấp Thần 30 | Huyền thoại |
-| CT030 | **Cổng Trang Sau** | Mở ải riêng "Trang Sau" mỗi ngày: ải ngẫu nhiên với biome lạ, thưởng nguyên liệu hiếm | Thua ở đây mất con thật | Sử thi |
+| CT029 | **Đền Thần Tổ** | ×2 điểm Sách Loài; anh hùng trên ô có thể học thêm 1 Ấn Thần | Cần Cấp Thần 30 | Huyền thoại |
+| CT030 | **Cổng Hố Sao** | Mở ải riêng "Đáy Hố Sao" mỗi ngày: ải ngẫu nhiên với biome lạ, thưởng nguyên liệu hiếm | Thua ở đây mất con thật | Sử thi |
 
 ## 4. Công trình xuất hiện trên bản đồ chung (không thuộc ai)
 
@@ -70,6 +70,6 @@ Chọn theo tiêu chí: **mỗi cái mở một kiểu chơi mới**, không ch�
 | Tên | Tác dụng khi chiếm | Ghi chú |
 |---|---|---|
 | **Đá Khắc Cổ** | +5% kinh nghiệm cho mọi loài của chủ | 1 cái mỗi vùng |
-| **Giếng Mực** | +1 Mực Đen mỗi giờ | Hay bị Bản Nháp tấn công |
-| **Tàn Tích Trang Cũ** | Mỗi ngày một mảnh Trang Nhật Ký | Đi theo cốt truyện |
+| **Mỏ Bụi Sao** | +1 Bụi Sao mỗi giờ | Hay bị Thú Tử Địa tấn công |
+| **Tàn Tích Cổ** | Mỗi ngày một mảnh Bia Đá Cổ | Đi theo cốt truyện |
 | **Cây Tổ Tiên Khổng Lồ** | Thức ăn đa năng cho mọi loài của chủ trên các ô liền kề | Trùm khu vực canh giữ |

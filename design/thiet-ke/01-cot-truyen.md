@@ -1,76 +1,80 @@
 # 01 — Cốt truyện và thế giới
 
-## 1. Bối cảnh: Cuốn Sổ Que
+> Thế giới trong game là **thế giới tự nhiên bình thường**: muông thú, đồng cỏ, rừng, núi, biển. Nét que chỉ là **phong cách vẽ**, không phải một phần của câu chuyện. Trong truyện không ai biết mình "là người que".
 
-Ngày xưa có một **Người Vẽ**. Người Vẽ có một cuốn sổ dày vô tận và vẽ vào đó một thế giới: đồng cỏ, rừng, núi, hồ, sa mạc. Trên mỗi trang, Người Vẽ phác những sinh vật đầu tiên bằng vài nét que: một cái đầu tròn, một cái thân, hai tay hai chân. Đó là **Người Que Nguyên Bản** (gene HY `Gene người que nguyên bản`).
+## 1. Bối cảnh: Đại Lục sau Ngày Sao Rơi
 
-Người Vẽ vẽ mãi, thử đủ kiểu: thêm cánh, thêm sừng, thêm tám chân, biến thân thành giọt nhớt hay bạch tuộc. Rồi một ngày Người Vẽ **bỏ đi**, để lại cuốn sổ dang dở. Mực chưa khô, và những bản phác bắt đầu **tự cử động**. Chúng ăn, sinh con, đánh nhau. Nét mực của cha mẹ truyền sang con và đôi khi lem ra thành nét mới: đó là **gene** và **đột biến**.
+Một nghìn năm trước, một ngôi **sao chổi đỏ** (người đời sau gọi là **Hồng Tinh**) rơi xuống giữa Đại Lục. Vụ va chạm để lại **Hố Sao** khổng lồ, và bụi của nó bay khắp trời suốt nhiều năm.
 
-Thế giới trong game gọi là **Đất Que**. Mỗi ô isometric là một ô vuông trên trang giấy.
+Bụi Hồng Tinh làm sinh vật **đột biến nhanh hơn bình thường gấp trăm lần**. Chỉ trong vài trăm năm, thú vật Đại Lục tách thành vô số loài lạ: có loài mọc cánh, có loài mọc mai đá, có loài thành khối nhớt, có loài tám chân, có loài đi hai chân và biết cầm công cụ. Đây là lý do trong game **loài nào cũng có thể nhận gene của bất kỳ nhóm nào**, và vì sao đột biến xảy ra liên tục.
 
-## 2. Người chơi là ai: các Thần Que
+Ngày nay Đại Lục là một thế giới hoang dã: các loài tranh nhau đồng cỏ, nguồn nước, mỏ khoáng. Kẻ thích nghi thì sống, kẻ không thích nghi thì biến mất. Đó là **Cuộc Chiến Sinh Tồn**.
 
-Khi Người Vẽ đi rồi, những người que bắt đầu **tin** vào một điều gì đó lớn hơn mình. Niềm tin ấy đọng lại thành những **Thần Que**: những vị thần nhỏ, mỗi vị gắn với một dòng giống. Người chơi là một Thần Que vừa thức tỉnh.
+## 2. Người chơi là ai: Thần Tổ
 
-- Thần không có thân thể. Thần chỉ **nhìn, chọn và ban**: chọn con nào được ghép đôi, ban mẫu gene, dựng công trình, dẫn loài đi giành đất.
-- Sức mạnh của thần là **Điểm Tín Ngưỡng**. Càng nhiều con sống lâu, đánh thắng, thờ phụng (công trình tâm linh), thần càng mạnh. Đây là lý do Tín Ngưỡng là tiền tệ chính và là lý do nó sinh thụ động theo số cá thể.
-- Thần **không bất tử**: nếu loài của thần chết hết, thần mờ đi (người chơi được tái sinh một loài mới, giữ Cấp Thần, xem 03).
+Ở Đại Lục, mỗi dòng giống có một **Thần Tổ**: linh hồn của tổ tiên đầu tiên, dõi theo con cháu. Người chơi là Thần Tổ của một loài vừa xuất hiện.
 
-## 3. Mối đe dọa: Vết Tẩy
+- Thần Tổ không có thân thể. Thần chỉ **nhìn, chọn và ban**: chọn con nào được ghép đôi, ban mẫu gene, chỉ chỗ dựng tổ, dẫn loài đi giành đất.
+- Sức mạnh của Thần Tổ là **Điểm Tín Ngưỡng**: sức sống và lòng tôn kính của con cháu. Loài càng đông, sống càng lâu, đánh càng thắng, thần càng mạnh. Vì vậy Tín Ngưỡng sinh thụ động theo số cá thể.
+- Nếu loài chết hết, Thần Tổ yếu đi và tìm một dòng giống mới để nương tựa (Tái Sinh, xem 02 §6).
+- Có thể hiểu nhẹ hơn: "Thần Tổ" chỉ là vai của người chơi, như vai thị trưởng trong game xây thành. Truyện không cần đi sâu vào tôn giáo.
 
-Ở mép cuốn sổ có một thứ đang lan vào: **Vết Tẩy**. Không ai biết đó là cục tẩy của Người Vẽ trở lại, hay chính trang giấy đang mục. Vết Tẩy làm ô đất **mất màu, mất nét**, tài nguyên biến mất, sinh vật trên đó yếu dần rồi biến mất như chưa từng được vẽ.
+## 3. Mối đe dọa: Tử Địa
 
-Từ Vết Tẩy bò ra các **Bản Nháp Bỏ Dở**: những bản phác Người Vẽ đã gạch đi, méo mó, thiếu nét, giận dữ vì bị bỏ lại. Đây là quái PvE.
+Hố Sao vẫn chưa nguội. Từ lõi Hồng Tinh dưới đáy hố, một vùng đất chết đang **lan dần ra**: đất xám tro, cây khô, nước đục. Người ta gọi là **Tử Địa**.
 
-- Vết Tẩy là lý do có **ải PvE** (đẩy lùi Vết Tẩy để giành lại ô) và **sự kiện mùa giải** (Vết Tẩy tràn vào, mọi thần phải chống đỡ).
-- Gene `Hư không`, `Bóng ma vô hình`, `Bí ẩn chưa giải`, `Kẻ phá vỡ quy luật` được giải thích là nét mực đã chạm vào Vết Tẩy mà sống sót.
+- Ô bị Tử Địa lan tới mất dần tài nguyên, sinh vật trên đó yếu đi rồi chết.
+- Từ Tử Địa bò ra **Thú Tử Địa**: những sinh vật bị bụi sao nhiễm quá nặng, đột biến hỏng, đau đớn và hung dữ. Đây là quái PvE.
+- Tử Địa là lý do có **ải PvE** (đẩy lùi Tử Địa để giành lại ô) và **sự kiện mùa giải** (Tử Địa bùng phát, mọi người chơi cùng chống).
+- Gene `Kháng phóng xạ môi trường`, `Hư không`, `Con của các vì sao`, `Bí ẩn chưa giải` được giải thích là dấu vết của bụi Hồng Tinh trong máu.
 
-## 4. Vì sao các thần đánh nhau (PvP)
+## 4. Vì sao các loài đánh nhau (PvP)
 
-Đất Que **có hạn**: mỗi mùa giải Vết Tẩy ăn mất một phần mép bản đồ. Ô tốt càng ít, các thần càng phải giành nhau. Thách đấu PvP được gọi trong truyện là **Phán Xử Nét Mực**: hai thần đưa đội hình mạnh nhất ra, bên thắng nhận một ô của bên thua. Luật cổ của sổ (không thể mất ô cuối) giữ cho không thần nào bị xóa hẳn chỉ vì một trận.
+Đất tốt **có hạn**, và mỗi mùa giải Tử Địa ăn thêm một phần bản đồ. Các loài phải tranh nhau đồng cỏ, nguồn nước, mỏ khoáng. Thách đấu PvP trong truyện là **Tranh Lãnh Địa**: hai bầy đưa những con mạnh nhất ra đọ sức, bên thắng chiếm một vùng đất của bên thua. Theo tập tính tự nhiên, **bầy thua vẫn giữ được hang ổ cuối cùng** (luật không mất ô cuối).
 
-## 5. Các phe Bản Nháp (quái PvE)
+## 5. Các nhóm Thú Tử Địa (quái PvE)
 
-Quái PvE dùng chính hệ gene người que, chỉ khác là có thêm gene "lỗi" và gene của Vết Tẩy. Như vậy không cần hệ quái riêng, chỉ cần các **bộ gene mẫu**.
+Quái PvE dùng chính hệ gene của người chơi, cộng thêm gene lỗi và gene nhiễm bụi sao. Không cần hệ quái riêng, chỉ cần **bộ gene mẫu**. Dấu hiệu nhận biết khi vẽ: **vết nứt đỏ phát sáng** trên thân (một gene Hình ảnh mới).
 
-| Phe | Mô tả | Gene đặc trưng (gợi ý) | Ô xuất hiện |
+| Nhóm | Mô tả | Gene đặc trưng (gợi ý) | Hay gặp ở |
 |---|---|---|---|
-| **Bản Nháp Gạch Xóa** | Người que bị gạch chéo, thân đầy vết gạch. Đông, yếu, liều. | Gene lỗi (GL), `Bầy đàn hỗn loạn` | Mọi ô sát Vết Tẩy |
-| **Phác Thảo Dở** | Chỉ có nửa thân, nét đứt. Tàng hình, đánh lén. | `Tàng hình`, `Thân trong suốt`, `Bóng ma vô hình` | Rừng, hang tối |
-| **Nét Lem** | Mực bị nhòe, thành khối nhớt chảy. Ăn mòn, độc. | `Dáng giọt nhớt`, `Phun axit`, `Thân lỏng` | Đầm lầy, hồ |
-| **Bút Chì Cùn** | Nét to, nặng, xám. Rất trâu, chậm. | `Mai đá`, `Thân nặng trịch`, `Thân titan` | Núi đá |
-| **Hình Phạt Đỏ** | Bị tô đỏ bằng bút sửa bài, hung dữ. Trùm. | `Sát lục`, `Lời nguyền vĩnh cửu`, `Huyết mạch rồng` | Trùm cuối mỗi chương |
+| **Bầy Gặm** | Thú nhỏ trụi lông, đi theo bầy rất đông. Yếu, liều. | Gene lỗi (GL), `Bầy đàn hỗn loạn`, `Thân lùn` | Mọi ô sát Tử Địa |
+| **Bóng Sương** | Thú gầy trong suốt, săn trong sương mù. Tàng hình, đánh lén. | `Tàng hình`, `Thân trong suốt`, `Sống về đêm` | Rừng, đầm lầy, hang |
+| **Nhớt Độc** | Khối nhớt ăn mòn mọi thứ. | `Dáng giọt nhớt`, `Phun axit`, `Thân lỏng` | Đầm lầy, hồ |
+| **Khổng Thạch** | Thú mọc lớp đá dày, rất trâu, chậm. | `Mai đá`, `Thân nặng trịch`, `Thân titan` | Núi đá, hang |
+| **Hồng Huyết** | Thú ăn thịt bị bụi sao nhiễm đỏ rực, cực kỳ hung dữ. Trùm. | `Sát lục`, `Lời nguyền vĩnh cửu`, `Huyết mạch rồng` | Trùm mỗi chương |
 
 ## 6. Các chương (khung cho chuỗi ải PvE)
 
-Mỗi chương là một vùng đất (biome, xem 06). Hết chương mở biome mới để thả loài, mở công trình mới và có một trùm.
+Mỗi chương là một vùng đất (biome, xem 06), đi dần từ rìa Đại Lục vào Hố Sao. Hết chương mở biome mới, công trình mới và có một trùm.
 
-| Chương | Tên | Vùng | Trùm (một cá thể Bản Nháp có tên) | Phần thưởng mở khóa |
+| Chương | Tên | Vùng | Trùm | Phần thưởng mở khóa |
 |---|---|---|---|---|
-| 1 | Trang Đầu Tiên | Đồng cỏ, Rừng | **Que Gạch Chéo** — người que khổng lồ thân đầy vết gạch | Ô Rừng, công trình Tổ Ấp |
-| 2 | Mép Giấy Ẩm | Hồ, Đầm lầy | **Vũng Mực Nhòe** — giọt nhớt to bằng ba ô | Ô Đầm lầy, gene nhóm Sống dưới nước trong bể |
-| 3 | Nét Đá | Núi đá, Hang tối | **Ông Bút Chì Cùn** — mai đá, búa đá | Ô Hang, Lò Rèn Xương |
-| 4 | Trang Cháy | Sa mạc, Núi lửa | **Vết Cháy Thuốc Lá** — thân lửa, để lại ô cháy | Ô Núi lửa |
-| 5 | Trang Gấp Mép | Băng giá, Núi cao | **Nếp Gấp Lạnh** — bay cao, băng tiễn | Ô Băng giá |
-| 6 | Bìa Sau | Vùng Tẩy (khu PvE cao cấp) | **Bàn Tay Tẩy** — trùm ẩn, không thấy hết hình | Gene `Gene khởi nguyên`, ô Đất Thiêng |
+| 1 | Đồng Cỏ Khởi Nguyên | Đồng cỏ, Rừng | **Vua Bầy Gặm** — con đầu đàn to gấp ba, dẫn cả bầy | Ô Rừng, công trình Tổ Ấp |
+| 2 | Đầm Sương | Hồ, Đầm lầy | **Mẹ Nhớt** — khối nhớt to bằng ba ô, đẻ nhớt con | Ô Đầm lầy, gene Sống dưới nước trong bể |
+| 3 | Núi Xám | Núi đá, Hang tối | **Rùa Núi Cổ** — mai đá như ngọn đồi | Ô Hang, Lò Rèn |
+| 4 | Sa Mạc Lửa | Sa mạc, Núi lửa | **Bọ Cạp Than** — thân lửa, để lại ô cháy | Ô Núi lửa |
+| 5 | Băng Nguyên | Băng giá, Núi cao | **Đại Bàng Tuyết** — bay cao, bắn băng | Ô Băng giá |
+| 6 | Hố Sao | Tử Địa (khu PvE cao cấp) | **Trái Tim Hồng Tinh** — sinh vật sống trong lõi sao chổi | Gene `Gene khởi nguyên`, ô Đất Thiêng |
 
-Cốt truyện kể bằng **mảnh giấy rơi** (vật phẩm Trang Nhật Ký Người Vẽ, xem 04): mỗi ải thắng lần đầu rơi một mảnh, gom đủ một chương mở một đoạn truyện và một thưởng nhỏ. Không cần cảnh cắt, chỉ cần một màn hình đọc chữ kèm hình vẽ que.
+Truyện kể bằng **Bia Đá Cổ** (vật phẩm, xem 04): những phiến đá khắc của một nền văn minh đã biến mất sau Ngày Sao Rơi. Mỗi ải thắng lần đầu rơi một mảnh; gom đủ một chương mở một đoạn truyện và một phần thưởng nhỏ. Chỉ cần một màn hình đọc chữ kèm hình minh họa.
 
 ## 7. Giọng văn và cách đặt tên
 
-- Ngắn, hơi hài, thân thuộc như truyện tranh vở học trò: "Con Que Bự nhà bạn vừa ăn nhầm nấm độc. Nó vẫn sống. Nó hơi tím."
-- Tên vật phẩm, công trình dùng từ đồ dùng học tập, giấy mực: Lọ Mực, Ngòi Bút, Tẩy, Thước, Kẹp Giấy… để giữ chủ đề "cuốn sổ".
-- Tên loài do game sinh ngẫu nhiên từ âm tiết Việt dễ thương (vd "Que Lù", "Mỏ Nhọn", "Bò Tám Chân") và người chơi đổi được.
+- Giọng kể như phim tài liệu thiên nhiên, thỉnh thoảng hài nhẹ: "Bầy Mỏ Nhọn đã vượt qua mùa đông. Ba con non chào đời, một con có đôi cánh nhỏ chưa ai từng thấy."
+- Tên vật phẩm, công trình dùng từ đời thường, thiên nhiên: Gỗ Cành, Đá Đẽo, Hang Ổ, Giếng Đá, Hổ Phách, Bụi Sao…
+- Tên loài do game sinh ngẫu nhiên từ âm tiết Việt dễ nhớ (vd "Mỏ Nhọn", "Lông Xám", "Tám Chân Đỏ"), người chơi đổi được.
 
 ## 8. Ghép với dữ liệu đã có
 
 | Dữ liệu | Giải thích trong truyện |
 |---|---|
-| Điểm Tín Ngưỡng | Niềm tin của người que, thành sức mạnh của thần |
-| Gene | Nét mực di truyền; đột biến = mực lem |
-| Gene lỗi (GL) | Nét vẽ hỏng |
-| Gene huyền thoại (HY) | Nét mực gốc của chính Người Vẽ còn sót lại |
-| Anh hùng / Linh hồn | Con được thần chọn; khi chết nét mực còn đọng lại 7 ngày rồi phai |
-| Vé quay 10/100/1000 | **Lễ Cầu** nhỏ / vừa / lớn: dâng Tín Ngưỡng, nhận lại thứ trôi ra từ cuốn sổ |
-| Tăng tốc thời gian | Lật trang nhanh |
-| Mùa đổi mỗi ngày thật | Người Vẽ từng tô màu mùa cho từng trang |
+| Điểm Tín Ngưỡng | Sức sống và lòng tôn kính của con cháu, thành sức mạnh của Thần Tổ |
+| Gene, đột biến | Di truyền tự nhiên, bị bụi Hồng Tinh đẩy nhanh |
+| Gene lỗi (GL) | Đột biến hỏng do nhiễm bụi quá nặng |
+| Gene huyền thoại (HY) | Dòng máu cổ hiếm hoi còn sót lại từ trước Ngày Sao Rơi, hoặc ơn ban của Thần Tổ |
+| `Gene người que nguyên bản` | (tên gene cũ, gợi ý đổi tên hiển thị thành "Tổ tiên nguyên thủy") |
+| Anh hùng / Linh hồn | Con được Thần Tổ chọn; khi chết linh hồn còn ở lại 7 ngày rồi về với tổ tiên |
+| Vé quay 10/100/1000 | **Lễ Cầu** nhỏ / vừa / lớn: dâng Tín Ngưỡng, nhận ơn ban |
+| Tăng tốc thời gian | Thần Tổ đẩy nhanh dòng thời gian trên lãnh địa |
+| Mùa đổi mỗi ngày thật | Bốn mùa tự nhiên |

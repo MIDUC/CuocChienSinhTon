@@ -8,15 +8,15 @@ Game chạy theo nhịp 5 phút trên máy chủ, kể cả khi người chơi o
 Từng phút  (trong một phiên)     : xem → chọn → ban → xem kết quả
 Từng phiên (3–10 phút, 4–6 lần/ngày): thu hoạch → chọn giống → xây/nâng → đánh 1–3 trận → đặt luật cho lúc vắng
 Từng ngày  (1 mùa trong game)      : nhiệm vụ ngày, mùa đổi, 4 năm game trôi qua (~4 thế hệ)
-Mùa giải   (4 tuần thật)           : Vết Tẩy lan, bảng xếp hạng, sự kiện lớn, thưởng mùa
+Mùa giải   (4 tuần thật)           : Tử Địa lan, bảng xếp hạng, sự kiện lớn, thưởng mùa
 ```
 
 ## 2. Vòng lặp từng phút (trong phiên)
 
-1. **Xem**: mở lãnh thổ, thấy người que đi lại. Thông báo nổi lên: "3 con non mới, 1 con có gene hiếm *Cánh rồng* (đang ẩn)", "Anh hùng Que Lù đã lên cấp 12".
+1. **Xem**: mở lãnh thổ, thấy bầy thú của mình đi lại. Thông báo nổi lên: "3 con non mới, 1 con có gene hiếm *Cánh rồng* (đang ẩn)", "Anh hùng Mỏ Nhọn đã lên cấp 12".
 2. **Chọn**: bấm vào một con, xem gene (gene đang hiệu lực, gene ẩn, gene thiếu điều kiện tô xám kèm "cần *Cánh*").
 3. **Ban**: tiêm mẫu gene, đổi trang bị, bật/tắt sinh sản, đánh dấu bảo vệ, chuyển ô.
-4. **Kết quả**: chỉ số tính lại ngay, hình người que đổi ngay (gene bộ phận hiện ra). Phần thưởng thị giác tức thì là điểm mạnh của hệ vẽ que bằng code.
+4. **Kết quả**: chỉ số tính lại ngay, hình con vật đổi ngay (gene bộ phận hiện ra). Phần thưởng thị giác tức thì là điểm mạnh của hệ vẽ nét bằng code.
 
 Nguyên tắc: **mọi thao tác ban phải thấy kết quả trên hình trong 1 giây**.
 
@@ -32,7 +32,7 @@ Nguyên tắc: **mọi thao tác ban phải thấy kết quả trên hình trong
                        ▼
    Phát triển ── nâng cấp ô, xây công trình, rèn trang bị, cường hóa gene
                        ▼
-   Thử sức  ──── 1–3 ải PvE (đẩy Vết Tẩy) hoặc 1 thách đấu PvP
+   Thử sức  ──── 1–3 ải PvE (đẩy Tử Địa) hoặc 1 thách đấu PvP
                        ▼
    Thưởng   ──── Tín Ngưỡng, ô mới, mảnh truyện, nguyên liệu hiếm, mẫu gene
                        ▼
@@ -77,8 +77,8 @@ Mục tiêu: cho người chơi lâu năm lý do quay lại và cho người m�
 | Tuần | Diễn biến | Việc của người chơi |
 |---|---|---|
 | 1 | **Mở mùa**: thông báo chủ đề mùa (vd "Mùa Băng": ô băng xuất hiện nhiều, gene chịu lạnh được thưởng) | Thích nghi loài theo chủ đề |
-| 2 | **Vết Tẩy lan**: mỗi ngày vài ô mép bản đồ chung bị tẩy | Giành ô mới ở vùng an toàn, PvP tăng |
-| 3 | **Cuộc Tràn Bản Nháp** (sự kiện chung): mọi người góp sức đánh một trùm thế giới, thanh máu chung toàn máy chủ | Đánh nhiều ải, thưởng theo đóng góp |
+| 2 | **Tử Địa lan**: mỗi ngày vài ô mép bản đồ chung bị Tử Địa nuốt | Giành ô mới ở vùng an toàn, PvP tăng |
+| 3 | **Tử Địa Bùng Phát** (sự kiện chung): mọi người góp sức đánh một trùm thế giới, thanh máu chung toàn máy chủ | Đánh nhiều ải, thưởng theo đóng góp |
 | 4 | **Phán Xử Cuối Mùa**: bảng xếp hạng chốt theo số ô, Sách Loài, trận PvP thắng | Đua hạng, nhận danh hiệu và khung hình |
 
 **Giữ lại qua mùa**: loài, cá thể, gene, Cấp Thần, công trình, trang bị, Sách Loài.
@@ -90,7 +90,7 @@ Không đặt lại loài: loài là thứ người chơi gắn bó nhất, xóa
 
 - **Mất ô (PvP)**: các con dồn sang ô còn lại, vượt sức chứa thì loại con yếu. Sau khi thua nhận **Khiên Thần** 8 giờ (không bị thách). Không bao giờ mất ô cuối.
 - **Loài tuyệt chủng**: thông báo trang trọng, loài vào **Sách Loài** (vẫn tính điểm sưu tầm). Nếu người chơi hết loài, được **Tái Sinh**: nhận loài ngẫu nhiên mới, có thể chọn **1 gene** từ loài cũ làm gene thừa kế. Biến thất bại thành khởi đầu mới thay vì bỏ game.
-- **Vết Tẩy chạm lãnh thổ**: ô bị tẩy dần trong 3 ngày nếu không đẩy lùi bằng ải. Tạo áp lực vừa phải, có cảnh báo trước.
+- **Tử Địa chạm lãnh thổ**: ô chết dần trong 3 ngày nếu không đẩy lùi bằng ải. Tạo áp lực vừa phải, có cảnh báo trước.
 
 ## 7. Nhịp độ cho người mới (7 ngày đầu)
 

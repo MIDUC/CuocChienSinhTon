@@ -8,13 +8,13 @@ Kế hoạch này **không thay** `docs/ke-hoach.md` trong repo (Giai đoạn 0�
 |---|---|---|---|
 | 1. Mô phỏng nhịp | Đã có bản đầu; còn thiếu môi trường, lao động tạo ra gì | **Độ hợp ô** (nhiệt/ẩm/độc → mất máu), 12 loại ô mới, **lao động ra nguyên liệu**, mùa ảnh hưởng ô, đường cong tuổi | 06 §1–2, §5; 04 §1; 03 §1a |
 | 2. Server + DB | Bộ chạy nhịp theo lô, tính bù offline | Bảng `inventory` chứa NL/VP/AN; **báo cáo lúc vắng** (lưu tóm tắt sự kiện đáng chú ý trong lúc tính bù) | 02 §3 |
-| 3. Vẽ người que | Đang làm | Hình cho Bản Nháp (nét gạch, nét đứt, lem: chỉ là gene Hình ảnh mới) | 01 §5 |
+| 3. Vẽ người que | Đang làm | Hình cho Thú Tử Địa (vết nứt đỏ phát sáng trên thân: một gene Hình ảnh mới) | 01 §5 |
 | 4. Bản đồ isometric | Chưa | Màu/hoa văn 17 loại ô, thời tiết hiển thị, ngày đêm | 06 |
-| 5. Đánh nhau + ải PvE | Chưa | **6 chương**, phe Bản Nháp, trùm, Trang Nhật Ký, Lực Chiến | 01 §5–6; 03 cuối |
+| 5. Đánh nhau + ải PvE | Chưa | **6 chương**, nhóm Thú Tử Địa, trùm, Bia Đá Cổ, Lực Chiến | 01 §5–6; 03 cuối |
 | 6. Kinh tế | Chưa | Vật phẩm mới vào bể quay, **cường hóa gene**, rèn trang bị, công trình thường, chia hạng công trình đặc biệt, Cấp Thần, phép thần | 03, 04, 05 |
 | 7. PvP | Chưa | Khiên Thần, không mất ô cuối, ngày/đêm theo giờ thách, công trình trung lập | 02 §6; 05 §4 |
 | 8. Đóng gói | Chưa | Hướng dẫn 7 ngày đầu, nhiệm vụ ngày, điểm danh | 02 §4, §7 |
-| **9. Mùa giải (mới)** | — | Vết Tẩy lan, sự kiện chung, bảng xếp hạng, Sách Loài | 02 §5; 03 tầng 4–5 |
+| **9. Mùa giải (mới)** | — | Tử Địa lan, sự kiện chung, bảng xếp hạng, Sách Loài | 02 §5; 03 tầng 4–5 |
 
 ## 2. Thứ tự đề xuất trong từng việc (mỗi dòng là một PR nhỏ)
 
@@ -27,8 +27,8 @@ Kế hoạch này **không thay** `docs/ke-hoach.md` trong repo (Giai đoạn 0�
 
 ### Giữa (Giai đoạn 2–5)
 6. Báo cáo lúc vắng: khi tính bù, ghi tối đa N sự kiện đáng chú ý (đột biến Hiếm+, anh hùng, mốc, tuyệt chủng).
-7. Bộ gene mẫu cho 5 phe Bản Nháp + 6 loài hoang (file JSON sinh từ Excel, trang mới "Quái").
-8. Ải chương 1 (5 ải + trùm), Trang Nhật Ký chương 1.
+7. Bộ gene mẫu cho 5 nhóm Thú Tử Địa + 6 loài hoang (file JSON sinh từ Excel, trang mới "Quái").
+8. Ải chương 1 (5 ải + trùm), Bia Đá Cổ chương 1.
 9. Lực Chiến hiển thị.
 
 ### Xa (Giai đoạn 6–9)
@@ -38,7 +38,7 @@ Kế hoạch này **không thay** `docs/ke-hoach.md` trong repo (Giai đoạn 0�
 13. Cấp Thần + phép thần.
 14. Khiên Thần, luật ô cuối.
 15. Thời tiết, thiên tai.
-16. Mùa giải: Vết Tẩy lan, sự kiện chung, xếp hạng, Sách Loài.
+16. Mùa giải: Tử Địa lan, sự kiện chung, xếp hạng, Sách Loài.
 
 ## 3. Cần thêm vào bảng Excel (khi Duc duyệt)
 
@@ -57,7 +57,7 @@ Kế hoạch này **không thay** `docs/ke-hoach.md` trong repo (Giai đoạn 0�
 
 ## 4. Những điểm cần Duc quyết (đã chọn mặc định, đổi được)
 
-1. **Người chơi là thần trong cuốn sổ vẽ** và kẻ thù là Vết Tẩy. Nếu muốn giọng nghiêm túc hơn (vd hậu tận thế), chỉ cần đổi tên gọi, cơ chế giữ nguyên.
+1. **Thế giới tự nhiên bình thường** (nét que chỉ là cách vẽ). Người chơi là Thần Tổ của một loài, kẻ thù là Tử Địa lan ra từ Hố Sao. Muốn bỏ hẳn yếu tố thần thì đổi tên gọi, cơ chế giữ nguyên.
 2. **Thêm lớp công trình thường xây bằng nguyên liệu.** Luật cũ chỉ có công trình đặc biệt không bán; lớp mới không bán bằng tiền, chỉ xây bằng nguyên liệu từ lao động, nên không phá luật kinh tế.
 3. **Phép thần tiêu Tín Ngưỡng.** Thêm một chỗ tiêu tiền ngoài vé quay; nếu sợ loãng, có thể bỏ và chỉ giữ vé.
 4. **Mùa giải 4 tuần, không xóa loài.** Chỉ đặt lại bảng xếp hạng và (tùy chọn) ô vùng tranh chấp.

@@ -13,3 +13,11 @@
 - `git status` sạch (chỉ còn file bị ignore), nhánh đã có trên GitHub.
 - `pnpm test` và `pnpm typecheck` qua trên bản đã commit (clone mới hoặc `git stash -u` thử).
 - `docs/ke-hoach.md` không còn câu "server chỉ có /health".
+
+## Kết quả ngày 17/12/2026 (Claude làm)
+
+- Nhánh `chatgpt/T01-luu-code` tách từ `claude/khung-gameque` (1aef2d9), đã push lên GitHub.
+- `.gitignore` thêm: `data/`, `.pnpm-store/`, `.env.*` (giữ `.env.example`), `*.apk`, `*.aab`, thư mục build/Pods iOS. Các mục `artifacts/`, `*.jks`, `*.keystore`, build Android, `.env` đã có sẵn.
+- Đã soát: không có mật khẩu thật, token, khóa API hay keystore; không file nào trên 1 MB. Chỉ có mật khẩu giả trong test và `.env.example` để trống. Không commit: `data/state_store.db`, `.pnpm-store/`, `artifacts/GameQue-android-debug.apk`.
+- 8 commit theo phần: .gitignore; server và lõi dùng chung; client; cấu hình và thiết kế; Android/iOS; công cụ, CI, Docker; tài liệu; cập nhật `ke-hoach.md`, `hoan-thien.md`.
+- Kiểm tra trên bản sao sạch của commit (`pnpm install --offline`): `pnpm typecheck` qua, `pnpm test` qua 118/118 (shared 37, server 62, client 19).

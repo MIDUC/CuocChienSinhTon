@@ -46,7 +46,7 @@ Code trên máy (chưa commit) đã có: server API + đăng nhập + PostgreSQL
 ## Theo dõi
 
 - [x] T00 Đọc trước, hoàn tất hệ xã hội đang viết dở — `pnpm typecheck` qua, `pnpm test` qua 118/118.
-- [ ] T01 Lưu code lên GitHub + cập nhật tài liệu
+- [x] T01 Lưu code lên GitHub + cập nhật tài liệu — xong 17/12: nhánh `chatgpt/T01-luu-code`, `pnpm test` 118/118.
 - [ ] T02 Cân bằng mô phỏng, không tuyệt chủng
 - [ ] T03 Bảng Loại ô: nhiệt/ẩm/ánh sáng + 12 ô mới
 - [ ] T04 Độ hợp ô `tileFit`

@@ -4,7 +4,7 @@ Thư mục này dành cho ChatGPT/người code. Đọc file này trước, rồ
 
 ## Bối cảnh (đổi 17/12)
 
-Cốt truyện tối giản: **người chơi là một vị thần rảnh rỗi, tự tạo ra một thế giới tự nhiên bình thường để chơi.** Nét que chỉ là **cách vẽ**, không phải "thế giới que" hay cuốn sổ vẽ. Dùng tên theo `design/thiet-ke/` (vd thần, Thần Cả, Đền Thần Cả, Tử Địa = đất của các thần đã bỏ chơi, Thú Tử Địa, ô `TU_DIA`, Hố Sao, Bụi Sao, Hổ Phách Cổ, Lõi Tử Địa, Tro Tử Địa; vé quay = cầu xin Thần Cả). Không dùng tên cũ: Vết Tẩy, Bản Nháp, Mực…, Mảnh Giấy Trắng, `VUNG_TAY`, Người Vẽ, Lật Trang, Thần Que, Thần Tổ, Hồng Tinh, Lõi Hồng Tinh, Đại Lục, Đền Thần Tổ.
+Cốt truyện: **người chơi là một vị thần cần tín ngưỡng, nên tạo ra một thế giới tự nhiên bình thường.** Điểm Tín Ngưỡng dùng để trao đổi vật phẩm với các vị thần khác ở **Thiên Giới** (Thần Sự Sống, Thần Rèn, Thần Đất, Thần Thời Gian, Thần Mùa Màng, Thần Chiến Tranh); vé quay = dâng tín ngưỡng cho một vị thần. Nét que chỉ là **cách vẽ**. Dùng tên theo `design/thiet-ke/` (vd Thiên Giới, Đền Thiên Giới, Quà Thiên Giới, Tử Địa = thế giới của các thần cạn tín ngưỡng bị lãng quên, Thú Tử Địa, ô `TU_DIA`, Hố Sao, Bụi Sao, Hổ Phách Cổ, Lõi Tử Địa, Tro Tử Địa). Không dùng tên cũ: Vết Tẩy, Bản Nháp, Mực…, Mảnh Giấy Trắng, `VUNG_TAY`, Người Vẽ, Lật Trang, Thần Que, Thần Tổ, Hồng Tinh, Lõi Hồng Tinh, Đại Lục, Đền Thần Tổ, Thần Cả, Đền Thần Cả, Lễ Cầu, "thần rảnh rỗi".
 
 ## Cách làm việc (bắt buộc)
 

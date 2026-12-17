@@ -16,7 +16,7 @@
 
 ## Game này là gì (một câu)
 
-Bạn là một vị thần rảnh rỗi, tự tạo ra một thế giới (bình thường, muông thú tự nhiên) để chơi: nuôi, chọn giống và dẫn dắt các loài **sinh tồn, tiến hóa và giành lãnh thổ** và so tài với các thần khác. Nét que chỉ là phong cách vẽ, không phải một phần của truyện.
+Bạn là một vị thần cần tín ngưỡng, nên tạo ra một thế giới (bình thường, muông thú tự nhiên): nuôi, chọn giống và dẫn dắt các loài **sinh tồn, tiến hóa và giành lãnh thổ** để thu tín ngưỡng, rồi mang tín ngưỡng đến Thiên Giới đổi lấy vật phẩm từ các vị thần khác. Nét que chỉ là phong cách vẽ, không phải một phần của truyện.
 
 ## Ba trụ cột
 

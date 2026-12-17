@@ -35,8 +35,15 @@ function pickWeighted(rng: Rng, list: GeneDef[]): GeneDef {
   return list[list.length - 1]!;
 }
 
+const slotCache = new WeakMap<GameConfig, Map<string, number>>();
 export function slotOf(cfg: GameConfig, code: string): number {
-  return cfg.sim.slots.findIndex((s) => s.codes.includes(code));
+  let slots = slotCache.get(cfg);
+  if (!slots) {
+    slots = new Map();
+    cfg.sim.slots.forEach((s, i) => { for (const c of s.codes) if (!slots!.has(c)) slots!.set(c, i); });
+    slotCache.set(cfg, slots);
+  }
+  return slots.get(code) ?? -1;
 }
 
 export interface SpeciesTemplate {
@@ -105,8 +112,15 @@ export function addSpecies(t: Territory, name: string, tpl: SpeciesTemplate): Sp
 }
 
 export function makeIndividual(cfg: GameConfig, t: Territory, sp: Species, genes: GeneRef[], rng: Rng, look?: Int16Array): Individual {
+  const ind = createIndividual(cfg, t.nextId, sp, genes, rng, look);
+  t.nextId++;
+  return ind;
+}
+
+/** Dựng cá thể trước khi xác nhận thêm vào lãnh thổ. */
+function createIndividual(cfg: GameConfig, id: number, sp: Species, genes: GeneRef[], rng: Rng, look?: Int16Array): Individual {
   const ind: Individual = {
-    id: t.nextId++,
+    id,
     speciesId: sp.id,
     seed: rng.nextU32(),
     age: 0,
@@ -116,6 +130,7 @@ export function makeIndividual(cfg: GameConfig, t: Territory, sp: Species, genes
     hunger: 0,
     store: 0,
     flags: FLAG.BREED,
+    lastMigrationTick:-1000,
     genes,
     stats: emptyStats(),
     counters: new Int32Array(COUNTER_KEYS.length),
@@ -150,8 +165,12 @@ export function sexOf(cfg: GameConfig, ind: Individual): string | undefined {
   return ind.genes.find((g) => g.code.startsWith("SS0") && Object.values(SEX).includes(g.code))?.code;
 }
 
-/** Sinh con. `b` = null nghĩa là tự sinh sản (lưỡng tính tự thụ, vô tính phân đôi): con giống hệt, đột biến bằng nửa. */
-export function breed(cfg: GameConfig, t: Territory, sp: Species, a: Individual, b: Individual | null, rng: Rng): Individual {
+/** Sinh con. `b` = null nghĩa là tự sinh sản (lưỡng tính tự thụ, vô tính phân đôi): con giống hệt, đột biến bằng nửa.
+ * Có giới hạn kích thước thì kiểm tra sau di truyền/đột biến; không đủ chỗ sẽ trả null, không tăng mã hay bộ đếm.
+ */
+export function breed(cfg: GameConfig, t: Territory, sp: Species, a: Individual, b: Individual | null, rng: Rng): Individual;
+export function breed(cfg: GameConfig, t: Territory, sp: Species, a: Individual, b: Individual | null, rng: Rng, maxSize: number): Individual | null;
+export function breed(cfg: GameConfig, t: Territory, sp: Species, a: Individual, b: Individual | null, rng: Rng, maxSize = Infinity): Individual | null {
   let genes: GeneRef[];
   if (!b) {
     genes = a.genes.filter((g) => g.code !== "HY038").map((g) => ({ ...g }));
@@ -182,11 +201,24 @@ export function breed(cfg: GameConfig, t: Territory, sp: Species, a: Individual,
         : (!fromA || ga!.hidden) && (!fromB || gb!.hidden);
       genes.push({ code, tier: (ga ?? gb)!.tier, hidden });
     }
-    trimSpecialty(cfg, genes, rng);
+    trimSpecialty(cfg, genes, rng, a.lockedGene??b.lockedGene);
   }
+  const lockedGene=a.lockedGene??b?.lockedGene;
+  const restoreLock=()=>{
+    if(!lockedGene)return;
+    const ref=[...a.genes,...(b?.genes??[])].find((r)=>r.code===lockedGene);if(!ref)return;
+    const line=gene(cfg,lockedGene).line,slot=slotOf(cfg,lockedGene);
+    genes=genes.filter((r)=>gene(cfg,r.code).line!==line&&(slot<0||slotOf(cfg,r.code)!==slot));
+    genes.push({...ref});
+  };
+  restoreLock();
   const mutPerMille = Math.floor(((a.stats[STAT_INDEX.MUT]! + (b ?? a).stats[STAT_INDEX.MUT]!) / 2) / 10) / (b ? 1 : 2);
   if (rng.chance(Math.floor(mutPerMille))) mutate(cfg, genes, rng);
-  const child = makeIndividual(cfg, t, sp, genes, rng, lookAround(a.look, rng, (b ?? a).look));
+  if(lockedGene){restoreLock();trimSpecialty(cfg,genes,rng,lockedGene);}
+  const child = createIndividual(cfg, t.nextId, sp, genes, rng, lookAround(a.look, rng, (b ?? a).look));
+  if(lockedGene)child.lockedGene=lockedGene;
+  if (child.stats[STAT_INDEX.SIZ]! > maxSize) return null;
+  t.nextId++;
   sp.born++;
   return child;
 }
@@ -195,10 +227,11 @@ function specialtyIdx(cfg: GameConfig, genes: GeneRef[]): number[] {
   return genes.map((g, i) => (slotOf(cfg, g.code) < 0 && !g.hidden ? i : -1)).filter((i) => i >= 0);
 }
 
-function trimSpecialty(cfg: GameConfig, genes: GeneRef[], rng: Rng): void {
+function trimSpecialty(cfg: GameConfig, genes: GeneRef[], rng: Rng, lockedGene?:string): void {
   let idx = specialtyIdx(cfg, genes);
   while (idx.length > SPECIALTY_MAX) {
-    genes.splice(idx[rng.int(idx.length)]!, 1);
+    const removable=idx.filter((i)=>genes[i]!.code!==lockedGene);
+    genes.splice(removable[rng.int(removable.length)]!, 1);
     idx = specialtyIdx(cfg, genes);
   }
   while (idx.length < SPECIALTY_MIN) {

@@ -14,6 +14,7 @@
 import type { AttackDef, GameConfig } from "./config.js";
 import { hasHands, isMountable } from "./equipment.js";
 import { Rng } from "./rng.js";
+import { FirstFitPool, RankedPool } from "./rankedPool.js";
 import { STAT_INDEX as I, type StatArray } from "./stats.js";
 
 export type FlyLevel = 0 | 1 | 2;
@@ -109,24 +110,36 @@ interface State {
   low: boolean;
 }
 
-export function simulateBattle(seed: number, fighters: Fighter[]): BattleResult {
+export interface BattleTurn {
+  turn: number;
+  gap: number;
+  events: BattleEvent[];
+  remaining: [number, number];
+}
+export type BattleSummary = Omit<BattleResult, "events">;
+
+/** Tính từng lượt để worker/server phát theo nhu cầu, không giữ cả trận trong RAM. */
+export function* battleTurns(seed: number, fighters: Fighter[]): Generator<BattleTurn, BattleSummary> {
   const rng = new Rng(seed);
   const st = new Map<string, State>(fighters.map((f) => [f.id, { hp: f.stats[I.HP]!, dots: {}, skip: 0, defDown: false, low: false }]));
   const S = (f: Fighter) => st.get(f.id)!;
   const alive = (f: Fighter) => S(f).hp > 0;
-  const events: BattleEvent[] = [];
+  let events: BattleEvent[] = [];
   let gap = START_GAP;
 
   // ---- cưỡi thú: mỗi người cưỡi lấy con thú nhanh nhất cùng phe, to bằng hoặc hơn ----
   const mountOf = new Map<string, Fighter>();
-  const taken = new Set<string>();
+  const ridersByMount = new Map<string, Fighter>();
+  const mounts = ([0, 1] as const).map((side) => new FirstFitPool(
+    fighters.filter((f) => f.side === side && f.mountable && !f.rider)
+      .sort((a, b) => b.stats[I.SPD]! - a.stats[I.SPD]! || (a.id < b.id ? -1 : 1)),
+    (f) => f.stats[I.SIZ]!,
+  ));
   for (const r of fighters.filter((f) => f.rider)) {
-    const m = fighters
-      .filter((f) => f.side === r.side && f.mountable && !f.rider && !taken.has(f.id) && f.stats[I.SIZ]! >= r.stats[I.SIZ]!)
-      .sort((a, b) => b.stats[I.SPD]! - a.stats[I.SPD]! || (a.id < b.id ? -1 : 1))[0];
+    const m = mounts[r.side]!.take(r.stats[I.SIZ]!);
     if (!m) continue;
     mountOf.set(r.id, m);
-    taken.add(m.id);
+    ridersByMount.set(m.id, r);
     events.push({ turn: 0, attacker: r.id, target: m.id, kind: "mount", attack: "-", mode: "-", gap, damage: 0, targetHp: S(m).hp });
   }
   const mount = (f: Fighter) => { const m = mountOf.get(f.id); return m && alive(m) ? m : undefined; };
@@ -142,15 +155,39 @@ export function simulateBattle(seed: number, fighters: Fighter[]): BattleResult 
     .sort((a, b) => spd(b.f) - spd(a.f) || a.tie - b.tie)
     .map((x) => x.f);
 
-  const hurt = (f: Fighter, dmg: number) => { const s = S(f); s.hp = Math.max(0, s.hp - dmg); return s.hp; };
+  const all = ([0, 1] as const).map((side) => new RankedPool(order, (f) => f.side === side && alive(f)));
+  const accessible = (f: Fighter) => alive(f) && !mount(f) && (fly(f) < 2 || S(f).low);
+  const ground = ([0, 1] as const).map((side) => new RankedPool(order, (f) => f.side === side && accessible(f)));
+  const refresh = (f: Fighter) => {
+    all[f.side]!.set(f, alive(f));
+    ground[f.side]!.set(f, accessible(f));
+  };
+  const hurt = (f: Fighter, dmg: number) => {
+    const s = S(f);
+    s.hp = Math.max(0, s.hp - dmg);
+    if (s.hp === 0) {
+      refresh(f);
+      const rider = ridersByMount.get(f.id);
+      if (rider) refresh(rider);
+    }
+    return s.hp;
+  };
+  const frame = (turn: number): BattleTurn => ({ turn, gap, events, remaining: [all[0]!.size, all[1]!.size] });
+  if (events.length) yield frame(0);
 
   for (let turn = 1; turn <= MAX_TURNS; turn++) {
+    events = [];
     for (const atk of order) {
       if (!alive(atk)) continue;
-      const foes = order.filter((f) => f.side !== atk.side && alive(f));
-      if (foes.length === 0) return { seed, winner: atk.side, events };
+      const other = 1 - atk.side;
+      const foes = all[other]!;
+      if (foes.size === 0) {
+        if (events.length) yield frame(turn);
+        return { seed, winner: atk.side };
+      }
       const me = S(atk);
       me.low = false;
+      refresh(atk);
       // ---- hiệu ứng đầu lượt ----
       for (const k of ["doc", "bong", "mau"] as const) {
         const d = me.dots[k];
@@ -167,14 +204,13 @@ export function simulateBattle(seed: number, fighters: Fighter[]): BattleResult 
       }
       // ---- chọn đòn + mục tiêu ----
       const melee = (a: AttackDef) => a.mode === "gan" && fly(atk) < 1; // đánh gần trên mặt đất
-      let best: { a: AttackDef; pool: Fighter[]; score: number } | undefined;
+      let best: { a: AttackDef; pool: RankedPool<Fighter>; score: number } | undefined;
       for (const a of atks(atk)) {
         if (!usable(atk, a)) continue;
-        let pool = melee(a) ? foes.filter((t) => !mount(t)) : foes; // thú che người cưỡi khỏi đòn gần
-        if (melee(a)) pool = pool.filter((t) => fly(t) < 2 || S(t).low); // bay cao: chỉ khi nó vừa sà xuống
-        if (!pool.length) continue;
+        const pool = melee(a) ? ground[other]! : foes;
+        if (!pool.size) continue;
         const base = a.dmg === "phep" ? atk.stats[I.MAG]! : atk.stats[I.ATK]!;
-        let score = base * a.power * Math.min(a.targets, pool.length);
+        let score = base * a.power * Math.min(a.targets, pool.size);
         if (a.mode === "xa" && gap <= 1) score = Math.floor((score * RANGED_CLOSE) / 100);
         if (a.mode !== "xa" && mount(atk)) score = Math.floor((score * MOUNTED_CHARGE) / 100);
         if (a.effect) score = Math.floor((score * (1000 + a.effect.chance / 4)) / 1000); // hiệu ứng cộng tối đa 25%
@@ -182,10 +218,15 @@ export function simulateBattle(seed: number, fighters: Fighter[]): BattleResult 
       }
       if (!best) continue; // chưa với tới ai: đang tiến lại (hoặc địch bay cao ngoài tầm)
       if (best.a.mode !== "xa" && fly(atk) >= 2) me.low = rng.int(1000) < FLY_LOW_CHANCE; // sà xuống đánh: có lúc bị vướng lại
+      refresh(atk);
       const { a, pool } = best;
-      const rest = [...pool];
       const picks: Fighter[] = [];
-      for (let i = Math.min(a.targets, pool.length); i > 0; i--) picks.push(rest.splice(rng.int(rest.length), 1)[0]!);
+      for (let i = Math.min(a.targets, pool.size); i > 0; i--) {
+        const target = pool.at(rng.int(pool.size));
+        picks.push(target);
+        pool.set(target, false);
+      }
+      for (const target of picks) pool.set(target, true);
       for (const tgt of picks) {
         const s = atk.stats, t = tgt.stats, ts = S(tgt);
         // né = EVA / (EVA + 20 + PER kẻ đánh), trần 60% (75% với con bay cao trước đòn gần), phần nghìn
@@ -238,6 +279,18 @@ export function simulateBattle(seed: number, fighters: Fighter[]): BattleResult 
     }
     // hết lượt: còn con chưa với tới địch thì hai bên tiến lại 1 ô
     if (gap > 1 && order.some((f) => alive(f) && !atks(f).some((a) => usable(f, a)))) gap--;
+    yield frame(turn);
   }
-  return { seed, winner: null, events };
+  return { seed, winner: null };
+}
+
+/** API cũ vẫn trả đầy đủ sự kiện; trận lớn dùng battleTurns để phát từng lượt. */
+export function simulateBattle(seed: number, fighters: Fighter[]): BattleResult {
+  const events: BattleEvent[] = [];
+  const turns = battleTurns(seed, fighters);
+  for (;;) {
+    const next = turns.next();
+    if (next.done) return { ...next.value, events };
+    for (const event of next.value.events) events.push(event);
+  }
 }

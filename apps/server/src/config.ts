@@ -12,3 +12,4 @@ export const config: GameConfig = buildConfig(
   load<SimConfig>("sim.json"),
   load<EquipConfig>("equipment.json"),
 );
+export const gachaRows = load<{ticket:string;price:number;item:string;category:string;rate:number;note:string|null}[]>("gacha.json");

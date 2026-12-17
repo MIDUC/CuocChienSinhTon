@@ -25,26 +25,38 @@ export function effectiveGenes(cfg: GameConfig, genes: GeneRef[]): GeneRef[] {
     const d = gene(cfg, g.code);
     return d.tier === best.get(d.line);
   });
-  // xung đột: duyệt từ cuối, gene sau thắng
-  const kept: GeneRef[] = [];
-  const blocked = new Set<string>();
-  for (let i = list.length - 1; i >= 0; i--) {
-    const g = list[i]!;
-    if (blocked.has(g.code)) continue;
-    kept.push(g);
-    for (const c of gene(cfg, g.code).conflicts) blocked.add(c);
+  const prerequisites = (input: GeneRef[]): GeneRef[] => {
+    let cur = input;
+    for (;;) {
+      const have = new Map(cur.map((g) => { const d = gene(cfg, g.code); return [d.line, d.tier] as const; }));
+      const next = cur.filter((g) => gene(cfg, g.code).requires.every((any) => any.some((c) => {
+        const required = gene(cfg, c);
+        return (have.get(required.line) ?? 0) >= required.tier;
+      })));
+      if (next.length === cur.length) return cur;
+      cur = next;
+    }
+  };
+  // Gene chưa đủ điều kiện không được chặn một gene hợp lệ khác.
+  list = prerequisites(list);
+  for (;;) {
+    const kept: GeneRef[] = [];
+    const blocked = new Set<string>();
+    const seen = new Set<string>();
+    for (let i = list.length - 1; i >= 0; i--) {
+      const g = list[i]!;
+      if (blocked.has(g.code) || seen.has(g.code)) continue;
+      seen.add(g.code);
+      kept.push(g);
+      for (const c of gene(cfg, g.code).conflicts) blocked.add(c);
+    }
+    kept.reverse();
+    const valid = prerequisites(kept);
+    if (valid.length === kept.length) return kept;
+    const active = new Set(valid);
+    const invalid = new Set(kept.filter((g) => !active.has(g)));
+    list = prerequisites(list.filter((g) => !invalid.has(g)));
   }
-  kept.reverse();
-  // điều kiện tiên quyết (lặp vì gene điều kiện cũng có thể bị loại)
-  let changed = true;
-  let cur = kept;
-  while (changed) {
-    const have = new Set(cur.map((g) => g.code));
-    const next = cur.filter((g) => gene(cfg, g.code).requires.every((any) => any.some((c) => have.has(c))));
-    changed = next.length !== cur.length;
-    cur = next;
-  }
-  return cur;
 }
 
 /** Biến động ±10% chỉ số gốc của một gene trên một cá thể, suy ra từ seed cá thể (không cần lưu). */

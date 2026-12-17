@@ -11,6 +11,7 @@ export const JOINTS = [
   "pelvis", "chest", "neck", "head", "eye", "mouth", "back", "tailBase",
   "shoulderL", "elbowL", "handL", "shoulderR", "elbowR", "handR",
   "hipL", "kneeL", "footL", "hipR", "kneeR", "footR",
+  "wingBase",
 ] as const;
 export type Joint = (typeof JOINTS)[number];
 
@@ -22,6 +23,7 @@ export const BASE_SKELETON: Record<Joint, [number, number]> = {
   shoulderR: [-1, -70], elbowR: [-6, -56], handR: [-9, -43],
   hipL: [1, -40], kneeL: [5, -20], footL: [8, 0],
   hipR: [-1, -40], kneeR: [-4, -20], footR: [-6, 0],
+  wingBase: [-3, -62],
 };
 export const BASE_HEAD_RADIUS = 10;
 export const BASE_LINE_WIDTH = 3;
@@ -165,7 +167,7 @@ export const DEFAULT_BODY_PLAN = "HT039";
 /** Gene Thân trên người: ghép thân người (đứng thẳng, hai tay rảnh) lên phía trước thân dưới của mọi dáng. */
 export const HUMAN_UPPER = "HT056";
 /** Khớp thân trên người, tính từ chest (lấy theo BASE_SKELETON). */
-const UPPER_JOINTS: Joint[] = ["chest", "neck", "head", "eye", "mouth", "back", "shoulderL", "elbowL", "handL", "shoulderR", "elbowR", "handR"];
+const UPPER_JOINTS: Joint[] = ["chest", "neck", "head", "eye", "mouth", "back", "wingBase", "shoulderL", "elbowL", "handL", "shoulderR", "elbowR", "handR"];
 const hybridCache = new Map<string, BodyPlan>();
 /** Dáng ghép: thân dưới của `lower` + thân trên người. Đứng thẳng / nhân mã giữ nguyên; bò bốn chân thành nhân mã. */
 export function hybridPlan(lower: BodyPlan): BodyPlan {
@@ -327,10 +329,11 @@ export interface FxOp {
 }
 
 export const MOODS = ["neutral", "happy", "angry", "sad", "fear", "crazy", "sleepy", "proud", "calm"] as const;
-export const EYE_KINDS = ["dot", "round", "big", "slit", "compound", "glow", "squint", "wink", "none"] as const;
-export const MOUTH_KINDS = ["none", "line", "smile", "frown", "fangs", "open", "beak", "grin"] as const;
+export const EYE_KINDS = ["dot", "round", "big", "slit", "compound", "glow", "squint", "wink", "none", "cross"] as const;
+export const MOUTH_KINDS = ["none", "line", "smile", "frown", "fangs", "open", "beak", "grin", "zigzag"] as const;
 /** Khuôn mặt: biểu cảm (tính cách), kiểu mắt (giác quan), kiểu miệng. Gene hiếm hơn thắng từng thuộc tính. */
 export interface FaceOp {
+  headShape?: "round" | "square" | "triangle" | "star";
   mood?: (typeof MOODS)[number];
   eyes?: (typeof EYE_KINDS)[number];
   mouth?: (typeof MOUTH_KINDS)[number];
@@ -373,6 +376,7 @@ export function validateVisual(v: VisualDef, knownCodes?: Set<string>): string[]
   if (knownCodes && !knownCodes.has(v.code)) at("mã gene không có trong genes.json");
   const allowed = ["code", "skeleton", "parts", "style", "pose", "anim", "fx", "face", "note"];
   if (v.face) {
+    if(v.face.headShape&&!["round","square","triangle","star"].includes(v.face.headShape))at("face.headShape sai");
     if (v.face.mood && !MOODS.includes(v.face.mood)) at(`face.mood lạ: ${v.face.mood}`);
     if (v.face.eyes && !EYE_KINDS.includes(v.face.eyes)) at(`face.eyes lạ: ${v.face.eyes}`);
     if (v.face.mouth && !MOUTH_KINDS.includes(v.face.mouth)) at(`face.mouth lạ: ${v.face.mouth}`);
@@ -460,6 +464,12 @@ export function validateVisual(v: VisualDef, knownCodes?: Set<string>): string[]
 const RARITY_RANK: Record<string, number> = { "Thường": 0, "Ít gặp": 1, "Hiếm": 2, "Sử thi": 3, "Huyền thoại": 4 };
 
 export interface ComposedVisual {
+  headKind?: "beast" | "bird" | "insect" | "reptile" | "dragon";
+  /** Chỉ một đôi cánh có hiệu lực; gene hiếm hơn thay hình của đôi cánh gốc. */
+  wingKind?: "bat" | "feather" | "dragon" | "insect" | "fallen";
+  wingGene?: string;
+  materialKind?: "rock" | "crystal" | "metal" | "wood";
+  asymmetricArms?: boolean;
   bodyPlan: BodyPlan;
   look: Record<LookKey, number>;
   /** weapon: mã món đặt grip (các part của nó xoay theo rest lúc nghỉ). */
@@ -497,6 +507,17 @@ export function composeVisual(
     if (v) ordered.push({ g: { code, rarity: "Trang bị" }, i: ordered.length, v });
   }
   const out: ComposedVisual = { bodyPlan: plan, look: lk, skeleton: [], parts: [], style: {}, covers: [], face: {}, pose: { stance: plan.stance }, anim: [], fx: [] };
+  const headKinds = { HT057: "beast", HT058: "insect", HT059: "bird", HT060: "reptile" } as const;
+  for (const { g } of ordered) if (g.code in headKinds) out.headKind = headKinds[g.code as keyof typeof headKinds];
+  if (out.headKind === "reptile" && genes.some((g) => g.code === "CB006" || g.code === "HY004")) out.headKind = "dragon";
+  const wings = { CB004: "bat", CB005: "feather", CB006: "dragon", CB007: "insect", BD003: "feather", HY004: "dragon", HY010: "fallen" } as const;
+  for (const { g } of ordered) if (g.code in wings) {
+    out.wingKind = wings[g.code as keyof typeof wings];
+    out.wingGene = g.code;
+  }
+  const materials = { BD011: "rock", BD015: "crystal", BD016: "metal", BD017: "wood" } as const;
+  for (const { g } of ordered) if (g.code in materials) out.materialKind = materials[g.code as keyof typeof materials];
+  out.asymmetricArms=genes.some((g)=>g.code==="NH047");
   const patterns: StyleOp["pattern"][] = [];
   for (const { g, v } of ordered) {
     if (v.skeleton) out.skeleton.push(...v.skeleton);
@@ -542,13 +563,28 @@ export function composeVisual(
   // bỏ part gắn vào chi đã bị xóa
   const removed = new Set(out.skeleton.filter((s) => s.op === "removeLimb").map((s) => (s as { limb: Limb }).limb));
   if (plan.noLegs) removed.add("leg");
+  if (plan.noArms) removed.add("arm");
+  const birdHead = genes.some((g) => g.code === "HT059");
   const limbOf = (j: Joint): Limb | null =>
     j.startsWith("shoulder") || j.startsWith("elbow") || j.startsWith("hand") ? "arm"
       : j.startsWith("hip") || j.startsWith("knee") || j.startsWith("foot") ? "leg"
         : j === "tailBase" ? "tail" : null;
   out.parts = out.parts.filter((p) => {
+    // Gene nâng cấp cánh thay đôi cũ, tránh chồng hai đôi trên cùng một khớp.
+    if (p.anchor === "wingBase" && p.gene in wings && p.gene !== out.wingGene) return false;
+    // Mỏ cứng gia cường mỏ có sẵn của đầu chim, không mọc thêm một mỏ thứ hai.
+    if (birdHead && p.gene === "CB028") return false;
     const l = limbOf(p.anchor);
     return !l || !removed.has(l);
   });
+  // Gene hiếm/ưu tiên cao đứng cuối: giữ chúng trước khi chạm ngân sách hình học.
+  let remaining = VISUAL_LIMITS.maxShapesPerIndividual;
+  out.parts = out.parts.slice().reverse().filter((p) => {
+    if (p.shapes.length > remaining) return false;
+    remaining -= p.shapes.length;
+    return true;
+  }).reverse();
+  // Miệng có hình bộ phận riêng thì không vẽ thêm miệng mặc định trên mặt.
+  if (genes.some((g) => ["HT057", "HT058", "HT059", "HT060"].includes(g.code)) || out.parts.some((p) => p.anchor === "mouth" && ["CB023", "CB024", "CB025", "CB028"].includes(p.gene))) out.face.mouth = "none";
   return out;
 }

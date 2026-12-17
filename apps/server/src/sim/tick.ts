@@ -5,14 +5,17 @@
  */
 import {
   ADULT_AGE_TICKS, COUNTER_KEYS, Rng, STAT_INDEX as S, TICKS_PER_QUARTER, TICKS_PER_YEAR,
-  dropEquipment, effectiveGenes, gene, type FoodSource, type GameConfig, type ResourceKey,
+  dropEquipment, gene, type GameConfig, type ResourceKey,
 } from "@gameque/shared";
+import { dietOf } from "./diet.js";
+import { PopulationIndex } from "./populationIndex.js";
 import { breed, hasEffective, recalc, sexOf } from "./genetics.js";
 import {
   BREED_STORE_TICKS, CORPSE_FOOD_PER_SIZ, FAITH_PER_INDIVIDUAL_YEAR, HERO_CHANCE, HERO_GENE, HUNGRY_BREED_MIN, MILESTONE_CHANCE,
   PREY_FOOD_PER_SIZ, PREY_REFUGE, STARVE_TICKS, STORE_TICKS, XP, xpToNext,
 } from "./rules.js";
 import { FLAG, type DeathCause, type Individual, type Territory } from "./types.js";
+import { pairKey, type HuntSocialContext } from "./socialTypes.js";
 
 const C = Object.fromEntries(COUNTER_KEYS.map((k, i) => [k, i])) as Record<(typeof COUNTER_KEYS)[number], number>;
 
@@ -51,21 +54,17 @@ function shuffle<T>(rng: Rng, arr: T[]): T[] {
   return arr;
 }
 
-function dietOf(cfg: GameConfig, ind: Individual): { source: FoodSource; eff: number }[] {
-  const out: { source: FoodSource; eff: number }[] = [];
-  for (const g of effectiveGenes(cfg, ind.genes)) out.push(...(cfg.sim.diets[g.code] ?? []));
-  return out;
-}
-
 /** Lấy tối đa `want` (×100) tài nguyên `r` từ các ô của lãnh thổ. */
-function take(t: Territory, r: ResourceKey, want: number): number {
+function take(t: Territory, cursor: Partial<Record<ResourceKey, number>>, r: ResourceKey, want: number): number {
   let got = 0;
-  for (const tile of t.tiles) {
+  for (let i = cursor[r] ?? 0; i < t.tiles.length; i++) {
+    const tile = t.tiles[i]!;
     const k = Math.min(tile.res[r] ?? 0, want - got);
     if (k > 0) {
       tile.res[r] -= k;
       got += k;
     }
+    if (tile.res[r] <= 0) cursor[r] = i + 1;
     if (got >= want) break;
   }
   return got;
@@ -82,17 +81,20 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
   for (const tile of t.tiles) {
     const def = cfg.sim.terrains.find((x) => x.code === tile.terrain)!;
     for (const [r, v] of Object.entries(def.resources) as [ResourceKey, { max: number; regen: number }][]) {
-      tile.res[r] = Math.min(v.max * 100, (tile.res[r] ?? 0) + v.regen * 100);
+      const scale=100+((tile.level??1)-1)*50;
+      tile.res[r] = Math.min(v.max * scale, (tile.res[r] ?? 0) + v.regen * scale);
     }
   }
 
   const work: Work[] = t.individuals.map((ind) => ({
     ind, eaten: 0, need: ind.stats[S.FOOD]!, xp: 0, before: Int32Array.from(ind.counters), ageBefore: ind.age,
   }));
-  const byId = new Map(work.map((w) => [w.ind.id, w]));
+  const prey = new PopulationIndex(work.filter((w) => !(w.ind.flags & (FLAG.HERO | FLAG.PROTECTED))), (w) => w.ind.speciesId);
+  const resourceCursor: Partial<Record<ResourceKey, number>> = {};
   const kill = (w: Work, cause: DeathCause) => {
     if (w.dead) return;
     w.dead = cause;
+    prey.remove(w);
     corpses.push(w.ind.stats[S.SIZ]!);
   };
 
@@ -105,13 +107,13 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
     const cap = w.need * STORE_TICKS;
     const target = w.need + (cap - ind.store); // ăn cho đủ nhịp này rồi tích vào bụng
     let got = fromStore;
-    for (const { source, eff } of dietOf(cfg, ind)) {
+    for (const { source, eff } of dietOf(cfg, ind.genes)) {
       if (got >= target) break;
       if (source === "THIT") {
         if (got >= w.need) continue; // chỉ săn khi còn đói
-        got += Math.floor((hunt(cfg, t, rng, w, work, rep, kill) * eff) / 100);
+        got += Math.floor((hunt(rng, w, prey, rep, kill,t.socialContext) * eff) / 100);
       } else {
-        const raw = take(t, source, Math.ceil(((target - got) * 100) / eff));
+        const raw = take(t, resourceCursor, source, Math.ceil(((target - got) * 100) / eff));
         got += Math.floor((raw * eff) / 100);
       }
     }
@@ -136,8 +138,22 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
   let used = capacityUsed(t);
   const total = capacityTotal(t);
   const babies: Individual[] = [];
+  // Sau bước săn chưa có con nào chết thêm; giữ đúng thứ tự gốc khi chọn bạn phối.
+  const mates = new Map<number, Work[]>();
+  const matePositions = new Map<Work, number>();
+  for (const w of work) {
+    const i = w.ind;
+    if (w.dead || i.age < ADULT_AGE_TICKS || !(i.flags & FLAG.BREED) || i.stats[S.FER]! <= 0) continue;
+    const mode = t.species.get(i.speciesId)!.sexMode;
+    if (mode === "VO_TINH" || (mode === "DUC_CAI" && sexOf(cfg, i) !== "SS001")) continue;
+    let list = mates.get(i.speciesId);
+    if (!list) mates.set(i.speciesId, list = []);
+    matePositions.set(w, list.length);
+    list.push(w);
+  }
   for (const w of shuffle(rng, [...work])) {
     const ind = w.ind;
+    if(t.individuals.length+babies.length>=(t.populationLimit??Infinity))break;
     if (w.dead || used >= total) continue;
     if (ind.age < ADULT_AGE_TICKS || !(ind.flags & FLAG.BREED) || ind.stats[S.FER]! <= 0) continue;
     const fed = w.need > 0 ? Math.floor((w.eaten * 100) / w.need) : 100;
@@ -151,14 +167,18 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
     if (!rng.chance(perMille)) continue;
     let mate: Individual | null = null;
     if (sp.sexMode !== "VO_TINH") {
-      const adults = work.filter(
-        (x) => !x.dead && x.ind !== ind && x.ind.speciesId === sp.id && x.ind.age >= ADULT_AGE_TICKS &&
-          x.ind.stats[S.FER]! > 0 && (sp.sexMode === "LUONG_TINH" || sexOf(cfg, x.ind) === "SS001"),
-      );
-      if (adults.length > 0) mate = rng.pick(adults).ind;
+      const adults = mates.get(sp.id) ?? [];
+      const self = matePositions.get(w);
+      const count = adults.length - (self === undefined ? 0 : 1);
+      if (count > 0) {
+        let at = rng.int(count);
+        if (self !== undefined && at >= self) at++;
+        mate = adults[at]!.ind;
+      }
       else if (sp.sexMode === "DUC_CAI") continue;
     }
-    const child = breed(cfg, t, sp, ind, mate, rng);
+    const child = breed(cfg, t, sp, ind, mate, rng, total - used);
+    if (!child) continue;
     babies.push(child);
     used += child.stats[S.SIZ]!;
     ind.counters[C.offspring]!++;
@@ -193,7 +213,7 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
       // gene ẩn kích hoạt: 1% + MUT × 0,5%
       const hidden = ind.genes.filter((g) => g.hidden && gene(cfg, g.code).role.startsWith("Ẩn"));
       if (hidden.length && rng.chance(10 + Math.floor((ind.stats[S.MUT]! * 5) / 100))) rng.pick(hidden).hidden = false;
-      if (!(ind.flags & FLAG.HERO) && heroes < t.playerLevel && rng.chance(HERO_CHANCE)) {
+      if (!(ind.flags & FLAG.HERO) && heroes < (t.heroLimit??t.playerLevel) && rng.chance(HERO_CHANCE)) {
         ind.flags |= FLAG.HERO;
         ind.genes.push({ code: HERO_GENE, tier: 1, hidden: false });
         heroes++;
@@ -213,9 +233,9 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
     if (w.ind.equip.length) for (const c of dropEquipment(cfg, rng, w.ind.equip, w.dead === "battle").back) t.stash.set(c, (t.stash.get(c) ?? 0) + 1);
   }
   t.individuals = work.filter((w) => !w.dead).map((w) => w.ind).concat(babies);
-  for (const tile of t.tiles) tile.res.XAC = 0;
+  for (const tile of t.tiles) tile.res.XAC = tile.building === "CT003" ? Math.floor(tile.res.XAC*3/4) : 0;
   const corpseFood = corpses.reduce((s, siz) => s + Math.floor((siz * CORPSE_FOOD_PER_SIZ) / 100), 0);
-  if (t.tiles[0]) t.tiles[0].res.XAC = corpseFood;
+  if (t.tiles[0]) t.tiles[0].res.XAC += corpseFood;
 
   // 8. Điểm Tín Ngưỡng thụ động: 0,1 / con / năm game
   t.faithCarry += t.individuals.length * FAITH_PER_INDIVIDUAL_YEAR;
@@ -228,30 +248,32 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
 
 /** Săn một con mồi khác loài. Trả về lượng thức ăn (×100). */
 function hunt(
-  cfg: GameConfig, t: Territory, rng: Rng, hunter: Work, work: Work[], rep: TickReport,
+  rng: Rng, hunter: Work, prey: PopulationIndex<Work>, rep: TickReport,
   kill: (w: Work, c: DeathCause) => void,
+  social?:HuntSocialContext,
 ): number {
-  const prey = work.filter(
-    (x) => !x.dead && x.ind.speciesId !== hunter.ind.speciesId && !(x.ind.flags & (FLAG.HERO | FLAG.PROTECTED)),
-  );
-  if (prey.length === 0) return 0;
+  const count = prey.countExcluding(hunter.ind.speciesId);
+  if (count === 0) return 0;
   rep.hunts++;
   // ưu tiên con yếu/già: lấy 3 con ngẫu nhiên, chọn con máu thấp nhất (hòa thì con già hơn)
-  const sample = [rng.pick(prey), rng.pick(prey), rng.pick(prey)];
+  const pick = () => prey.atExcluding(hunter.ind.speciesId, rng.int(count));
+  const sample = [pick(), pick(), pick()];
   sample.sort((a, b) => a.ind.hp - b.ind.hp || b.ind.age - a.ind.age);
   const target = sample[0]!;
   const h = hunter.ind.stats;
   const p = target.ind.stats;
-  const atk = h[S.ATK]! + h[S.SPD]! + h[S.PER]!;
-  const def = p[S.DEF]! + p[S.SPD]! + p[S.EVA]! + p[S.STL]!;
+  const atk = Math.floor((h[S.ATK]! + h[S.SPD]! + h[S.PER]!)*(1000+(social?.attackBonus.get(hunter.ind.speciesId)??0))/1000);
+  const def = Math.floor((p[S.DEF]! + p[S.SPD]! + p[S.EVA]! + p[S.STL]!)*(1000+(social?.preySafety.get(target.ind.speciesId)??0))/1000);
   // mồi càng hiếm càng khó tìm: × số mồi / (số mồi + PREY_REFUGE)
-  const perMille = Math.floor((atk * 1000 * prey.length) / (Math.max(1, atk + def) * (prey.length + PREY_REFUGE)));
+  const safety=social?.pairSafety.get(pairKey(hunter.ind.speciesId,target.ind.speciesId))??0;
+  const perMille = Math.floor((atk * (1000-safety) * count) / (Math.max(1, atk + def) * (count + PREY_REFUGE)));
   if (!rng.chance(perMille)) {
     target.ind.counters[C.nearDeathSurvived]!++;
     target.xp += 3; // sống sót sau một trận trong lãnh thổ
     return 0;
   }
   rep.huntsOk++;
+  if(social){const key=`${hunter.ind.speciesId}:${target.ind.speciesId}`;social.predation.set(key,(social.predation.get(key)??0)+1);}
   kill(target, "hunted");
   hunter.ind.counters[C.kills]!++;
   hunter.ind.counters[C.preyEaten]!++;

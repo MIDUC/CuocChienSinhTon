@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@gameque/shared": "workspace:*",
     "pg": "^8.13.0"
   },

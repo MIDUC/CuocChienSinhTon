@@ -1,5 +1,6 @@
 /** Mô hình dữ liệu trong RAM của mô phỏng. Khớp với các bảng trong sql/001_init.sql. */
 import type { GeneRef, ResourceKey, StatArray } from "@gameque/shared";
+import type { HuntSocialContext, SocialState } from "./socialTypes.js";
 
 export const FLAG = { BREED: 1, PROTECTED: 2, HERO: 4 } as const;
 
@@ -10,6 +11,9 @@ export type SexMode = "DUC_CAI" | "LUONG_TINH" | "VO_TINH";
 
 export interface Individual {
   id: number;
+  tileId?: number;
+  lockedGene?: string;
+  lastMigrationTick?: number;
   speciesId: number;
   /** Seed riêng: quyết định biến động ±10% chỉ số gene. */
   seed: number;
@@ -41,12 +45,22 @@ export interface Species {
 
 export interface Tile {
   id: number;
+  x?: number;
+  y?: number;
+  level?: number;
+  building?: string;
+  buildingState?: number[];
   terrain: string;
   capacity: number; // Σ SIZ ×100
   res: Record<ResourceKey, number>; // ×100
 }
 
 export interface Territory {
+  social?: SocialState;
+  socialContext?: HuntSocialContext;
+  /** Ngân sách cục bộ khi mô phỏng từng ô của game thật. */
+  populationLimit?: number;
+  heroLimit?: number;
   seed: number;
   tick: number;
   playerLevel: number;

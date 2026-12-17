@@ -116,6 +116,18 @@ describe("gene hiệu lực", () => {
     expect(codes("DC008:1")).toEqual([]); // Bay cần cánh
     expect(codes("CB004:1,DC008:1")).toEqual(["CB004", "DC008"]);
   });
+  it("bậc cao thỏa điều kiện của bậc thấp trong cùng dòng", () => {
+    expect(codes("CB027:1,TA002:1")).toEqual(["CB027", "TA002"]); // Hàm nghiền vẫn ăn đá được
+  });
+  it("gene không đủ điều kiện không chặn gene hợp lệ khác", () => {
+    expect(codes("HT032:1,DC008:1")).toEqual(["HT032"]); // Không có cánh thì gene Bay nằm im, mai vẫn có hiệu lực
+  });
+  it("gene trùng mã không được cộng chỉ số hai lần", () => {
+    expect(codes("HT001:1,HT001:1")).toEqual(["HT001"]);
+  });
+  it("thân trên người không xóa dáng đứng thẳng hay nhân mã", () => {
+    for (const body of ["HT039", "HT052"]) expect(codes(`${body}:1,CB001:1,HT056:1`)).toContain(body);
+  });
   it("biến động ±10% theo seed cá thể", () => {
     const a = calcStats(cfg, emptyStats(), parseGeneList("HT001:1"), 1, 123);
     expect(getStat(a, "HP")).toBeGreaterThanOrEqual(9);

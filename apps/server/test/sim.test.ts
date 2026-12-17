@@ -122,7 +122,7 @@ describe("nhịp", () => {
   it("không vượt sức chứa vì sinh sản", () => {
     const t = scenario(5);
     advance(cfg, t, 300, (r, tt) => {
-      if (r.births > 0) expect(capacityUsed(tt)).toBeLessThanOrEqual(capacityTotal(tt) + 400);
+      if (r.births > 0) expect(capacityUsed(tt)).toBeLessThanOrEqual(capacityTotal(tt));
     });
   });
 

@@ -1,0 +1,439 @@
+[
+ {
+  "code": "HT057",
+  "face": {
+   "mouth": "none"
+  },
+  "parts": [
+   {
+    "id": "tai",
+    "anchor": "head",
+    "layer": "back",
+    "follow": true,
+    "fill": "line",
+    "stroke": "#303a32",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -7,
+       -5,
+       -7,
+       -15,
+       -1,
+       -8
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       1,
+       -8,
+       5,
+       -16,
+       8,
+       -5
+      ],
+      "closed": true
+     }
+    ]
+   },
+   {
+    "id": "mom",
+    "anchor": "head",
+    "layer": "head",
+    "follow": true,
+    "fill": "line",
+    "stroke": "#303a32",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       4,
+       -1,
+       8,
+       -2,
+       12,
+       -0.5,
+       15,
+       1.5,
+       14,
+       4.2,
+       11,
+       6,
+       5,
+       6
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   },
+   {
+    "id": "mui_mieng",
+    "anchor": "head",
+    "layer": "head",
+    "follow": true,
+    "fill": "#303a32",
+    "stroke": "#303a32",
+    "width": 30,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       12,
+       0,
+       15,
+       1,
+       14,
+       3,
+       12,
+       2
+      ],
+      "closed": true
+     },
+     {
+      "t": "curve",
+      "p": [
+       6,
+       4,
+       9,
+       5.5,
+       13,
+       4
+      ]
+     }
+    ]
+   }
+  ],
+  "note": "Đầu thú: mõm thuôn nối vào má, mũi nằm ở chóp, đường miệng ở hàm dưới; tai mọc trên hộp sọ."
+ },
+ {
+  "code": "HT058",
+  "face": {
+   "mouth": "none",
+   "eyes": "compound"
+  },
+  "parts": [
+   {
+    "id": "rau",
+    "anchor": "head",
+    "layer": "back",
+    "follow": true,
+    "fill": "none",
+    "stroke": "#303a32",
+    "width": 40,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       -3,
+       -6,
+       -9,
+       -15,
+       -15,
+       -16
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       3,
+       -8,
+       1,
+       -18,
+       -5,
+       -20
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ham_kim",
+    "anchor": "head",
+    "layer": "head",
+    "follow": true,
+    "fill": "none",
+    "stroke": "#303a32",
+    "width": 75,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       6,
+       0,
+       16,
+       1,
+       11,
+       7
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       6,
+       6,
+       14,
+       12,
+       15,
+       5
+      ]
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Đầu côn trùng: cặp hàm kìm cong quanh một miệng; râu ở trán, không có mỏ chim hoặc mõm thú."
+ },
+ {
+  "code": "HT059",
+  "face": {
+   "mouth": "none"
+  },
+  "parts": [
+   {
+    "id": "mo_tren",
+    "anchor": "head",
+    "layer": "head",
+    "follow": true,
+    "fill": "#c4a15b",
+    "stroke": "#303a32",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       5,
+       -1,
+       9,
+       -2,
+       13,
+       -0.7,
+       16,
+       2,
+       15,
+       4,
+       12,
+       2.8,
+       7,
+       4
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   },
+   {
+    "id": "mo_duoi",
+    "anchor": "head",
+    "layer": "head",
+    "follow": true,
+    "fill": "#ac874a",
+    "stroke": "#303a32",
+    "width": 35,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       6,
+       3.7,
+       12,
+       3.5,
+       13,
+       4.4,
+       9,
+       6.2,
+       6,
+       5.5
+      ],
+      "closed": true
+     }
+    ]
+   },
+   {
+    "id": "khoe_mo",
+    "anchor": "head",
+    "layer": "head",
+    "follow": true,
+    "fill": "#4b493a",
+    "stroke": "#303a32",
+    "width": 25,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       6,
+       3.5,
+       9,
+       2.4,
+       13,
+       3.2
+      ]
+     },
+     {
+      "t": "circle",
+      "c": [
+       10,
+       0.5
+      ],
+      "r": 0.5
+     }
+    ]
+   },
+   {
+    "id": "mao",
+    "anchor": "head",
+    "layer": "back",
+    "follow": true,
+    "fill": "line",
+    "stroke": "#303a32",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -7,
+       -6,
+       -11,
+       -11,
+       -5,
+       -9,
+       -7,
+       -15,
+       -1,
+       -10,
+       1,
+       -14,
+       5,
+       -7
+      ],
+      "closed": true
+     }
+    ]
+   }
+  ],
+  "note": "Đầu chim: hai mảnh mỏ hình nêm nối ở khóe; chóp hàm trên cong nhẹ, hàm dưới nằm gọn bên trong; không vẽ thêm miệng người."
+ },
+ {
+  "code": "HT060",
+  "face": {
+   "mouth": "none",
+   "eyes": "slit"
+  },
+  "parts": [
+   {
+    "id": "mom_det",
+    "anchor": "head",
+    "layer": "head",
+    "follow": true,
+    "fill": "line",
+    "stroke": "#303a32",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       3,
+       -2,
+       9,
+       -3,
+       14,
+       -1.5,
+       17,
+       0.5,
+       16,
+       3.5,
+       11,
+       5,
+       3,
+       5
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   },
+   {
+    "id": "ham_mui",
+    "anchor": "head",
+    "layer": "head",
+    "follow": true,
+    "fill": "#303a32",
+    "stroke": "#303a32",
+    "width": 28,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       5,
+       3,
+       11,
+       4.2,
+       15,
+       2.4
+      ]
+     },
+     {
+      "t": "circle",
+      "c": [
+       14,
+       0
+      ],
+      "r": 0.55
+     }
+    ]
+   },
+   {
+    "id": "gay",
+    "anchor": "head",
+    "layer": "back",
+    "follow": true,
+    "fill": "line",
+    "stroke": "#303a32",
+    "width": 35,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -8,
+       -2,
+       -13,
+       -6,
+       -6,
+       -5
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       -6,
+       -6,
+       -10,
+       -11,
+       -3,
+       -8
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       -2,
+       -8,
+       -3,
+       -13,
+       3,
+       -9
+      ],
+      "closed": true
+     }
+    ]
+   }
+  ],
+  "note": "Đầu bò sát: mõm dẹt thuôn, đường hàm đi từ má tới chóp mõm, lỗ mũi ở đầu trên; gai chỉ nằm sau gáy."
+ }
+]

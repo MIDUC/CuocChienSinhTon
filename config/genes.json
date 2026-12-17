@@ -1067,8 +1067,7 @@
    "HT052",
    "HT053",
    "HT054",
-   "HT055",
-   "HT056"
+   "HT055"
   ],
   "milestone": null
  },
@@ -21061,8 +21060,7 @@
    "HT051",
    "HT053",
    "HT054",
-   "HT055",
-   "HT056"
+   "HT055"
   ],
   "milestone": null
  },
@@ -21189,7 +21187,7 @@
   },
   "prereq": "Tay que",
   "cost": "Thân trên dễ bị đánh",
-  "interact": "Xung đột Dáng đứng thẳng; Xung đột Dáng nhân mã",
+  "interact": "Dáng đứng thẳng và Dáng nhân mã đã có thân trên người nên giữ nguyên dáng, không loại gene dáng cơ thể.",
   "heritable": "Có",
   "desc": "Thân trên là người: thân đứng thẳng, hai tay rảnh, mọc lên từ phía trước thân dưới. Ghép với dáng nhện, bò nhiều chân, không chân, bạch tuộc, giọt nhớt, bò bốn chân thành nhện người, rết người, rắn người…",
   "line": "HT056",
@@ -21199,10 +21197,7 @@
     "CB001"
    ]
   ],
-  "conflicts": [
-   "HT039",
-   "HT052"
-  ],
+  "conflicts": [],
   "milestone": null
  },
  {

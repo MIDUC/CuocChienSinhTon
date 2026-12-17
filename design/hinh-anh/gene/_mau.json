@@ -16,7 +16,7 @@
     "parts": [
       {
         "id": "canh",
-        "anchor": "back",
+        "anchor": "wingBase",
         "pair": true,
         "layer": "back",
         "stroke": "line",

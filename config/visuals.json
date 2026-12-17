@@ -1,5 +1,134 @@
 [
  {
+  "code": "BD003",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "wingBase",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "line",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       0,
+       0,
+       -8,
+       -17,
+       -32,
+       -26,
+       -29,
+       -18,
+       -39,
+       -18,
+       -30,
+       -10,
+       -40,
+       -9,
+       -29,
+       -2,
+       -35,
+       2,
+       -20,
+       8,
+       -5,
+       8
+      ],
+      "closed": true
+     },
+     {
+      "t": "curve",
+      "p": [
+       -2,
+       0,
+       -18,
+       -9,
+       -31,
+       -19
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       -13,
+       -1,
+       -28,
+       -9
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       -8,
+       3,
+       -24,
+       1
+      ]
+     }
+    ],
+    "far": true,
+    "pair": true
+   }
+  ],
+  "style": {
+   "cover": {
+    "kind": "scales",
+    "length": 2,
+    "density": 3
+   }
+  },
+  "note": "Biến thái hoàn toàn: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "BD008",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 160,
+    "y": 115
+   },
+   {
+    "op": "scale",
+    "target": "arms",
+    "x": 150,
+    "y": 105
+   }
+  ],
+  "face": {
+   "mood": "angry"
+  },
+  "note": "Biến hình chiến đấu: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "BD009",
+  "fx": [
+   {
+    "kind": "ghost",
+    "color": "#b4c7b1",
+    "at": "all",
+    "size": 25,
+    "density": 1
+   }
+  ],
+  "note": "Phân thân: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "BD011",
+  "style": {
+   "line": "#8d968e",
+   "cover": {
+    "kind": "rock",
+    "length": 5,
+    "density": 4
+   }
+  },
+  "note": "Hóa đá tự vệ: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
   "code": "BD012",
   "style": {
    "alpha": 85,
@@ -96,6 +225,78 @@
   "note": "Thân cây: thân nâu, lá mọc khắp người."
  },
  {
+  "code": "BD018",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "all",
+    "x": 60,
+    "y": 60
+   }
+  ],
+  "note": "Thu nhỏ tùy ý: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "BD019",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "all",
+    "x": 155,
+    "y": 155
+   }
+  ],
+  "note": "Phóng to tùy ý: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "BD024",
+  "fx": [
+   {
+    "kind": "shadow",
+    "color": "#3c324e",
+    "at": "all",
+    "size": 30,
+    "density": 1
+   }
+  ],
+  "style": {
+   "alpha": 85
+  },
+  "note": "Bóng song sinh: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "BD026",
+  "face": {
+   "mood": "angry",
+   "eyes": "slit"
+  },
+  "fx": [
+   {
+    "kind": "aura",
+    "color": "#ba7e55",
+    "at": "all",
+    "size": 15,
+    "density": 3
+   }
+  ],
+  "note": "Thức tỉnh khi cận tử: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "BD032",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 240,
+    "y": 120
+   }
+  ],
+  "style": {
+   "width": 140
+  },
+  "note": "Phình to: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
   "code": "BD036",
   "style": {
    "line": "#1a1428",
@@ -114,11 +315,126 @@
   "note": "Thân bóng tối: khói đen bao quanh."
  },
  {
+  "code": "BD041",
+  "style": {
+   "pattern": "spots",
+   "alpha": 80
+  },
+  "note": "Biến hình giả dạng: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "BD042",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "head",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "#d8c795",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -6,
+       -7,
+       -10,
+       -29,
+       -1,
+       -12
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       2,
+       -9,
+       10,
+       -30,
+       9,
+       -5
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Sừng mọc theo tuổi: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "BD043",
+  "style": {
+   "accent": "#b8a686",
+   "pattern": "veins"
+  },
+  "note": "Đổi màu cảm xúc: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "BD046",
+  "style": {
+   "cover": {
+    "kind": "plates",
+    "where": "body",
+    "length": 5,
+    "density": 4
+   }
+  },
+  "note": "Mọc giáp khi bị thương: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "BD047",
+  "style": {
+   "line": "#a9a77e",
+   "cover": {
+    "kind": "leaves",
+    "length": 2,
+    "density": 2
+   }
+  },
+  "note": "Thân chuyển mùa: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "BD049",
+  "style": {
+   "cover": {
+    "kind": "fur",
+    "length": 4,
+    "density": 5
+   }
+  },
+  "face": {
+   "mouth": "fangs"
+  },
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 130,
+    "y": 110
+   }
+  ],
+  "note": "Hóa thú: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "BD050",
+  "style": {
+   "cover": {
+    "kind": "plates",
+    "length": 4,
+    "density": 3
+   }
+  },
+  "note": "Lớp vỏ tạm thời: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
   "code": "CB004",
   "parts": [
    {
     "id": "canh",
-    "anchor": "back",
+    "anchor": "wingBase",
     "pair": true,
     "layer": "back",
     "stroke": "line",
@@ -175,6 +491,231 @@
   "note": "Cánh màng kiểu dơi sau lưng, hai bên."
  },
  {
+  "code": "CB005",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "wingBase",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "line",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       0,
+       0,
+       -8,
+       -17,
+       -32,
+       -26,
+       -29,
+       -18,
+       -39,
+       -18,
+       -30,
+       -10,
+       -40,
+       -9,
+       -29,
+       -2,
+       -35,
+       2,
+       -20,
+       8,
+       -5,
+       8
+      ],
+      "closed": true
+     },
+     {
+      "t": "curve",
+      "p": [
+       -2,
+       0,
+       -18,
+       -9,
+       -31,
+       -19
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       -13,
+       -1,
+       -28,
+       -9
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       -8,
+       3,
+       -24,
+       1
+      ]
+     }
+    ],
+    "far": true,
+    "pair": true
+   }
+  ],
+  "note": "Cánh lông: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB006",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "wingBase",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "line",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       0,
+       0,
+       -13,
+       -25,
+       -34,
+       -35,
+       -28,
+       -12,
+       -40,
+       -7,
+       -23,
+       3,
+       -29,
+       12,
+       -10,
+       8
+      ],
+      "closed": true
+     },
+     {
+      "t": "line",
+      "p": [
+       0,
+       0,
+       -30,
+       -29
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       0,
+       0,
+       -25,
+       -8
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       0,
+       0,
+       -25,
+       8
+      ]
+     }
+    ],
+    "far": true,
+    "pair": true,
+    "alpha": 95
+   }
+  ],
+  "note": "Cánh rồng: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB007",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "wingBase",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "#d4e9e4",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       -18,
+       -10
+      ],
+      "rx": 22,
+      "ry": 7
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       -19,
+       5
+      ],
+      "rx": 18,
+      "ry": 5
+     },
+     {
+      "t": "line",
+      "p": [
+       0,
+       0,
+       -37,
+       -11
+      ]
+     }
+    ],
+    "far": true,
+    "pair": true,
+    "alpha": 65
+   }
+  ],
+  "note": "Cánh côn trùng: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB008",
+  "skeleton": [
+   {
+    "op": "addLimb",
+    "limb": "arm",
+    "count": 1
+   }
+  ],
+  "note": "Tay thứ ba: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB009",
+  "skeleton": [
+   {
+    "op": "addLimb",
+    "limb": "arm",
+    "count": 2
+   }
+  ],
+  "note": "Bốn tay: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB010",
+  "skeleton": [
+   {
+    "op": "addLimb",
+    "limb": "arm",
+    "count": 4
+   }
+  ],
+  "note": "Sáu tay: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
   "code": "CB011",
   "skeleton": [
    {
@@ -185,6 +726,28 @@
    }
   ],
   "note": "Thêm một chân giữa hai chân, cùng độ dài chân."
+ },
+ {
+  "code": "CB012",
+  "skeleton": [
+   {
+    "op": "addLimb",
+    "limb": "leg",
+    "count": 2
+   }
+  ],
+  "note": "Bốn chân: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB013",
+  "skeleton": [
+   {
+    "op": "addLimb",
+    "limb": "leg",
+    "count": 6
+   }
+  ],
+  "note": "Tám chân: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
  },
  {
   "code": "CB014",
@@ -201,6 +764,35 @@
    }
   ],
   "note": "Không chân: thân dài nhiều đốt trườn, nửa trên ngóc lên."
+ },
+ {
+  "code": "CB015",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "tailBase",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "none",
+    "width": 120,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       0,
+       0,
+       -8,
+       -8,
+       -13,
+       -3
+      ]
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Đuôi ngắn: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
  },
  {
   "code": "CB016",
@@ -238,6 +830,118 @@
   "note": "Đuôi dài cong lên, đung đưa khi đứng yên. Gắn tailBase nên tự đúng chỗ ở mọi dáng cơ thể."
  },
  {
+  "code": "CB017",
+  "parts": [
+   {
+    "id": "duoi",
+    "anchor": "tailBase",
+    "layer": "back",
+    "stroke": "line",
+    "far": true,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       0,
+       0,
+       -17.1,
+       7.3,
+       -29.3,
+       -7.3
+      ]
+     }
+    ]
+   }
+  ],
+  "anim": [
+   {
+    "on": "idle",
+    "kind": "sway",
+    "amp": 6,
+    "speed": 70,
+    "target": "part:duoi"
+   }
+  ],
+  "note": "Đuôi roi: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB018",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "tailBase",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "none",
+    "width": 110,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       0,
+       0,
+       -32,
+       16,
+       -35,
+       -4
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       -35,
+       -4,
+       -28,
+       -16,
+       -23,
+       -5
+      ]
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Đuôi cầm nắm: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB019",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "tailBase",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "line",
+    "width": 110,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       0,
+       0,
+       -15,
+       10,
+       -29,
+       4
+      ]
+     },
+     {
+      "t": "circle",
+      "c": [
+       -31,
+       3
+      ],
+      "r": 7
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Đuôi chùy: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
   "code": "CB020",
   "parts": [
    {
@@ -266,6 +970,847 @@
   "note": "Một sừng nhỏ trên đỉnh đầu, hơi nghiêng về trước."
  },
  {
+  "code": "CB021",
+  "parts": [
+   {
+    "id": "sung",
+    "anchor": "head",
+    "follow": true,
+    "layer": "head",
+    "stroke": "line",
+    "fill": "#e8e0c8",
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       2.4,
+       -11,
+       6.1,
+       -19.5,
+       7.3,
+       -9.8
+      ],
+      "closed": true
+     }
+    ]
+   }
+  ],
+  "note": "Sừng dài: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB022",
+  "parts": [
+   {
+    "id": "sung",
+    "anchor": "head",
+    "follow": true,
+    "layer": "head",
+    "stroke": "line",
+    "fill": "#e8e0c8",
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       2.9,
+       -13,
+       7.2,
+       -23,
+       8.6,
+       -11.5
+      ],
+      "closed": true
+     }
+    ]
+   }
+  ],
+  "note": "Sừng xoắn: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB023",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "mouth",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "#f8ebcb",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       0,
+       0,
+       3,
+       11,
+       5,
+       0
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       7,
+       0,
+       9,
+       9,
+       12,
+       0
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   }
+  ],
+  "face": {
+   "mouth": "fangs"
+  },
+  "note": "Nanh nhọn: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB024",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "mouth",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "#f8ebcb",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       0,
+       0,
+       3.7,
+       13.4,
+       6.1,
+       0
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       8.5,
+       0,
+       11,
+       11,
+       14.6,
+       0
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   }
+  ],
+  "face": {
+   "mouth": "fangs"
+  },
+  "note": "Nanh sắc: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB025",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "mouth",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "#f8ebcb",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       0,
+       0,
+       4.3,
+       15.8,
+       7.2,
+       0
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       10.1,
+       0,
+       13,
+       13,
+       17.3,
+       0
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   }
+  ],
+  "face": {
+   "mouth": "fangs"
+  },
+  "note": "Nanh kiếm: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB026",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "head",
+    "x": 110,
+    "y": 110
+   }
+  ],
+  "note": "Hàm khỏe: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB027",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "head",
+    "x": 134,
+    "y": 134
+   }
+  ],
+  "note": "Hàm nghiền: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB028",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "mouth",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "#c4a15b",
+    "width": 40,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -2,
+       -3,
+       2,
+       -4,
+       7,
+       -2,
+       10,
+       1,
+       8,
+       3,
+       3,
+       2,
+       -2,
+       4
+      ],
+      "closed": true
+     },
+     {
+      "t": "curve",
+      "p": [
+       -2,
+       2,
+       3,
+       0.5,
+       8,
+       1.5
+      ]
+     }
+    ],
+    "far": true
+   }
+  ],
+  "face": {
+   "mouth": "none"
+  },
+  "note": "Mỏ cứng: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB029",
+  "face": {
+   "eyes": "compound"
+  },
+  "note": "Mắt kép: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB030",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "head",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "#f4d45f",
+    "width": 40,
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       -1,
+       -5
+      ],
+      "rx": 3,
+      "ry": 2
+     },
+     {
+      "t": "circle",
+      "c": [
+       -1,
+       -5
+      ],
+      "r": 1
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Mắt thứ ba: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB031",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "head",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "line",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       -7,
+       -10
+      ],
+      "rx": 5,
+      "ry": 13
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       5,
+       -11
+      ],
+      "rx": 4,
+      "ry": 12
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Tai lớn: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB032",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "head",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "line",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       -8.5,
+       -12.2
+      ],
+      "rx": 6.1,
+      "ry": 15.9
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       6.1,
+       -13.4
+      ],
+      "rx": 4.9,
+      "ry": 14.6
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Tai dơi: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB033",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "neck",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "none",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       -5,
+       -2,
+       -10,
+       2,
+       -5,
+       6
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       -2,
+       -2,
+       -7,
+       2,
+       -2,
+       6
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       1,
+       -2,
+       -4,
+       2,
+       1,
+       6
+      ]
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Mang cá: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB034",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "back",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "accent",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -2,
+       2,
+       -15,
+       -20,
+       -14,
+       7,
+       -5,
+       15
+      ],
+      "closed": true
+     },
+     {
+      "t": "line",
+      "p": [
+       -4,
+       5,
+       -13,
+       -13
+      ]
+     }
+    ],
+    "far": true,
+    "alpha": 85
+   }
+  ],
+  "note": "Vây lưng: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB035",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "back",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "accent",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -2.4,
+       2.4,
+       -18.3,
+       -24.4,
+       -17.1,
+       8.5,
+       -6.1,
+       18.3
+      ],
+      "closed": true
+     },
+     {
+      "t": "line",
+      "p": [
+       -4.9,
+       6.1,
+       -15.9,
+       -15.9
+      ]
+     }
+    ],
+    "far": true,
+    "alpha": 85
+   }
+  ],
+  "note": "Vây cá mập: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB036",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "handL",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "none",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       -2,
+       0,
+       -2,
+       7,
+       2,
+       8
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       1,
+       0,
+       2,
+       7,
+       5,
+       7
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       4,
+       -1,
+       6,
+       5,
+       8,
+       4
+      ]
+     }
+    ],
+    "far": true,
+    "pair": true
+   }
+  ],
+  "note": "Móng vuốt: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB037",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "handL",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "none",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       -2.4,
+       0,
+       -2.4,
+       8.5,
+       2.4,
+       9.8
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       1.2,
+       0,
+       2.4,
+       8.5,
+       6.1,
+       8.5
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       4.9,
+       -1.2,
+       7.3,
+       6.1,
+       9.8,
+       4.9
+      ]
+     }
+    ],
+    "far": true,
+    "pair": true
+   }
+  ],
+  "note": "Vuốt cong: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB038",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "handL",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "none",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       -2.9,
+       0,
+       -2.9,
+       10.1,
+       2.9,
+       11.5
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       1.4,
+       0,
+       2.9,
+       10.1,
+       7.2,
+       10.1
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       5.8,
+       -1.4,
+       8.6,
+       7.2,
+       11.5,
+       5.8
+      ]
+     }
+    ],
+    "far": true,
+    "pair": true
+   }
+  ],
+  "note": "Vuốt liềm: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB039",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "footL",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "#57463a",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -3,
+       -3,
+       5,
+       -3,
+       7,
+       1,
+       -3,
+       1
+      ],
+      "closed": true
+     },
+     {
+      "t": "line",
+      "p": [
+       2,
+       -2,
+       2,
+       1
+      ]
+     }
+    ],
+    "far": true,
+    "pair": true
+   }
+  ],
+  "note": "Móng guốc: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB040",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "handL",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "none",
+    "width": 40,
+    "shapes": [
+     {
+      "t": "line",
+      "p": [
+       0,
+       0,
+       5,
+       3
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       0,
+       0,
+       6,
+       0
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       0,
+       0,
+       4,
+       -3
+      ]
+     }
+    ],
+    "far": true,
+    "pair": true
+   }
+  ],
+  "note": "Ngón tay khéo: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB041",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "handL",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "#f2d4b4",
+    "width": 40,
+    "shapes": [
+     {
+      "t": "circle",
+      "c": [
+       0,
+       1
+      ],
+      "r": 2
+     },
+     {
+      "t": "circle",
+      "c": [
+       3,
+       4
+      ],
+      "r": 2
+     },
+     {
+      "t": "circle",
+      "c": [
+       5,
+       7
+      ],
+      "r": 2
+     }
+    ],
+    "far": true,
+    "pair": true
+   }
+  ],
+  "note": "Giác hút: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB042",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "pelvis",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "line",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       5,
+       -6
+      ],
+      "rx": 8,
+      "ry": 9
+     },
+     {
+      "t": "curve",
+      "p": [
+       0,
+       -10,
+       5,
+       -7,
+       11,
+       -11
+      ]
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Túi bụng: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
   "code": "CB043",
   "style": {
    "cover": {
@@ -287,6 +1832,570 @@
    }
   },
   "note": "Gai toàn thân."
+ },
+ {
+  "code": "CB045",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "back",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "#8cbb59",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       -5,
+       10
+      ],
+      "rx": 6,
+      "ry": 9
+     },
+     {
+      "t": "circle",
+      "c": [
+       -6,
+       7
+      ],
+      "r": 2
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Túi độc: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB046",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "pelvis",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "#dcdcd0",
+    "width": 35,
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       -6,
+       0
+      ],
+      "rx": 6,
+      "ry": 4
+     },
+     {
+      "t": "line",
+      "p": [
+       -10,
+       0,
+       -20,
+       10
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       -5,
+       2,
+       -13,
+       15
+      ]
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Tuyến tơ: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB047",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "handL",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "none",
+    "width": 120,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       0,
+       0,
+       25,
+       8,
+       20,
+       -10
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       20,
+       -10,
+       13,
+       -18,
+       10,
+       -10
+      ]
+     }
+    ],
+    "far": true,
+    "pair": true
+   }
+  ],
+  "note": "Xúc tu: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB048",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "handL",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "none",
+    "width": 120,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       0,
+       0,
+       30.5,
+       9.8,
+       24.4,
+       -12.2
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       24.4,
+       -12.2,
+       15.9,
+       -22,
+       12.2,
+       -12.2
+      ]
+     }
+    ],
+    "far": true,
+    "pair": true
+   }
+  ],
+  "note": "Xúc tu dài: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB049",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "chest",
+    "layer": "front",
+    "follow": true,
+    "stroke": "#a9b75b",
+    "fill": "#e9ef88",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       0,
+       7
+      ],
+      "rx": 5,
+      "ry": 7
+     },
+     {
+      "t": "circle",
+      "c": [
+       -1,
+       5
+      ],
+      "r": 2
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Tuyến phát sáng: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "CB050",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "back",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "#e5d574",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "circle",
+      "c": [
+       -5,
+       4
+      ],
+      "r": 5
+     },
+     {
+      "t": "circle",
+      "c": [
+       -5,
+       14
+      ],
+      "r": 4
+     },
+     {
+      "t": "poly",
+      "p": [
+       -8,
+       1,
+       -1,
+       8,
+       -7,
+       8,
+       -1,
+       18
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Bìu tích điện: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "DC023",
+  "pose": {
+   "armsSpread": 15,
+   "lean": 8
+  },
+  "anim": [
+   {
+    "on": "walk",
+    "kind": "hop",
+    "amp": 5,
+    "speed": 75
+   }
+  ],
+  "note": "Nhảy cóc: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "DC044",
+  "pose": {
+   "stance": "oneLeg"
+  },
+  "note": "Đứng một chân: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "GL001",
+  "face": {
+   "eyes": "none"
+  },
+  "note": "Mù bẩm sinh: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "GL003",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 80,
+    "y": 75
+   }
+  ],
+  "pose": {
+   "lean": 12
+  },
+  "note": "Què chân: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "GL008",
+  "pose": {
+   "lean": 12
+  },
+  "anim": [
+   {
+    "on": "idle",
+    "kind": "tremble",
+    "amp": 2,
+    "speed": 120
+   }
+  ],
+  "note": "Động kinh: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "GL010",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "all",
+    "x": 65,
+    "y": 65
+   },
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 100,
+    "y": 65
+   }
+  ],
+  "note": "Lùn bệnh lý: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "GL011",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "all",
+    "x": 155,
+    "y": 155
+   },
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 140,
+    "y": 100
+   }
+  ],
+  "note": "Khổng lồ bệnh lý: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "GL012",
+  "style": {
+   "line": "#e0ddd0"
+  },
+  "face": {
+   "eyeColor": "#ad7773"
+  },
+  "note": "Bạch tạng bệnh lý: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "GL019",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "arms",
+    "x": 70
+   },
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 75
+   }
+  ],
+  "note": "Teo cơ: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "GL020",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "arms",
+    "x": 50
+   },
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 60
+   },
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 60
+   }
+  ],
+  "note": "Teo cơ toàn thân: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "GL029",
+  "style": {
+   "cover": {
+    "kind": "hide",
+    "length": 1,
+    "density": 1
+   }
+  },
+  "note": "Rụng lông: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "GL031",
+  "face": {
+   "eyes": "squint",
+   "eyeColor": "#c7c8bc"
+  },
+  "note": "Mắt mờ dần: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "GL033",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "shoulderL",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "none",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       0,
+       4,
+       -10,
+       17,
+       -8,
+       24
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       -8,
+       24,
+       -4,
+       27
+      ]
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Chi thừa vô dụng: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "GL034",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "wingBase",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "line",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       0,
+       0,
+       -15,
+       -14,
+       -11,
+       -2,
+       -19,
+       3,
+       -4,
+       8
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Cánh tật: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "GL035",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "head",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "#d5c9a0",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -4,
+       -7,
+       -21,
+       -4,
+       -11,
+       -12
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Sừng mọc ngược: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "GL040",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "head",
+    "x": 165,
+    "y": 165
+   }
+  ],
+  "note": "Hội chứng khổng lồ đầu: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "GL041",
+  "style": {
+   "cover": {
+    "kind": "scales",
+    "length": 1,
+    "density": 2,
+    "color": "#d4c5b1"
+   }
+  },
+  "note": "Bệnh da vảy nến: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "GL045",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 100,
+    "y": 80
+   }
+  ],
+  "pose": {
+   "lean": 22
+  },
+  "note": "Dị dạng xương sống: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "GL046",
+  "pose": {
+   "armsSpread": 20,
+   "lean": 12
+  },
+  "anim": [
+   {
+    "on": "idle",
+    "kind": "bob",
+    "amp": 2,
+    "speed": 120
+   }
+  ],
+  "note": "Tăng động: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
  },
  {
   "code": "GL047",
@@ -361,6 +2470,129 @@
   "note": "Mắt nhỏ ti hí."
  },
  {
+  "code": "GQ047",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "tailBase",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "line",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       0,
+       0,
+       -13,
+       7,
+       -25,
+       -1
+      ]
+     },
+     {
+      "t": "circle",
+      "c": [
+       -26,
+       -2
+      ],
+      "r": 4
+     },
+     {
+      "t": "circle",
+      "c": [
+       -25,
+       -2
+      ],
+      "r": 1
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Mắt trên đuôi: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "GQ048",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "mouth",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "#624836",
+    "width": 30,
+    "shapes": [
+     {
+      "t": "circle",
+      "c": [
+       0,
+       -2
+      ],
+      "r": 1
+     },
+     {
+      "t": "circle",
+      "c": [
+       3,
+       -2
+      ],
+      "r": 1
+     },
+     {
+      "t": "circle",
+      "c": [
+       6,
+       -2
+      ],
+      "r": 1
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Lỗ cảm nhiệt: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "GQ050",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "head",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "line",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       -7,
+       -8
+      ],
+      "rx": 6,
+      "ry": 9
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       5,
+       -10
+      ],
+      "rx": 5,
+      "ry": 8
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Tai xoay: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
   "code": "HT002",
   "skeleton": [
    {
@@ -377,6 +2609,42 @@
    }
   ],
   "note": "Thân lùn: chân ngắn, thân ngắn mập."
+ },
+ {
+  "code": "HT003",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 140,
+    "y": 57
+   },
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 146,
+    "y": 66
+   }
+  ],
+  "note": "Thân tí hon: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "HT004",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 166,
+    "y": 49
+   },
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 173,
+    "y": 56
+   }
+  ],
+  "note": "Thân hạt bụi: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
  },
  {
   "code": "HT005",
@@ -420,6 +2688,18 @@
   "note": "Thân khổng lồ."
  },
  {
+  "code": "HT008",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "all",
+    "x": 183,
+    "y": 208
+   }
+  ],
+  "note": "Thân titan: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
   "code": "HT009",
   "skeleton": [
    {
@@ -441,6 +2721,29 @@
    }
   ],
   "note": "Thân mảnh: que gầy, tay chân dài."
+ },
+ {
+  "code": "HT010",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 45
+   },
+   {
+    "op": "scale",
+    "target": "arms",
+    "x": 49,
+    "y": 134
+   },
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 49,
+    "y": 134
+   }
+  ],
+  "note": "Thân que tăm: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
  },
  {
   "code": "HT011",
@@ -468,6 +2771,33 @@
    }
   ],
   "note": "Thân vạm vỡ: thân, tay, chân to bè, cổ ngắn."
+ },
+ {
+  "code": "HT012",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 281
+   },
+   {
+    "op": "scale",
+    "target": "arms",
+    "x": 232
+   },
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 201
+   },
+   {
+    "op": "scale",
+    "target": "neck",
+    "x": 220,
+    "y": 57
+   }
+  ],
+  "note": "Thân lực sĩ: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
  },
  {
   "code": "HT013",
@@ -533,6 +2863,18 @@
   "note": "Cổ dài."
  },
  {
+  "code": "HT016",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "neck",
+    "x": 74,
+    "y": 268
+   }
+  ],
+  "note": "Cổ hươu: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
   "code": "HT017",
   "skeleton": [
    {
@@ -569,6 +2911,137 @@
   "note": "Đầu nhỏ."
  },
  {
+  "code": "HT026",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "chest",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "accent",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       0,
+       6
+      ],
+      "rx": 5,
+      "ry": 3
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       0,
+       13
+      ],
+      "rx": 5,
+      "ry": 3
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       0,
+       20
+      ],
+      "rx": 5,
+      "ry": 3
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       0,
+       27
+      ],
+      "rx": 5,
+      "ry": 3
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Thân phân đốt: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "HT027",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "head",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "line",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "line",
+      "p": [
+       -1,
+       12,
+       -15,
+       -3
+      ]
+     },
+     {
+      "t": "circle",
+      "c": [
+       -16,
+       -9
+      ],
+      "r": 8
+     },
+     {
+      "t": "circle",
+      "c": [
+       -13,
+       -10
+      ],
+      "r": 1
+     },
+     {
+      "t": "line",
+      "p": [
+       -13,
+       -5,
+       -10,
+       -5
+      ]
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Thân hai đầu: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "HT028",
+  "style": {
+   "alpha": 42
+  },
+  "note": "Thân trong suốt: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "HT029",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 190,
+    "y": 65
+   },
+   {
+    "op": "scale",
+    "target": "head",
+    "x": 85,
+    "y": 85
+   }
+  ],
+  "note": "Thân dẹt: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
   "code": "HT030",
   "skeleton": [
    {
@@ -601,6 +3074,44 @@
       ],
       "rx": 10,
       "ry": 10
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "code": "HT031",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 244,
+    "y": 57
+   },
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 146,
+    "y": 61
+   }
+  ],
+  "note": "Thân cầu: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị.",
+  "parts": [
+   {
+    "id": "than_tron",
+    "anchor": "pelvis",
+    "layer": "body",
+    "stroke": "line",
+    "fill": "line",
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       1.2,
+       -8.5
+      ],
+      "rx": 12.2,
+      "ry": 12.2
      }
     ]
    }
@@ -744,6 +3255,90 @@
   ]
  },
  {
+  "code": "HT034",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "back",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "line",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       -6,
+       10
+      ],
+      "rx": 9,
+      "ry": 15
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Bướu trữ nước: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "HT035",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 190,
+    "y": 105
+   },
+   {
+    "op": "scale",
+    "target": "arms",
+    "x": 145,
+    "y": 100
+   },
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 145,
+    "y": 100
+   }
+  ],
+  "style": {
+   "cover": {
+    "kind": "hide",
+    "length": 4,
+    "density": 2
+   }
+  },
+  "note": "Lớp mỡ dày: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "HT036",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 65,
+    "y": 110
+   },
+   {
+    "op": "scale",
+    "target": "arms",
+    "x": 65,
+    "y": 110
+   }
+  ],
+  "style": {
+   "cover": {
+    "kind": "feathers",
+    "where": "body",
+    "length": 2,
+    "density": 3
+   }
+  },
+  "note": "Thân nhẹ như lông: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
   "code": "HT038",
   "pose": {
    "stance": "quadruped"
@@ -765,6 +3360,208 @@
    "stance": "upright"
   },
   "note": "Dáng đứng thẳng: bộ xương chuẩn, đi hai chân."
+ },
+ {
+  "code": "HT040",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "chest",
+    "layer": "body",
+    "follow": true,
+    "stroke": "line",
+    "fill": "none",
+    "width": 75,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       -3,
+       0,
+       -5,
+       14,
+       -3,
+       27
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       3,
+       0,
+       5,
+       14,
+       3,
+       27
+      ]
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Cột sống kép: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "HT043",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "head",
+    "x": 125,
+    "y": 125
+   },
+   {
+    "op": "scale",
+    "target": "legs",
+    "y": 78
+   }
+  ],
+  "note": "Thân non mãi: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "HT045",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 90,
+    "y": 145
+   },
+   {
+    "op": "scale",
+    "target": "neck",
+    "x": 90,
+    "y": 125
+   }
+  ],
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "tailBase",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "none",
+    "width": 130,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       0,
+       0,
+       -24,
+       15,
+       -40,
+       4
+      ]
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Thân dài như rắn: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "HT047",
+  "style": {
+   "cover": {
+    "kind": "fur",
+    "length": 1,
+    "density": 3
+   }
+  },
+  "note": "Thân bọc lông tơ: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "HT048",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "arms",
+    "x": 90,
+    "y": 120
+   },
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 90,
+    "y": 120
+   }
+  ],
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "elbowL",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "line",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "circle",
+      "c": [
+       0,
+       0
+      ],
+      "r": 3
+     },
+     {
+      "t": "circle",
+      "c": [
+       0,
+       5
+      ],
+      "r": 2
+     }
+    ],
+    "far": true,
+    "pair": true
+   }
+  ],
+  "note": "Thân nhiều khớp: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "HT049",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 200,
+    "y": 110
+   },
+   {
+    "op": "scale",
+    "target": "legs",
+    "x": 170,
+    "y": 80
+   }
+  ],
+  "style": {
+   "width": 140
+  },
+  "note": "Thân nặng trịch: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "HT050",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 140,
+    "y": 90
+   },
+   {
+    "op": "scale",
+    "target": "arms",
+    "x": 85,
+    "y": 130
+   }
+  ],
+  "pose": {
+   "lean": 8
+  },
+  "note": "Thân dị dạng thích nghi: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
  },
  {
   "code": "HT051",
@@ -868,66 +3665,42 @@
  },
  {
   "code": "HT057",
+  "face": {
+   "mouth": "none"
+  },
   "parts": [
    {
     "id": "tai",
     "anchor": "head",
     "layer": "back",
-    "stroke": "#2b2b2b",
+    "follow": true,
     "fill": "line",
-    "width": 70,
+    "stroke": "#303a32",
+    "width": 45,
     "shapes": [
      {
       "t": "poly",
       "p": [
-       -8,
+       -7,
        -5,
-       -6,
-       -19,
-       1,
-       -10
+       -7,
+       -15,
+       -1,
+       -8
       ],
       "closed": true
      },
      {
       "t": "poly",
       "p": [
-       -2,
-       -9,
-       3,
-       -20,
-       7,
-       -7
+       1,
+       -8,
+       5,
+       -16,
+       8,
+       -5
       ],
       "closed": true
-     }
-    ]
-   },
-   {
-    "id": "tai_trong",
-    "anchor": "head",
-    "layer": "back",
-    "stroke": "#e89a9a",
-    "fill": "none",
-    "width": 60,
-    "shapes": [
-     {
-      "t": "line",
-      "p": [
-       -5.5,
-       -9,
-       -5.8,
-       -15
-      ]
-     },
-     {
-      "t": "line",
-      "p": [
-       2.5,
-       -10,
-       3.2,
-       -16
-      ]
      }
     ]
    },
@@ -935,24 +3708,27 @@
     "id": "mom",
     "anchor": "head",
     "layer": "head",
-    "stroke": "#2b2b2b",
+    "follow": true,
     "fill": "line",
-    "width": 70,
+    "stroke": "#303a32",
+    "width": 45,
     "shapes": [
      {
       "t": "poly",
       "p": [
        4,
-       -2,
-       13,
        -1,
-       17,
+       8,
+       -2,
+       12,
+       -0.5,
+       15,
        1.5,
-       16,
-       5,
+       14,
+       4.2,
        11,
-       7,
-       4,
+       6,
+       5,
        6
       ],
       "closed": true
@@ -961,201 +3737,213 @@
     "far": true
    },
    {
-    "id": "mui",
+    "id": "mui_mieng",
     "anchor": "head",
     "layer": "head",
-    "stroke": "#2b2b2b",
-    "fill": "#2b2b2b",
-    "width": 50,
+    "follow": true,
+    "fill": "#303a32",
+    "stroke": "#303a32",
+    "width": 30,
     "shapes": [
      {
-      "t": "ellipse",
-      "c": [
-       16.3,
-       1.6
+      "t": "poly",
+      "p": [
+       12,
+       0,
+       15,
+       1,
+       14,
+       3,
+       12,
+       2
       ],
-      "rx": 1.8,
-      "ry": 1.3
+      "closed": true
      },
      {
-      "t": "line",
+      "t": "curve",
       "p": [
-       16,
-       5,
-       11,
-       5.5
+       6,
+       4,
+       9,
+       5.5,
+       13,
+       4
       ]
      }
     ]
    }
   ],
-  "note": "Đầu thú: mõm dài, mũi đen, tai nhọn."
+  "note": "Đầu thú: mõm thuôn nối vào má, mũi nằm ở chóp, đường miệng ở hàm dưới; tai mọc trên hộp sọ."
  },
  {
   "code": "HT058",
+  "face": {
+   "mouth": "none",
+   "eyes": "compound"
+  },
   "parts": [
    {
     "id": "rau",
     "anchor": "head",
     "layer": "back",
-    "stroke": "line",
+    "follow": true,
     "fill": "none",
-    "width": 60,
+    "stroke": "#303a32",
+    "width": 40,
     "shapes": [
      {
       "t": "curve",
       "p": [
-       2,
+       -3,
+       -6,
        -9,
-       3,
-       -22,
-       13,
-       -25
+       -15,
+       -15,
+       -16
       ]
      },
      {
       "t": "curve",
       "p": [
-       -1,
-       -10,
-       -2,
-       -23,
+       3,
+       -8,
+       1,
+       -18,
+       -5,
+       -20
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ham_kim",
+    "anchor": "head",
+    "layer": "head",
+    "follow": true,
+    "fill": "none",
+    "stroke": "#303a32",
+    "width": 75,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
        6,
-       -28
+       0,
+       16,
+       1,
+       11,
+       7
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       6,
+       6,
+       14,
+       12,
+       15,
+       5
       ]
      }
     ],
     "far": true
-   },
-   {
-    "id": "ham",
-    "anchor": "head",
-    "layer": "head",
-    "stroke": "#2b2b2b",
-    "fill": "#c8a040",
-    "width": 60,
-    "shapes": [
-     {
-      "t": "poly",
-      "p": [
-       7,
-       4,
-       14,
-       5,
-       15,
-       9,
-       12,
-       6.5,
-       7,
-       7
-      ],
-      "closed": true
-     },
-     {
-      "t": "poly",
-      "p": [
-       6,
-       6.5,
-       11,
-       9,
-       10,
-       12,
-       8,
-       9,
-       5,
-       8.5
-      ],
-      "closed": true
-     }
-    ]
-   },
-   {
-    "id": "mat_kep",
-    "anchor": "head",
-    "layer": "head",
-    "stroke": "#2b2b2b",
-    "fill": "#1b1b1b",
-    "width": 50,
-    "shapes": [
-     {
-      "t": "ellipse",
-      "c": [
-       6,
-       -3
-      ],
-      "rx": 3.4,
-      "ry": 4.2
-     }
-    ]
    }
   ],
-  "note": "Đầu côn trùng: râu dài, hàm kìm, mắt kép to."
+  "note": "Đầu côn trùng: cặp hàm kìm cong quanh một miệng; râu ở trán, không có mỏ chim hoặc mõm thú."
  },
  {
   "code": "HT059",
+  "face": {
+   "mouth": "none"
+  },
   "parts": [
    {
     "id": "mo_tren",
     "anchor": "head",
     "layer": "head",
-    "stroke": "#2b2b2b",
-    "fill": "#f2b632",
-    "width": 55,
-    "far": true,
+    "follow": true,
+    "fill": "#c4a15b",
+    "stroke": "#303a32",
+    "width": 45,
     "shapes": [
      {
       "t": "poly",
       "p": [
-       6.5,
-       -5,
+       5,
+       -1,
+       9,
+       -2,
        13,
-       -5.4,
-       18.3,
-       -3.3,
-       22,
-       0.7,
-       21.5,
-       4.2,
-       19.4,
-       2.5,
-       13,
-       1.3,
-       6.5,
-       1.7
+       -0.7,
+       16,
+       2,
+       15,
+       4,
+       12,
+       2.8,
+       7,
+       4
       ],
       "closed": true
-     },
-     {
-      "t": "circle",
-      "c": [
-       13,
-       -2.4
-      ],
-      "r": 0.6
      }
-    ]
+    ],
+    "far": true
    },
    {
     "id": "mo_duoi",
     "anchor": "head",
     "layer": "head",
-    "stroke": "#2b2b2b",
-    "fill": "#d48a1a",
-    "width": 55,
+    "follow": true,
+    "fill": "#ac874a",
+    "stroke": "#303a32",
+    "width": 35,
     "shapes": [
      {
       "t": "poly",
       "p": [
-       7.7,
-       1.9,
-       17.2,
-       2.7,
-       13.6,
-       5.3,
-       7.7,
-       5.1
+       6,
+       3.7,
+       12,
+       3.5,
+       13,
+       4.4,
+       9,
+       6.2,
+       6,
+       5.5
       ],
       "closed": true
+     }
+    ]
+   },
+   {
+    "id": "khoe_mo",
+    "anchor": "head",
+    "layer": "head",
+    "follow": true,
+    "fill": "#4b493a",
+    "stroke": "#303a32",
+    "width": 25,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       6,
+       3.5,
+       9,
+       2.4,
+       13,
+       3.2
+      ]
+     },
+     {
+      "t": "circle",
+      "c": [
+       10,
+       0.5
+      ],
+      "r": 0.5
      }
     ]
    },
@@ -1163,210 +3951,696 @@
     "id": "mao",
     "anchor": "head",
     "layer": "back",
-    "stroke": "accent",
-    "fill": "none",
-    "width": 120,
+    "follow": true,
+    "fill": "line",
+    "stroke": "#303a32",
+    "width": 45,
     "shapes": [
      {
-      "t": "curve",
+      "t": "poly",
       "p": [
+       -7,
+       -6,
+       -11,
+       -11,
+       -5,
+       -9,
+       -7,
+       -15,
        -1,
        -10,
-       -5,
-       -20,
-       -12,
-       -20
-      ]
-     },
-     {
-      "t": "curve",
-      "p": [
-       2,
-       -11,
-       -1,
-       -23,
-       -8,
-       -25
-      ]
-     },
-     {
-      "t": "curve",
-      "p": [
-       -5,
-       -8,
-       -11,
-       -15,
-       -17,
-       -14
-      ]
-     }
-    ]
-   },
-   {
-    "id": "mao_vien",
-    "anchor": "head",
-    "layer": "back",
-    "stroke": "#2b2b2b",
-    "fill": "none",
-    "width": 40,
-    "shapes": [
-     {
-      "t": "curve",
-      "p": [
-       -1,
-       -10,
-       -5,
-       -20,
-       -12,
-       -20
-      ]
-     },
-     {
-      "t": "curve",
-      "p": [
-       2,
-       -11,
-       -1,
-       -23,
-       -8,
-       -25
-      ]
-     },
-     {
-      "t": "curve",
-      "p": [
-       -5,
-       -8,
-       -11,
-       -15,
-       -17,
-       -14
-      ]
+       1,
+       -14,
+       5,
+       -7
+      ],
+      "closed": true
      }
     ]
    }
   ],
-  "note": "Đầu chim: mỏ cong móc liền mặt (hàm trên + hàm dưới), mào lông vuốt ra sau.",
-  "face": {
-   "mouth": "none"
-  }
+  "note": "Đầu chim: hai mảnh mỏ hình nêm nối ở khóe; chóp hàm trên cong nhẹ, hàm dưới nằm gọn bên trong; không vẽ thêm miệng người."
  },
  {
   "code": "HT060",
+  "face": {
+   "mouth": "none",
+   "eyes": "slit"
+  },
   "parts": [
    {
-    "id": "mom",
+    "id": "mom_det",
     "anchor": "head",
     "layer": "head",
-    "stroke": "#2b2b2b",
+    "follow": true,
     "fill": "line",
-    "width": 70,
+    "stroke": "#303a32",
+    "width": 45,
     "shapes": [
      {
       "t": "poly",
       "p": [
        3,
-       -4,
+       -2,
+       9,
+       -3,
        14,
-       -3.5,
-       21,
-       -0.5,
-       20.5,
-       3,
-       14,
+       -1.5,
+       17,
+       0.5,
+       16,
+       3.5,
+       11,
        5,
        3,
-       6
+       5
       ],
       "closed": true
-     },
-     {
-      "t": "line",
-      "p": [
-       9,
-       2.4,
-       20,
-       1.2
-      ]
      }
     ],
     "far": true
    },
    {
-    "id": "mui",
+    "id": "ham_mui",
     "anchor": "head",
     "layer": "head",
-    "stroke": "#2b2b2b",
-    "fill": "#2b2b2b",
-    "width": 50,
+    "follow": true,
+    "fill": "#303a32",
+    "stroke": "#303a32",
+    "width": 28,
     "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       5,
+       3,
+       11,
+       4.2,
+       15,
+       2.4
+      ]
+     },
      {
       "t": "circle",
       "c": [
-       19.3,
-       -1.6
+       14,
+       0
       ],
-      "r": 0.7
-     },
-     {
-      "t": "line",
-      "p": [
-       2,
-       -6,
-       9,
-       -7
-      ]
+      "r": 0.55
      }
     ]
    },
    {
-    "id": "gai",
+    "id": "gay",
     "anchor": "head",
     "layer": "back",
-    "stroke": "#2b2b2b",
-    "fill": "accent",
-    "width": 60,
+    "follow": true,
+    "fill": "line",
+    "stroke": "#303a32",
+    "width": 35,
     "shapes": [
      {
       "t": "poly",
       "p": [
-       -6,
        -8,
-       -9,
-       -15,
-       -3,
-       -10
+       -2,
+       -13,
+       -6,
+       -6,
+       -5
       ],
       "closed": true
      },
      {
       "t": "poly",
       "p": [
-       -9,
-       -3,
-       -15,
-       -7,
-       -9,
-       1
-      ],
-      "closed": true
-     },
-     {
-      "t": "poly",
-      "p": [
-       -1,
+       -6,
+       -6,
        -10,
-       -1,
-       -17,
+       -11,
+       -3,
+       -8
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       -2,
+       -8,
+       -3,
+       -13,
        3,
-       -10
+       -9
       ],
       "closed": true
      }
     ]
    }
   ],
-  "note": "Đầu bò sát: mõm dẹt dài, gờ mày, gai sau gáy."
+  "note": "Đầu bò sát: mõm dẹt thuôn, đường hàm đi từ má tới chóp mõm, lỗ mũi ở đầu trên; gai chỉ nằm sau gáy."
+ },
+ {
+  "code": "HY004",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "wingBase",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "line",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       0,
+       0,
+       -13,
+       -25,
+       -34,
+       -35,
+       -28,
+       -12,
+       -40,
+       -7,
+       -23,
+       3,
+       -29,
+       12,
+       -10,
+       8
+      ],
+      "closed": true
+     },
+     {
+      "t": "line",
+      "p": [
+       0,
+       0,
+       -30,
+       -29
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       0,
+       0,
+       -25,
+       -8
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       0,
+       0,
+       -25,
+       8
+      ]
+     }
+    ],
+    "far": true,
+    "pair": true,
+    "alpha": 95
+   }
+  ],
+  "style": {
+   "cover": {
+    "kind": "scales",
+    "length": 4,
+    "density": 4
+   }
+  },
+  "fx": [
+   {
+    "kind": "fire",
+    "color": "#d78643",
+    "at": "mouth",
+    "size": 6,
+    "density": 1
+   }
+  ],
+  "note": "Huyết mạch rồng: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "HY008",
+  "parts": [
+   {
+    "id": "bieu_hien",
+    "anchor": "head",
+    "layer": "head",
+    "stroke": "line",
+    "fill": "#c4b071",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -8,
+       -8,
+       -10,
+       -19,
+       -3,
+       -14,
+       1,
+       -22,
+       5,
+       -14,
+       12,
+       -18,
+       10,
+       -7
+      ],
+      "closed": true
+     }
+    ]
+   }
+  ],
+  "face": {
+   "mood": "proud"
+  },
+  "note": "Vua muôn loài: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "HY009",
+  "face": {
+   "eyes": "glow",
+   "eyeColor": "#c2ad6e"
+  },
+  "fx": [
+   {
+    "kind": "shadow",
+    "color": "#51465c",
+    "at": "all",
+    "size": 15,
+    "density": 3
+   }
+  ],
+  "note": "Chúa tể bóng đêm: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "HY010",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "wingBase",
+    "layer": "back",
+    "follow": true,
+    "stroke": "#292232",
+    "fill": "#3d3451",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       0,
+       0,
+       -8,
+       -17,
+       -32,
+       -26,
+       -29,
+       -18,
+       -39,
+       -18,
+       -30,
+       -10,
+       -40,
+       -9,
+       -29,
+       -2,
+       -35,
+       2,
+       -20,
+       8,
+       -5,
+       8
+      ],
+      "closed": true
+     },
+     {
+      "t": "curve",
+      "p": [
+       -2,
+       0,
+       -18,
+       -9,
+       -31,
+       -19
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       -13,
+       -1,
+       -28,
+       -9
+      ]
+     },
+     {
+      "t": "line",
+      "p": [
+       -8,
+       3,
+       -24,
+       1
+      ]
+     }
+    ],
+    "far": true,
+    "pair": true
+   }
+  ],
+  "fx": [
+   {
+    "kind": "shadow",
+    "color": "#504363",
+    "at": "all",
+    "size": 20,
+    "density": 1
+   }
+  ],
+  "note": "Thiên thần sa ngã: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "HY013",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 150,
+    "y": 130
+   }
+  ],
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "mouth",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "#f8ebcb",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       0,
+       0,
+       3,
+       11,
+       5,
+       0
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       7,
+       0,
+       9,
+       9,
+       12,
+       0
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   }
+  ],
+  "face": {
+   "mouth": "fangs",
+   "mood": "angry"
+  },
+  "note": "Kẻ ăn thế giới: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "HY017",
+  "style": {
+   "pattern": "glyphs",
+   "patternColor": "#86565a"
+  },
+  "fx": [
+   {
+    "kind": "ghost",
+    "color": "#98636a",
+    "at": "all",
+    "size": 15,
+    "density": 3
+   }
+  ],
+  "note": "Lời nguyền vĩnh cửu: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "HY019",
+  "style": {
+   "line": "#dcd6a3"
+  },
+  "fx": [
+   {
+    "kind": "aura",
+    "color": "#ded4a0",
+    "at": "all",
+    "size": 15,
+    "density": 3
+   }
+  ],
+  "note": "Ánh sáng tối thượng: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "HY020",
+  "style": {
+   "alpha": 20
+  },
+  "fx": [
+   {
+    "kind": "ghost",
+    "color": "#b4babb",
+    "at": "all",
+    "size": 15,
+    "density": 3
+   }
+  ],
+  "note": "Bóng ma vô hình: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "HY024",
+  "style": {
+   "width": 110
+  },
+  "face": {
+   "mood": "calm"
+  },
+  "note": "Gene người que nguyên bản: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "HY029",
+  "parts": [
+   {
+    "id": "bieu_hien",
+    "anchor": "head",
+    "layer": "head",
+    "stroke": "line",
+    "fill": "#c4b071",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -8,
+       -8,
+       -10,
+       -19,
+       -3,
+       -14,
+       1,
+       -22,
+       5,
+       -14,
+       12,
+       -18,
+       10,
+       -7
+      ],
+      "closed": true
+     }
+    ]
+   }
+  ],
+  "face": {
+   "mood": "angry"
+  },
+  "note": "Bạo chúa: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "HY032",
+  "style": {
+   "accent": "#a86565"
+  },
+  "fx": [
+   {
+    "kind": "aura",
+    "color": "#9b5965",
+    "at": "head",
+    "size": 14,
+    "density": 3
+   }
+  ],
+  "note": "Mặt trăng máu: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "HY033",
+  "style": {
+   "line": "#504a5e"
+  },
+  "fx": [
+   {
+    "kind": "shadow",
+    "color": "#7b7190",
+    "at": "all",
+    "size": 15,
+    "density": 3
+   }
+  ],
+  "note": "Hư không: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "HY035",
+  "fx": [
+   {
+    "kind": "fire",
+    "color": "#c5844c",
+    "at": "all",
+    "size": 15,
+    "density": 3
+   }
+  ],
+  "note": "Ngọn lửa vĩnh hằng: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "HY038",
+  "fx": [
+   {
+    "kind": "aura",
+    "color": "#c9b878",
+    "at": "head",
+    "size": 14,
+    "density": 3
+   }
+  ],
+  "face": {
+   "mood": "proud"
+  },
+  "note": "Linh hồn anh hùng: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "HY042",
+  "style": {
+   "cover": {
+    "kind": "mane",
+    "where": "neck",
+    "length": 5,
+    "density": 4
+   }
+  },
+  "fx": [
+   {
+    "kind": "aura",
+    "color": "#e2cf81",
+    "at": "all",
+    "size": 15,
+    "density": 2
+   }
+  ],
+  "note": "Thánh thú: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "HY043",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "back",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "accent",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -2,
+       2,
+       -15,
+       -20,
+       -14,
+       7,
+       -5,
+       15
+      ],
+      "closed": true
+     },
+     {
+      "t": "line",
+      "p": [
+       -4,
+       5,
+       -13,
+       -13
+      ]
+     }
+    ],
+    "far": true,
+    "alpha": 85
+   }
+  ],
+  "style": {
+   "cover": {
+    "kind": "scales",
+    "length": 3,
+    "density": 3
+   },
+   "accent": "#70babd"
+  },
+  "fx": [
+   {
+    "kind": "bubbles",
+    "color": "#b9e4e5",
+    "at": "all",
+    "size": 6,
+    "density": 2
+   }
+  ],
+  "note": "Đại dương sâu thẳm: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "HY045",
+  "fx": [
+   {
+    "kind": "lightning",
+    "color": "#9caeaa",
+    "at": "all",
+    "size": 15,
+    "density": 3
+   }
+  ],
+  "note": "Thiên tai sống: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "MD013",
+  "face": {
+   "mood": "angry"
+  },
+  "style": {
+   "accent": "#c18266"
+  },
+  "note": "Sốt chiến đấu: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
  },
  {
   "code": "NH001",
@@ -1507,6 +4781,293 @@
   "note": "Hoa văn vảy rắn."
  },
  {
+  "code": "NH019",
+  "style": {
+   "width": 150
+  },
+  "note": "Nét vẽ dày: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH020",
+  "style": {
+   "width": 65
+  },
+  "note": "Nét vẽ mảnh: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH021",
+  "style": {
+   "jitter": 2
+  },
+  "parts": [
+   {
+    "id": "bieu_hien",
+    "anchor": "chest",
+    "layer": "front",
+    "stroke": "line",
+    "fill": "none",
+    "width": 30,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       -1,
+       2,
+       2,
+       13,
+       -1,
+       23
+      ]
+     }
+    ],
+    "alpha": 40
+   }
+  ],
+  "note": "Nét vẽ run: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH022",
+  "style": {
+   "dash": [
+    3,
+    2
+   ]
+  },
+  "note": "Nét vẽ đứt đoạn: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH023",
+  "face": {
+   "headShape": "square"
+  },
+  "note": "Đầu vuông: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH024",
+  "face": {
+   "headShape": "triangle"
+  },
+  "note": "Đầu tam giác: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH025",
+  "face": {
+   "headShape": "star"
+  },
+  "note": "Đầu ngôi sao: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH026",
+  "face": {
+   "eyes": "squint",
+   "mood": "happy"
+  },
+  "note": "Mắt cười: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH027",
+  "face": {
+   "eyes": "cross"
+  },
+  "note": "Mắt chéo: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH028",
+  "face": {
+   "eyes": "big"
+  },
+  "note": "Mắt to tròn: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH029",
+  "face": {
+   "mouth": "zigzag"
+  },
+  "note": "Miệng răng cưa: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH030",
+  "face": {
+   "mouth": "none"
+  },
+  "note": "Không miệng: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH031",
+  "parts": [
+   {
+    "id": "bieu_hien",
+    "anchor": "head",
+    "layer": "head",
+    "stroke": "line",
+    "fill": "none",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       -4,
+       -8,
+       -7,
+       -17,
+       -10,
+       -18
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       0,
+       -9,
+       0,
+       -20,
+       3,
+       -19
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       4,
+       -8,
+       10,
+       -17,
+       12,
+       -14
+      ]
+     }
+    ]
+   }
+  ],
+  "note": "Tóc chĩa: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH032",
+  "parts": [
+   {
+    "id": "bieu_hien",
+    "anchor": "head",
+    "layer": "back",
+    "stroke": "line",
+    "fill": "none",
+    "width": 70,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       -5,
+       -8,
+       -14,
+       4,
+       -11,
+       22
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       -3,
+       -10,
+       -11,
+       4,
+       -6,
+       24
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       0,
+       -9,
+       -7,
+       1,
+       -3,
+       20
+      ]
+     }
+    ]
+   }
+  ],
+  "note": "Tóc dài: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH033",
+  "parts": [
+   {
+    "id": "bieu_hien",
+    "anchor": "mouth",
+    "layer": "front",
+    "stroke": "line",
+    "fill": "none",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       -1,
+       0,
+       -9,
+       -4,
+       -11,
+       -1
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       0,
+       0,
+       5,
+       -4,
+       8,
+       -1
+      ]
+     }
+    ]
+   }
+  ],
+  "note": "Râu ria: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH034",
+  "parts": [
+   {
+    "id": "bieu_hien",
+    "anchor": "head",
+    "layer": "head",
+    "stroke": "line",
+    "fill": "#c4b071",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -8,
+       -8,
+       -10,
+       -19,
+       -3,
+       -14,
+       1,
+       -22,
+       5,
+       -14,
+       12,
+       -18,
+       10,
+       -7
+      ],
+      "closed": true
+     }
+    ]
+   }
+  ],
+  "face": {
+   "mood": "proud"
+  },
+  "note": "Vương miện tự nhiên: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
   "code": "NH035",
   "parts": [
    {
@@ -1540,6 +5101,55 @@
   "note": "Vầng hào quang trên đầu."
  },
  {
+  "code": "NH036",
+  "parts": [
+   {
+    "id": "bieu_hien",
+    "anchor": "tailBase",
+    "layer": "back",
+    "stroke": "line",
+    "fill": "none",
+    "width": 110,
+    "shapes": [
+     {
+      "t": "curve",
+      "p": [
+       0,
+       0,
+       -18,
+       13,
+       -27,
+       2
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       -27,
+       2,
+       -29,
+       -12,
+       -18,
+       -11
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       -18,
+       -11,
+       -12,
+       -3,
+       -20,
+       -2
+      ]
+     }
+    ]
+   }
+  ],
+  "note": "Đuôi xoăn: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
   "code": "NH037",
   "style": {
    "cover": {
@@ -1550,6 +5160,32 @@
    }
   },
   "note": "Lông xù: lông dài rủ xuống, xù xì."
+ },
+ {
+  "code": "NH038",
+  "fx": [
+   {
+    "kind": "sparkle",
+    "color": "#c8d8ae",
+    "at": "back",
+    "size": 16,
+    "density": 3
+   }
+  ],
+  "note": "Vệt sáng: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH039",
+  "fx": [
+   {
+    "kind": "aura",
+    "color": "#b9d0b5",
+    "at": "all",
+    "size": 15,
+    "density": 3
+   }
+  ],
+  "note": "Phát sáng nhẹ: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
  },
  {
   "code": "NH040",
@@ -1564,6 +5200,191 @@
   "note": "Khói bốc lên từ lưng."
  },
  {
+  "code": "NH041",
+  "style": {
+   "alpha": 48
+  },
+  "fx": [
+   {
+    "kind": "ghost",
+    "color": "#acb7b9",
+    "at": "all",
+    "size": 15,
+    "density": 3
+   }
+  ],
+  "note": "Bóng ma: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH042",
+  "style": {
+   "pattern": "tattoo"
+  },
+  "note": "Hình xăm bộ lạc: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH043",
+  "parts": [
+   {
+    "id": "bieu_hien",
+    "anchor": "chest",
+    "layer": "front",
+    "stroke": "#916c5a",
+    "fill": "#916c5a",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -2,
+       2,
+       3,
+       10,
+       -1,
+       8
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       -1,
+       15,
+       2,
+       22,
+       0,
+       20
+      ],
+      "closed": true
+     }
+    ],
+    "alpha": 65
+   }
+  ],
+  "note": "Sẹo chằng chịt: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH044",
+  "parts": [
+   {
+    "id": "bieu_hien",
+    "anchor": "head",
+    "layer": "back",
+    "stroke": "line",
+    "fill": "line",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       -6,
+       -17
+      ],
+      "rx": 3,
+      "ry": 12
+     },
+     {
+      "t": "ellipse",
+      "c": [
+       3,
+       -18
+      ],
+      "rx": 3,
+      "ry": 13
+     }
+    ]
+   }
+  ],
+  "note": "Tai thỏ: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH045",
+  "parts": [
+   {
+    "id": "bieu_hien",
+    "anchor": "head",
+    "layer": "back",
+    "stroke": "line",
+    "fill": "line",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -8,
+       -5,
+       -10,
+       -17,
+       -1,
+       -9
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       2,
+       -9,
+       9,
+       -17,
+       10,
+       -5
+      ],
+      "closed": true
+     }
+    ]
+   }
+  ],
+  "note": "Tai mèo: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH046",
+  "parts": [
+   {
+    "id": "bieu_hien",
+    "anchor": "mouth",
+    "layer": "front",
+    "stroke": "line",
+    "fill": "#5b4a3f",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "circle",
+      "c": [
+       1,
+       -2
+      ],
+      "r": 1.8
+     }
+    ]
+   }
+  ],
+  "note": "Mũi tròn: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH047",
+  "pose": {
+   "armsSpread": 12,
+   "lean": 6
+  },
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "arms",
+    "y": 115
+   }
+  ],
+  "note": "Thân đối xứng lệch: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "NH048",
+  "pose": {
+   "stance": "proud",
+   "armsSpread": 8
+  },
+  "note": "Tư thế oai vệ: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
   "code": "NH049",
   "anim": [
    {
@@ -1575,6 +5396,57 @@
    }
   ],
   "note": "Đi lắc lư như vịt."
+ },
+ {
+  "code": "NH050",
+  "style": {
+   "line": "#ece8dc",
+   "eye": "#a85956"
+  },
+  "face": {
+   "eyeColor": "#a85956"
+  },
+  "note": "Bạch tạng: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "PP012",
+  "style": {
+   "alpha": 40
+  },
+  "note": "Tàng hình: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "PP013",
+  "style": {
+   "alpha": 22
+  },
+  "note": "Vô ảnh: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "PP026",
+  "fx": [
+   {
+    "kind": "shadow",
+    "color": "#6b5f7b",
+    "at": "all",
+    "size": 15,
+    "density": 3
+   }
+  ],
+  "note": "Bóng tối: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "PP027",
+  "fx": [
+   {
+    "kind": "aura",
+    "color": "#ded49e",
+    "at": "all",
+    "size": 15,
+    "density": 3
+   }
+  ],
+  "note": "Ánh sáng thánh: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
  },
  {
   "code": "PT002",
@@ -1691,6 +5563,42 @@
   "note": "Giáp kim loại: giáp thép có đinh tán."
  },
  {
+  "code": "PT022",
+  "style": {
+   "line": "#7c956b",
+   "pattern": "spots",
+   "alpha": 85
+  },
+  "note": "Ngụy trang: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "PT023",
+  "style": {
+   "line": "#829875",
+   "pattern": "spots",
+   "alpha": 60
+  },
+  "note": "Ngụy trang hoàn hảo: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "PT024",
+  "style": {
+   "line": "#819969",
+   "accent": "#bfaa65",
+   "pattern": "stripes"
+  },
+  "note": "Tắc kè đổi màu: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "PT025",
+  "style": {
+   "line": "#d09a3f",
+   "accent": "#694730",
+   "pattern": "stripes"
+  },
+  "note": "Màu cảnh báo: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
   "code": "PT028",
   "style": {
    "cover": {
@@ -1754,6 +5662,46 @@
   "note": "Lông nhím: lông kim dài dựng trên lưng."
  },
  {
+  "code": "PT032",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "chest",
+    "layer": "front",
+    "follow": true,
+    "stroke": "#67b6ca",
+    "fill": "#a6e7f2",
+    "width": 60,
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       3,
+       11
+      ],
+      "rx": 20,
+      "ry": 33
+     }
+    ],
+    "far": true,
+    "alpha": 30
+   }
+  ],
+  "note": "Khiên năng lượng: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "PT039",
+  "style": {
+   "cover": {
+    "kind": "slime",
+    "length": 4,
+    "density": 3
+   },
+   "alpha": 90
+  },
+  "note": "Lớp keo tự vá: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
   "code": "PT042",
   "style": {
    "cover": {
@@ -1763,6 +5711,17 @@
    }
   },
   "note": "Da đá: thân phủ đá."
+ },
+ {
+  "code": "PT043",
+  "style": {
+   "cover": {
+    "kind": "fur",
+    "length": 3,
+    "density": 6
+   }
+  },
+  "note": "Lớp lông chống cắn: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
  },
  {
   "code": "PT046",
@@ -5901,6 +9860,64 @@
   "note": "Vuốt hổ: ba lưỡi thẳng dài buộc vào bàn chân."
  },
  {
+  "code": "TC020",
+  "face": {
+   "mood": "angry"
+  },
+  "style": {
+   "accent": "#b7604d"
+  },
+  "note": "Cuồng nộ: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "TC021",
+  "face": {
+   "mood": "angry"
+  },
+  "fx": [
+   {
+    "kind": "aura",
+    "color": "#bb6a48",
+    "at": "all",
+    "size": 15,
+    "density": 3
+   }
+  ],
+  "note": "Cuồng chiến: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "TC032",
+  "face": {
+   "mouth": "open"
+  },
+  "fx": [
+   {
+    "kind": "smoke",
+    "color": "#a99a69",
+    "at": "mouth",
+    "size": 10,
+    "density": 3
+   }
+  ],
+  "note": "Tiếng gầm: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "TC033",
+  "face": {
+   "mouth": "open"
+  },
+  "fx": [
+   {
+    "kind": "smoke",
+    "color": "#a99a69",
+    "at": "mouth",
+    "size": 15,
+    "density": 3
+   }
+  ],
+  "note": "Tiếng gầm uy chấn: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
   "code": "TK001",
   "face": {
    "mood": "calm",
@@ -6142,6 +10159,26 @@
   "note": "Điên loạn: mắt lệch, cười dại."
  },
  {
+  "code": "TN032",
+  "style": {
+   "line": "#b5bba7",
+   "cover": {
+    "kind": "fur",
+    "length": 2,
+    "density": 2
+   }
+  },
+  "note": "Ngụy trang theo mùa: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "TN035",
+  "face": {
+   "eyes": "big",
+   "eyeColor": "#b7c187"
+  },
+  "note": "Sống về đêm: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
   "code": "TN041",
   "style": {
    "cover": {
@@ -6155,6 +10192,232 @@
   "note": "Lông trắng tuyết."
  },
  {
+  "code": "TT011",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "handL",
+    "layer": "front",
+    "follow": true,
+    "stroke": "#6d5943",
+    "fill": "#93978f",
+    "width": 110,
+    "shapes": [
+     {
+      "t": "line",
+      "p": [
+       0,
+       0,
+       4,
+       24
+      ]
+     },
+     {
+      "t": "poly",
+      "p": [
+       1,
+       18,
+       9,
+       16,
+       12,
+       21,
+       4,
+       24
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Dùng công cụ: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "TT012",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "handL",
+    "layer": "front",
+    "follow": true,
+    "stroke": "#515b51",
+    "fill": "#bdc4bd",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       0,
+       0,
+       -2,
+       -24,
+       2,
+       -32,
+       5,
+       -24,
+       3,
+       0
+      ],
+      "closed": true
+     },
+     {
+      "t": "line",
+      "p": [
+       -5,
+       -2,
+       7,
+       -2
+      ]
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Chế tạo vũ khí: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "TT013",
+  "style": {
+   "cover": {
+    "kind": "plates",
+    "where": "body",
+    "length": 4,
+    "density": 3,
+    "color": "#a2aaa2"
+   }
+  },
+  "note": "Chế tạo giáp: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "TT035",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "head",
+    "x": 140,
+    "y": 140
+   }
+  ],
+  "note": "Bộ não lớn: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "TT044",
+  "parts": [
+   {
+    "id": "bieu_hien",
+    "anchor": "head",
+    "layer": "head",
+    "stroke": "line",
+    "fill": "#bdaa6b",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -7,
+       -7,
+       -11,
+       -16,
+       -2,
+       -13
+      ],
+      "closed": true
+     }
+    ]
+   }
+  ],
+  "note": "Óc thẩm mỹ: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "VK012",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "chest",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "#e4dfc7",
+    "width": 40,
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       0,
+       12
+      ],
+      "rx": 15,
+      "ry": 29
+     },
+     {
+      "t": "curve",
+      "p": [
+       -12,
+       0,
+       1,
+       10,
+       13,
+       8
+      ]
+     },
+     {
+      "t": "curve",
+      "p": [
+       -13,
+       12,
+       0,
+       22,
+       11,
+       22
+      ]
+     }
+    ],
+    "far": true,
+    "alpha": 80
+   }
+  ],
+  "note": "Kén tơ: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "VK013",
+  "fx": [
+   {
+    "kind": "smoke",
+    "color": "#3a3540",
+    "at": "mouth",
+    "size": 10,
+    "density": 3
+   }
+  ],
+  "note": "Mực đen: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "VK016",
+  "fx": [
+   {
+    "kind": "smoke",
+    "color": "#83915b",
+    "at": "back",
+    "size": 9,
+    "density": 3
+   }
+  ],
+  "note": "Mùi hôi: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "VK017",
+  "fx": [
+   {
+    "kind": "smoke",
+    "color": "#6b7851",
+    "at": "back",
+    "size": 14,
+    "density": 3
+   }
+  ],
+  "note": "Mùi hôi kinh hoàng: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
   "code": "VK019",
   "style": {
    "cover": {
@@ -6165,6 +10428,115 @@
    }
   },
   "note": "Gai độc: gai tím."
+ },
+ {
+  "code": "VK021",
+  "fx": [
+   {
+    "kind": "sparkle",
+    "color": "#e5dba6",
+    "at": "head",
+    "size": 15,
+    "density": 3
+   }
+  ],
+  "note": "Ánh sáng chói: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "VK024",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "mouth",
+    "layer": "front",
+    "follow": true,
+    "stroke": "line",
+    "fill": "#f5e8cf",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       1,
+       -2,
+       14,
+       0,
+       2,
+       3
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       1,
+       4,
+       12,
+       6,
+       1,
+       8
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Răng phóng: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "VK034",
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "back",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "#d8c795",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       0,
+       0,
+       -12,
+       -9,
+       -5,
+       5
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       -1,
+       7,
+       -17,
+       2,
+       -5,
+       12
+      ],
+      "closed": true
+     },
+     {
+      "t": "poly",
+      "p": [
+       -1,
+       16,
+       -14,
+       14,
+       -3,
+       22
+      ],
+      "closed": true
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Gai xương bắn: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
  },
  {
   "code": "VK035",
@@ -6190,5 +10562,208 @@
    }
   },
   "note": "Khói mù quanh người."
+ },
+ {
+  "code": "VK050",
+  "face": {
+   "mouth": "open"
+  },
+  "fx": [
+   {
+    "kind": "smoke",
+    "color": "#a8b29a",
+    "at": "mouth",
+    "size": 12,
+    "density": 3
+   }
+  ],
+  "note": "Tiếng rít chói tai: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "XH004",
+  "parts": [
+   {
+    "id": "bieu_hien",
+    "anchor": "head",
+    "layer": "head",
+    "stroke": "line",
+    "fill": "#c4b071",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -8,
+       -8,
+       -10,
+       -19,
+       -3,
+       -14,
+       1,
+       -22,
+       5,
+       -14,
+       12,
+       -18,
+       10,
+       -7
+      ],
+      "closed": true
+     }
+    ]
+   }
+  ],
+  "face": {
+   "mood": "proud"
+  },
+  "note": "Thủ lĩnh bẩm sinh: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "XH005",
+  "parts": [
+   {
+    "id": "bieu_hien",
+    "anchor": "head",
+    "layer": "head",
+    "stroke": "line",
+    "fill": "#c4b071",
+    "width": 45,
+    "shapes": [
+     {
+      "t": "poly",
+      "p": [
+       -8,
+       -8,
+       -10,
+       -19,
+       -3,
+       -14,
+       1,
+       -22,
+       5,
+       -14,
+       12,
+       -18,
+       10,
+       -7
+      ],
+      "closed": true
+     }
+    ]
+   }
+  ],
+  "face": {
+   "mood": "proud"
+  },
+  "fx": [
+   {
+    "kind": "aura",
+    "color": "#b8a668",
+    "at": "head",
+    "size": 15,
+    "density": 3
+   }
+  ],
+  "note": "Vua của loài: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "XH013",
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "body",
+    "x": 190,
+    "y": 115
+   }
+  ],
+  "parts": [
+   {
+    "id": "bo_phan",
+    "anchor": "pelvis",
+    "layer": "back",
+    "follow": true,
+    "stroke": "line",
+    "fill": "line",
+    "width": 65,
+    "shapes": [
+     {
+      "t": "ellipse",
+      "c": [
+       -5,
+       0
+      ],
+      "rx": 13,
+      "ry": 11
+     }
+    ],
+    "far": true
+   }
+  ],
+  "note": "Nữ hoàng: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "XH015",
+  "style": {
+   "cover": {
+    "kind": "plates",
+    "where": "body",
+    "length": 3,
+    "density": 4
+   }
+  },
+  "skeleton": [
+   {
+    "op": "scale",
+    "target": "head",
+    "x": 110,
+    "y": 110
+   },
+   {
+    "op": "scale",
+    "target": "arms",
+    "x": 125,
+    "y": 100
+   }
+  ],
+  "note": "Lính chiến: mẫu dùng chung, ghép theo khớp; chỉ dựng khi cần hiển thị."
+ },
+ {
+  "code": "XH023",
+  "face": {
+   "mouth": "open"
+  },
+  "fx": [
+   {
+    "kind": "sparkle",
+    "color": "#b8b98c",
+    "at": "head",
+    "size": 11,
+    "density": 3
+   }
+  ],
+  "note": "Hát gọi đàn: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "XH024",
+  "pose": {
+   "armsSpread": 32,
+   "lean": 8
+  },
+  "note": "Nhảy múa giao tiếp: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "XH042",
+  "pose": {
+   "headTilt": -8
+  },
+  "note": "Chải lông cho nhau: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
+ },
+ {
+  "code": "XH048",
+  "pose": {
+   "headTilt": 12,
+   "armsSpread": 10
+  },
+  "note": "Chào hỏi nghi lễ: biểu hiện mặc định trong texture; hoạt ảnh chỉ ở mức chi tiết gần."
  }
 ]

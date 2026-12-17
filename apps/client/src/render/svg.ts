@@ -9,8 +9,10 @@
 import type { ComposedVisual, Joint, Part, Shape } from "@gameque/shared";
 import { buildRig, rot, shadeHex, type Action, type P, type Rig } from "./rig.js";
 import { coverHead, coverSegment, coversFor, hrand, type Region } from "./cover.js";
+import { anatomicalWing } from "./wings.js";
+import { anatomicalWidths, bodyContour, bodyDetails, materialFacets, materialHead, anatomicalTail } from "./anatomy.js";
 
-export type ArtStyle = "muc" | "day" | "neon";
+export type ArtStyle = "muc" | "day" | "neon" | "phac";
 
 export interface SvgOptions {
   palette: { line: string };
@@ -21,6 +23,8 @@ export interface SvgOptions {
   id?: string; // tiền tố id cho defs (nhiều SVG trên một trang)
   /** rest (mặc định) = đứng nghỉ, fight = thế đánh. */
   action?: Action;
+  /** Khung tự ôm hình cho Sổ loài; bản đồ giữ khung cố định để không thay cỡ cá thể. */
+  portrait?: boolean;
 }
 
 const f1 = (n: number) => n.toFixed(1);
@@ -50,11 +54,34 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
   const out: string[] = [];
   const bg: string[] = []; // nền: nằm ngoài nhóm nhân vật để không bị mờ/phát sáng theo
   const neon = style === "neon";
+  const sketch = style === "phac";
+  const integratedHead = sketch && v.headKind && !(plan.form && !plan.upper);
+  const materialFace = sketch && v.materialKind && !integratedHead && !(plan.form && !plan.upper);
+  const tail = sketch && v.parts.some((p) => p.gene === "CB016") && (plan.stance === "quadruped" || plan.stance === "centaur");
+  const covers = sketch && v.materialKind ? v.covers.filter((c) => !["rock", "crystal", "metal", "bark"].includes(c.kind)) : v.covers;
+  if (sketch) {
+    // Màu mực dịu, bề mặt lì; giữ sắc gene nhưng giảm cảm giác nhựa bóng.
+    const muted = (hex: string) => {
+      const n = parseInt(hex.slice(1), 16);
+      const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      const gray = (rgb[0]! * 3 + rgb[1]! * 6 + rgb[2]!) / 10;
+      return "#" + rgb.map((x) => Math.round(x * 0.68 + gray * 0.18 + 22).toString(16).padStart(2, "0")).join("");
+    };
+    C.line = muted(C.line); C.accent = muted(C.accent);
+    C.dark = shadeHex(C.line, -24); C.light = shadeHex(C.line, 18);
+    C.outline = "#303a32"; C.skin = shadeHex(C.line, 72);
+    // Miệng, mỏ, mắt và sừng cùng co theo đầu thay vì nằm ngoài đầu nhỏ.
+    const factor = r.headR / (10*r.scale) * 0.82;
+    for (const joint of ["eye", "mouth"] as const) r.j[joint] = [
+      r.j.head[0] + (r.j[joint][0] - r.j.head[0]) * factor,
+      r.j.head[1] + (r.j[joint][1] - r.j.head[1]) * factor,
+    ];
+  }
 
   // ---- độ dày theo phong cách ----
-  const k = style === "day" ? 1.9 : style === "muc" ? 1.15 : 0.75;
+  const k = style === "day" ? 1.9 : style === "muc" ? 1.15 : sketch ? 0.95 : 0.75;
   const W = r.width * k;
-  const OUT = style === "day" ? 1.3 : style === "muc" ? 0.9 : 0;
+  const OUT = style === "day" ? 1.3 : style === "muc" ? 0.9 : sketch ? 0.3 : 0;
   const farTint = (c: string) => (neon ? c : shadeHex(c, -28));
 
   // ---- gradient & filter ----
@@ -64,6 +91,12 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
   defs.push(`<filter id="${id}-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${neon ? 2.2 : (v.style.glow?.size ?? 4) / 2}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`);
   defs.push(`<filter id="${id}-blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="1.2"/></filter>`);
   defs.push(`<linearGradient id="${id}-acc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shadeHex(C.accent, 25)}"/><stop offset="1" stop-color="${shadeHex(C.accent, -25)}"/></linearGradient>`);
+  if (sketch) {
+    const skull = shadeHex(C.line, v.headKind === "dragon" ? 12 : 27);
+    for (const [name, color] of [["skull", skull], ["skin", C.skin]] as const) {
+      defs.push(`<linearGradient id="${id}-${name}" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${shadeHex(color, 12)}"/><stop offset=".55" stop-color="${color}"/><stop offset="1" stop-color="${shadeHex(color, -15)}"/></linearGradient>`);
+    }
+  }
 
   // ---- nền ô isometric ----
   if (opt.ground) {
@@ -96,18 +129,25 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
     if (low > -Infinity) plantDy = -low;
   }
   const drawPart = (p: Part & { gene?: string }, at0: P, far: boolean) => {
+    if (sketch && v.wingKind && p.anchor === "wingBase" && p.gene !== "GL034") return;
+    if (tail && p.gene === "CB016") return;
+    // Đầu động vật là một đường bao liền, không ghép mõm lên vòng đầu người que.
+    if (integratedHead && ["HT057", "HT058", "HT059", "HT060", "CB023", "CB024", "CB025"].includes(p.gene ?? "")) return;
     const wpn = isWeapon(p);
     const at: P = wpn && plantDy ? [at0[0], at0[1] + plantDy] : at0;
     const st = r.color(p.stroke, C.line), fl0 = r.color(p.fill, "none");
     const fl = fl0 === "none" ? "none" : fl0 === C.accent ? `url(#${id}-acc)` : fl0;
     const w = Math.max(1, W * 0.55 * ((p.width ?? 100) / 100));
     const a = ((p.alpha ?? 100) / 100) * (far ? 0.6 : 1);
-    const deg = wpn ? weaponDeg(p) : p.follow ? (r.jointRot[p.anchor] ?? 0) : 0;
+    const deg = (wpn ? weaponDeg(p) : p.follow ? (r.jointRot[p.anchor] ?? 0) : 0)
+      + (sketch && far && p.anchor === "wingBase" ? 12 : 0);
+    const onHead = p.anchor === "head" || p.anchor === "mouth" || p.anchor === "eye";
+    const partScale = onHead && sketch ? r.headR / 10 * 0.82 : r.scale;
     const T = (x: number, y: number): P => {
-      const q: P = [at[0] + x * r.scale, at[1] + y * r.scale];
+      const q: P = [at[0] + x * partScale, at[1] + y * partScale];
       return deg ? rot(q, at, deg) : q;
     };
-    for (const pass of neon ? ["c"] : ["o", "c"]) {
+    for (const pass of neon || sketch ? ["c"] : ["o", "c"]) {
       const sw = pass === "o" ? w + OUT * 2 : w;
       const sc = pass === "o" ? C.outline : far ? farTint(st) : st;
       const f = pass === "o" ? (fl === "none" ? "none" : C.outline) : far && fl !== "none" ? farTint(fl0) : fl;
@@ -120,10 +160,10 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
           for (let i = 0; i < s.p.length; i += 2) pts.push(pt(T(s.p[i]!, s.p[i + 1]!)));
           out.push(`<${s.closed ? "polygon" : "polyline"} points="${pts.join(" ")}" ${s.closed ? attr : nofill}/>`);
         } else if (s.t === "curve") out.push(`<path d="M${pt(T(s.p[0], s.p[1]))} Q${pt(T(s.p[2], s.p[3]))} ${pt(T(s.p[4], s.p[5]))}" ${nofill.replace(`stroke-width="${f1(sw)}"`, `stroke-width="${f1(sw * 1.6)}"`)}/>`);
-        else if (s.t === "circle") { const c = T(...s.c); out.push(`<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${f1(s.r * r.scale)}" ${attr}/>`); }
-        else if (s.t === "ellipse") { const c = T(...s.c); out.push(`<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(s.rx * r.scale)}" ry="${f1(s.ry * r.scale)}" ${attr}/>`); }
+        else if (s.t === "circle") { const c = T(...s.c); out.push(`<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${f1(s.r * partScale)}" ${attr}/>`); }
+        else if (s.t === "ellipse") { const c = T(...s.c); out.push(`<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(s.rx * partScale)}" ry="${f1(s.ry * partScale)}" ${attr}/>`); }
         else if (s.t === "arc") {
-          const c = T(...s.c), rr = s.r * r.scale, a0 = (s.a0 * Math.PI) / 180, a1 = (s.a1 * Math.PI) / 180;
+          const c = T(...s.c), rr = s.r * partScale, a0 = (s.a0 * Math.PI) / 180, a1 = (s.a1 * Math.PI) / 180;
           out.push(`<path d="M${f1(c[0] + rr * Math.cos(a0))},${f1(c[1] + rr * Math.sin(a0))} A${f1(rr)},${f1(rr)} 0 ${Math.abs(s.a1 - s.a0) > 180 ? 1 : 0} 1 ${f1(c[0] + rr * Math.cos(a1))},${f1(c[1] + rr * Math.sin(a1))}" ${nofill}/>`);
         }
       }
@@ -148,13 +188,21 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
     }
     const segs = l.pts.slice(1).map((b, i) => taper(l.pts[i]!, b, l.w[i]!, l.w[i + 1]!));
     // lớp phủ nằm dưới que: làm đổi đường viền (lông xù, gai, vảy…)
-    const cov = l.region ? coversFor(v.covers, l.region) : [];
+    const cov = l.region ? coversFor(covers, l.region) : [];
     const covPass = (under: boolean) => {
       const CC = l.far ? { ...C, line: farTint(C.line), accent: farTint(C.accent) } : C;
       cov.forEach((c, ci) => l.pts.slice(1).forEach((b, i) =>
         out.push(coverSegment(c, l.pts[i]!, b, l.w[i]!, l.w[i + 1]!, CC, under, (l.salt ?? 0) * 101 + i * 17 + ci * 7))));
     };
     covPass(true);
+    if (sketch) {
+      const contours = l.region === "body" ? [bodyContour(l.pts, l.w)] : segs;
+      for (const d of contours) out.push(`<path d="${d}" fill="${l.far ? col : `url(#${id}-lim)`}" stroke="${C.outline}" stroke-width=".7" stroke-linejoin="round"/>`);
+      if (!l.far) out.push(materialFacets(v, l.pts, l.w, r, id));
+      if (!l.far) out.push(`<polyline points="${l.pts.map((p, i) => pt([p[0] - l.w[i]! * .2, p[1] - l.w[i]! * .16])).join(" ")}" fill="none" stroke="${C.light}" stroke-width=".55" stroke-linecap="round" stroke-linejoin="round" opacity=".48"/>`);
+      covPass(false);
+      return;
+    }
     // viền
     for (const d of segs) out.push(`<path d="${d}" fill="${C.outline}" stroke="${C.outline}" stroke-width="${f1(OUT * 2)}" stroke-linejoin="round"/>`);
     // màu
@@ -191,7 +239,7 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
     out.push(`<path d="${d}" fill="url(#${id}-blob)" opacity=".93"/>`);
     // giọt chảy ở mép đáy + bóng sáng
     for (const [k, l] of [[-0.75, 3.5], [0.35, 5], [0.8, 2.5]] as P[]) out.push(`<path d="M${f1(cx + R0 * k - 1.6)},-0.6 q1.6,${f1(l * 2)} 3.2,0 Z" fill="${C.line}" stroke="${C.outline}" stroke-width=".6"/>`);
-    out.push(`<ellipse cx="${f1(cx - R0 * 0.45)}" cy="${f1(cy - R0 * 0.5)}" rx="${f1(R0 * 0.3)}" ry="${f1(R0 * 0.14)}" fill="#fff" opacity=".55" transform="rotate(-30 ${f1(cx - R0 * 0.45)} ${f1(cy - R0 * 0.5)})"/>`);
+    if (!sketch) out.push(`<ellipse cx="${f1(cx - R0 * 0.45)}" cy="${f1(cy - R0 * 0.5)}" rx="${f1(R0 * 0.3)}" ry="${f1(R0 * 0.14)}" fill="#fff" opacity=".55" transform="rotate(-30 ${f1(cx - R0 * 0.45)} ${f1(cy - R0 * 0.5)})"/>`);
     out.push(`<circle cx="${f1(cx - R0 * 0.1)}" cy="${f1(cy - R0 * 0.62)}" r="${f1(R0 * 0.05)}" fill="#fff" opacity=".7"/>`);
     rimPass(false);
     return { h: [cx + R0 * 0.18, cy - R0 * 0.05], R: R0 * 0.6 };
@@ -203,12 +251,12 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
     const cov = coversFor(v.covers, "head").concat(coversFor(v.covers, "body"));
     cov.forEach((c, ci) => out.push(coverHead(c, h, Rm * 1.05, C, true, 900 + ci * 53)));
     out.push(`<ellipse cx="${f1(h[0])}" cy="${f1(h[1])}" rx="${f1(Rm + OUT)}" ry="${f1(Rm * 1.25 + OUT)}" fill="${C.outline}" transform="${tr}"/>`);
-    out.push(`<ellipse cx="${f1(h[0])}" cy="${f1(h[1])}" rx="${f1(Rm)}" ry="${f1(Rm * 1.25)}" fill="url(#${id}-head)" transform="${tr}"/>`);
+    out.push(`<ellipse cx="${f1(h[0])}" cy="${f1(h[1])}" rx="${f1(Rm)}" ry="${f1(Rm * 1.25)}" fill="${sketch ? C.line : `url(#${id}-head)`}" transform="${tr}"/>`);
     out.push(`<ellipse cx="${f1(h[0])}" cy="${f1(h[1])}" rx="${f1(Rm - W * 0.35)}" ry="${f1(Rm * 1.25 - W * 0.35)}" fill="none" stroke="${C.line}" stroke-width="${f1(W * 0.7)}" transform="${tr}"/>`);
     // đốm trên túi
     for (const [dx, dy, rr] of [[-0.4, -0.5, 0.13], [-0.1, -0.85, 0.09], [-0.55, -0.05, 0.08]] as [number, number, number][])
       out.push(`<circle cx="${f1(h[0] + Rm * dx)}" cy="${f1(h[1] + Rm * dy)}" r="${f1(Rm * rr)}" fill="${C.dark}" opacity=".45"/>`);
-    out.push(`<ellipse cx="${f1(h[0] - Rm * 0.25)}" cy="${f1(h[1] - Rm * 0.75)}" rx="${f1(Rm * 0.3)}" ry="${f1(Rm * 0.15)}" fill="#fff" opacity=".45" transform="rotate(-35 ${f1(h[0] - Rm * 0.25)} ${f1(h[1] - Rm * 0.75)})"/>`);
+    if (!sketch) out.push(`<ellipse cx="${f1(h[0] - Rm * 0.25)}" cy="${f1(h[1] - Rm * 0.75)}" rx="${f1(Rm * 0.3)}" ry="${f1(Rm * 0.15)}" fill="#fff" opacity=".45" transform="rotate(-35 ${f1(h[0] - Rm * 0.25)} ${f1(h[1] - Rm * 0.75)})"/>`);
     cov.forEach((c, ci) => out.push(coverHead(c, h, Rm * 1.05, C, false, 900 + ci * 53)));
     return { h: [h[0] + Rm * 0.2, h[1] + Rm * 0.55], R: Rm * 0.62 };
   }
@@ -246,6 +294,8 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
   let formFace: { h: P; R: number } | undefined;
 
   layer("back");
+  if (tail) out.push(anatomicalTail(v, r, id));
+  if (sketch && v.wingKind) out.push(anatomicalWing(v, r, id, true), anatomicalWing(v, r, id, false));
   // tay chân phía xa
   if (r.legs.length) for (const l of r.legs) drawLimb(insectLeg(farLeg(l), true));
   else if (!plan.noLegs) drawLimb(leg(j.hipR, j.kneeR, j.footR, true));
@@ -262,22 +312,23 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
   // thân
   if (form === "blob") formFace = drawBlob();
   else if (form === "octopus") formFace = drawMantle();
-  const spine: P[] = form ? [] : plan.spine
-    ? plan.spine.map((p, i, a) => (i === a.length - 1 && !plan.upper && (plan.stance === "centaur" || plan.stance === "slither") ? j.chest : [p[0], p[1] - (plan.noLegs ? 0 : j.footL[1] - plan.joints.footL[1] + 0)] as P))
+  const spine: P[] = form ? [] : r.spine
+    ? r.spine.map((p, i, a) => (i === a.length - 1 && !plan.upper && (plan.stance === "centaur" || plan.stance === "slither") ? j.chest : [...p] as P))
     : [j.pelvis, [(j.pelvis[0] + j.chest[0]) / 2 - r.lean * 0.12, (j.pelvis[1] + j.chest[1]) / 2], j.chest];
-  if (plan.spine && !plan.noLegs) {
-    const dy = j.footL[1] - plan.joints.footL[1];
-    for (let i = 0; i < spine.length; i++) if (!(i === spine.length - 1 && plan.stance === "centaur")) spine[i] = [plan.spine[i]![0], plan.spine[i]![1] + dy];
-  }
   const torsoW = (style === "day" ? (plan.stance === "upright" ? W * 2.4 : W * 2.6) : W * (plan.stance === "upright" ? 1.35 : 1.7)) * r.thick.body;
-  const tw = spine.map((_, i, a) =>
+  const tw = sketch ? anatomicalWidths(v, r, spine, W) : spine.map((_, i, a) =>
     plan.spineW ? torsoW * (plan.spineW[i] ?? 1) : plan.stance === "slither" ? torsoW * (0.45 + (0.75 * i) / (a.length - 1)) : plan.stance === "upright" ? torsoW * (0.95 + ((0.15 + Math.max(0, r.thick.body - 1) * 0.35) * i) / (a.length - 1)) : torsoW); // vạm vỡ: ngực nở hình chữ V
-  if (spine.length) drawLimb({ pts: spine, w: tw, region: "body", salt: salt++ });
+  if (sketch && plan.stance === "centaur") {
+    // Thân ngựa nằm ngang; thân trên người nối ở vai trước, không kéo thành một cổ dày.
+    drawLimb({ pts: spine.slice(0, 2), w: tw.slice(0, 2), region: "body", salt: salt++ });
+    const base = spine[1]!, chest = spine[2]!;
+    drawLimb({ pts: [base, [(base[0] + chest[0]) / 2, (base[1] + chest[1]) / 2], chest], w: [W * 2.7, W * 2.4, W * 3.5], region: "body", salt: salt++ });
+  } else if (spine.length) drawLimb({ pts: spine, w: tw, region: "body", salt: salt++ });
+  if (sketch) out.push(bodyDetails(v, r));
   // thân trên người (dáng ghép): từ chỗ nối trên thân dưới mọc thẳng lên tới ngực
   if (plan.upper) {
-    const dy = plan.noLegs ? 0 : j.footL[1] - plan.joints.footL[1];
-    const a: P = [plan.upper[0], plan.upper[1] + dy], c = j.chest;
-    const uw = (style === "day" ? W * 2.4 : W * 1.35) * r.thick.body;
+    const a: P = r.upper!, c = j.chest;
+    const uw = (style === "day" ? W * 2.4 : sketch ? W * 2.8 : W * 1.35) * r.thick.body;
     drawLimb({ pts: [a, [(a[0] + c[0]) / 2 - r.lean * 0.1, (a[1] + c[1]) / 2], c], w: [uw * 1.15, uw * 0.95, uw * 1.1], region: "body", salt: salt++ });
   }
   // vạch đốt trên bụng kiến/nhện
@@ -303,7 +354,7 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
     }
   }
   // cổ
-  if ((!form && !r.legs.length) || plan.upper) drawLimb({ pts: [j.chest, j.neck], w: [W * 1.1 * r.thick.neck, W * 0.9 * r.thick.neck], region: "neck", salt: salt++ });
+  if (!form || plan.upper) drawLimb({ pts: [j.chest, j.neck, j.head], w: [W * 1.1 * r.thick.neck, W * 0.9 * r.thick.neck, W * 0.8 * r.thick.neck], region: "neck", salt: salt++ });
   layer("body");
   // tay chân phía gần
   if (r.legs.length) for (const l of r.legs) drawLimb(insectLeg(l, false));
@@ -316,12 +367,22 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
   layer("nearLimb");
 
   // ---- đầu + mặt ----
-  const h = j.head, R = r.headR * (style === "day" ? 1.3 : style === "muc" ? 1.15 : 1);
+  const h = j.head, R = r.headR * (style === "day" ? 1.3 : style === "muc" ? 1.15 : sketch ? 0.82 : 1);
   const formHead = !!form && !plan.upper; // đầu nằm trong khối nhớt / túi bạch tuộc
-  const headCov = neon || formHead ? [] : coversFor(v.covers, "head");
+  const headCov = neon || formHead || integratedHead || materialFace ? [] : coversFor(covers, "head");
   headCov.forEach((c, ci) => out.push(coverHead(c, h, R, C, true, 900 + ci * 53)));
   if (formHead) { /* đầu nằm trong thân (khối nhớt / túi bạch tuộc) */ }
+  else if (integratedHead) out.push(anatomicalHead(v, h, R, r, id));
+  else if (materialFace) out.push(materialHead(v, r, R, id));
   else if (neon) out.push(`<circle cx="${f1(h[0])}" cy="${f1(h[1])}" r="${f1(R)}" fill="#0d1020" stroke="${C.line}" stroke-width="${f1(W)}" filter="url(#${id}-glow)"/>`);
+  else if (sketch) {
+    const shape=v.face.headShape;
+    if(shape&&shape!=="round"){
+      let d=shape==="square"?"M-8,-9 Q-10,-9 -10,-7 L-10,7 Q-10,10 -7,10 L7,10 Q10,10 10,7 L10,-7 Q10,-9 7,-9 Z":shape==="triangle"?"M0,-12 L11,9 L-10,9 Z":"";
+      if(shape==="star"){for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,l=i%2?6:12;d+=`${i?"L":"M"}${f1(Math.cos(a)*l)},${f1(Math.sin(a)*l)} `;}d+="Z";}
+      out.push(`<path data-head-shape="${shape}" d="${d}" transform="translate(${pt(h)}) scale(${R/10})" fill="url(#${id}-skin)" stroke="${C.outline}" stroke-width="1.05"/>`);
+    }else out.push(`<ellipse cx="${f1(h[0])}" cy="${f1(h[1])}" rx="${f1(R * 0.88)}" ry="${f1(R)}" fill="url(#${id}-skin)" stroke="${C.outline}" stroke-width="1.05"/>`);
+  }
   else {
     out.push(`<circle cx="${f1(h[0])}" cy="${f1(h[1])}" r="${f1(R + OUT)}" fill="${C.outline}"/>`);
     out.push(`<circle cx="${f1(h[0])}" cy="${f1(h[1])}" r="${f1(R)}" fill="url(#${id}-head)"/>`);
@@ -329,22 +390,22 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
     out.push(`<ellipse cx="${f1(h[0] - R * 0.35)}" cy="${f1(h[1] - R * 0.45)}" rx="${f1(R * 0.28)}" ry="${f1(R * 0.16)}" fill="#fff" opacity=".45" transform="rotate(-30 ${f1(h[0] - R * 0.35)} ${f1(h[1] - R * 0.45)})"/>`);
   }
   headCov.forEach((c, ci) => out.push(coverHead(c, h, R, C, false, 900 + ci * 53)));
-  out.push(formFace && formHead ? face(v, formFace.h, formFace.R, r, neon, id) : face(v, h, R, r, neon, id));
+  if (!integratedHead && !materialFace) out.push(formFace && formHead ? face(v, formFace.h, formFace.R, r, neon, id, sketch) : face(v, h, R, r, neon, id, sketch));
   layer("head");
   layer("front");
   // ---- hiệu ứng ----
-  for (const fx of v.fx) {
+  for (const [fxIndex,fx] of v.fx.entries()) {
     const at = fx.at === "all" ? j.chest : j[fx.at];
     const col = r.color(fx.color, C.accent);
     if (fx.kind === "glow" || fx.kind === "aura") {
-      defs.push(`<radialGradient id="${id}-aura"><stop offset="0" stop-color="${col}" stop-opacity=".55"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`);
-      out.unshift(`<circle cx="${f1(at[0])}" cy="${f1(at[1])}" r="${f1(fx.size * 1.6)}" fill="url(#${id}-aura)"/>`);
+      defs.push(`<radialGradient id="${id}-aura-${fxIndex}"><stop offset="0" stop-color="${col}" stop-opacity=".55"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`);
+      out.unshift(`<circle cx="${f1(at[0])}" cy="${f1(at[1])}" r="${f1(fx.size * 1.6)}" fill="url(#${id}-aura-${fxIndex})"/>`);
     } else if (fx.kind === "fire") {
-      defs.push(`<linearGradient id="${id}-fire" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3a0"/><stop offset=".4" stop-color="${col}"/><stop offset="1" stop-color="#ff2a00" stop-opacity="0"/></linearGradient>`);
+      defs.push(`<linearGradient id="${id}-fire-${fxIndex}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3a0"/><stop offset=".4" stop-color="${col}"/><stop offset="1" stop-color="#ff2a00" stop-opacity="0"/></linearGradient>`);
       const pts: P[] = fx.at === "all" ? [j.head, j.chest, j.pelvis, j.handL, j.elbowL, j.kneeL, j.shoulderL] : [at];
       pts.forEach((p, i) => {
         const s = fx.size * (0.7 + ((i * 37) % 10) / 20);
-        out.push(`<path d="M${f1(p[0] - s * 0.35)},${f1(p[1] + 2)} C${f1(p[0] - s * 0.4)},${f1(p[1] - s * 0.6)} ${f1(p[0] + (i % 2 ? 2 : -2))},${f1(p[1] - s * 0.7)} ${f1(p[0] + 1)},${f1(p[1] - s * 1.2)} C${f1(p[0] + s * 0.3)},${f1(p[1] - s * 0.6)} ${f1(p[0] + s * 0.45)},${f1(p[1] - s * 0.3)} ${f1(p[0] + s * 0.35)},${f1(p[1] + 2)} Z" fill="url(#${id}-fire)" opacity=".85" filter="url(#${id}-blur)"/>`);
+        out.push(`<path d="M${f1(p[0] - s * 0.35)},${f1(p[1] + 2)} C${f1(p[0] - s * 0.4)},${f1(p[1] - s * 0.6)} ${f1(p[0] + (i % 2 ? 2 : -2))},${f1(p[1] - s * 0.7)} ${f1(p[0] + 1)},${f1(p[1] - s * 1.2)} C${f1(p[0] + s * 0.3)},${f1(p[1] - s * 0.6)} ${f1(p[0] + s * 0.45)},${f1(p[1] - s * 0.3)} ${f1(p[0] + s * 0.35)},${f1(p[1] + 2)} Z" fill="url(#${id}-fire-${fxIndex})" opacity=".85" filter="url(#${id}-blur)"/>`);
       });
     } else if (fx.kind === "sparkle") {
       for (let i = 0; i < (fx.density ?? 4); i++) {
@@ -352,6 +413,19 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
         const p: P = [at[0] + Math.cos(a) * d, at[1] + Math.sin(a) * d];
         out.push(`<path d="M${f1(p[0])},${f1(p[1] - 2)} L${f1(p[0] + 0.6)},${f1(p[1])} L${f1(p[0])},${f1(p[1] + 2)} L${f1(p[0] - 0.6)},${f1(p[1])} Z" fill="${col}"/>`);
       }
+    } else {
+      // Hiệu ứng tĩnh có giới hạn; mỗi hình chỉ có tối đa hai loại hiệu ứng.
+      const dots=Math.min(8,fx.density??3),size=Math.min(28,fx.size);
+      const fragments:string[]=[];
+      for(let i=0;i<dots;i++){
+        const x=at[0]+Math.cos(i*2.4)*size,y=at[1]+Math.sin(i*2.4)*size*.8;
+        if(fx.kind==="lightning")fragments.push(`<path d="M${f1(x)},${f1(y-5)} l-3,5 l4,-1 l-2,5" fill="none" stroke="${col}" stroke-width=".8"/>`);
+        else if(fx.kind==="leaves"||fx.kind==="frost")fragments.push(`<path d="M${f1(x)},${f1(y)} q-5,-5 -2,-8 q6,2 2,8Z" fill="${col}" opacity=".7"/>`);
+        else if(fx.kind==="bubbles")fragments.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="2" fill="none" stroke="${col}" stroke-width=".7"/>`);
+        else if(fx.kind==="blood"||fx.kind==="drip")fragments.push(`<path d="M${f1(x)},${f1(y-3)} q-4,6 0,6 q4,0 0,-6Z" fill="${col}" opacity=".7"/>`);
+        else fragments.push(`<path d="M${f1(x)},${f1(y+3)} q-4,-3 0,-6 q3,-3 0,-6" fill="none" stroke="${col}" stroke-width="${fx.kind==="smoke"?2:.8}" opacity=".4"/>`);
+      }
+      out.push(`<g data-fx="${fx.kind}">${fragments.join("")}</g>`);
     }
   }
   layer("fx");
@@ -363,19 +437,96 @@ export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
   }
   const glow = v.style.glow && !neon ? ` filter="url(#${id}-glow)"` : "";
   const size = opt.size ?? 200;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${opt.ground ? "-52 -116 104 148" : "-60 -128 120 138"}" width="${f1(size * 0.86)}" height="${size}"${neon ? ' style="background:#0a0d1a"' : ""}>
+  const frame=Math.max(1,r.scale);
+  let viewBox = opt.ground ? "-52 -116 104 148" : [-60*frame,-128*frame,120*frame,138*frame].map(f1).join(" ");
+  if (opt.portrait) {
+    const points: P[] = [j.pelvis, j.chest, j.head, j.neck, j.tailBase];
+    if (!plan.noLegs) points.push(j.hipL, j.kneeL, j.footL, j.hipR, j.kneeR, j.footR);
+    if (!plan.noArms) points.push(j.shoulderL, j.elbowL, j.handL, j.shoulderR, j.elbowR, j.handR);
+    points.push(...r.legs.flat(), ...spine);
+    const pad = Math.max(9, ...tw) * .65;
+    points.push([j.head[0] - R * 1.7, j.head[1] - R * 1.8], [j.head[0] + R * 2.9, j.head[1] + R * 1.4]);
+    if (v.wingKind) points.push([j.wingBase[0] - 63*r.scale, j.wingBase[1] - 57*r.scale], [j.wingBase[0] + 3*r.scale, j.wingBase[1] + 20*r.scale]);
+    for (const p of v.parts) for (const s of p.shapes) {
+      const at = j[p.anchor], scale = ["head", "mouth", "eye"].includes(p.anchor) && sketch ? r.headR / 10 * .82 : r.scale;
+      const coords = "p" in s ? s.p : [s.c[0] - ("r" in s ? s.r : s.rx), s.c[1] - ("r" in s ? s.r : s.ry), s.c[0] + ("r" in s ? s.r : s.rx), s.c[1] + ("r" in s ? s.r : s.ry)];
+      for (let i = 0; i < coords.length; i += 2) points.push(rot([at[0] + coords[i]! * scale, at[1] + coords[i + 1]! * scale], at, isWeapon(p) ? weaponDeg(p) : p.follow ? r.jointRot[p.anchor] ?? 0 : 0));
+    }
+    const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
+    const left = Math.min(...xs) - pad, right = Math.max(...xs) + pad;
+    const top = Math.min(...ys) - pad, bottom = Math.max(3, ...ys) + pad;
+    const height = Math.max(bottom - top, (right - left) / .86), width = height * .86;
+    viewBox = [((left + right) - width) / 2, ((top + bottom) - height) / 2, width, height].map(f1).join(" ");
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" role="img"${opt.label ? ` aria-label="${escapeXml(opt.label)}"` : ""} viewBox="${viewBox}" width="${f1(size * 0.86)}" height="${size}"${neon ? ' style="background:#0a0d1a"' : ""}>
 <defs>${defs.join("")}</defs>
 ${bg.join("")}
-<g opacity="${(v.style.alpha ?? 100) / 100}"${glow}>${body}</g>
-${opt.label ? `<text x="0" y="${opt.ground ? 30 : 8}" font-size="5.5" text-anchor="middle" font-family="sans-serif" fill="${neon ? "#9aa" : "#444"}">${opt.label}</text>` : ""}
+<g opacity="${(v.style.alpha ?? 100) / 100}"${v.style.dash?` stroke-dasharray="${v.style.dash.join(" ")}"`:""}${glow}>${body}</g>
+${opt.label ? `<text x="0" y="${opt.ground ? 30 : 8}" font-size="5.5" text-anchor="middle" font-family="sans-serif" fill="${neon ? "#9aa" : "#444"}">${escapeXml(opt.label)}</text>` : ""}
 </svg>`;
 }
 
+const escapeXml = (text: string) => text.replace(/[&<>"']/g, (s) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[s]!);
+
+/** Sọ, mõm và hàm chung một khối. Kích thước chuẩn = bán kính đầu 10, nhìn nghiêng. */
+function anatomicalHead(v: ComposedVisual, h: P, radius: number, r: Rig, id: string): string {
+  const kind = v.headKind!;
+  const C = r.colors;
+  const ink = C.outline;
+  const paths = {
+    beast: "M-7,8 Q-12,3 -9,-5 L-10,-16 L-2,-10 Q4,-12 8,-7 L10,-3 Q16,-3 20,1 L20,4 Q17,7 10,7 Q5,12 -2,10 Z",
+    bird: "M-6,9 Q-12,4 -9,-4 L-11,-11 L-5,-9 L-4,-15 L1,-10 Q9,-10 12,-3 L16,0 L14,6 Q7,11 -1,10 Z",
+    insect: "M-7,9 Q-13,1 -8,-7 Q-1,-12 7,-7 Q14,-1 10,6 Q5,12 -2,11 Z",
+    reptile: "M-8,8 Q-12,1 -8,-7 L-12,-11 L-5,-9 Q3,-12 9,-6 Q15,-5 23,-2 L25,1 L23,5 L13,7 Q7,12 -1,10 Z",
+    dragon: "M-8,8 Q-13,1 -8,-7 L-15,-15 L-5,-12 L-1,-16 L4,-10 Q10,-10 14,-5 L27,-2 Q31,0 27,4 L18,6 Q12,13 3,11 L-2,10 Z",
+  };
+  const eye: P = kind === "dragon" ? [7, -4] : kind === "reptile" ? [6, -4] : kind === "beast" ? [5, -3] : [4, -2];
+  // Một lớp sáng tối mỏng và bóng dưới hàm, dựng một lần vào texture.
+  const result: string[] = [
+    `<clipPath id="${id}-jaw"><path d="${paths[kind]}"/></clipPath>`,
+    `<path data-head-silhouette="${kind}" d="${paths[kind]}" fill="url(#${id}-skull)" stroke="${ink}" stroke-width="1.05" stroke-linejoin="round"/>`,
+    `<path d="M-18,4 Q0,10 32,1 L34,18 L-18,18 Z" fill="${C.dark}" opacity=".16" clip-path="url(#${id}-jaw)"/>`,
+  ];
+  const crest = {
+    dragon: "M-8,-5 L-11,-11 L-5,-9 L-1,-13 L3,-8 Q9,-8 14,-3 L25,0",
+    reptile: "M-7,-5 L-9,-8 L-4,-7 Q3,-10 9,-4 L21,-.5",
+    beast: "M-8,-4 L-8,-12 L-2,-7 Q3,-10 7,-6",
+    bird: "M-8,-3 L-8,-8 L-4,-7 L-3,-12 L1,-8 Q7,-8 10,-3",
+    insect: "M-8,3 Q-10,-3 -5,-7 Q0,-10 6,-6",
+  };
+  result.push(`<path d="${crest[kind]}" fill="none" stroke="${C.light}" stroke-width=".8" opacity=".65" stroke-linecap="round" stroke-linejoin="round"/>`);
+  if (kind === "bird") {
+    result.push(`<path d="M9,-2 Q18,-4 23,2 L21,5 L17,3 L10,5 Z M10,5 L18,4 L15,8 L10,7 Z" fill="#b2955e" stroke="${ink}" stroke-width=".8"/>`);
+    result.push(`<path d="M11,4 Q15,2 20,3" fill="none" stroke="${ink}" stroke-width=".65"/><circle cx="15" cy=".5" r=".5" fill="${ink}"/>`);
+  } else if (kind === "insect") {
+    result.push(`<path d="M-3,-7 Q-7,-17 -15,-17 M3,-9 Q4,-20 -3,-21 M8,3 Q19,4 13,10 M6,8 Q15,15 18,8" fill="none" stroke="${ink}" stroke-width="1.1" stroke-linecap="round"/>`);
+  } else {
+    const long = kind === "dragon" || kind === "reptile";
+    result.push(`<path d="${long ? "M9,4 Q18,7 25,2" : "M7,5 Q13,8 19,3"}" fill="none" stroke="${ink}" stroke-width=".8" stroke-linecap="round"/>`);
+    if (kind === "beast") result.push(`<path d="M17,0 L21,1 L20,4 L17,3 Z" fill="${ink}"/>`);
+    else result.push(`<ellipse cx="${kind === "dragon" ? 24 : 21}" cy="0" rx="1" ry=".6" fill="${ink}"/>`);
+    if (kind === "dragon") result.push(`<path d="M0,4 Q1,8 6,9 M10,-7 L13,-6 M-3,0 l2,2 M2,2 l2,1" fill="none" stroke="${C.dark}" stroke-width=".55"/>`);
+    if (v.parts.some((p) => ["CB023", "CB024", "CB025"].includes(p.gene))) result.push(`<path d="M14,5 l1,3 l1,-3 M19,4 l1,2.5 l1,-3" fill="#e6ddbf" stroke="${ink}" stroke-width=".4"/>`);
+  }
+  if (v.face.eyes !== "none") {
+    if (kind === "insect" || v.face.eyes === "compound") {
+      result.push(`<ellipse cx="${eye[0]}" cy="${eye[1]}" rx="4.2" ry="3.6" fill="${C.dark}"/>`);
+      for (const [dx, dy] of [[0, 0], [-1.5, -1], [1.5, -1], [0, 1.5]]) result.push(`<circle cx="${eye[0] + dx!}" cy="${eye[1] + dy!}" r=".6" fill="${C.light}"/>`);
+    } else {
+      const wide = v.face.eyes === "big" ? 3 : 2;
+      result.push(`<path d="M${eye[0] - wide},${eye[1]} Q${eye[0]},${eye[1] - 1.6} ${eye[0] + wide},${eye[1]} Q${eye[0]},${eye[1] + 1.4} ${eye[0] - wide},${eye[1]} Z" fill="#dfdfbd" stroke="${ink}" stroke-width=".45"/>`);
+      result.push(`<path d="M${eye[0] + .3},${eye[1] - 1} v2" stroke="${ink}" stroke-width=".9"/><circle cx="${eye[0] - .2}" cy="${eye[1] - .4}" r=".3" fill="#f4efdc"/><path d="M${eye[0] - 2.5},${eye[1] - 2} Q${eye[0]},${eye[1] - 3.1} ${eye[0] + 3},${eye[1] - 1.8}" fill="none" stroke="${ink}" stroke-width=".65"/>`);
+    }
+  }
+  const rotation = (r.jointRot.head ?? 0) + (v.pose.headTilt ?? 0);
+  return `<g data-head-kind="${kind}" transform="translate(${pt(h)}) rotate(${f1(rotation)}) scale(${(radius / 10).toFixed(3)})">${result.join("")}</g>`;
+}
+
 /** Mặt: mắt (2 mắt góc 3/4), lông mày theo biểu cảm, miệng. */
-function face(v: ComposedVisual, h: P, R: number, r: Rig, neon: boolean, id: string): string {
+function face(v: ComposedVisual, h: P, R: number, r: Rig, neon: boolean, id: string, sketch = false): string {
   const f = v.face;
   const mood = f.mood ?? "neutral";
-  const eyes = f.eyes ?? "round";
+  const eyes = f.eyes ?? (sketch ? "dot" : "round");
   const mouth = f.mouth ?? (mood === "happy" ? "smile" : mood === "angry" ? "fangs" : mood === "sad" ? "frown" : mood === "fear" ? "open" : "line");
   const ink = neon ? r.colors.line : "#1b1b1b";
   const o: string[] = [];
@@ -383,6 +534,7 @@ function face(v: ComposedVisual, h: P, R: number, r: Rig, neon: boolean, id: str
   for (const [[x, y], s] of E) {
     const er = R * 0.2 * s * (eyes === "big" ? 1.45 : 1);
     if (eyes === "none") continue;
+    if(eyes==="cross"){o.push(`<path d="M${f1(x-er)},${f1(y-er)} l${f1(er*2)},${f1(er*2)} M${f1(x+er)},${f1(y-er)} l${f1(-er*2)},${f1(er*2)}" stroke="${ink}" stroke-width="${f1(R*.07)}" stroke-linecap="round"/>`);continue;}
     if (eyes === "dot") { o.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(er * 0.5)}" fill="${ink}"/>`); continue; }
     if (eyes === "squint" || (eyes === "wink" && s === 1) || mood === "sleepy") {
       o.push(`<path d="M${f1(x - er)},${f1(y)} q${f1(er)},${f1(mood === "sleepy" ? er * 0.6 : -er * 0.6)} ${f1(er * 2)},0" stroke="${ink}" stroke-width="${f1(R * 0.07)}" fill="none" stroke-linecap="round"/>`);
@@ -411,6 +563,7 @@ function face(v: ComposedVisual, h: P, R: number, r: Rig, neon: boolean, id: str
   const mw = R * 0.32, sw = f1(R * 0.065);
   const ms = `stroke="${ink}" stroke-width="${sw}" fill="none" stroke-linecap="round"`;
   if (mouth === "line") o.push(`<path d="M${f1(m[0] - mw * 0.6)},${f1(m[1])} l${f1(mw * 1.2)},${f1(-mw * 0.1)}" ${ms}/>`);
+  else if(mouth==="zigzag")o.push(`<path d="M${f1(m[0]-mw)},${f1(m[1])} l${f1(mw*.5)},${f1(-mw*.4)} l${f1(mw*.5)},${f1(mw*.4)} l${f1(mw*.5)},${f1(-mw*.4)} l${f1(mw*.5)},${f1(mw*.4)}" ${ms}/>`);
   else if (mouth === "smile" || mouth === "grin") o.push(`<path d="M${f1(m[0] - mw)},${f1(m[1] - mw * 0.3)} q${f1(mw)},${f1(mw * (mouth === "grin" ? 1.1 : 0.8))} ${f1(mw * 2)},0" ${ms}${mouth === "grin" ? ` fill="#fff"` : ""}/>`);
   else if (mouth === "frown") o.push(`<path d="M${f1(m[0] - mw * 0.8)},${f1(m[1] + mw * 0.2)} q${f1(mw * 0.8)},${f1(-mw * 0.6)} ${f1(mw * 1.6)},0" ${ms}/>`);
   else if (mouth === "open") o.push(`<ellipse cx="${f1(m[0])}" cy="${f1(m[1])}" rx="${f1(mw * 0.45)}" ry="${f1(mw * 0.6)}" fill="#3a1010" stroke="${ink}" stroke-width="${sw}"/>`);

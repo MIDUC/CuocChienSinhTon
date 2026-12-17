@@ -1,0 +1,172 @@
+import { buildConfig, COLOR_PALETTE, composeVisual, effectiveGenes, gene, TICKS_PER_YEAR, type EquipConfig, type GeneDef, type SimConfig, type StatDef, type VisualDef } from "@gameque/shared";
+import statsJson from "../../../config/stats.json";
+import genesJson from "../../../config/genes.json";
+import simJson from "../../../config/sim.json";
+import visualsJson from "../../../config/visuals.json";
+import equipmentJson from "../../../config/equipment.json";
+import buildingsJson from "../../../config/buildings.json";
+import { api, issue, signOut, ApiError, native, apiBase, setApiServer, type Snapshot, type GameCommand } from "./api.js";
+import { createSpeciesGallery } from "./species-gallery.js";
+import { stickmanSvg } from "./render/svg.js";
+import { SPECIMENS } from "./specimens.js";
+import { GameMap } from "./game-map.js";
+import { groupCards, societyPanel } from "./social-panel.js";
+import type { BattleReply } from "./battle/protocol.js";
+import type { Fighter } from "@gameque/shared";
+import { PopulationRenderer } from "./render/population.js";
+import { Application } from "pixi.js";
+import "./style.css";
+import "./game.css";
+
+const cfg=buildConfig(statsJson as StatDef[],genesJson as unknown as GeneDef[],simJson as SimConfig,equipmentJson as unknown as EquipConfig);
+const visuals=new Map((visualsJson as VisualDef[]).map((v)=>[v.code,v]));
+const esc=(s:unknown)=>String(s??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]!);
+const num=(n:number)=>n.toLocaleString("vi-VN",{maximumFractionDigits:1});
+const html=(tag:string,content:string,className="")=>{const el=document.createElement(tag);el.className=className;el.innerHTML=content;return el;};
+const root=html("main","","game-root");document.body.append(root);
+const toast=html("div","","game-toast");toast.setAttribute("role","status");document.body.append(toast);
+let toastTimer:ReturnType<typeof setTimeout>;
+function notify(message:string){toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),6000);}
+const gallery=createSpeciesGallery(cfg,visuals,()=>{gallery.hidden=true;});document.body.append(gallery);
+let state:Snapshot|undefined,map:GameMap|undefined,tab="territory",selectedTile=1,selected=new Set<number>(),page=0,speciesFilter=0,query="",busy=false,polling=false;
+let content:HTMLElement,metrics:HTMLElement;
+const current=()=>state!;
+function art(codes:string[],id:string,size=180,equip:string[]=[]){
+  const active=effectiveGenes(cfg,["HT001","CB001","CB002","CB003",...codes].map((code)=>({code,tier:1,hidden:false})));
+  const v=composeVisual(active.map((g)=>({code:g.code,rarity:gene(cfg,g.code).rarity})),visuals,[3,100,100,0],equip);
+  return stickmanSvg(v,{palette:{line:COLOR_PALETTE[active.find((g)=>COLOR_PALETTE[g.code])?.code??"NH001"]!},style:"phac",portrait:true,size,id});
+}
+function loginScreen(){
+  state=undefined;root.className="game-root login-screen";
+  root.innerHTML=`<section class="welcome"><div class="eyebrow">GAMEQUE · CUỘC CHIẾN SINH TỒN</div><h1>Mỗi gene,<br>một hình hài.</h1><p>Gieo mầm sự sống. Nuôi những loài chưa từng có.<br>Xây một lãnh thổ đủ mạnh để tồn tại.</p><div class="welcome-creatures">${[0,8,18].map((n)=>art(SPECIMENS[n]!.codes,`welcome-${n}`,200)).join("")}</div><button id="open-gallery">Khám phá Sổ loài ↗</button><a href="?demo=1">Khu thử đàn 20.000 con</a></section>
+    <section class="login-card"><div class="eyebrow">MẦM SỐNG ĐẦU TIÊN</div><h2>Vào lãnh thổ</h2><p>Tiến trình được lưu theo tài khoản.</p><form id="auth"><label>Tên đăng nhập<input name="username" autocomplete="username" pattern="[A-Za-z0-9_]{3,24}" minlength="3" maxlength="24" required></label><label>Mật khẩu<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required></label><label id="display-name" hidden>Tên lãnh thổ<input name="name" maxlength="40" autocomplete="nickname"></label>${native?`<label>Máy chủ game<input name="server" type="url" placeholder="https://game.example.com" value="${esc(apiBase())}" required></label>`:""}<p class="form-error" role="alert"></p><button class="primary" type="submit">Đăng nhập</button><button type="button" id="auth-mode">Tạo lãnh thổ mới</button></form></section>`;
+  root.querySelector("#open-gallery")!.addEventListener("click",()=>{gallery.hidden=false;});
+  let register=false;
+  root.querySelector("#auth-mode")!.addEventListener("click",()=>{register=!register;root.querySelector<HTMLElement>("#display-name")!.hidden=!register;root.querySelector("#auth button[type=submit]")!.textContent=register?"Tạo lãnh thổ":"Đăng nhập";root.querySelector("#auth-mode")!.textContent=register?"Đã có tài khoản":"Tạo lãnh thổ mới";root.querySelector<HTMLInputElement>('[name=password]')!.autocomplete=register?"new-password":"current-password";});
+  root.querySelector<HTMLFormElement>("#auth")!.addEventListener("submit",async(e)=>{
+    e.preventDefault();const f=e.currentTarget as HTMLFormElement,b=f.querySelector<HTMLButtonElement>("button[type=submit]")!,error=f.querySelector<HTMLElement>(".form-error")!;b.disabled=true;error.textContent="";
+    try{const data=new FormData(f);if(native){const url=new URL(String(data.get("server")));if(url.protocol!=="https:"&&!["localhost","127.0.0.1","10.0.2.2"].includes(url.hostname))throw new Error("Máy chủ cần dùng HTTPS.");setApiServer(url.origin);}
+      const result=await api<{state:Snapshot}>(register?"/auth/register":"/auth/login",{username:data.get("username"),password:data.get("password"),name:register?data.get("name")||data.get("username"):undefined});await enterGame(result.state);
+    }catch(err){error.textContent=err instanceof Error?err.message:String(err);b.disabled=false;}
+  });
+}
+async function enterGame(s:Snapshot){
+  state=s;root.className="game-root playing";
+  root.innerHTML=`<header class="game-header"><div><div class="eyebrow">GAMEQUE</div><h1>${esc(s.player.name)}</h1></div><div class="metrics"></div><button id="sign-out">Thoát</button></header><nav class="game-nav" aria-label="Mục chơi">${[["territory","Lãnh thổ"],["creatures","Sinh vật"],["expedition","Viễn chinh"],["inventory","Kho đồ"],["shop","Chợ"],["pvp","Thách đấu"],["society","Xã hội & sinh thái"],["guide","Hướng dẫn"]].map(([id,name])=>`<button data-tab="${id}">${name}</button>`).join("")}<button id="show-gallery">Sổ loài</button></nav><section class="play-area"><div class="map-host"><div class="map-zoom"><button id="zoom-out" aria-label="Thu nhỏ bản đồ">−</button><button id="zoom-in" aria-label="Phóng to bản đồ">+</button></div><div class="map-hint">Kéo bản đồ · Cuộn để phóng to · Chạm ô để chọn</div></div><aside class="game-content"></aside></section>`;
+  content=root.querySelector(".game-content")!;metrics=root.querySelector(".metrics")!;
+  root.querySelector("#sign-out")!.addEventListener("click",()=>void run(async()=>{await signOut();location.reload();}));
+  root.querySelector("#show-gallery")!.addEventListener("click",()=>{gallery.hidden=false;});
+  for(const button of root.querySelectorAll<HTMLButtonElement>("[data-tab]"))button.addEventListener("click",()=>{tab=button.dataset.tab!;content.scrollTop=0;renderPanel();});
+  map=new GameMap(root.querySelector(".map-host")!,cfg,visuals,(id)=>{selectedTile=id;tab="territory";renderPanel();map?.setState(current(),selectedTile);});await map.init();root.querySelector("#zoom-in")!.addEventListener("click",()=>map?.zoomBy(1.3));root.querySelector("#zoom-out")!.addEventListener("click",()=>map?.zoomBy(1/1.3));update(s,true);renderPanel();
+}
+function update(s:Snapshot,force=false){
+  const old=state;if(!force&&(old===s||old?.player.id===s.player.id&&old.version>s.version))return;state=s;
+  if(!s.tiles.some((t)=>t.id===selectedTile))selectedTile=s.tiles[0]!.id;
+  const live=new Set(s.units.map((u)=>u.id));selected=new Set([...selected].filter((id)=>live.has(id)));
+  metrics.innerHTML=`<span><b>${num(s.faith/100)}</b> tín ngưỡng</span><span><b>${num(s.units.length)}</b> cá thể</span><span>Cấp <b>${s.player.level}</b> · ${s.player.xp}/${s.player.nextXp} XP</span><span>Năm ${Math.floor(s.tick/TICKS_PER_YEAR)+1} · nhịp ${s.tick%TICKS_PER_YEAR}${s.catchingUp?` · Đang bù ${s.catchingUp} nhịp`:""}</span>`;
+  if(!old||old.version!==s.version||old===s)map?.setState(s,selectedTile);
+}
+async function run(action:()=>Promise<void>){if(busy)return;busy=true;root.classList.add("is-busy");try{await action();}catch(error){if(error instanceof ApiError&&error.status===401){location.reload();return;}notify(error instanceof Error?error.message:String(error));}finally{busy=false;root.classList.remove("is-busy");}}
+async function change(c:GameCommand){const result=await issue(c);update(result.state);renderPanel();notify(result.message);}
+const options=(list:{id:number;name:string}[],value?:number)=>list.map((x)=>`<option value="${x.id}"${x.id===value?" selected":""}>${esc(x.name)}</option>`).join("");
+const tileOptions=()=>options(current().tiles.map((t)=>({id:t.id,name:`Ô ${t.id} · ${cfg.sim.terrains.find((x)=>x.code===t.terrain)?.name??t.terrain}`})),selectedTile);
+function renderPanel(){
+  const s=current();for(const b of root.querySelectorAll<HTMLButtonElement>("[data-tab]"))b.setAttribute("aria-current",String(b.dataset.tab===tab));
+  content.replaceChildren();
+  if(tab==="territory"){
+    const t=s.tiles.find((t)=>t.id===selectedTile)!;
+    content.innerHTML=`<div class="eyebrow">LÃNH THỔ · ${s.tiles.length} Ô</div><h2>Chăm một vùng đất</h2><label>Ô đang chọn<select id="tile-select">${tileOptions()}</select></label><h3>${esc(cfg.sim.terrains.find((x)=>x.code===t.terrain)?.name??t.terrain)} · cấp ${t.level}</h3><p>Sức chứa ${num(t.used/100)} / ${num(t.capacity/100)}<br>${s.units.filter((u)=>u.tileId===t.id).length} cá thể · ${esc(t.buildingName??"Chưa có công trình")}</p><div class="resource-grid">${Object.entries(t.res).map(([key,n])=>`<span>${esc(({CO:"Cỏ",DA:"Khoáng",NUOC:"Nước",SANG:"Ánh sáng",XAC:"Xác"} as Record<string,string>)[key])}<b>${num(n/100)}</b></span>`).join("")}</div><h3>Nhóm trên ô đang chọn</h3>${groupCards(s,s.social.groups.filter(g=>g.tileId===t.id))||"<p>Chưa có nhóm trên ô này.</p>"}<button id="upgrade">Nâng ô · ${10*(t.level??1)}đ, ${20*(t.level??1)} gỗ, ${15*(t.level??1)} đá</button><button id="feed">Dùng một khẩu phần</button><h3>Công trình</h3>${t.building?`<p>${esc((buildingsJson as {code:string;effect:string}[]).find((b)=>b.code===t.building)?.effect)}</p><button id="building-action">Mở thao tác công trình</button>`:`<form id="building-form"><label>Bản thiết kế trong kho<select name="code">${s.inventory.filter((i)=>i.code.startsWith("CT")).map((i)=>`<option value="${i.code}">${esc(i.name)} ×${i.qty}</option>`).join("")}</select></label><p>Chi phí: 20 gỗ + 10 đá. Mỗi ô một công trình.</p><button type="submit">Xây trên ô này</button></form>`}<h3>Loài mới · 20 điểm</h3><form id="species-form"><label>Tên loài<input name="name" placeholder="Tên loài của bạn" minlength="2" maxlength="40" required></label><label>Dáng cơ thể<select name="body">${cfg.sim.slots.find((x)=>x.name==="Dáng cơ thể")!.codes.map((c)=>`<option value="${c}"${c==="HT039"?" selected":""}>${esc(gene(cfg,c).name)}</option>`).join("")}</select></label><label>Chế độ ăn<select name="diet">${cfg.sim.slots.find((x)=>x.name==="Chế độ ăn")!.codes.map((c)=>`<option value="${c}">${esc(gene(cfg,c).name)}</option>`).join("")}</select></label><label>Tập tính khởi đầu<select name="social"><option value="cooperate">Hợp tác, chia sẻ</option><option value="herd">Bầy đàn che chở</option><option value="solitary">Đơn độc</option><option value="colony">Tổ có nữ hoàng</option><option value="hunter">Bầy hợp tác săn</option></select></label><button type="submit">Gieo một loài mới</button></form>${!s.units.length?'<button id="recover">Nhận đàn phục hồi miễn phí</button>':""}`;
+    content.querySelector("#tile-select")!.addEventListener("change",(e)=>{selectedTile=Number((e.target as HTMLSelectElement).value);map?.focus(selectedTile);map?.setState(s,selectedTile);renderPanel();});
+    click("#upgrade",()=>change({type:"upgrade",tileId:t.id}));click("#feed",()=>change({type:"use",code:"FOOD",tileId:t.id}));click("#recover",()=>change({type:"recover"}));click("#building-action",()=>buildingDialog(t.id));
+    form("#species-form",(f)=>change({type:"species",name:String(f.get("name")),diet:String(f.get("diet")),body:String(f.get("body")),social:String(f.get("social")) as "cooperate"|"herd"|"solitary"|"colony"|"hunter"}));
+    form("#building-form",(f)=>change({type:"build",tileId:t.id,code:String(f.get("code"))}));
+  }else if(tab==="creatures")renderCreatures();
+  else if(tab==="inventory"){
+    content.innerHTML=`<div class="eyebrow">KHO ĐỒ</div><h2>Những gì bạn giữ lại</h2><p>Chọn cá thể hoặc ô khi sử dụng. Trang bị và mẫu gene nằm trong chi tiết từng con.</p><div class="item-list">${s.inventory.map((i)=>`<article><div><b>${esc(i.name)}</b><small>${esc(i.code)}</small></div><span>×${num(i.qty)}</span>${["FOOD","SPEED6","SPEED72","SPEED2","SPEED3","TILE","TILE_HIGH"].includes(i.code)?`<button data-use="${esc(i.code)}">Dùng</button>`:""}</article>`).join("")||"<p>Kho đang trống.</p>"}</div><h3>Linh hồn anh hùng</h3>${s.souls.map((x)=>`<article class="soul"><b>${esc(x.name)}</b><small>${x.expiresAt?`Còn đến ${new Date(x.expiresAt).toLocaleString("vi-VN")}`:"Được lưu giữ lâu dài"}</small><button data-revive="${x.id}">Hồi sinh · cần Hạt hồi sinh</button></article>`).join("")||"<p>Chưa có linh hồn lưu giữ.</p>"}`;
+    for(const b of content.querySelectorAll<HTMLButtonElement>("[data-use]"))b.addEventListener("click",()=>void run(()=>change({type:"use",code:b.dataset.use!,tileId:selectedTile})));
+    for(const b of content.querySelectorAll<HTMLButtonElement>("[data-revive]"))b.addEventListener("click",()=>void run(()=>change({type:"use",code:"REVIVE",id:Number(b.dataset.revive),tileId:selectedTile})));
+  }else if(tab==="shop"){
+    content.innerHTML=`<div class="eyebrow">ĐIỂM TÍN NGƯỠNG</div><h2>Chợ của muôn loài</h2><p>Điểm sinh từ quần thể còn sống và phần thưởng viễn chinh.</p>${s.shop.map((i)=>`<article class="shop-item"><div><h3>${esc(i.name)}</h3><p>${esc(i.desc)}</p></div><button data-buy="${i.code}">${i.price}đ</button></article>`).join("")}<h3>Quay vật phẩm</h3><p>Mỗi bể có bảo hiểm riêng; không dùng tiền thật.</p>${[10,100,1000].map((price,n)=>`<button data-roll="${price}">Quay ${price}đ · bảo hiểm ${s.pity[n]}/${[10,20,30][n]}</button>`).join("")}`;
+    for(const b of content.querySelectorAll<HTMLButtonElement>("[data-buy]"))b.addEventListener("click",()=>void run(()=>change({type:"buy",code:b.dataset.buy!,count:1})));
+    for(const b of content.querySelectorAll<HTMLButtonElement>("[data-roll]"))b.addEventListener("click",()=>void run(()=>change({type:"roll",price:Number(b.dataset.roll) as 10|100|1000})));
+  }else if(tab==="expedition"){
+    content.innerHTML=`<div class="eyebrow">VIỄN CHINH</div><h2>Vượt ải ${s.pveLevel+1}</h2><p>Chiến thắng mở đất và thưởng tín ngưỡng. Quân mất trong trận không trở lại, anh hùng để lại linh hồn.</p><p>${selected.size?`${selected.size} cá thể đã chọn`:s.defense.length?`Dùng đội hình ${s.defense.length} con đã lưu`:"Tự chọn tối đa 10.000 cá thể không được bảo vệ."}</p><button class="primary" id="pve">Bắt đầu viễn chinh</button><h3>Nhật ký trận</h3><div id="history">Đang tải…</div>`;
+    click("#pve",async()=>{const r=await api("/pve",{requestId:crypto.randomUUID(),ids:selected.size?[...selected]:undefined});update(r.state);renderPanel();notify(r.message);if(r.battleId)await replay(r.battleId);});
+    void api<any[]>("/battles").then((rows)=>{if(tab!=="expedition")return;const box=content.querySelector("#history")!;box.innerHTML=rows.map((r)=>`<button data-replay="${esc(r.id)}">${r.kind==="pve"?"Viễn chinh":"Thách đấu"} · ${new Date(Number(r.created_at)).toLocaleString("vi-VN")}</button>`).join("")||"Chưa có trận nào.";for(const b of box.querySelectorAll<HTMLButtonElement>("[data-replay]"))b.addEventListener("click",()=>void run(()=>replay(b.dataset.replay!)));}).catch((e)=>notify(e.message));
+  }else if(tab==="pvp")void renderPvp();
+  else if(tab==="society")renderSociety();
+  else content.innerHTML=`<div class="eyebrow">SỔ TAY SINH TỒN</div><h2>Bắt đầu từ một đàn nhỏ</h2><ol><li>Chọn ô để xem tài nguyên, sức chứa và công trình. Loài ăn cỏ hợp đồng cỏ; loài ăn đá hợp núi đá.</li><li>Mở Sinh vật, chọn con để đặt tên, đeo đồ, xem gene và bảo vệ những cá thể quan trọng.</li><li>Bật sinh sản và giữ đủ thức ăn dự trữ. Gene con được di truyền và có thể đột biến. Mỗi người tối đa 20.000 con.</li><li>Vượt ải lấy thêm ô. Đội đi đánh có thể chết; dùng đội hình ít con trước để thử sức.</li><li>Dùng tín ngưỡng mua thức ăn, tăng tốc, đồ hồi sinh hoặc quay bản thiết kế.</li><li>Nhịp game dài 5 phút. Khi quay lại, máy chủ bù tối đa 7 ngày, mỗi lượt xử lý 36 nhịp để giao diện vẫn phản hồi.</li></ol><h3>Bảo vệ đàn giống</h3><p>Mỗi loài còn tối đa bốn con trên một ô được tạm bảo vệ khỏi săn mồi. Cờ bảo vệ không ngăn già, đói hay tác động môi trường.</p><h3>Công trình</h3>${(buildingsJson as {name:string;effect:string;risk?:string}[]).map((b)=>`<h4>${esc(b.name)}</h4><p>${esc(b.effect)} ${esc(b.risk)}</p>`).join("")}`;
+  }
+function renderSociety(){societyPanel(content,current(),(c)=>void run(()=>change(c)));}
+function click(selector:string,action:()=>Promise<void>){content.querySelector(selector)?.addEventListener("click",()=>void run(action));}
+function form(selector:string,action:(data:FormData)=>Promise<void>){content.querySelector<HTMLFormElement>(selector)?.addEventListener("submit",(e)=>{e.preventDefault();const data=new FormData(e.currentTarget as HTMLFormElement);void run(()=>action(data));});}
+function renderCreatures(){
+  const s=current(),filtered=s.units.filter((u)=>(!speciesFilter||u.speciesId===speciesFilter)&&(!query||`${u.name??s.species.find((x)=>x.id===u.speciesId)?.name} ${u.id}`.toLocaleLowerCase("vi").includes(query.toLocaleLowerCase("vi"))));
+  const pages=Math.max(1,Math.ceil(filtered.length/40));page=Math.min(page,pages-1);
+  content.innerHTML=`<div class="eyebrow">${s.species.length} LOÀI · ${num(s.units.length)} CÁ THỂ</div><h2>Sinh vật của bạn</h2><label>Loài<select id="species-filter"><option value="0">Tất cả</option>${options(s.species,speciesFilter)}</select></label><label>Tìm tên hoặc mã<input id="unit-search" value="${esc(query)}" type="search"></label><p>${selected.size} con được chọn · đội hình lưu ${s.defense.length}</p><div class="unit-actions"><button id="select-page">Chọn trang này</button><button id="clear-selection">Bỏ chọn</button><button id="save-defense">Lưu đội hình</button><button id="protect">Bảo vệ</button><button id="unprotect">Bỏ bảo vệ</button><button id="breed-on">Bật sinh sản</button><button id="breed-off">Tắt sinh sản</button></div><form id="move-form"><select name="tileId" aria-label="Ô chuyển đến">${tileOptions()}</select><button>Chuyển đàn đã chọn</button></form><div class="unit-list">${filtered.slice(page*40,page*40+40).map((u)=>`<article><input type="checkbox" data-select="${u.id}" aria-label="Chọn cá thể ${u.id}"${selected.has(u.id)?" checked":""}><button data-unit="${u.id}"><b>${esc(u.name??s.species.find((x)=>x.id===u.speciesId)?.name)} #${u.id}</b><small>Ô ${u.tileId} · cấp ${u.level} · ${num(u.hp/100)}/${num(u.maxHp!/100)} HP${u.flags&4?" · Anh hùng":""}${u.flags&2?" · Bảo vệ":""}</small></button></article>`).join("")||"<p>Chưa có cá thể phù hợp.</p>"}</div><div class="pagination"><button id="prev">←</button><span>${page+1}/${pages}</span><button id="next">→</button></div><h3>Thống kê loài</h3>${s.species.map((sp)=>`<p><b>${esc(sp.name)}</b> · ${sp.population} con · sinh ${sp.born} · mất ${Object.values(sp.deaths).reduce((a,b)=>a+b,0)}</p>`).join("")}`;
+  content.querySelector("#species-filter")!.addEventListener("change",(e)=>{speciesFilter=Number((e.target as HTMLSelectElement).value);page=0;renderCreatures();});
+  content.querySelector("#unit-search")!.addEventListener("change",(e)=>{query=(e.target as HTMLInputElement).value;page=0;renderCreatures();});
+  for(const input of content.querySelectorAll<HTMLInputElement>("[data-select]"))input.addEventListener("change",()=>{const id=Number(input.dataset.select);if(input.checked)selected.add(id);else selected.delete(id);});
+  for(const b of content.querySelectorAll<HTMLButtonElement>("[data-unit]"))b.addEventListener("click",()=>void run(()=>unitDialog(Number(b.dataset.unit))));
+  click("#select-page",async()=>{filtered.slice(page*40,page*40+40).forEach((u)=>selected.add(u.id));renderCreatures();});click("#clear-selection",async()=>{selected.clear();renderCreatures();});
+  click("#save-defense",()=>change({type:"defense",ids:[...selected]}));click("#protect",()=>change({type:"flags",ids:[...selected],protected:true}));click("#unprotect",()=>change({type:"flags",ids:[...selected],protected:false}));click("#breed-on",()=>change({type:"flags",ids:[...selected],breed:true}));click("#breed-off",()=>change({type:"flags",ids:[...selected],breed:false}));
+  click("#prev",async()=>{page=Math.max(0,page-1);renderCreatures();});click("#next",async()=>{page=Math.min(pages-1,page+1);renderCreatures();});form("#move-form",(f)=>change({type:"move",ids:[...selected],tileId:Number(f.get("tileId"))}));
+}
+function dialog(title:string,body:string):HTMLDialogElement{
+  const d=html("dialog",`<header><h2>${esc(title)}</h2><button class="dialog-close" aria-label="Đóng">×</button></header>${body}`,"game-dialog") as HTMLDialogElement;document.body.append(d);d.querySelector(".dialog-close")!.addEventListener("click",()=>d.close());d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();return d;
+}
+async function unitDialog(id:number){
+  const u=await api<any>(`/units/${id}`),s=current(),preview=s.units.find((x)=>x.id===id)!;
+  const d=dialog(`${u.name??s.species.find((sp)=>sp.id===u.speciesId)?.name} #${id}`,`<div class="unit-portrait">${art(preview.codes,`unit-${id}`,250,u.equip)}</div><p>Cấp ${u.level} · tuổi ${num(u.age/TICKS_PER_YEAR)} năm · ${num(u.hp/100)} HP<br>${u.lockedGene?`Gene phong ấn: ${esc(gene(cfg,u.lockedGene).name)}`:""}</p><form id="rename"><label>Tên riêng<input name="name" value="${esc(u.name??"")}" maxlength="40" required></label><button>Đặt tên</button></form><h3>Trang bị</h3>${u.equip.map((code:string)=>`<button data-unequip="${code}">Tháo ${esc(cfg.equipment.get(code)?.name??code)}</button>`).join("")}<form id="equip"><select name="code" aria-label="Trang bị trong kho">${s.inventory.filter((x)=>x.code.startsWith("TB")).map((x)=>`<option value="${x.code}">${esc(x.name)} ×${x.qty}</option>`).join("")}</select><button>Đeo</button></form><h3>Tiêm mẫu gene</h3><form id="inject"><select name="code" aria-label="Mẫu gene trong kho">${s.inventory.filter((x)=>x.code.startsWith("GENE:")).map((x)=>`<option value="${esc(x.code)}">${esc(x.name)} ×${x.qty}</option>`).join("")}</select><button>Tiêm</button></form><button id="hero">Dùng dấu ấn anh hùng · 60%</button><h3>Chỉ số</h3><dl class="stat-list">${Object.entries(u.stats).map(([k,n])=>`<div><dt>${esc((statsJson as StatDef[]).find((x)=>x.key===k)?.name??k)}</dt><dd>${num(Number(n))}</dd></div>`).join("")}</dl><h3>Gene</h3>${u.genes.map((g:any)=>`<article class="gene ${g.active?"":"inactive"}"><b>${esc(g.name)}</b><small>${esc(g.code)} · ${esc(g.rarity)} · ${g.hidden?"Ẩn":g.active?"Biểu hiện":"Chưa hiệu lực"}</small><p>${esc(g.description)}</p></article>`).join("")}`);
+  const mutate=async(c:GameCommand)=>{await change(c);d.close();await unitDialog(id);};
+  const bind=(selector:string,fn:(f:FormData)=>GameCommand)=>d.querySelector<HTMLFormElement>(selector)!.addEventListener("submit",(e)=>{e.preventDefault();const f=new FormData(e.currentTarget as HTMLFormElement);void run(()=>mutate(fn(f)));});
+  bind("#rename",(f)=>({type:"rename",id,name:String(f.get("name"))}));bind("#equip",(f)=>({type:"equip",id,code:String(f.get("code"))}));bind("#inject",(f)=>({type:"use",id,code:String(f.get("code"))}));
+  for(const b of d.querySelectorAll<HTMLButtonElement>("[data-unequip]"))b.addEventListener("click",()=>void run(()=>mutate({type:"unequip",id,code:b.dataset.unequip!})));
+  d.querySelector("#hero")!.addEventListener("click",()=>void run(()=>mutate({type:"use",id,code:"HERO"})));
+}
+async function buildingDialog(tileId:number){
+  const s=current(),tile=s.tiles.find((t)=>t.id===tileId)!,units=s.units.filter((u)=>u.tileId===tileId);
+  const actions:Record<string,[string,string]>={CT002:["SACRIFICE","Hiến cá thể thứ nhất để truyền một gene cho con thứ hai. Cá thể hiến mất vĩnh viễn."],CT005:["HYBRID","Lai hai cá thể khác loài · 50 điểm."],CT006:["SAMPLE","Lưu mẫu gene · 1 tinh chất gene."],CT008:["SEAL","Phong ấn một gene · 1 tinh chất gene. Không đổi bậc sau khi khóa."],CT009:["TRAIN","Đánh tập hai cá thể · 10 điểm. Có thể chết."],CT016:["WEATHER","Chuyển mùa cố định sang mùa tiếp theo."]};
+  const action=actions[tile.building!];if(!action){notify("Công trình này hoạt động tự động theo nhịp hoặc khi chiến đấu.");return;}
+  const d=dialog(tile.buildingName!,`<p>${esc(action[1])}</p><form><label>Cá thể thứ nhất<select name="id">${options(units.map((u)=>({id:u.id,name:`${u.name??s.species.find((x)=>x.id===u.speciesId)?.name} #${u.id}`})))}</select></label><label>Cá thể thứ hai<select name="otherId">${options(units.map((u)=>({id:u.id,name:`#${u.id}`})))}</select></label><label>Mã gene (cho lưu mẫu/phong ấn)<input name="gene" placeholder="VD: CB004" pattern="[A-Z]{2}[0-9]{3}"></label><button type="submit">Thực hiện</button></form>`);
+  d.querySelector("form")!.addEventListener("submit",(e)=>{e.preventDefault();const f=new FormData(e.currentTarget as HTMLFormElement);void run(async()=>{await change({type:"use",code:action[0],tileId,id:f.get("id")?Number(f.get("id")):undefined,otherId:f.get("otherId")?Number(f.get("otherId")):undefined,gene:f.get("gene")?String(f.get("gene")):undefined});d.close();});});
+}
+async function renderPvp(){
+  content.innerHTML=`<div class="eyebrow">THÁCH ĐẤU</div><h2>Lãnh thổ bên kia đồi</h2><p>Chỉ giao chiến khi đối thủ đồng ý. Một vé thách đấu, tranh chấp một ô; ô cuối cùng được bảo vệ.</p><div id="pvp-loading">Đang tìm các lãnh thổ…</div>`;
+  try{const [players,challenges]=await Promise.all([api<any[]>("/leaderboard"),api<any[]>("/challenges")]);if(tab!=="pvp")return;const box=content.querySelector("#pvp-loading")!;
+    box.innerHTML=`<h3>Lời mời</h3>${challenges.map((c)=>`<article class="challenge"><b>${esc(c.challenger_name)} → ${esc(c.defender_name)}</b><small>Ô ${c.tile_id} · ${esc(c.status)}</small>${c.status==="pending"&&c.defender===current().player.id?`<button data-answer="${c.id}" data-decision="accept">Nhận chiến</button><button data-answer="${c.id}" data-decision="decline">Từ chối</button>`:""}${c.battle_id?`<button data-replay="${c.battle_id}">Xem trận</button>`:""}</article>`).join("")||"<p>Chưa có lời mời.</p>"}<h3>Bảng lãnh thổ</h3>${players.map((p,n)=>`<article class="challenge"><b>${n+1}. ${esc(p.name)}</b><small>Cấp ${p.level} · ải ${p.pve_level} · ${p.population} con · ${p.tiles} ô</small>${p.id!==current().player.id?`<button data-challenge="${p.id}">Mời thách đấu · 1 vé</button>`:""}</article>`).join("")}`;
+    for(const b of box.querySelectorAll<HTMLButtonElement>("[data-challenge]"))b.addEventListener("click",()=>void run(async()=>{const r=await api("/challenges",{requestId:crypto.randomUUID(),defender:b.dataset.challenge});notify(r.message);update(await api("/state"));await renderPvp();}));
+    for(const b of box.querySelectorAll<HTMLButtonElement>("[data-answer]"))b.addEventListener("click",()=>void run(async()=>{const r=await api(`/challenges/${b.dataset.answer}`,{decision:b.dataset.decision});notify(r.message);update(await api("/state"));await renderPvp();if(r.battleId)await replay(r.battleId);}));
+    for(const b of box.querySelectorAll<HTMLButtonElement>("[data-replay]"))b.addEventListener("click",()=>void run(()=>replay(b.dataset.replay!)));
+  }catch(e){notify(e instanceof Error?e.message:String(e));}
+}
+async function replay(id:string){
+  const b=await api<any>(`/battles/${id}`),summary=b.summary;
+  const d=dialog("Nhật ký chiến trường",`<p>${summary.winner===null?"Hòa trận":`Phe ${summary.winner+1} thắng`} · mất ${summary.casualties.join(" / ")} con · ${num(summary.rewards.faith/100)} điểm</p><div class="replay-canvas"></div><output class="replay-status">Chuẩn bị phát lại…</output>`);
+  const host=d.querySelector<HTMLElement>(".replay-canvas")!,app=new Application();await app.init({resizeTo:host,background:"#d1d9bb",antialias:true,resolution:Math.min(devicePixelRatio,2),autoDensity:true});host.append(app.canvas);
+  const renderer=new PopulationRenderer(app,cfg,visuals);app.stage.addChild(renderer.stage);renderer.setAction("fight");
+  const positions=new Map<number,{x:number;y:number}>();
+  const cols=Math.max(1,Math.ceil(Math.sqrt(summary.appearances.length/2)));
+  const units=summary.appearances.map((a:any,n:number)=>{const local=Number(a.fighterId.split(":")[1]),id=a.side*100000000+local,pos={x:a.side*cols*50+(n%cols)*42,y:Math.floor(n/cols)*36};positions.set(id,pos);return{id,...pos,genes:a.codes.map((code:string)=>({code,tier:1,hidden:false})),look:Int16Array.from(a.look),equip:a.equip};});
+  renderer.setPopulation(units);const width=cols*100+150,height=Math.ceil(units.length/cols)*36+150,zoom=Math.min(1.4,app.screen.width/width,app.screen.height/height);renderer.setView({x:-60,y:-100,width:app.screen.width/zoom,height:app.screen.height/zoom},zoom);
+  const fighters:Fighter[]=summary.fighters.map((f:any)=>({...f,stats:Int32Array.from(f.stats)}));
+  const worker=new Worker(new URL("./battle/worker.ts",import.meta.url),{type:"module"});
+  let pending:ReturnType<typeof setTimeout>|undefined;
+  const idMap=new Map(fighters.map((f)=>[f.id,Number(f.id.split(":")[0])*100000000+Number(f.id.split(":")[1])]));
+  worker.onmessage=({data}:MessageEvent<BattleReply>)=>{
+    const out=d.querySelector(".replay-status")!;if(data.type==="error"){out.textContent=data.message;return;}
+    const p=data.packet,dead:number[]=[];
+    for(let i=0;i<p.changes.length;i+=2)if(p.changes[i+1]===0)dead.push(units[p.changes[i]!]!.id);
+    renderer.remove(dead);
+    const flashes:{id:number;x:number;y:number}[]=[];for(let i=0;i<p.effects.length;i+=3){const pos=units[p.effects[i+1]!]!;if(pos)flashes.push(pos);}renderer.flash(flashes);
+    out.textContent=`Lượt ${p.turn} · còn ${p.remaining[0]} / ${p.remaining[1]}${p.done?" · Kết thúc":""}`;
+    if(!p.done)pending=setTimeout(()=>worker.postMessage({type:"next"}),120);
+  };
+  app.ticker.add((t)=>{renderer.animate(t.deltaMS);renderer.render();});worker.postMessage({type:"start",seed:Number(b.seed),fighters});
+  d.addEventListener("close",()=>{clearTimeout(pending);worker.terminate();renderer.destroy();app.destroy(true,{children:true});},{once:true});
+}
+
+loginScreen();
+try{await enterGame(await api<Snapshot>("/state"));}catch(error){if(!(error instanceof ApiError)||error.status!==401)notify("Máy chủ chưa kết nối. Bạn vẫn có thể mở Sổ loài.");}
+let pollNextAt=0;
+setInterval(()=>{if(!state||polling||busy||document.hidden||performance.now()<pollNextAt)return;polling=true;pollNextAt=performance.now()+10000;void api<Snapshot>("/state").then((s)=>{const changed=state?.version!==s.version;update(s);pollNextAt=performance.now()+(s.catchingUp?500:10000);if(changed&&!document.querySelector("dialog[open]")&&!content.querySelector(":focus-within"))renderPanel();}).catch((e)=>{if(e instanceof ApiError&&e.status===401)location.reload();}).finally(()=>{polling=false;});},1000);

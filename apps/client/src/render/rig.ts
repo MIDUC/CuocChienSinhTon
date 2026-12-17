@@ -34,7 +34,7 @@ const GRIP_POSE: Record<NonNullable<ComposedVisual["pose"]["grip"]>, { L: [P, P]
   crossbow: { L: [[7, 9], [15, 6]], R: [[6, 10], [13, 7]] },
   plant: { L: [[6, 12], [12, 6]] },
 };
-const UPPER: Joint[] = ["chest", "neck", "head", "eye", "mouth", "back", "shoulderL", "elbowL", "handL", "shoulderR", "elbowR", "handR"];
+const UPPER: Joint[] = ["chest", "neck", "head", "eye", "mouth", "back", "wingBase", "shoulderL", "elbowL", "handL", "shoulderR", "elbowR", "handR"];
 
 export interface Colors {
   line: string; // màu chính (thân, tay chân)
@@ -48,6 +48,8 @@ export interface Colors {
 }
 
 export interface Rig {
+  spine?: P[];
+  upper?: P;
   j: Record<Joint, P>;
   headR: number;
   lean: number;
@@ -71,9 +73,46 @@ export type Action = "rest" | "fight";
 export function buildRig(v: ComposedVisual, baseLine: string, action: Action = "rest"): Rig {
   const plan = v.bodyPlan;
   const j = Object.fromEntries(Object.entries(plan.joints).map(([k, p]) => [k, [...p] as P])) as Record<Joint, P>;
+  if (v.headKind === "dragon" && plan.stance === "quadruped") {
+    // Thân rồng dồn khối ở ngực, cổ nâng đầu; chân gập ở khớp thay vì bốn cột thẳng.
+    Object.assign(j, {
+      pelvis: [-19, -25], chest: [9, -29], neck: [19, -38], head: [28, -44], back: [-4, -30], tailBase: [-21, -25],
+      shoulderL: [10, -28], elbowL: [18, -15], handL: [20, 0],
+      shoulderR: [7, -29], elbowR: [13, -17], handR: [13, -1],
+      hipL: [-18, -25], kneeL: [-10, -13], footL: [-18, 0],
+      hipR: [-21, -26], kneeR: [-16, -15], footR: [-24, -1],
+    });
+  }
+  if (plan.stance === "quadruped" && v.headKind !== "dragon") {
+    // Cổ thú liền vai, chân sau có đùi/gót; chim có chân gập và ngực nâng hơn.
+    const bird = v.headKind === "bird";
+    Object.assign(j, {
+      elbowL: [16, -17], handL: [18, 0], elbowR: [10, -18], handR: [10, -1],
+      kneeL: [-6, -17], footL: [-13, 0], kneeR: [-12, -18], footR: [-22, -1],
+      neck: [16, bird ? -41 : -37], head: [23, bird ? -49 : -45],
+    });
+  }
+  // Cánh thuộc vùng vai/ngực, không dùng mốc back của lưng thân dưới ở dáng nhân mã.
+  const humanTorso = plan.stance === "upright" || plan.stance === "centaur" || !!plan.upper;
+  j.wingBase = humanTorso ? [j.chest[0] - 3, j.chest[1] + 5]
+    : plan.armsAreLegs ? [j.chest[0] - 6, j.chest[1] - 4] : [...j.back];
+  // Răng/nanh bám cuối mõm, không dán lên má của đầu thú, chim hoặc bò sát.
+  const headKind = v.parts.find((p) => ["HT057", "HT058", "HT059", "HT060"].includes(p.gene))?.gene;
+  if (headKind) {
+    const mouthX = v.headKind === "dragon" ? 25 : headKind === "HT060" ? 21 : headKind === "HT057" ? 19 : 15;
+    j.mouth = [j.head[0] + mouthX, j.head[1] + 4];
+  }
   const look = v.look;
   let all = 1, body = 1, arms = 1, legs = 1, head = 1, neck = 1, extraLegs = 0, extraArms = 0;
   const thick = { body: 1, arms: 1, legs: 1, neck: 1 };
+  if (v.headKind === "dragon") { thick.body = 1.15; thick.neck = 2.6; thick.arms = thick.legs = 1.65; }
+  else if (plan.stance === "quadruped") { thick.neck = v.headKind === "bird" ? 1.5 : 2.1; thick.arms = thick.legs = 1.35; }
+  if (v.materialKind) {
+    thick.body *= v.materialKind === "rock" ? 1.35 : 1.2;
+    thick.arms *= v.materialKind === "rock" ? 1.75 : 1.45;
+    thick.legs *= v.materialKind === "rock" ? 1.65 : 1.4;
+    thick.neck *= 1.4;
+  }
   for (const s of v.skeleton) {
     if (s.op === "scale") {
       // body/arms/legs/neck: x = độ dày, y = độ dài; all/head: cỡ
@@ -102,6 +141,9 @@ export function buildRig(v: ComposedVisual, baseLine: string, action: Action = "
       j.handR = [j.shoulderR[0] + g.R[1][0], j.shoulderR[1] + g.R[1][1]];
     }
   }
+  if(!grip&&(v.pose.armsSpread??0)!==0){for(const side of ["L","R"]as const)for(const joint of [`elbow${side}`,`hand${side}`]as Joint[])j[joint]=rot(j[joint],j[`shoulder${side}`],(v.pose.armsSpread??0)*(side==="L"?-1:1));}
+  if(v.asymmetricArms){for(const side of ["L","R"]as const)for(const joint of [`elbow${side}`,`hand${side}`]as Joint[])j[joint]=scaleFrom(j[joint],j[`shoulder${side}`],side==="L"?1.25:.75);}
+  if(v.pose.posture==="oneLeg"&&!plan.noLegs){j.kneeL=[j.hipL[0]+12,j.hipL[1]+12];j.footL=[j.hipL[0]+2,j.hipL[1]+18];}
   for (const [b, ids] of [["shoulderL", ["elbowL", "handL"]], ["shoulderR", ["elbowR", "handR"]]] as const)
     for (const id of ids) j[id] = scaleFrom(j[id], j[b], arms * (plan.armsAreLegs ? 1 : limbK));
   for (const [b, ids] of [["hipL", ["kneeL", "footL"]], ["hipR", ["kneeR", "footR"]]] as const)
@@ -148,8 +190,9 @@ export function buildRig(v: ComposedVisual, baseLine: string, action: Action = "
   const color = (c: ColorRef | undefined, def: string) =>
     !c ? def : c === "line" ? colors.line : c === "fill" ? colors.fill : c === "accent" ? colors.accent : c === "eye" ? colors.eye : c === "none" ? "none" : c;
   return {
-    j, headR: BASE_HEAD_RADIUS * head * (plan.headScale ?? 1) * (look.headSize / 100), lean, legs: legsOut, jointRot,
-    width: BASE_LINE_WIDTH * ((v.style.width ?? 100) / 100), scale: all, thick, extraLegHips, extraArms, colors, color,
+    spine:plan.spine?.map(([x,y])=>[x*all,(y-footY)*all]),upper:plan.upper?[plan.upper[0]*all,(plan.upper[1]-footY)*all]:undefined,
+    j:Object.fromEntries(Object.entries(j).map(([k,p])=>[k,[p[0]*all,p[1]*all]]))as Record<Joint,P>, headR: BASE_HEAD_RADIUS * head * (plan.headScale ?? 1) * (look.headSize / 100)*all, lean, legs: legsOut.map((l)=>l.map(([x,y])=>[x*all,y*all])), jointRot,
+    width: BASE_LINE_WIDTH * ((v.style.width ?? 100) / 100)*all, scale: all, thick, extraLegHips:extraLegHips.map(([x,y])=>[x*all,y*all]), extraArms, colors, color,
     weapon: { code: v.pose.weapon, turn: rest?.turn ?? 0, plant: !!rest?.plant },
   };
 }

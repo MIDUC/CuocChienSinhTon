@@ -1,6 +1,6 @@
 # Việc cần làm — GameQue (cập nhật 17/12/2026)
 
-Thư mục này dành cho ChatGPT/người code. Đọc file này trước, rồi làm lần lượt các task trong `tasks/` theo đúng thứ tự số.
+Thư mục này dành cho ChatGPT/người code. Đọc file này trước, rồi `tasks/T00-doc-truoc-dinh-chinh.md`. Thứ tự làm: T00 → T01 → T15 → T02 … T14. Mỗi lần chỉ làm một task, xong thì dừng lại báo.
 
 ## Cách làm việc (bắt buộc)
 
@@ -12,7 +12,7 @@ Thư mục này dành cho ChatGPT/người code. Đọc file này trước, rồ
 6. Xong task nào thì đánh dấu `[x]` ở bảng dưới và ghi 1 dòng kết quả (lệnh kiểm tra + con số).
 7. Không tự ý đổi thiết kế. Chỗ nào tài liệu không rõ, chọn cách đơn giản nhất, ghi lại trong phần "Ghi chú" của task.
 
-Tài liệu thiết kế: `design/thiet-ke/` (nếu chưa có trong repo thì lấy từ thư mục dự án `game-que/thiet-ke/`: 00-tong-quan … 07-ke-hoach).
+Tài liệu thiết kế: `design/thiet-ke/` (00-tong-quan … 07-ke-hoach). Mọi đường dẫn `thiet-ke/…` trong các task đều là thư mục này.
 
 ## Hiện trạng (đối chiếu 17/12)
 
@@ -34,13 +34,14 @@ Code trên máy (chưa commit) đã có: server API + đăng nhập + PostgreSQL
 | 10 | Chưa có báo cáo lúc vắng (màn hình đầu tiên khi mở game) | Trung bình | T09 |
 | 11 | Bản đồ chưa có ngày/đêm, chưa vẽ mùa, chưa có màu/hoa văn 17 loại ô | Trung bình | T10 |
 | 12 | Chưa có test kiểm tra EV tăng tốc < giá vé | Trung bình | T11 |
-| 13 | Còn khoảng 86 gene Hình ảnh chưa có hình | Thấp | T12 |
+| 13 | Còn 3 gene nền chưa có hình (tay, chân, mắt que) | Thấp | T12 |
 | 14 | Đánh nhau chưa có di chuyển chiến thuật | Thấp | T13 |
 | 15 | iOS mới có khung; Android mới có APK debug | Thấp | T14 |
 | 16 | Phần "Xa" trong 07-ke-hoach (cường hóa gene, rèn, Cấp Thần, Khiên Thần, thời tiết, thiên tai, mùa giải) | Sau | chưa giao |
 
 ## Theo dõi
 
+- [ ] T00 Đọc trước, hoàn tất hệ xã hội đang viết dở
 - [ ] T01 Lưu code lên GitHub + cập nhật tài liệu
 - [ ] T02 Cân bằng mô phỏng, không tuyệt chủng
 - [ ] T03 Bảng Loại ô: nhiệt/ẩm/ánh sáng + 12 ô mới
@@ -52,6 +53,7 @@ Code trên máy (chưa commit) đã có: server API + đăng nhập + PostgreSQL
 - [ ] T09 Báo cáo lúc vắng
 - [ ] T10 Bản đồ: ngày/đêm, mùa, 17 loại ô
 - [ ] T11 Test EV tăng tốc
-- [ ] T12 Hình cho gene Hình ảnh còn thiếu
+- [ ] T12 Hình cho 3 gene nền còn thiếu
 - [ ] T13 Di chuyển chiến thuật trong trận
 - [ ] T14 Đóng gói Android/iOS
+- [ ] T15 Sửa chỗ lệch luật (PvP mất ô ngẫu nhiên, loại con yếu nhất; xung đột "mọi gene X")

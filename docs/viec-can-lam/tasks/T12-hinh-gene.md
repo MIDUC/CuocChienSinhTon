@@ -1,10 +1,10 @@
-# T12 — Hình cho gene Hình ảnh còn thiếu (~86 gene)
+# T12 — Hình cho gene Hình ảnh còn thiếu (còn 3 gene nền: tay, chân, mắt que)
 
 **Đọc:** `docs/hinh-anh-gene.md`, `design/hinh-anh/prompt-chatgpt.md`.
 
 ## Làm
-1. Liệt kê các gene Hình ảnh chưa có JSON hình trong `design/hinh-anh/gene/` (ghi danh sách vào cuối file này).
-2. Viết JSON hình theo đúng quy tắc, mỗi lần một nhóm 10–20 gene.
+1. Kiểm tra lại bằng `pnpm hinh` danh sách gene còn thiếu hình (hiện còn tay, chân, mắt que); ghi vào cuối file này.
+2. Viết JSON hình theo đúng quy tắc, từng gene.
 3. Chạy `pnpm hinh` sau mỗi nhóm, `pnpm xem` để xem trước.
 
 ## Xong khi

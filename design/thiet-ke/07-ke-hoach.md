@@ -57,7 +57,7 @@ Kế hoạch này **không thay** `docs/ke-hoach.md` trong repo (Giai đoạn 0�
 
 ## 4. Những điểm cần Duc quyết (đã chọn mặc định, đổi được)
 
-1. **Thế giới tự nhiên bình thường** (nét que chỉ là cách vẽ). Người chơi là Thần Tổ của một loài, kẻ thù là Tử Địa lan ra từ Hố Sao. Muốn bỏ hẳn yếu tố thần thì đổi tên gọi, cơ chế giữ nguyên.
+1. **Cốt truyện tối giản**: bạn là thần rảnh rỗi tự tạo thế giới (bình thường) để chơi; các thần khác cũng vậy nên mới có PvP. PvE là Tử Địa, đất của các thần đã bỏ chơi.
 2. **Thêm lớp công trình thường xây bằng nguyên liệu.** Luật cũ chỉ có công trình đặc biệt không bán; lớp mới không bán bằng tiền, chỉ xây bằng nguyên liệu từ lao động, nên không phá luật kinh tế.
 3. **Phép thần tiêu Tín Ngưỡng.** Thêm một chỗ tiêu tiền ngoài vé quay; nếu sợ loãng, có thể bỏ và chỉ giữ vé.
 4. **Mùa giải 4 tuần, không xóa loài.** Chỉ đặt lại bảng xếp hạng và (tùy chọn) ô vùng tranh chấp.

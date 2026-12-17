@@ -31,7 +31,7 @@ Lao động tiêu tài nguyên ô (cạnh tranh với việc ăn), nên người
 | NL012 | Lông Vũ | rụng từ con có Cánh lông | (thụ động) | Cung, bùa gió |
 | NL013 | Bụi Sao | rơi từ Thú Tử Địa | — (chỉ Ải) | Thuốc gene, cường hóa |
 | NL014 | Hổ Phách Cổ | trùm chương, Q1000 | — | Cường hóa bậc 4 |
-| NL015 | Lõi Hồng Tinh | trùm Hố Sao, SK | — | Cường hóa bậc 5, công trình Huyền thoại |
+| NL015 | Lõi Tử Địa | trùm Hố Sao, SK | — | Cường hóa bậc 5, công trình Huyền thoại |
 | NL016 | Tro Tử Địa | ô bị Tử Địa | — | Phép Đẩy Lùi Tử Địa, khôi phục ô |
 
 ## 2. Thức ăn (tiêu hao)

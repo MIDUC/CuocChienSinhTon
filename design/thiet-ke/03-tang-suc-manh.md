@@ -60,7 +60,7 @@ CLAUDE.md ghi `:bậc` hiện luôn là 1, để dành cho cường hóa. Đề 
 | 2 | ×1.15 | 2 mẫu gene trùng + nguyên liệu |
 | 3 | ×1.30 | 4 mẫu trùng |
 | 4 | ×1.45 | 8 mẫu trùng + Hổ Phách Cổ |
-| 5 | ×1.60 | 16 mẫu trùng + Lõi Hồng Tinh |
+| 5 | ×1.60 | 16 mẫu trùng + Lõi Tử Địa |
 
 - Cường hóa áp lên **một cá thể**, di truyền được: con non nhận gene thì có 50% giữ bậc, 50% tụt 1 bậc. Bậc cao lan dần trong loài qua nhiều thế hệ.
 - Cái giá của gene **không** nhân theo (để cường hóa đáng tiền), trừ gene Sử thi/Huyền thoại thì cái giá ×1.15 mỗi bậc để giữ luật "gene mạnh phải có giá".

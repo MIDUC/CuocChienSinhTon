@@ -60,7 +60,7 @@ Chọn theo tiêu chí: **mỗi cái mở một kiểu chơi mới**, không ch�
 | CT026 | **Đài Thiên Văn** | Biết trước biến cố môi trường và sự kiện 1 ngày; mở gene Tiên tri trong bể đột biến của ô | — | Ít gặp |
 | CT027 | **Lò Ấp Trứng Cổ** | Mỗi tuần nở 1 con của **loài cổ đại** ngẫu nhiên mang 1 gene Huyền thoại ẩn | Con cổ đại vô sinh 70% | Sử thi |
 | CT028 | **Bảo Tàng Hóa Thạch** | Mỗi loài tuyệt chủng của mình để lại hóa thạch; trưng bày cho +1% Tín Ngưỡng/hóa thạch (tối đa 10) và rút được 1 gene thừa kế | Chỉ tính loài sống ≥ 3 ngày thật | Hiếm |
-| CT029 | **Đền Thần Tổ** | ×2 điểm Sách Loài; anh hùng trên ô có thể học thêm 1 Ấn Thần | Cần Cấp Thần 30 | Huyền thoại |
+| CT029 | **Đền Thần Cả** | ×2 điểm Sách Loài; anh hùng trên ô có thể học thêm 1 Ấn Thần | Cần Cấp Thần 30 | Huyền thoại |
 | CT030 | **Cổng Hố Sao** | Mở ải riêng "Đáy Hố Sao" mỗi ngày: ải ngẫu nhiên với biome lạ, thưởng nguyên liệu hiếm | Thua ở đây mất con thật | Sử thi |
 
 ## 4. Công trình xuất hiện trên bản đồ chung (không thuộc ai)

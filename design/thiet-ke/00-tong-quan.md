@@ -16,7 +16,7 @@
 
 ## Game này là gì (một câu)
 
-Một thế giới tự nhiên bình thường sau khi sao chổi Hồng Tinh rơi làm muông thú đột biến nhanh. Bạn là **Thần Tổ** của một loài: nuôi, chọn giống và dẫn dắt loài **sinh tồn, tiến hóa và giành lãnh thổ** trước khi Tử Địa lan khắp Đại Lục. Nét que chỉ là phong cách vẽ, không phải một phần của truyện.
+Bạn là một vị thần rảnh rỗi, tự tạo ra một thế giới (bình thường, muông thú tự nhiên) để chơi: nuôi, chọn giống và dẫn dắt các loài **sinh tồn, tiến hóa và giành lãnh thổ** và so tài với các thần khác. Nét que chỉ là phong cách vẽ, không phải một phần của truyện.
 
 ## Ba trụ cột
 

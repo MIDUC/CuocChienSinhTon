@@ -4,7 +4,7 @@ Thư mục này dành cho ChatGPT/người code. Đọc file này trước, rồ
 
 ## Bối cảnh (đổi 17/12)
 
-Thế giới game là **thế giới tự nhiên bình thường**, không phải "thế giới que" hay cuốn sổ vẽ. Nét que chỉ là **cách vẽ**. Dùng tên mới theo `design/thiet-ke/` (vd Thần Tổ, Tử Địa, Thú Tử Địa, ô `TU_DIA`, Bụi Sao, Hổ Phách Cổ, Lõi Hồng Tinh, Tro Tử Địa). Không dùng tên cũ: Vết Tẩy, Bản Nháp, Mực…, Mảnh Giấy Trắng, `VUNG_TAY`, Người Vẽ, Lật Trang.
+Cốt truyện tối giản: **người chơi là một vị thần rảnh rỗi, tự tạo ra một thế giới tự nhiên bình thường để chơi.** Nét que chỉ là **cách vẽ**, không phải "thế giới que" hay cuốn sổ vẽ. Dùng tên theo `design/thiet-ke/` (vd thần, Thần Cả, Đền Thần Cả, Tử Địa = đất của các thần đã bỏ chơi, Thú Tử Địa, ô `TU_DIA`, Hố Sao, Bụi Sao, Hổ Phách Cổ, Lõi Tử Địa, Tro Tử Địa; vé quay = cầu xin Thần Cả). Không dùng tên cũ: Vết Tẩy, Bản Nháp, Mực…, Mảnh Giấy Trắng, `VUNG_TAY`, Người Vẽ, Lật Trang, Thần Que, Thần Tổ, Hồng Tinh, Lõi Hồng Tinh, Đại Lục, Đền Thần Tổ.
 
 ## Cách làm việc (bắt buộc)
 

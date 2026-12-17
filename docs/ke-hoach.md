@@ -33,4 +33,4 @@ Hình gene có đủ 295/295 mẫu cần định nghĩa, cộng ba bộ phận t
 
 Web và APK Android debug đã build. Có dự án iOS và CI simulator, chưa build/ký trên macOS và chưa kiểm thử điện thoại vật lý. Danh sách xác nhận và phần còn lại ở [hoan-thien.md](hoan-thien.md); hướng dẫn chạy/build ở [van-hanh.md](van-hanh.md).
 
-Bản sản phẩm chưa được đưa lên máy chủ Internet hoặc đẩy lên Git trong phiên này. Chưa coi cân bằng toàn bộ gene, hoạt ảnh di chuyển chiến thuật và tải nhiều người chơi là hoàn tất chỉ vì kiểm thử đơn vị đã chạy qua.
+Mã nguồn đã lưu lên GitHub ở nhánh `chatgpt/T01-luu-code` (17/12/2026); chưa đưa lên máy chủ Internet. Việc còn lại xếp theo task trong [viec-can-lam/README.md](viec-can-lam/README.md). Chưa coi cân bằng toàn bộ gene, hoạt ảnh di chuyển chiến thuật và tải nhiều người chơi là hoàn tất chỉ vì kiểm thử đơn vị đã chạy qua.

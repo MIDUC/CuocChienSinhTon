@@ -22,6 +22,6 @@ Mục tiêu đã được yêu cầu: Web, Android và iOS dùng chung máy ch�
 
 Build/ký/phát hành iOS cần máy macOS và chứng chỉ của chủ ứng dụng; Windows không thể xác nhận bước này. Các trạng thái build thật, tệp cài đặt và phần cần môi trường bên ngoài sẽ được ghi riêng, không xem mã nguồn nền tảng là ứng dụng đã phát hành.
 
-CI Web/Android/iOS mới được thêm vào mã nguồn, chưa chạy trên dịch vụ Git trong phiên này. Mã hiện ở máy, chưa commit/push. Dockerfile/Compose dành cho triển khai PostgreSQL riêng; chưa có máy chủ Internet được triển khai trong phiên này. APK debug cần URL máy chủ truy cập được từ điện thoại; dữ liệu được giữ ở máy chủ.
+CI Web/Android/iOS mới được thêm vào mã nguồn, chưa chạy trên dịch vụ Git trong phiên này. Mã đã commit và push lên nhánh `chatgpt/T01-luu-code` ngày 17/12/2026. Dockerfile/Compose dành cho triển khai PostgreSQL riêng; chưa có máy chủ Internet được triển khai trong phiên này. APK debug cần URL máy chủ truy cập được từ điện thoại; dữ liệu được giữ ở máy chủ.
 
-Kiểm tra ngày 17/12/2026: 113 kiểm thử tự động đạt (57 máy chủ, 37 dùng chung, 19 client), gồm 13 kiểm thử vòng xã hội. APK debug tại `artifacts/GameQue-android-debug.apk`, SHA-256 `e52fa2d0ac86d67f765cc97ca7d3bdaddca5ab739372f82bfc33eea00b707749`. Đã chơi thử Web với tài khoản cục bộ và lưu chính sách cộng sinh; chưa kiểm thử APK trên điện thoại vật lý.
+Kiểm tra ngày 17/12/2026 (sau T00): 118 kiểm thử tự động đạt (62 máy chủ, 37 dùng chung, 19 client). APK debug tại `artifacts/GameQue-android-debug.apk`, SHA-256 `e52fa2d0ac86d67f765cc97ca7d3bdaddca5ab739372f82bfc33eea00b707749`. Đã chơi thử Web với tài khoản cục bộ và lưu chính sách cộng sinh; chưa kiểm thử APK trên điện thoại vật lý.

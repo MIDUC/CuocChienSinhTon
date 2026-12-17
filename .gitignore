@@ -4,3 +4,24 @@ dist/
 *.log
 .DS_Store
 __pycache__/
+tools/.python-deps/
+tools/.jdk/
+tools/.downloads/
+data/game-db/
+apps/client/android/.gradle/
+apps/client/android/local.properties
+apps/client/android/app/build/
+apps/client/ios/App/App/public/
+*.jks
+*.keystore
+artifacts/
+# Dữ liệu chạy và bộ đệm cục bộ (T01)
+data/
+.pnpm-store/
+.env.*
+!.env.example
+*.apk
+*.aab
+apps/client/ios/App/Pods/
+apps/client/ios/App/build/
+apps/client/ios/DerivedData/

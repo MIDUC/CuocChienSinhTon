@@ -6,16 +6,18 @@ Nguyên tắc chia: **Claude** làm phần chạm vào giao diện web, vòng ch
 
 Nhánh gốc để làm tiếp: `claude/project-thread-e5l7sd` (đã chứa toàn bộ `chatgpt/T01-luu-code` + phần Claude làm). ChatGPT tách nhánh mới từ nhánh này, không từ `main`.
 
-## Claude (đang làm, nhánh `claude/project-thread-e5l7sd`)
+## Claude (nhánh `claude/project-thread-e5l7sd`) — đã xong đợt 1 ngày 17/12
 
 | Việc | Nội dung | File chính |
 |---|---|---|
-| T02 | Cân bằng mô phỏng, không tuyệt chủng; lệnh quét nhiều seed | `apps/server/src/sim/*`, `apps/server/src/sim-quet.ts` |
-| T09 | Báo cáo lúc vắng (màn hình đầu khi mở game) | `apps/client/src/*` |
-| T21 (mới) | **Hệ thống nhiệm vụ**: nhiệm vụ ngày (3 cái, đổi 0 giờ VN), điểm danh 7 ngày, chuỗi nhiệm vụ cốt truyện/hướng dẫn, phần thưởng | `apps/server/src/game/quests.ts`, `sql/007_quests.sql`, tab "Nhiệm vụ" |
-| T22 (mới) | **Chương PvE**: 6 chương × 6 ải, trùm cuối chương, phe Thú Tử Địa, Bia Đá Cổ (mảnh truyện) | `apps/server/src/game/combat.ts`, `chapters.ts` |
-| T23 (mới) | **Giao diện phong cách anime nhẹ**: bảng màu, nền trời, ngày/đêm, mùa trên bản đồ, thẻ, nút, chân dung; không dùng ảnh nặng (CSS + SVG) | `apps/client/src/*.css`, `game-map.ts` |
-| Cuối | Kiểm tra lại cân bằng sinh thái, tiến hóa, kinh tế sau khi các phần trên vào | báo cáo trong `docs/can-bang.md` |
+| ✅ T02 | Cân bằng mô phỏng, không tuyệt chủng; lệnh quét nhiều seed | `apps/server/src/sim/*`, `apps/server/src/sim-quet.ts` |
+| ✅ T09 | Báo cáo lúc vắng (màn hình đầu khi mở game) | `apps/client/src/*` |
+| ✅ T21 (mới) | **Hệ thống nhiệm vụ**: nhiệm vụ ngày (3 cái, đổi 0 giờ VN), điểm danh 7 ngày, chuỗi nhiệm vụ cốt truyện/hướng dẫn, phần thưởng | `apps/server/src/game/quests.ts`, `sql/007_quests.sql`, tab "Nhiệm vụ" |
+| ✅ T22 (mới) | **Chương PvE**: 6 chương × 6 ải, trùm cuối chương, phe Thú Tử Địa, Bia Đá Cổ (mảnh truyện) | `apps/server/src/game/combat.ts`, `chapters.ts` |
+| ✅ T23 (mới) | **Giao diện phong cách anime nhẹ**: bảng màu, nền trời, ngày/đêm, mùa trên bản đồ, thẻ, nút, chân dung; không dùng ảnh nặng (CSS + SVG) | `apps/client/src/*.css`, `game-map.ts` |
+| ✅ Cuối | Kiểm tra lại cân bằng sinh thái, tiến hóa, kinh tế sau khi các phần trên vào | báo cáo trong `docs/can-bang.md` |
+
+| Tiếp | **T24 hình sinh vật kiểu anime**: mắt to có ánh sáng, viền đậm, tô 2 tông (cel), má hồng; giữ SVG vẽ bằng code, không ảnh bitmap | `apps/client/src/render/svg.ts` |
 
 ## ChatGPT (giao lần lượt, mỗi task một nhánh `chatgpt/Txx-…`)
 

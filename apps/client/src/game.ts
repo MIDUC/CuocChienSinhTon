@@ -9,14 +9,16 @@ import { api, issue, signOut, ApiError, native, apiBase, setApiServer, type Snap
 import { createSpeciesGallery } from "./species-gallery.js";
 import { stickmanSvg } from "./render/svg.js";
 import { SPECIMENS } from "./specimens.js";
-import { GameMap } from "./game-map.js";
+import { GameMap, SEASON_NAMES, dayPhase, seasonOf } from "./game-map.js";
 import { groupCards, societyPanel } from "./social-panel.js";
+import { absentReport, chapterCard, claimable, loreList, questsPanel } from "./quests-panel.js";
 import type { BattleReply } from "./battle/protocol.js";
 import type { Fighter } from "@gameque/shared";
 import { PopulationRenderer } from "./render/population.js";
 import { Application } from "pixi.js";
 import "./style.css";
 import "./game.css";
+import "./anime.css";
 
 const cfg=buildConfig(statsJson as StatDef[],genesJson as unknown as GeneDef[],simJson as SimConfig,equipmentJson as unknown as EquipConfig);
 const visuals=new Map((visualsJson as VisualDef[]).map((v)=>[v.code,v]));
@@ -52,12 +54,13 @@ function loginScreen(){
 }
 async function enterGame(s:Snapshot){
   state=s;root.className="game-root playing";
-  root.innerHTML=`<header class="game-header"><div><div class="eyebrow">GAMEQUE</div><h1>${esc(s.player.name)}</h1></div><div class="metrics"></div><button id="sign-out">Thoát</button></header><nav class="game-nav" aria-label="Mục chơi">${[["territory","Lãnh thổ"],["creatures","Sinh vật"],["expedition","Viễn chinh"],["inventory","Kho đồ"],["shop","Chợ"],["pvp","Thách đấu"],["society","Xã hội & sinh thái"],["guide","Hướng dẫn"]].map(([id,name])=>`<button data-tab="${id}">${name}</button>`).join("")}<button id="show-gallery">Sổ loài</button></nav><section class="play-area"><div class="map-host"><div class="map-zoom"><button id="zoom-out" aria-label="Thu nhỏ bản đồ">−</button><button id="zoom-in" aria-label="Phóng to bản đồ">+</button></div><div class="map-hint">Kéo bản đồ · Cuộn để phóng to · Chạm ô để chọn</div></div><aside class="game-content"></aside></section>`;
+  root.innerHTML=`<header class="game-header"><div><div class="eyebrow">GAMEQUE</div><h1>${esc(s.player.name)}</h1></div><div class="metrics"></div><button id="sign-out">Thoát</button></header><nav class="game-nav" aria-label="Mục chơi">${[["territory","Lãnh thổ"],["quests","Nhiệm vụ"],["creatures","Sinh vật"],["expedition","Viễn chinh"],["inventory","Kho đồ"],["shop","Chợ"],["pvp","Thách đấu"],["society","Xã hội & sinh thái"],["guide","Hướng dẫn"]].map(([id,name])=>`<button data-tab="${id}">${name}</button>`).join("")}<button id="show-gallery">Sổ loài</button></nav><section class="play-area"><div class="map-host"><div class="map-season"></div><div class="map-zoom"><button id="zoom-out" aria-label="Thu nhỏ bản đồ">−</button><button id="zoom-in" aria-label="Phóng to bản đồ">+</button></div><div class="map-hint">Kéo bản đồ · Cuộn để phóng to · Chạm ô để chọn</div></div><aside class="game-content"></aside></section>`;
   content=root.querySelector(".game-content")!;metrics=root.querySelector(".metrics")!;
   root.querySelector("#sign-out")!.addEventListener("click",()=>void run(async()=>{await signOut();location.reload();}));
   root.querySelector("#show-gallery")!.addEventListener("click",()=>{gallery.hidden=false;});
   for(const button of root.querySelectorAll<HTMLButtonElement>("[data-tab]"))button.addEventListener("click",()=>{tab=button.dataset.tab!;content.scrollTop=0;renderPanel();});
   map=new GameMap(root.querySelector(".map-host")!,cfg,visuals,(id)=>{selectedTile=id;tab="territory";renderPanel();map?.setState(current(),selectedTile);});await map.init();root.querySelector("#zoom-in")!.addEventListener("click",()=>map?.zoomBy(1.3));root.querySelector("#zoom-out")!.addEventListener("click",()=>map?.zoomBy(1/1.3));update(s,true);renderPanel();
+  const report=absentReport(s);if(report)dialog(report.title,report.body).classList.add("away-dialog");
 }
 function update(s:Snapshot,force=false){
   const old=state;if(!force&&(old===s||old?.player.id===s.player.id&&old.version>s.version))return;state=s;
@@ -65,6 +68,8 @@ function update(s:Snapshot,force=false){
   const live=new Set(s.units.map((u)=>u.id));selected=new Set([...selected].filter((id)=>live.has(id)));
   metrics.innerHTML=`<span><b>${num(s.faith/100)}</b> tín ngưỡng</span><span><b>${num(s.units.length)}</b> cá thể</span><span>Cấp <b>${s.player.level}</b> · ${s.player.xp}/${s.player.nextXp} XP</span><span>Năm ${Math.floor(s.tick/TICKS_PER_YEAR)+1} · nhịp ${s.tick%TICKS_PER_YEAR}${s.catchingUp?` · Đang bù ${s.catchingUp} nhịp`:""}</span>`;
   if(!old||old.version!==s.version||old===s)map?.setState(s,selectedTile);
+  const seasonBox=root.querySelector(".map-season");if(seasonBox)seasonBox.textContent=`${["🌸","☀️","🍁","❄️"][seasonOf(s.tick)]} Mùa ${SEASON_NAMES[seasonOf(s.tick)]} · ${{day:"Ban ngày",dawn:"Bình minh",dusk:"Hoàng hôn",night:"Ban đêm"}[dayPhase()]}`;
+  const badge=claimable(s),questTab=root.querySelector<HTMLElement>('[data-tab="quests"]');if(questTab)questTab.dataset.badge=badge?String(badge):"";
 }
 async function run(action:()=>Promise<void>){if(busy)return;busy=true;root.classList.add("is-busy");try{await action();}catch(error){if(error instanceof ApiError&&error.status===401){location.reload();return;}notify(error instanceof Error?error.message:String(error));}finally{busy=false;root.classList.remove("is-busy");}}
 async function change(c:GameCommand){const result=await issue(c);update(result.state);renderPanel();notify(result.message);}
@@ -90,10 +95,11 @@ function renderPanel(){
     for(const b of content.querySelectorAll<HTMLButtonElement>("[data-buy]"))b.addEventListener("click",()=>void run(()=>change({type:"buy",code:b.dataset.buy!,count:1})));
     for(const b of content.querySelectorAll<HTMLButtonElement>("[data-roll]"))b.addEventListener("click",()=>void run(()=>change({type:"roll",price:Number(b.dataset.roll) as 10|100|1000})));
   }else if(tab==="expedition"){
-    content.innerHTML=`<div class="eyebrow">VIỄN CHINH</div><h2>Vượt ải ${s.pveLevel+1}</h2><p>Chiến thắng mở đất và thưởng tín ngưỡng. Quân mất trong trận không trở lại, anh hùng để lại linh hồn.</p><p>${selected.size?`${selected.size} cá thể đã chọn`:s.defense.length?`Dùng đội hình ${s.defense.length} con đã lưu`:"Tự chọn tối đa 10.000 cá thể không được bảo vệ."}</p><button class="primary" id="pve">Bắt đầu viễn chinh</button><h3>Nhật ký trận</h3><div id="history">Đang tải…</div>`;
+    content.innerHTML=`${chapterCard(s)}<p>Chiến thắng mở đất và thưởng tín ngưỡng. Quân mất trong trận không trở lại, anh hùng để lại linh hồn.</p><p>${selected.size?`${selected.size} cá thể đã chọn`:s.defense.length?`Dùng đội hình ${s.defense.length} con đã lưu`:"Tự chọn tối đa 10.000 cá thể không được bảo vệ."}</p><button class="primary" id="pve">${s.quests.pve.boss?"Khiêu chiến trùm":"Bắt đầu viễn chinh"}</button>${loreList(s)}<h3>Nhật ký trận</h3><div id="history">Đang tải…</div>`;
     click("#pve",async()=>{const r=await api("/pve",{requestId:crypto.randomUUID(),ids:selected.size?[...selected]:undefined});update(r.state);renderPanel();notify(r.message);if(r.battleId)await replay(r.battleId);});
     void api<any[]>("/battles").then((rows)=>{if(tab!=="expedition")return;const box=content.querySelector("#history")!;box.innerHTML=rows.map((r)=>`<button data-replay="${esc(r.id)}">${r.kind==="pve"?"Viễn chinh":"Thách đấu"} · ${new Date(Number(r.created_at)).toLocaleString("vi-VN")}</button>`).join("")||"Chưa có trận nào.";for(const b of box.querySelectorAll<HTMLButtonElement>("[data-replay]"))b.addEventListener("click",()=>void run(()=>replay(b.dataset.replay!)));}).catch((e)=>notify(e.message));
-  }else if(tab==="pvp")void renderPvp();
+  }else if(tab==="quests")questsPanel(content,s,(c)=>void run(()=>change(c)));
+  else if(tab==="pvp")void renderPvp();
   else if(tab==="society")renderSociety();
   else content.innerHTML=`<div class="eyebrow">SỔ TAY SINH TỒN</div><h2>Bắt đầu từ một đàn nhỏ</h2><ol><li>Chọn ô để xem tài nguyên, sức chứa và công trình. Loài ăn cỏ hợp đồng cỏ; loài ăn đá hợp núi đá.</li><li>Mở Sinh vật, chọn con để đặt tên, đeo đồ, xem gene và bảo vệ những cá thể quan trọng.</li><li>Bật sinh sản và giữ đủ thức ăn dự trữ. Gene con được di truyền và có thể đột biến. Mỗi người tối đa 20.000 con.</li><li>Vượt ải lấy thêm ô. Đội đi đánh có thể chết; dùng đội hình ít con trước để thử sức.</li><li>Dùng tín ngưỡng mua thức ăn, tăng tốc, đồ hồi sinh hoặc quay bản thiết kế.</li><li>Nhịp game dài 5 phút. Khi quay lại, máy chủ bù tối đa 7 ngày, mỗi lượt xử lý 36 nhịp để giao diện vẫn phản hồi.</li></ol><h3>Bảo vệ đàn giống</h3><p>Mỗi loài còn tối đa bốn con trên một ô được tạm bảo vệ khỏi săn mồi. Cờ bảo vệ không ngăn già, đói hay tác động môi trường.</p><h3>Công trình</h3>${(buildingsJson as {name:string;effect:string;risk?:string}[]).map((b)=>`<h4>${esc(b.name)}</h4><p>${esc(b.effect)} ${esc(b.risk)}</p>`).join("")}`;
   }
@@ -140,10 +146,14 @@ async function renderPvp(){
     for(const b of box.querySelectorAll<HTMLButtonElement>("[data-replay]"))b.addEventListener("click",()=>void run(()=>replay(b.dataset.replay!)));
   }catch(e){notify(e instanceof Error?e.message:String(e));}
 }
+let replayApp:Application|undefined;
 async function replay(id:string){
   const b=await api<any>(`/battles/${id}`),summary=b.summary;
   const d=dialog("Nhật ký chiến trường",`<p>${summary.winner===null?"Hòa trận":`Phe ${summary.winner+1} thắng`} · mất ${summary.casualties.join(" / ")} con · ${num(summary.rewards.faith/100)} điểm</p><div class="replay-canvas"></div><output class="replay-status">Chuẩn bị phát lại…</output>`);
-  const host=d.querySelector<HTMLElement>(".replay-canvas")!,app=new Application();await app.init({resizeTo:host,background:"#d1d9bb",antialias:true,resolution:Math.min(devicePixelRatio,2),autoDensity:true});host.append(app.canvas);
+  const host=d.querySelector<HTMLElement>(".replay-canvas")!;
+  // Dùng lại một Application cho mọi lần xem trận: hủy hẳn renderer WebGL thứ hai làm hỏng batcher của bản đồ (Pixi v8).
+  if(!replayApp){replayApp=new Application();await replayApp.init({width:host.clientWidth||600,height:host.clientHeight||360,background:"#e9e2ff",antialias:true,resolution:Math.min(devicePixelRatio,2),autoDensity:true});}
+  const app=replayApp;app.resizeTo=host;host.append(app.canvas);app.start();
   const renderer=new PopulationRenderer(app,cfg,visuals);app.stage.addChild(renderer.stage);renderer.setAction("fight");
   const positions=new Map<number,{x:number;y:number}>();
   const cols=Math.max(1,Math.ceil(Math.sqrt(summary.appearances.length/2)));
@@ -162,8 +172,8 @@ async function replay(id:string){
     out.textContent=`Lượt ${p.turn} · còn ${p.remaining[0]} / ${p.remaining[1]}${p.done?" · Kết thúc":""}`;
     if(!p.done)pending=setTimeout(()=>worker.postMessage({type:"next"}),120);
   };
-  app.ticker.add((t)=>{renderer.animate(t.deltaMS);renderer.render();});worker.postMessage({type:"start",seed:Number(b.seed),fighters});
-  d.addEventListener("close",()=>{clearTimeout(pending);worker.terminate();renderer.destroy();app.destroy(true,{children:true});},{once:true});
+  const tick=(t:{deltaMS:number})=>{renderer.animate(t.deltaMS);renderer.render();};app.ticker.add(tick);worker.postMessage({type:"start",seed:Number(b.seed),fighters});
+  d.addEventListener("close",()=>{clearTimeout(pending);worker.terminate();app.ticker.remove(tick);app.stop();app.stage.removeChild(renderer.stage);renderer.destroy();app.canvas.remove();},{once:true});
 }
 
 loginScreen();

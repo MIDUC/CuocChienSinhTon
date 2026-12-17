@@ -16,6 +16,7 @@ export const BUILDING_NAMES: Record<string,string> = {
   CT012:"Tổ Ấp",CT013:"Hầm Ngủ Đông",CT014:"Cổng Di Cư",CT015:"Tháp Dịch Bệnh",CT016:"Đá Thời Tiết",CT017:"Mồi Nhử",
 };
 const C = { hunger: 5, work: 3 };
+export const LABOR_PER_MATERIAL = 10000;
 
 export function addTile(g: PlayerGame, terrain: string): Tile {
   const id = Math.max(0,...g.world.tiles.map((t) => t.id)) + 1;
@@ -156,8 +157,9 @@ export function worldTick(g:PlayerGame,now:number):void {
     const state=tile.buildingState??=[];
     state[0]??=0;
     state[1]=(state[1]??0)+work;
-    const production=Math.floor(state[1]/1000);
-    state[1]%=1000;
+    // 10.000 điểm lao động = 1 gỗ/đá (trước là 1.000: 14 năm game ra hơn 40.000 gỗ, nâng ô gần như miễn phí).
+    const production=Math.floor(state[1]/LABOR_PER_MATERIAL);
+    state[1]%=LABOR_PER_MATERIAL;
     if(production>0){const material=tile.terrain==="NUI_DA"||tile.terrain==="SA_MAC"?"STONE":"WOOD";t.stash.set(material,(t.stash.get(material)??0)+production);}
     tile.buildingState=state;
     roomLeft+=members.length-local.individuals.length;

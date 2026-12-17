@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
@@ -34,6 +34,7 @@ export async function openDatabase(url = process.env.DATABASE_URL, dir = process
     };
   } else {
     const dataDir = dir === ":memory:" ? undefined : resolve(dir ?? fileURLToPath(new URL("../../../data/game-db", import.meta.url)));
+    if (dataDir) await mkdir(dataDir, { recursive: true });
     const embedded = new PGlite(dataDir);
     await embedded.waitReady;
     db = {

@@ -23,22 +23,14 @@ Làm một mình, chia nhỏ. Mỗi giai đoạn kết thúc bằng một thứ 
 - **Thứ tự chỉ số / bộ đếm chỉ thêm vào cuối.** Mã gene đã phát hành không đổi, không dùng lại.
 - Mỗi giai đoạn một nhánh + một PR nhỏ; test cho mọi công thức.
 
-## Trạng thái
+## Trạng thái hiện tại
 
-- Giai đoạn 0: xong.
-- Giai đoạn 1: đã có bản đầu (`apps/server/src/sim`): khe gene nền, điều kiện tiên quyết, xung đột, dòng bậc, ăn theo chế độ ăn, dự trữ trong bụng, đói, già, sinh sản (đực/cái, lưỡng tính, vô tính), di truyền, gene lặn, đột biến, gene ẩn kích hoạt, kinh nghiệm/lên cấp, anh hùng, mốc hành động, săn mồi, xác, Điểm Tín Ngưỡng thụ động, tính bù offline. Còn thiếu: môi trường (HEAT/COLD, Mang cá xa nước…), hiệu ứng riêng từng gene ngoài chỉ số, xung đột dạng "mọi gene X", lao động tạo ra gì.
+Đã có bản chơi thật: tài khoản, PostgreSQL nhúng/adapter PostgreSQL, API có phân quyền và xử lý lệnh một lần; bản đồ theo ô; tạo loài/cá thể, gene và trang bị; nhịp/bù offline; kho, cửa hàng, quay/bảo hiểm, công trình; PvE/PvP và phát lại trận theo seed.
 
-## Việc cụ thể cho tối nay (2–3 giờ)
+Vòng xã hội chạy trên máy chủ: bầu thủ lĩnh, chia thức ăn/chăm con, phân công, hợp tác săn/canh gác, quan hệ cạnh tranh/cộng sinh/ký sinh, di cư có sức chứa và mạng thức ăn. Có bảng điều khiển trong game. Chi tiết ở [xa-hoi-sinh-thai.md](xa-hoi-sinh-thai.md).
 
-1. Clone repo, `pnpm install`, `pnpm test`, `pnpm sim 1` — xác nhận chạy được (15 phút).
-2. Đọc `packages/shared/src` (stats, geneCode, statCalc, battle) để nắm quy ước (20 phút).
-3. Sửa `apps/server/src/species.ts`: chọn gene nền **đúng theo khe** (mỗi khe 1 gene, giới tính đúng 1, chế độ ăn ≥ 1). Viết test (45 phút).
-4. Bắt đầu giai đoạn 1: tạo `apps/server/src/tick.ts` với kiểu `Individual` trong RAM và hai bước đầu tiên: **già đi + chết vì già** và **ăn + đói**. Cho `pnpm sim` chạy 300 nhịp với 20 con trên một ô cỏ, in số con sống mỗi 72 nhịp (1 giờ).
-5. Nếu còn thời gian: bước **sinh sản** (FER × 1%/nhịp, trưởng thành 72 nhịp, sức chứa ô).
+Hình gene có đủ 295/295 mẫu cần định nghĩa, cộng ba bộ phận thuộc bộ xương chuẩn, và 49/49 trang bị. Sổ loài có 24 tổ hợp dùng chung bộ vẽ với game; cánh và khối thân được dựng riêng theo giải phẫu. Bản thử vẫn kiểm tra được 20.000 cá thể, có gộp đàn/culling/cache có giới hạn.
 
-## Câu hỏi còn mở (không chặn tối nay)
+Web và APK Android debug đã build. Có dự án iOS và CI simulator, chưa build/ký trên macOS và chưa kiểm thử điện thoại vật lý. Danh sách xác nhận và phần còn lại ở [hoan-thien.md](hoan-thien.md); hướng dẫn chạy/build ở [van-hanh.md](van-hanh.md).
 
-- Con số Điểm Tín Ngưỡng thụ động (đề xuất 0,1/con/năm game).
-- Danh sách công trình đặc biệt chốt (trang Công trình đang là đề xuất).
-- Luật bảo vệ ô cuối cùng trong PvP.
-- Tỉ lệ bể quay và N bảo hiểm (trang Bể quay đang là đề xuất).
+Bản sản phẩm chưa được đưa lên máy chủ Internet hoặc đẩy lên Git trong phiên này. Chưa coi cân bằng toàn bộ gene, hoạt ảnh di chuyển chiến thuật và tải nhiều người chơi là hoàn tất chỉ vì kiểm thử đơn vị đã chạy qua.

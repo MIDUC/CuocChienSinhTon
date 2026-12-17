@@ -1,0 +1,19 @@
+{
+  "node": "v24.11.1",
+  "results": [
+    {
+      "count": 1000,
+      "ms": 285.34,
+      "events": 8383,
+      "winner": 0,
+      "fingerprint": "f5b5cb4d1fe54c350084317280f0e77e8fe806ebb24683616a0d3e36ec586a78"
+    },
+    {
+      "count": 10000,
+      "ms": 38793.03,
+      "events": 84157,
+      "winner": 1,
+      "fingerprint": "30355401498d177be8051fef2123bd649c6019351f09d68e5e8f8cc5df0e816b"
+    }
+  ]
+}

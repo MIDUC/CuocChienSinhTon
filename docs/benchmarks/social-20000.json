@@ -1,0 +1,20 @@
+[
+  {
+    "population": 20000,
+    "species": 20,
+    "groups": 20,
+    "coldMs": 424.96,
+    "warmMs": 142.45,
+    "relations": 48,
+    "events": 50
+  },
+  {
+    "population": 20000,
+    "species": 4000,
+    "groups": 4000,
+    "coldMs": 375.35,
+    "warmMs": 136.93,
+    "relations": 4096,
+    "events": 120
+  }
+]

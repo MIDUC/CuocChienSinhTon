@@ -196,6 +196,18 @@ Hàm `composeVisual` thực hiện các bước sau:
 - Trên bản đồ thu nhỏ chỉ vẽ bộ xương, màu và các part có `"far": true` (mỗi gene tối đa 1). Hãy đặt `far` cho bộ phận nhận dạng chính (cánh, mai, sừng lớn).
 - Không dùng ảnh, chữ hay gradient phức tạp.
 
+### Gắn bộ phận theo giải phẫu
+
+Cánh dùng khớp `wingBase`, không dùng `back`: với thân người, nhân mã và thân lai có thân trên người, đó là vùng vai sau ngực. Với thú bốn chân, đó là vai trên lưng. `back` giữ vị trí lưng thân dưới cho bướu/vây/lớp phủ. Nanh và răng gắn ở `mouth`; bộ dựng xương đặt khớp này ở đầu mõm theo kiểu đầu. Đầu chim có mỏ riêng nên không vẽ thêm mỏ của CB028. Hàm khỏe thay tỉ lệ đầu/hàm, không tự thêm nanh hay một cái miệng thứ hai.
+
+Bốn đầu/mồm mới ở `dau.json` được sinh bằng `pnpm dau`; các bộ phận bổ sung ở `bo-phan.json` sinh bằng `pnpm bo-phan`. Sau khi đổi nguồn, chạy `pnpm hinh`. Phong cách `phac` dùng nét lì và mắt nhỏ, cùng giải phẫu với các bộ vẽ khác.
+
+`render/wings.ts` dựng cặp cánh có gốc chung ở vai: màng cánh dơi/rồng có xương ngón và viền cong; cánh chim/thiên thần chia lớp lông; cánh côn trùng có gân. `render/anatomy.ts` dựng đường bao thân liên tục cho từng dáng và vật liệu đá, pha lê, kim loại, gỗ. Hình được nướng vào texture dùng chung khi có thể, không dựng lại SVG trong mỗi khung hình.
+
+`pnpm bieu-hien` sinh 86 mẫu biểu hiện bổ sung vào `bieu-hien.json`. Bộ kiểm tra hiện có đủ 295 định nghĩa gene cần hình và 49 trang bị; ba gene bộ xương chuẩn được xử lý trực tiếp trong rig. Sổ loài có 24 tổ hợp để kiểm tra giải phẫu.
+
+Ở phong cách `phac`, đầu thú/chim/côn trùng/bò sát thay **toàn bộ đường bao đầu**, không để một vòng đầu tròn dưới mõm. Tổ hợp Đầu bò sát + Cánh rồng dùng đường bao đầu rồng dài, hàm dưới và gờ mày; dáng bốn chân đi kèm cổ nâng, ngực rõ và khớp chân gập. Đây là cách biểu hiện của tổ hợp gene, không cộng chỉ số hay tạo thêm một gene. Nanh nằm trong hàm có sẵn, không chồng hình miệng lên trên.
+
 ## 11. Quy trình
 
 1. Đưa `design/hinh-anh/prompt-chatgpt.md` cho ChatGPT, kèm khoảng 20–25 dòng từ `design/hinh-anh/danh-sach-gene-hinh.csv` mỗi lần.

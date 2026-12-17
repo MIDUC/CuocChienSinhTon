@@ -1,0 +1,66 @@
+{
+  "node": "v24.11.1",
+  "ticks": 12,
+  "results": [
+    {
+      "count": 1000,
+      "mode": "an-co",
+      "setupMs": 46.96,
+      "totalMs": 231.68,
+      "medianTickMs": 16.74,
+      "maxTickMs": 48.43,
+      "remaining": 999,
+      "fingerprint": "c3d3f8ba022f4dba3f23ff68c807c83889b4bb19d5f26bdeb0d310b89144b378"
+    },
+    {
+      "count": 1000,
+      "mode": "san-moi",
+      "setupMs": 30.01,
+      "totalMs": 156.73,
+      "medianTickMs": 10.7,
+      "maxTickMs": 36.36,
+      "remaining": 652,
+      "fingerprint": "5852925896330e4c60143a2820ec70410b160288f67664379a5d900d4bbb6c5b"
+    },
+    {
+      "count": 1000,
+      "mode": "sinh-san",
+      "setupMs": 28.6,
+      "totalMs": 325.96,
+      "medianTickMs": 24.79,
+      "maxTickMs": 43.07,
+      "remaining": 1337,
+      "fingerprint": "7473e1776ae7d2449ccfbc2f2f0d62176069c93795ebf51bf95a40ce1759e385"
+    },
+    {
+      "count": 5000,
+      "mode": "an-co",
+      "setupMs": 141.89,
+      "totalMs": 1145.7,
+      "medianTickMs": 84.76,
+      "maxTickMs": 197.04,
+      "remaining": 5000,
+      "fingerprint": "034d2d1fe9e0ac1f05d9b157571c3be2faa73f03fc97d167af86853506021660"
+    },
+    {
+      "count": 5000,
+      "mode": "san-moi",
+      "setupMs": 124.1,
+      "totalMs": 1030.58,
+      "medianTickMs": 53.64,
+      "maxTickMs": 336.76,
+      "remaining": 3206,
+      "fingerprint": "7f05b08031d66876cf0df7b205cc308f8c36de84df2858afb5e7544063e8112c"
+    },
+    {
+      "count": 5000,
+      "mode": "sinh-san",
+      "setupMs": 121.11,
+      "totalMs": 1674.88,
+      "medianTickMs": 134.23,
+      "maxTickMs": 224.09,
+      "remaining": 6354,
+      "fingerprint": "013290cb462fb6e46eee29a022b8ed6a876f2b0d7980545833c27168e3d5ef29"
+    }
+  ]
+}

@@ -6,6 +6,10 @@ import { openDatabase } from "../src/db.js";
 import { loadGame, saveGame } from "../src/game/repository.js";
 import { hasBuilding, migrateLegacyBuilding } from "../src/sim/plots.js";
 import { BUILDING_SIZE } from "../src/config.js";
+import { worldTick } from "../src/game/world.js";
+import { NEST_RUIN_TICKS, updateNests } from "../src/sim/nests.js";
+import { config as cfg } from "../src/config.js";
+import { TICKS_PER_YEAR } from "@gameque/shared";
 
 const now=1800000000000;
 const rich=(seed:number)=>{const g=newGame("p","p","P",seed,now);grant(g,"WOOD",500);grant(g,"STONE",500);g.world.playerLevel=5;for(const c of ["CT001","CT004","CT011","CT014"])grant(g,c,2);return g;};
@@ -58,5 +62,26 @@ describe("công trình trên lưới ô nhỏ",()=>{
       const back=await db.transaction((tx)=>loadGame(tx,g.id));
       expect(back.world.tiles.find((t)=>t.id===tile.id)!.plots).toEqual(tile.plots);
     }finally{await db.close();}
+  });
+});
+
+describe("tổ của sinh vật",()=>{
+  const run=(seed:number,ticks:number)=>{const g=newGame("n","n","N",seed,now);for(let k=0;k<ticks;k++)worldTick(g,now);return g;};
+  const nests=(g:ReturnType<typeof newGame>)=>g.world.tiles.flatMap((t)=>(t.plots??[]).filter((p)=>p.kind===1).map((p)=>({...p,tile:t.id})));
+  it("đàn ở đủ lâu thì dựng tổ cấp 1 đúng loại, cùng seed cùng kết quả",()=>{
+    const a=run(31,TICKS_PER_YEAR*2),b=run(31,TICKS_PER_YEAR*2);
+    expect(nests(a).length).toBeGreaterThan(0);
+    expect(nests(a)).toEqual(nests(b));
+    for(const n of nests(a)){expect(n.size).toBe(1);expect(n.level).toBe(1);expect(n.code).toMatch(/^TO00[1-6]$/);}
+    // Thạch Tộc ăn khoáng ở hang đá.
+    const stone=[...a.world.species.values()].find((s)=>s.name==="Thạch Tộc");
+    if(stone)for(const n of nests(a).filter((n)=>n.owner===stone.id))expect(n.code).toBe("TO002");
+  });
+  it("đàn rời đi thì tổ bỏ hoang, sau một năm thì sập",()=>{
+    const g=run(32,TICKS_PER_YEAR*2),tile=g.world.tiles.find((t)=>t.plots?.some((p)=>p.kind===1))!,nest=tile.plots!.find((p)=>p.kind===1)!;
+    g.world.individuals=g.world.individuals.filter((i)=>!(i.tileId===tile.id&&i.speciesId===nest.owner));
+    updateNests(cfg,g.world);expect(nest.mark).toBe(g.world.tick);
+    g.world.tick+=NEST_RUIN_TICKS;updateNests(cfg,g.world);
+    expect(tile.plots!.includes(nest)).toBe(false);
   });
 });

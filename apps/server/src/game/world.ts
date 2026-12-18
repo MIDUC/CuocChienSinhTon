@@ -1,4 +1,5 @@
 import { hasBuilding } from "../sim/plots.js";
+import { NEST_WINTER_SHELTER, ownNest, updateNests } from "../sim/nests.js";
 import { Rng, STAT_INDEX as S, TICK_MS, MAX_CATCHUP_TICKS, TICKS_PER_YEAR, TICKS_PER_QUARTER, effectiveGenes, dropEquipment } from "@gameque/shared";
 import { config as cfg } from "../config.js";
 import { FLAG, FAITH_PER_INDIVIDUAL_YEAR, addSpecies, emptyTerritory, founder, makeTile, randomSpeciesTemplate, recalc, runTick, type Individual, type Tile } from "../sim/index.js";
@@ -147,7 +148,8 @@ export function worldTick(g:PlayerGame,now:number):void {
       if(originalFlags.has(i.id))i.flags=(i.flags&~(FLAG.PROTECTED|FLAG.BREED))|(originalFlags.get(i.id)!&(FLAG.PROTECTED|FLAG.BREED));
       const original=temporary.get(i);
       if(original&&i.stats===original.stats){i.stats[S.MUT]=original.mut;i.stats[S.FER]=original.fer;i.stats[S.FOOD]=original.food;}
-      const damage=environmentDamage(i,tile,climate);
+      let damage=environmentDamage(i,tile,climate);
+      if(climate===3&&damage>0&&ownNest(tile,i.speciesId))damage-=Math.floor(damage*NEST_WINTER_SHELTER/100);
       i.hp=Math.max(0,i.hp-damage);
       if(hasBuilding(tile,"CT004"))i.hp=Math.min(i.stats[S.HP]!,i.hp+100);
       if(hasBuilding(tile,"CT003")&&tile.res.XAC>0&&i.stats[S.RES]!<200)i.hp=Math.max(0,i.hp-20);
@@ -168,6 +170,7 @@ export function worldTick(g:PlayerGame,now:number):void {
   }
   t.individuals=survivors;
   finishSocial(cfg,t,social);
+  updateNests(cfg,t);
   t.tick++;
   t.faithCarry+=survivors.length*FAITH_PER_INDIVIDUAL_YEAR;
   t.faith+=Math.floor(t.faithCarry/TICKS_PER_YEAR);t.faithCarry%=TICKS_PER_YEAR;

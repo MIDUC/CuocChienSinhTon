@@ -6,7 +6,7 @@
 import { STAT_INDEX as S, TICKS_PER_YEAR } from "@gameque/shared";
 import { newGame, seedSpecies, worldTick } from "./game/world.js";
 
-export interface SweepRow { seed:number; final:number[]; extinct:(number|null)[]; peak:number[]; low:number[]; causes:string[]; faith:number; series:number[][] }
+export interface SweepRow { seed:number; final:number[]; extinct:(number|null)[]; peak:number[]; low:number[]; causes:string[]; faith:number; series:number[][]; nests:string }
 
 
 export function sweepSeed(seed:number,years:number,hunter=false):SweepRow{
@@ -26,20 +26,21 @@ export function sweepSeed(seed:number,years:number,hunter=false):SweepRow{
     }
   }
   const causes=ids.map((id)=>{const d=g.world.species.get(id)!.deaths as Record<string,number>;return Object.entries(d).sort((a,b)=>b[1]-a[1]).filter(([,v])=>v>0).slice(0,2).map(([k,v])=>`${k}${v}`).join(",")||"-";});
-  return{seed,final:count(),extinct,peak,low,causes,faith:Math.floor(g.world.faith/100),series};
+  const nests=g.world.tiles.flatMap((t)=>(t.plots??[]).filter((p)=>p.kind===1).map((p)=>p.code+(p.mark>=0?"h":""))).sort().join(",")||"-";
+  return{seed,final:count(),extinct,peak,low,causes,faith:Math.floor(g.world.faith/100),series,nests};
 }
 
 if(import.meta.url===`file://${process.argv[1]}`||process.argv[1]?.endsWith("sim-quet.ts")){
   const seeds=Number(process.argv[2]??20),years=Number(process.argv[3]??14),hunter=process.argv[4]==="san";
   const SPECIES=["Tộc Mầm","Lộc Rừng","Thạch Tộc",...(hunter?["Que Săn"]:[])];
   console.log(`Quét ${seeds} seed × ${years} năm game (lãnh thổ khởi đầu của game thật)\n`);
-  console.log(["seed",...SPECIES.map((s)=>`${s} cuối/đáy/đỉnh`),"tuyệt chủng (năm)","chết nhiều nhất","TN"].join(" | "));
+  console.log(["seed",...SPECIES.map((s)=>`${s} cuối/đáy/đỉnh`),"tuyệt chủng (năm)","chết nhiều nhất","TN","tổ (h = hoang)"].join(" | "));
   let allAlive=0,anyAlive=0;
   for(let s=1;s<=seeds;s++){
     const r=sweepSeed(s*7919,years,hunter);
     if(r.final.every((v)=>v>0))allAlive++;
     if(r.final.some((v)=>v>0))anyAlive++;
-    console.log([String(r.seed).padStart(6),...r.final.map((v,k)=>`${v}/${r.low[k]}/${r.peak[k]}`.padEnd(12)),r.extinct.map((e)=>e??"-").join(","),r.causes.join(" "),r.faith].join(" | "));
+    console.log([String(r.seed).padStart(6),...r.final.map((v,k)=>`${v}/${r.low[k]}/${r.peak[k]}`.padEnd(12)),r.extinct.map((e)=>e??"-").join(","),r.causes.join(" "),r.faith,r.nests].join(" | "));
   }
   console.log(`\nĐủ mọi loài: ${allAlive}/${seeds} · còn ít nhất 1 loài: ${anyAlive}/${seeds}`);
 }

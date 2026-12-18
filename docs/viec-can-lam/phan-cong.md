@@ -42,6 +42,7 @@ Thứ tự đề xuất: T15 → T03 → T04 → T05 → T06 → T07 → T11 →
 | T18 (mới) | Cấp Thần + phép thần | Nhiệm vụ của Claude sẽ đọc Cấp Thần nếu có |
 | T19 (mới) | Khiên Thần 8 giờ sau khi thua + Khiên Người Mới 7 ngày | |
 | T20 (mới) | Thời tiết, thiên tai (thiết kế 06 §6–7) | |
+| T25 (mới, ưu tiên) | **Lưới 10×10 ô nhỏ trong mỗi ô đất**: người chơi đặt nhiều công trình theo khối, sinh vật tự xây tổ; chi tiết `tasks/T25-luoi-o-nho.md` | Giữ chỉ tiêu `pnpm sim:quet` |
 
 ## Quy tắc chung cho cả hai
 

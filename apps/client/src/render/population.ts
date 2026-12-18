@@ -16,7 +16,7 @@ export interface RenderIndividual extends Positioned {
 }
 
 const MAX_DETAILS = 192;
-const TEXTURE_SIZE = 160;
+const TEXTURE_SIZE = 96;
 const MAX_MARKERS = 512;
 interface Actor { sprite: Sprite; label: Text }
 interface Baked {texture:Texture;scale:number}

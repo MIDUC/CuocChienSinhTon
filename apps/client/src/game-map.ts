@@ -14,7 +14,7 @@ import { PopulationRenderer } from "./render/population.js";
 
 const TILE_W=200,TILE_H=100;
 /** Con vật nhỏ hẳn so với ô (ô rộng 200): khoảng 1/12 bề rộng ô. */
-export const UNIT_SIZE=16;
+export const UNIT_SIZE=10;
 /** Màu ô theo phong cách anime: [mặt trên, cạnh trái, cạnh phải, tên]. Có sẵn 17 loại ô của thiết kế 06; ô mới chỉ cần thêm dòng. */
 export const TERRAIN_STYLE:Record<string,[number,number,number,string]>={
   DONG_CO:[0x8fd46b,0x5f9f52,0x74b45c,"Đồng cỏ"],RUNG:[0x5fb57a,0x3d7f59,0x4f9a68,"Rừng"],HO:[0x7fd3e8,0x4a95b8,0x5fb0cf,"Hồ"],

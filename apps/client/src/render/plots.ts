@@ -211,18 +211,81 @@ export function drawBuilding(g: Graphics, code: string, size: number, tier: stri
 }
 
 /** Tổ đơn 1×1 của sinh vật theo loại, tâm ở gốc. */
+/** Vòm đan: nhiều nhánh cong chồng lên nhau, sáng ở bên trái, tối ở bên phải. */
+function wovenDome(g: Graphics, w: number, h: number, cols: [number, number, number], rnd: () => number, strands = 14) {
+  const [d, m, l] = cols;
+  g.ellipse(0, -h * .45, w, h * .62).fill(d);
+  g.ellipse(-w * .12, -h * .55, w * .82, h * .5).fill(m);
+  for (let k = 0; k < strands; k++) {
+    const y = -h * (.1 + rnd() * .9), x0 = -w * (.6 + rnd() * .35), x1 = w * (.6 + rnd() * .35), bend = -h * (.12 + rnd() * .1);
+    g.moveTo(x0 * Math.sqrt(1 - Math.min(1, ((y + h * .45) / (h * .65)) ** 2)), y).quadraticCurveTo(0, y + bend, x1 * Math.sqrt(1 - Math.min(1, ((y + h * .45) / (h * .65)) ** 2)), y + rnd() * 1.2)
+      .stroke({ color: k % 3 === 0 ? l : k % 3 === 1 ? d : m, width: .55 + rnd() * .35, alpha: .95 });
+  }
+  g.ellipse(-w * .35, -h * .75, w * .3, h * .14).fill({ color: l, alpha: .7 });
+}
+function blades(g: Graphics, x: number, y: number, n: number, rnd: () => number, c = 0x4f9a46) {
+  for (let k = 0; k < n; k++) { const dx = (rnd() - .5) * 2.4; g.moveTo(x + dx * .3, y).quadraticCurveTo(x + dx * .6, y - 1.6, x + dx, y - 2.4 - rnd() * 1.4).stroke({ color: k % 2 ? c : mix(c, 0xffffff, .3), width: .45, cap: "round" }); }
+}
+function pebble(g: Graphics, x: number, y: number, r: number, c: number) { g.ellipse(x, y, r, r * .62).fill(c).ellipse(x - r * .3, y - r * .22, r * .45, r * .25).fill(light(c, .35)); }
+
+/** Tổ: vẽ chi tiết nét nhỏ (rơm đan, đá chồng, cành gác) để hòa vào nền, không viền dày. */
 export function drawNest(g: Graphics, code: string, abandoned: boolean): void {
-  const hw = CELL_HW, hh = CELL_HH;
-  g.ellipse(1, 1.5, hw * .8, hh * .7).fill({ color: 0x1d2540, alpha: .18 });
+  const hw = CELL_HW, hh = CELL_HH, rnd = prng(code.charCodeAt(4) * 977 + (abandoned ? 7 : 1));
   const k = abandoned ? .45 : 0;
   const c = (v: number) => mix(v, 0x8a8a8a, k);
+  g.ellipse(.8, .6, hw * .85, hh * .7).fill({ color: 0x1d2540, alpha: .16 });
   switch (code) {
-    case "TO002": g.ellipse(0, -3, 8, 6).fill(c(0x9d97b8)).stroke(stroke).ellipse(-2, -6, 5, 3).fill(c(0xc7c2dc)); g.ellipse(1, -1.5, 2.6, 2.6).fill(0x2e2a3c); g.ellipse(-3, -8.5, 3, 1.2).fill(c(0x7fbf6a)); break;
-    case "TO003": g.ellipse(0, -2.5, 7.5, 5).fill(c(0x9b6b4a)).stroke(stroke); g.ellipse(1, -1.5, 2.4, 2.4).fill(0x2e2a3c); for (const x of [-3.5, 5]) g.moveTo(x, 0).quadraticCurveTo(x - 2, -6, x + 1, -10).stroke({ color: c(0xfff6e8), width: 1.8, cap: "round" }); break;
-    case "TO004": g.poly([-7, 0, 0, -14, 7, 0]).fill(c(0xfff0dc)).stroke(stroke).poly([0, -14, 7, 0, 2, 1]).fill(c(0xe8cdb8)); g.moveTo(-3, -5).lineTo(3, -5).stroke({ color: c(0xff8fa3), width: 1.4 }); g.poly([-1.5, 0, 0, -4, 1.5, 0]).fill(0x5a4a3a); break;
-    case "TO005": g.roundRect(-1.2, -14, 2.4, 14, 1).fill(c(0x8a5a3c)); g.circle(0, -14, 7).fill(c(0x48a866)).stroke(stroke).circle(-2, -16, 4).fill(c(0x7fd48a)); g.ellipse(2, -11, 3.5, 2).fill(c(0xc99a52)).stroke({ ...stroke, width: .8 }); break;
-    case "TO006": g.ellipse(0, 0, 9, 4).fill({ color: 0x4a9ad0, alpha: .7 }); g.ellipse(0, -2.5, 6.5, 4.5).fill(c(0x8a6448)).stroke(stroke); for (const x of [-4, 0, 4]) g.moveTo(x - 2, -4).lineTo(x + 2, -6).stroke({ color: c(0x6b4a30), width: 1 }); g.ellipse(1, -1.5, 1.8, 1.6).fill(0x2e2a3c); break;
-    default: g.ellipse(0, -3, 7.5, 5.5).fill(c(0xd9b45a)).stroke(stroke).ellipse(-2, -5.5, 4, 2.2).fill(c(0xf0d68a)); g.ellipse(1, -1.5, 2.2, 2.2).fill(0x4a3a2a); for (const x of [-3, 0, 3]) g.moveTo(x, -8).lineTo(x + .8, -12).stroke({ color: c(0x9fbf5a), width: 1 });
+    case "TO002": { // hang đá: đá chồng có cửa hang, rêu trên đỉnh
+      const rocks: [number, number, number, number][] = [[-5, -1.5, 3.6, 0x8d8aa0], [4.8, -1.2, 3.4, 0x7f7b93], [-2.5, -5.5, 3.8, 0x9e9ab3], [2.8, -5.8, 3.4, 0x8d8aa0], [0, -9, 3, 0xaaa6be]];
+      for (const [x, y, r, col] of rocks) { g.poly([x - r, y + r * .4, x - r * .8, y - r * .6, x - r * .1, y - r, x + r * .8, y - r * .55, x + r, y + r * .4]).fill(c(col)); g.poly([x - r * .1, y - r, x + r * .8, y - r * .55, x + r, y + r * .4, x + r * .2, y + r * .45]).fill(c(dark(col, .2))); g.moveTo(x - r * .6, y - r * .2).lineTo(x - r * .1, y - r * .55).stroke({ color: c(light(col, .4)), width: .4 }); }
+      g.ellipse(.4, -1.4, 2.4, 2.6).fill(0x22202e); g.ellipse(.4, -2.4, 1.6, .8).fill({ color: 0x000000, alpha: .3 });
+      g.ellipse(-.5, -11.2, 3.2, 1.1).fill(c(0x6fae5a)); g.ellipse(-1.2, -11.6, 1.6, .5).fill(c(0x9ad07a));
+      blades(g, -7, .8, 3, rnd, c(0x5f9a4a)); blades(g, 7.5, .6, 3, rnd, c(0x5f9a4a));
+      break;
+    }
+    case "TO003": { // hang thú săn: gò đất, miệng hang sâu, xương và vết cào
+      g.ellipse(0, -2.4, 8, 4.6).fill(c(0x7d5a3e)); g.ellipse(-1.4, -3.6, 6, 3).fill(c(0x98714e)); g.ellipse(-3, -5, 2.6, 1).fill({ color: c(0xc29a6c), alpha: .6 });
+      for (let q = 0; q < 6; q++) pebble(g, (rnd() - .5) * 13, -rnd() * 3.5, .5 + rnd() * .4, c(0x6a4c34));
+      g.ellipse(1.2, -1.2, 3, 2.3).fill(0x1f1611); g.ellipse(1.2, -2.2, 2.2, .9).fill({ color: 0x000000, alpha: .35 });
+      for (const [x, y, r] of [[-5.5, .6, .3], [6, .2, -.4]] as [number, number, number][]) { g.moveTo(x - 1.6, y).lineTo(x + 1.6, y + r).stroke({ color: c(0xf6ecd8), width: .8, cap: "round" }); for (const e of [-1.6, 1.6]) g.circle(x + e, y + (e > 0 ? r : 0) - .3, .45).circle(x + e, y + (e > 0 ? r : 0) + .3, .45).fill(c(0xf6ecd8)); }
+      for (const x of [-4, -3, -2]) g.moveTo(x, -5.6).lineTo(x + 1, -3.8).stroke({ color: 0x4a3322, width: .35 });
+      blades(g, -7.5, .8, 3, rnd); blades(g, 7.8, .5, 2, rnd);
+      break;
+    }
+    case "TO004": { // lều da: cột chéo ở đỉnh, mảnh da khâu, bếp lửa
+      g.poly([-6.5, 0, -.3, -12, 0, 1.4]).fill(c(0xf3e2c8)); g.poly([0, 1.4, -.3, -12, 6.5, 0]).fill(c(0xd8bd9c));
+      for (const [y, w] of [[-4, 4.6], [-8, 2.2]] as [number, number][]) g.moveTo(-w, y + 1).quadraticCurveTo(0, y + 2, w, y + 1).stroke({ color: c(0xa88462), width: .4 });
+      g.moveTo(-3, -6).lineTo(-2.2, -5).moveTo(2.4, -4.5).lineTo(3.2, -5.4).stroke({ color: c(0xff8fa3), width: .7 });
+      for (const [x2, y2] of [[-2.2, -15], [1.8, -15.2], [0, -15.8]] as [number, number][]) g.moveTo(-.3, -11.5).lineTo(x2, y2).stroke({ color: c(0x6b4a30), width: .6, cap: "round" });
+      g.poly([-1.6, .8, -.3, -4.2, 1.2, .9]).fill(0x3d2c20);
+      g.ellipse(6.8, 1.6, 1.8, .8).fill(0x5d5654); g.poly([5.9, 1.4, 6.8, -1.6, 7.6, 1.4]).fill(abandoned ? 0x6a6a6a : 0xffa23a); if (!abandoned) g.poly([6.4, 1.2, 6.8, -.4, 7.2, 1.2]).fill(0xffe36e);
+      blades(g, -7, .9, 3, rnd);
+      break;
+    }
+    case "TO005": { // tổ trên cây: cây nhỏ, tổ đan gác trên cành
+      g.moveTo(0, 0).quadraticCurveTo(-.8, -6, .2, -12).stroke({ color: c(0x7a4f33), width: 1.8, cap: "round" });
+      g.moveTo(.1, -7).lineTo(3.5, -10).stroke({ color: c(0x7a4f33), width: .8, cap: "round" });
+      leafCluster(g, -2.5, -15, 4.2, rnd); leafCluster(g, 3, -15.5, 3.8, rnd); leafCluster(g, 0, -18.5, 4, rnd);
+      g.ellipse(3.6, -10.2, 2.6, 1.3).fill(c(0x8a6438)); for (let q = 0; q < 5; q++) g.moveTo(1.2, -10.6 + q * .3).lineTo(6, -10.2 + q * .25 - rnd() * .5).stroke({ color: c(q % 2 ? 0xc9a062 : 0x6e4e2c), width: .35 });
+      g.ellipse(3.6, -11, 1.6, .5).fill(0x3a2a1a);
+      blades(g, -2, .6, 3, rnd); blades(g, 2.4, .6, 2, rnd);
+      break;
+    }
+    case "TO006": { // nhà cành trên nước: đống cành gác chéo, vòng nước gợn
+      g.ellipse(0, .2, 10, 4.4).fill({ color: 0x3f8fc4, alpha: .55 }); g.ellipse(0, .2, 10, 4.4).stroke({ color: 0xbfe9ff, width: .5, alpha: .8 });
+      g.ellipse(0, -2.2, 7, 4.2).fill(c(0x6e4e34)); g.ellipse(-1, -3.2, 5.4, 3).fill(c(0x8a6448));
+      for (let q = 0; q < 16; q++) { const a = rnd() * Math.PI, r = 3 + rnd() * 4, x = Math.cos(a) * r, y = -2.4 - Math.sin(a) * r * .55, L = 1.6 + rnd() * 2.2, t = (rnd() - .5) * 1.6; g.moveTo(x - L * Math.cos(t), y - L * Math.sin(t) * .5).lineTo(x + L * Math.cos(t), y + L * Math.sin(t) * .5).stroke({ color: c(q % 3 ? 0x5a3c26 : 0xb08458), width: .55, cap: "round" }); }
+      g.ellipse(1.6, -.6, 1.7, 1.2).fill(0x24180f);
+      for (const x of [-7.6, 7]) { g.ellipse(x, 1.6, 1.3, .55).fill(0x5fb65a); }
+      break;
+    }
+    default: { // tổ cỏ: vòm rơm đan, cửa tròn, cỏ và hoa quanh chân
+      wovenDome(g, 7, 9.5, [c(0x9a7a3a), c(0xc9a85a), c(0xf0d890)], rnd, 18);
+      g.ellipse(1.2, -2, 2.1, 2.4).fill(0x3a2c1a); g.ellipse(1.2, -3.4, 2.1, .8).fill({ color: c(0xe8cf80), alpha: .9 });
+      for (let q = 0; q < 6; q++) { const x = -5 + rnd() * 10; g.moveTo(x, -9.2 + rnd()).lineTo(x + (rnd() - .5) * 2, -11.5 - rnd()).stroke({ color: c(0xdcc070), width: .4 }); }
+      blades(g, -6.5, .8, 4, rnd); blades(g, 6.8, .6, 4, rnd); blades(g, -2, 1.4, 2, rnd);
+      if (!abandoned) for (const [x, y, col] of [[-6, .2, 0xffc0d4], [6.4, 0, 0xfff4f8], [-3.6, 1.3, 0xfff09a]] as [number, number, number][]) g.circle(x, y - 2.2, .55).fill(col);
+    }
   }
 }
 

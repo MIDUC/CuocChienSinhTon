@@ -1,3 +1,4 @@
+import { hasBuilding } from "../sim/plots.js";
 import { battleTurns, STAT_INDEX as S, type Fighter } from "@gameque/shared";
 import { catchUpGame } from "../game/world.js";
 import { applyCommand } from "../game/economy.js";
@@ -21,7 +22,7 @@ export async function execute(task:Task):Promise<unknown>{
     const ticks=await catchUpGame(task.game,task.now),g=task.game,c=task.command;
     if(c.type==="use"&&c.code==="TRAIN"){
       const tile=g.world.tiles.find((t)=>t.id===c.tileId),a=individual(g,c.id??0),b=individual(g,c.otherId??0);
-      if(tile?.building!=="CT009"||a===b||a.tileId!==tile.id||b.tileId!==tile.id)throw new GameError("Chọn hai cá thể trên ô Đấu Trường.");
+      if(!tile||!hasBuilding(tile,"CT009")||a===b||a.tileId!==tile.id||b.tileId!==tile.id)throw new GameError("Chọn hai cá thể trên ô Đấu Trường.");
       charge(g,10);
       const fighters=[...army(g,[a.id],0).fighters,...army(g,[b.id],1).fighters];
       const result=await execute({type:"battle",fighters,seed:g.world.seed^g.version}) as BattleOutcome;

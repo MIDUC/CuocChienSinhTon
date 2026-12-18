@@ -18,7 +18,9 @@ _B=[
 ("Đá Thời Tiết","Cố định mùa trên ô.","—"),
 ("Mồi Nhử","Dụ loài săn mồi của địch vào bẫy khi chiến tranh.","Dùng 1 lần."),
 ]
-BUILDINGS=[[f"CT{i+1:03d}",n,t,r,"Quay vé 1000đ / sự kiện / ải","Đề xuất"] for i,(n,t,r) in enumerate(_B)]
+# Hạng quyết định cỡ trên lưới 10×10 ô nhỏ của một ô đất: Thường 3×3, Đặc biệt 4×4, Huyền thoại 5×5.
+_LEGEND={"Cây Thần","Lăng Mộ Anh Hùng","Cổng Di Cư"}
+BUILDINGS=[[f"CT{i+1:03d}",n,t,r,"Quay vé 1000đ / sự kiện / ải","Đề xuất","Huyền thoại" if n in _LEGEND else "Đặc biệt"] for i,(n,t,r) in enumerate(_B)]
 POOLS=[
 ["10đ",10,"Tăng tốc ngắn (tua 6–12 nhịp)","Tăng tốc","35%","EV điểm thụ động phải < 10đ"],
 ["10đ",10,"Thức ăn","Tiêu hao","25%",""],

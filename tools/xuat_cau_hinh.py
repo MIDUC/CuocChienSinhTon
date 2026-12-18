@@ -113,7 +113,7 @@ equipment = {
               for c, n, sl, r, f, p, a, d, nd in extra.EQUIPMENT],
 }
 buildings = [{"code": r["Mã"], "name": r["Tên"], "effect": r["Tác dụng (đề xuất)"], "risk": none_if_dash(r["Rủi ro / cái giá"]),
-              "source": r["Nguồn"], "status": r["Trạng thái"]} for r in rows(wb["Công trình"])]
+              "source": r["Nguồn"], "status": r["Trạng thái"], "tier": r["Hạng"]} for r in rows(wb["Công trình"])]
 gacha = [{"ticket": r["Vé"], "price": r["Giá (Điểm Tín Ngưỡng)"], "item": r["Vật phẩm"], "category": r["Nhóm"],
           "rate": float(str(r["Tỉ lệ đề xuất"]).rstrip("%")) / 100, "note": none_if_dash(r["Ghi chú"])}
          for r in rows(wb["Bể quay"])]

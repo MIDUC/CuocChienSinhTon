@@ -1,3 +1,4 @@
+import { hasBuilding } from "../sim/plots.js";
 import { Rng, STAT_INDEX as S, TICK_MS, MAX_CATCHUP_TICKS, TICKS_PER_YEAR, TICKS_PER_QUARTER, effectiveGenes, dropEquipment } from "@gameque/shared";
 import { config as cfg } from "../config.js";
 import { FLAG, FAITH_PER_INDIVIDUAL_YEAR, addSpecies, emptyTerritory, founder, makeTile, randomSpeciesTemplate, recalc, runTick, type Individual, type Tile } from "../sim/index.js";
@@ -28,7 +29,7 @@ export function addTile(g: PlayerGame, terrain: string): Tile {
     // Ở tâm, -radius là -0 nhưng cột integer trong DB luôn trả về 0.
     x=xx || 0; y=yy || 0; break outer;
   }
-  const tile = {...makeTile(cfg,id,terrain),x,y,level:1,buildingState:[]};
+  const tile = {...makeTile(cfg,id,terrain),x,y,level:1,buildingState:[],plots:[]};
   g.world.tiles.push(tile);
   return tile;
 }
@@ -81,7 +82,7 @@ export function recordDeath(g: PlayerGame, ind: Individual, cause: "env"|"battle
   if (!counted) g.world.species.get(ind.speciesId)!.deaths[cause]++;
   if ((ind.flags & FLAG.HERO) && !g.souls.some((s) => s.id === ind.id)) {
     const immortal=ind.genes.some((ref) => cfg.genes.get(ref.code)?.name === "Bất tử linh hồn");
-    const mausoleum=g.world.tiles.some((t) => t.building === "CT010") && g.souls.length < g.world.playerLevel;
+    const mausoleum=g.world.tiles.some((t) => hasBuilding(t,"CT010")) && g.souls.length < g.world.playerLevel;
     g.souls.push({id:ind.id,speciesId:ind.speciesId,seed:ind.seed,name:ind.name,lockedGene:ind.lockedGene,flags:ind.flags,genes:ind.genes.map((ref) => ({...ref})),stats:Int32Array.from(ind.stats),look:Int16Array.from(ind.look),expiresAt:immortal||mausoleum ? null : now+WORLD_RULES.soulDays*86400000});
   }
   // Mô phỏng nhịp đã trả trang bị về kho; chiến trường/môi trường xử lý tại đây.
@@ -118,7 +119,7 @@ export function worldTick(g:PlayerGame,now:number):void {
   for(const i of t.individuals)speciesTotal.set(i.speciesId,(speciesTotal.get(i.speciesId)??0)+1);
   for (const tile of t.tiles) {
     const members=groups.get(tile.id)??[];
-    if(tile.building==="CT013") { survivors.push(...members); continue; }
+    if(hasBuilding(tile,"CT013")) { survivors.push(...members); continue; }
     const old=new Map(members.map((i) => [i.id,i]));
     const originalFlags=new Map(members.map((i)=>[i.id,i.flags]));
     const temporary=new Map<Individual,{stats:Int32Array;mut:number;fer:number;food:number}>();
@@ -126,11 +127,11 @@ export function worldTick(g:PlayerGame,now:number):void {
     for(const i of members){
       if((speciesTotal.get(i.speciesId)??0)<=WORLD_RULES.breedingRefuge)i.flags|=FLAG.PROTECTED;
       const colony=social.byKey.get(`${tile.id}:${i.speciesId}`);if(colony?.queenId!==undefined&&colony.queenId!==i.id&&((colony.traits.get("XH011")??0)>0||(colony.traits.get("XH012")??0)>0))i.flags&=~FLAG.BREED;
-      if(tile.building==="CT001"){const bonus=Math.min(foodBudget,i.stats[S.FOOD]!);i.store+=bonus;foodBudget-=bonus;}
-      if(tile.building==="CT007"||tile.building==="CT012"){
+      if(hasBuilding(tile,"CT001")){const bonus=Math.min(foodBudget,i.stats[S.FOOD]!);i.store+=bonus;foodBudget-=bonus;}
+      if(hasBuilding(tile,"CT007")||hasBuilding(tile,"CT012")){
         temporary.set(i,{stats:i.stats,mut:i.stats[S.MUT]!,fer:i.stats[S.FER]!,food:i.stats[S.FOOD]!});
-        if(tile.building==="CT007")i.stats[S.MUT]!+=200;
-        if(tile.building==="CT012"){i.stats[S.FER]!+=100;i.stats[S.FOOD]!+=20;}
+        if(hasBuilding(tile,"CT007"))i.stats[S.MUT]!+=200;
+        if(hasBuilding(tile,"CT012")){i.stats[S.FER]!+=100;i.stats[S.FOOD]!+=20;}
       }
     }
     const oldHeroes=members.filter((i)=>i.flags&FLAG.HERO).length,oldSouls=g.souls.length;
@@ -139,7 +140,7 @@ export function worldTick(g:PlayerGame,now:number):void {
     t.nextId=local.nextId;
     const liveIds=new Set(local.individuals.map((i)=>i.id));
     for(const [id,ind]of old)if(!liveIds.has(id)){ind.flags=(ind.flags&~(FLAG.PROTECTED|FLAG.BREED))|(originalFlags.get(id)!&(FLAG.PROTECTED|FLAG.BREED));recordDeath(g,ind,"starve",now,true);}
-    const climate=tile.building==="CT016"?(tile.buildingState?.[0]??0):Math.floor(t.tick/288)%4;
+    const climate=hasBuilding(tile,"CT016")?(tile.buildingState?.[0]??0):Math.floor(t.tick/288)%4;
     let work=0;
     for(const i of local.individuals){
       i.tileId=tile.id;
@@ -148,8 +149,8 @@ export function worldTick(g:PlayerGame,now:number):void {
       if(original&&i.stats===original.stats){i.stats[S.MUT]=original.mut;i.stats[S.FER]=original.fer;i.stats[S.FOOD]=original.food;}
       const damage=environmentDamage(i,tile,climate);
       i.hp=Math.max(0,i.hp-damage);
-      if(tile.building==="CT004")i.hp=Math.min(i.stats[S.HP]!,i.hp+100);
-      if(tile.building==="CT003"&&tile.res.XAC>0&&i.stats[S.RES]!<200)i.hp=Math.max(0,i.hp-20);
+      if(hasBuilding(tile,"CT004"))i.hp=Math.min(i.stats[S.HP]!,i.hp+100);
+      if(hasBuilding(tile,"CT003")&&tile.res.XAC>0&&i.stats[S.RES]!<200)i.hp=Math.max(0,i.hp-20);
       if(i.hp<=0){recordDeath(g,i,"env",now);continue;}
       work+=Math.floor(Math.max(0,i.stats[S.WRK]!)*(1000+(social.byKey.get(`${tile.id}:${i.speciesId}`)?.workBonus??0))/1000);
       survivors.push(i);

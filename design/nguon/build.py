@@ -139,7 +139,7 @@ sheet(ws,["Mã nhóm","Nhóm","Số gene","Bộ phận","Hình ảnh","Vô hình
 tot=collections.Counter(r[3] for r in rows); print(tot, collections.Counter(r[4] for r in rows))
 from extra import BUILDINGS, POOLS
 ws=wb.create_sheet("Công trình")
-sheet(ws,["Mã","Tên","Tác dụng (đề xuất)","Rủi ro / cái giá","Nguồn","Trạng thái"],BUILDINGS,[8,20,60,40,22,14])
+sheet(ws,["Mã","Tên","Tác dụng (đề xuất)","Rủi ro / cái giá","Nguồn","Trạng thái","Hạng"],BUILDINGS,[8,20,60,40,22,14,12])
 from extra import RESOURCES, DIETS, TERRAINS, MILESTONES
 ws=wb.create_sheet("Chế độ ăn")
 sheet(ws,["Mã gene","Tên","Nguồn ăn (hiệu suất %)"],[[c,next(r[1] for r in rows if r[0]==c),", ".join(f"{s} {e}%" for s,e in v)] for c,v in DIETS.items()],[10,24,40])

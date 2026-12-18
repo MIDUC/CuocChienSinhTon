@@ -35,7 +35,9 @@ export type GameCommand =
   | { type: "buy"; code: string; count: number }
   | { type: "use"; code: string; id?: number; tileId?: number; otherId?: number; gene?: string }
   | { type: "upgrade"; tileId: number }
-  | { type: "build"; tileId: number; code: string }
+  | { type: "build"; tileId: number; code: string; cx?: number; cy?: number }
+  | { type: "demolish"; tileId: number; plotId: number }
+  | { type: "moveBuilding"; tileId: number; plotId: number; cx: number; cy: number }
   | { type: "defense"; ids: number[] }
   | { type: "recover" }
   | { type: "quest"; action: "daily" | "bonus" | "story" | "checkin"; index?: number }

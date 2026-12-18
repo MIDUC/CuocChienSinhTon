@@ -1,3 +1,4 @@
+import { hasBuilding } from "../sim/plots.js";
 import { BODY_PLANS, Rng, STAT_INDEX as S, COUNTER_KEYS, buildFighter, effectiveGenes, type Fighter } from "@gameque/shared";
 import { config as cfg } from "../config.js";
 import { FLAG, addSpecies, emptyTerritory, founder, randomSpeciesTemplate, recalc, xpToNext } from "../sim/index.js";
@@ -21,14 +22,14 @@ export function army(g:PlayerGame,ids:number[]|undefined,side:0|1):{fighters:Fig
     const active=activeCodes(cfg,ind.genes),codes=[...active];
     const stats=Int32Array.from(ind.stats);stats[S.HP]=ind.hp;
     const tile=tiles.get(ind.tileId!);
-    if(tile?.building==="CT011")stats[S.SOC]!+=100;
+    if(hasBuilding(tile,"CT011"))stats[S.SOC]!+=100;
     let socialBonus=0;
     if((counts.get(ind.speciesId)??0)>=5){socialBonus=Math.min(100,Math.floor((morale.get(`${ind.tileId}:${ind.speciesId}`)??0)/10));if(active.has("XH026"))socialBonus+=150;}
     if(active.has("XH030")&&heroes.has(ind.speciesId))socialBonus+=100;
     if(side===1&&active.has("XH038"))socialBonus+=100;
-    if(tile?.building==="CT011")socialBonus+=50;
+    if(hasBuilding(tile,"CT011"))socialBonus+=50;
     stats[S.ATK]=Math.floor(stats[S.ATK]!*(1000+Math.min(300,socialBonus))/1000);
-    if(tile?.building==="CT017"){stats[S.DEF]!+=300;stats[S.ATK]!+=100;}
+    if(hasBuilding(tile,"CT017")){stats[S.DEF]!+=300;stats[S.ATK]!+=100;}
     const fighterId=`${side}:${id}`;
     fighters.push(buildFighter(cfg,fighterId,side,codes,stats,codes.find((c)=>BODY_PLANS[c])??"HT039",ind.equip));
     appearances.push({fighterId,id,side,name:ind.name??g.world.species.get(ind.speciesId)!.name,codes:codes.filter((c)=>cfg.genes.get(c)!.kind!=="Vô hình"),look:[...ind.look],equip:[...ind.equip]});
@@ -82,7 +83,7 @@ export function captureTile(winner:PlayerGame,loser:PlayerGame,tileId:number,now
   if(!tile)throw new GameError("Ô tranh chấp không còn tồn tại.",409);
   loser.world.tiles=loser.world.tiles.filter((t)=>t.id!==tileId);
   const claimed=addTile(winner,tile.terrain);
-  claimed.level=tile.level;claimed.capacity=tile.capacity;claimed.res={...tile.res};claimed.building=tile.building;claimed.buildingState=tile.buildingState?.slice();
+  claimed.level=tile.level;claimed.capacity=tile.capacity;claimed.res={...tile.res};claimed.building=undefined;claimed.plots=tile.plots?.map((p)=>({...p}));claimed.buildingState=tile.buildingState?.slice();
   const displaced=loser.world.individuals.filter((i)=>i.tileId===tileId).sort((a,b)=>(b.stats[S.ATK]!+b.stats[S.HP]!)-(a.stats[S.ATK]!+a.stats[S.HP]!));
   const used=new Map(loser.world.tiles.map((t)=>[t.id,0]));
   for(const i of loser.world.individuals)if(i.tileId!==tileId)used.set(i.tileId!, (used.get(i.tileId!)??0)+i.stats[S.SIZ]!);

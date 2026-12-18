@@ -1,3 +1,4 @@
+import { hasBuilding } from "./plots.js";
 import { ADULT_AGE_TICKS, STAT_INDEX as S, type FoodSource, type GameConfig } from "@gameque/shared";
 import { FLAG, type Individual, type Territory, type Tile } from "./types.js";
 import { activeCodes } from "./effectiveCache.js";
@@ -37,7 +38,7 @@ export function prepareSocial(cfg:GameConfig,t:Territory):SocialFrame{
   const s=t.social??=emptySocial(),byKey=new Map<string,Group>(),byTile=new Map<number,Group[]>(),tiles=new Map(t.tiles.map((tile)=>[tile.id,tile]));
   const previous=new Map(s.groups.map((g)=>[groupKey(g.tileId,g.speciesId),g]));
   for(const i of t.individuals){
-    const tile=tiles.get(i.tileId??t.tiles[0]!.id)!;if(!tile||tile.building==="CT013")continue;
+    const tile=tiles.get(i.tileId??t.tiles[0]!.id)!;if(!tile||hasBuilding(tile,"CT013"))continue;
     const key=groupKey(tile.id,i.speciesId);let g=byKey.get(key);
     if(!g){g={tileId:tile.id,speciesId:i.speciesId,count:0,leaderId:null,cohesion:0,morale:0,hungry:0,young:0,workers:0,guards:0,carers:0,shared:0,workBonus:0,births:0,deaths:0,members:[],traits:new Map(),sources:new Set(),needs:0,stored:0,tile};byKey.set(key,g);let list=byTile.get(tile.id);if(!list)byTile.set(tile.id,list=[]);list.push(g);}
     g.members.push(i);g.count++;g.needs+=i.stats[S.FOOD]!;g.stored+=i.store;g.cohesion+=i.stats[S.SOC]!;
@@ -126,7 +127,7 @@ export function finishSocial(cfg:GameConfig,t:Territory,frame:SocialFrame):void{
       // Đàn nhỏ chỉ rời ô khi cả đàn đang đói hoặc hết mồi (bỏ đi cùng nhau, không để lại vài con lẻ).
       const exodus=g.count<=SOCIAL_RULES.refuge&&(noPrey||g.hungry*2>=g.count);
       if(g.count<=SOCIAL_RULES.refuge&&!exodus)continue;
-      const neighbors=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>at.get(`${(g.tile.x??0)+dx!},${(g.tile.y??0)+dy!}`)).filter((tile):tile is Tile=>!!tile&&tile.building!=="CT013");
+      const neighbors=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>at.get(`${(g.tile.x??0)+dx!},${(g.tile.y??0)+dy!}`)).filter((tile):tile is Tile=>!!tile&&!hasBuilding(tile,"CT013"));
       let budget=exodus?g.count:Math.min(SOCIAL_RULES.maxMigrate,Math.max(1,Math.floor(g.count/10)),g.count-SOCIAL_RULES.refuge),moved=0;
       for(const i of g.members){if(!budget)break;if(!aliveIds.has(i.id)||i.tileId!==g.tileId||t.tick-(i.lastMigrationTick??-1000)<SOCIAL_RULES.migrationCooldown||i.flags&(FLAG.PROTECTED|FLAG.HERO)||i.age<ADULT_AGE_TICKS&&g.carers>0)continue;if(i.hunger<3&&!noPrey&&(used.get(g.tileId)??0)<=g.tile.capacity*3/4&&!has(g,"XH050"))continue;
         let best:Tile|undefined,bestScore=-1;

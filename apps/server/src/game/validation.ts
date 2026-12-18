@@ -18,7 +18,9 @@ export function command(input:unknown):GameCommand{
     case"buy":return{type,code:text(c.code,1,40),count:integer(c.count,1,100)};
     case"use":return{type,code:text(c.code,1,40),id:c.id===undefined?undefined:integer(c.id),tileId:c.tileId===undefined?undefined:integer(c.tileId),otherId:c.otherId===undefined?undefined:integer(c.otherId),gene:c.gene===undefined?undefined:text(c.gene,5,5)};
     case"upgrade":return{type,tileId:integer(c.tileId)};
-    case"build":return{type,tileId:integer(c.tileId),code:text(c.code,5,5)};
+    case"build":return{type,tileId:integer(c.tileId),code:text(c.code,5,5),cx:c.cx===undefined?undefined:integer(c.cx,0,9),cy:c.cy===undefined?undefined:integer(c.cy,0,9)};
+    case"demolish":return{type,tileId:integer(c.tileId),plotId:integer(c.plotId)};
+    case"moveBuilding":return{type,tileId:integer(c.tileId),plotId:integer(c.plotId),cx:integer(c.cx,0,9),cy:integer(c.cy,0,9)};
     case"defense":return{type,ids:ids(c.ids)};
     case"recover":return{type};
     case"quest":{if(!["daily","bonus","story","checkin"].includes(String(c.action)))throw new GameError("Loại nhiệm vụ không hợp lệ.");return{type,action:c.action as "daily",index:c.index===undefined?undefined:integer(c.index,0,9)};}

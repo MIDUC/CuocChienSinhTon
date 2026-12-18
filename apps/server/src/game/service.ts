@@ -1,3 +1,4 @@
+import { hasBuilding } from "../sim/plots.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { Rng, STAT_INDEX as S, type Fighter } from "@gameque/shared";
 import type { Database, Sql } from "../db.js";
@@ -111,12 +112,12 @@ export class GameService{
       }
       a=(await this.advance(a,now)).game;b=(await this.advance(b,now)).game;
       const aa=army(a,undefined,0),bb=army(b,undefined,1),fighters=[...aa.fighters,...bb.fighters],seed=(a.world.seed^b.world.seed^Math.imul(a.version+b.version+1,0x9e3779b1))>>>0;
-      if(b.world.tiles.some((t)=>t.building==="CT015"))for(const f of aa.fighters)f.stats[S.HP]=Math.max(100,f.stats[S.HP]!-Math.max(0,200-f.stats[S.RES]!));
+      if(b.world.tiles.some((t)=>hasBuilding(t,"CT015")))for(const f of aa.fighters)f.stats[S.HP]=Math.max(100,f.stats[S.HP]!-Math.max(0,200-f.stats[S.RES]!));
       const outcome=await this.executor.run<BattleOutcome>({type:"battle",seed,fighters});
       const casualties:[number,number]=[settleArmy(a,outcome,0,now),settleArmy(b,outcome,1,now)];
       const reward=outcome.winner===0?10000:outcome.winner===1?5000:0;
       if(outcome.winner===0){captureTile(a,b,c.tile_id,now);a.world.faith+=reward;a.xp+=50;bump(a,"pvpWin");}else if(outcome.winner===1){b.world.faith+=reward;b.xp+=30;bump(b,"pvpWin");}
-      for(const tile of b.world.tiles)if(tile.building==="CT017"){tile.building=undefined;tile.buildingState=[];}
+      for(const tile of b.world.tiles)if(hasBuilding(tile,"CT017"))tile.plots=tile.plots?.filter((p)=>p.code!=="CT017");
       const battleId=randomUUID();
       await this.storeBattle(tx,battleId,a.id,b.id,"pvp",seed,{winner:outcome.winner,fighters,casualties,rewards:{faith:reward},eventCount:outcome.events,appearances:[...aa.appearances,...bb.appearances]},now);
       await saveGame(tx,a);await saveGame(tx,b);

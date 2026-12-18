@@ -13,7 +13,7 @@ import { GameError, type PlayerGame, type QuestState } from "./model.js";
 import { stageInfo } from "./chapters.js";
 
 /** Bộ đếm trọn đời. Thứ tự chỉ được THÊM VÀO CUỐI (là chỉ mục mảng int[] trong DB). */
-export const PROGRESS_KEYS = ["roll", "pveWin", "pveFight", "upgrade", "build", "useItem", "species", "move", "buy", "feed", "pvpWin", "equip", "gene", "rename", "breedToggle"] as const;
+export const PROGRESS_KEYS = ["roll", "pveWin", "pveFight", "upgrade", "build", "useItem", "species", "move", "buy", "feed", "pvpWin", "equip", "gene", "rename", "breedToggle", "demolish"] as const;
 export type ProgressKey = (typeof PROGRESS_KEYS)[number];
 
 export function bump(g: PlayerGame, key: ProgressKey, n = 1): void {
@@ -33,7 +33,7 @@ const MEASURES = {
   speciesAlive: (g: PlayerGame) => new Set(g.world.individuals.map((i) => i.speciesId)).size,
   pveLevel: (g: PlayerGame) => g.pveLevel,
   playerLevel: (g: PlayerGame) => g.world.playerLevel,
-  buildings: (g: PlayerGame) => g.world.tiles.filter((t) => t.building).length,
+  buildings: (g: PlayerGame) => g.world.tiles.reduce((n, t) => n + (t.plots ?? []).filter((p) => p.kind === 0).length, 0),
   heroes: (g: PlayerGame) => g.world.individuals.filter((i) => i.flags & FLAG.HERO).length + g.souls.length,
   topLevel: (g: PlayerGame) => g.world.individuals.reduce((n, i) => Math.max(n, i.level), 0),
   maxTileLevel: (g: PlayerGame) => g.world.tiles.reduce((n, t) => Math.max(n, t.level ?? 1), 1),

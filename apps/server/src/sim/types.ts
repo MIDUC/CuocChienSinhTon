@@ -1,3 +1,4 @@
+import type { Plot } from "@gameque/shared";
 /** Mô hình dữ liệu trong RAM của mô phỏng. Khớp với các bảng trong sql/001_init.sql. */
 import type { GeneRef, ResourceKey, StatArray } from "@gameque/shared";
 import type { HuntSocialContext, SocialState } from "./socialTypes.js";
@@ -48,8 +49,11 @@ export interface Tile {
   x?: number;
   y?: number;
   level?: number;
+  /** Cũ: một công trình mỗi ô. Chỉ còn để nạp dữ liệu cũ, xem `plots`. */
   building?: string;
   buildingState?: number[];
+  /** Công trình và tổ trên lưới 10×10 ô nhỏ. */
+  plots?: Plot[];
   terrain: string;
   capacity: number; // Σ SIZ ×100
   res: Record<ResourceKey, number>; // ×100

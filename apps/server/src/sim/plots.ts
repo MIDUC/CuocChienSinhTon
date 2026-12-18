@@ -1,0 +1,25 @@
+import { PLOT_BUILDING, PLOT_NEST, blockedCells, findSpot, type Plot } from "@gameque/shared";
+import type { Tile } from "./types.js";
+
+/** Ô có công trình mã `code` không (một ô có thể có nhiều công trình trên lưới ô nhỏ). */
+export function hasBuilding(tile: Tile | undefined, code: string): boolean {
+  return !!tile && (tile.building === code || !!tile.plots?.some((p) => p.kind === PLOT_BUILDING && p.code === code));
+}
+export const buildingPlots = (tile: Tile): Plot[] => (tile.plots ?? []).filter((p) => p.kind === PLOT_BUILDING);
+export const nestPlots = (tile: Tile): Plot[] => (tile.plots ?? []).filter((p) => p.kind === PLOT_NEST);
+export const nextPlotId = (tile: Tile): number => (tile.plots ?? []).reduce((m, p) => Math.max(m, p.id), 0) + 1;
+export const tileBlocked = (tile: Tile): Uint8Array => blockedCells(tile.terrain, tile.id);
+
+/** Dữ liệu cũ chỉ có `building`: đặt nó vào khối trống đầu tiên rồi bỏ trường cũ. */
+export function migrateLegacyBuilding(tile: Tile, size: number): void {
+  if (!tile.building) return;
+  const plots = tile.plots ??= [];
+  if (!plots.some((p) => p.kind === PLOT_BUILDING && p.code === tile.building)) {
+    const blocked = tileBlocked(tile);
+    let spot = findSpot(blocked, plots, size);
+    // Ô hồ/núi có thể không còn khối đủ to: bỏ qua ô chặn để không mất công trình người chơi đã có.
+    if (!spot) spot = findSpot(new Uint8Array(blocked.length), plots, size) ?? [0, 0];
+    plots.push({ id: nextPlotId(tile), kind: PLOT_BUILDING, code: tile.building, cx: spot[0], cy: spot[1], size, owner: 0, level: 1, mark: -1 });
+  }
+  tile.building = undefined;
+}

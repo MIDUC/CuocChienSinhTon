@@ -1,3 +1,4 @@
+import { hasBuilding } from "./plots.js";
 /**
  * Một nhịp của một lãnh thổ (mục 1, 5, 6, 7, 9, 10, 13 trong bảng quy tắc).
  * Thứ tự: hồi ô → ăn (kể cả săn) → lao động → sinh sản → già/chết → kinh nghiệm/lên cấp → mốc → dọn xác.
@@ -237,7 +238,7 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
     if (w.ind.equip.length) for (const c of dropEquipment(cfg, rng, w.ind.equip, w.dead === "battle").back) t.stash.set(c, (t.stash.get(c) ?? 0) + 1);
   }
   t.individuals = work.filter((w) => !w.dead).map((w) => w.ind).concat(babies);
-  for (const tile of t.tiles) tile.res.XAC = tile.building === "CT003" ? Math.floor(tile.res.XAC*3/4) : 0;
+  for (const tile of t.tiles) tile.res.XAC = hasBuilding(tile,"CT003") ? Math.floor(tile.res.XAC*3/4) : 0;
   const corpseFood = corpses.reduce((s, siz) => s + Math.floor((siz * CORPSE_FOOD_PER_SIZ) / 100), 0);
   if (t.tiles[0]) t.tiles[0].res.XAC += corpseFood;
 

@@ -1,0 +1,106 @@
+import { Rng } from "./rng.js";
+
+/**
+ * Lưới ô nhỏ bên trong một ô đất: GRID × GRID ô. Chỉ số ô nhỏ = cy * GRID + cx.
+ * Trên bản đồ isometric, cx chạy theo trục a (từ đỉnh trên xuống góc phải), cy theo trục b (đỉnh trên xuống góc trái).
+ */
+export const GRID = 10;
+export const CELLS = GRID * GRID;
+
+/** Cỡ cạnh khối theo hạng công trình. */
+export const TIER_SIZE: Record<string, number> = { "Thường": 3, "Đặc biệt": 4, "Huyền thoại": 5 };
+export const TIER_MAX_LEVEL: Record<string, number> = { "Thường": 3, "Đặc biệt": 4, "Huyền thoại": 5 };
+
+export const PLOT_BUILDING = 0;
+export const PLOT_NEST = 1;
+
+export interface Plot {
+  id: number;
+  kind: number; // PLOT_BUILDING | PLOT_NEST
+  code: string; // CTxxx / XDxxx / TOxxx
+  cx: number;
+  cy: number;
+  size: number; // cạnh khối vuông
+  owner: number; // tổ: speciesId; công trình: 0
+  level: number;
+  mark: number; // tổ: nhịp bắt đầu bỏ hoang (-1 nếu đang dùng); công trình: dự phòng
+}
+
+/** Số nguyên mỗi plot khi lưu phẳng (mã lưu riêng ở mảng chuỗi). Chỉ thêm vào cuối. */
+export const PLOT_INTS = 8;
+export function packPlots(plots: Plot[]): { ints: number[]; codes: string[] } {
+  const ints: number[] = [], codes: string[] = [];
+  for (const p of plots) { ints.push(p.id, p.kind, p.cx, p.cy, p.size, p.owner, p.level, p.mark); codes.push(p.code); }
+  return { ints, codes };
+}
+export function unpackPlots(ints: ArrayLike<number> | null | undefined, codes: ArrayLike<string> | null | undefined): Plot[] {
+  const out: Plot[] = [];
+  if (!ints || !codes) return out;
+  for (let k = 0; k < codes.length; k++) {
+    const o = k * PLOT_INTS;
+    out.push({ id: ints[o]!, kind: ints[o + 1]!, cx: ints[o + 2]!, cy: ints[o + 3]!, size: ints[o + 4]!, owner: ints[o + 5]!, level: ints[o + 6]!, mark: ints[o + 7]!, code: codes[k]! });
+  }
+  return out;
+}
+
+const WATER = new Set(["HO", "BIEN_SAU"]);
+const MOUNTAIN = new Set(["NUI_DA", "NUI_CAO", "HANG_TOI", "NUI_LUA"]);
+const FOREST = new Set(["RUNG", "RUNG_NAM"]);
+
+/**
+ * Ô nhỏ không xây được theo địa hình (1 = chặn). Hàm thuần, xác định theo (loại ô, id ô):
+ * hồ chặn vùng nước giữa ô, núi chặn chân hai đỉnh núi, rừng chặn gốc cây lớn, bãi biển chặn dải nước mép trên.
+ */
+export function blockedCells(terrain: string, tileId: number): Uint8Array {
+  const out = new Uint8Array(CELLS);
+  const rng = new Rng((Math.imul(tileId + 1, 0x9e3779b1) ^ terrain.length * 7919) >>> 0);
+  const disc = (ci: number, cj: number, r4: number) => {
+    // (2i+1-2ci)² + (2j+1-2cj)² ≤ r4 : so sánh theo nửa ô để chỉ dùng số nguyên.
+    for (let j = 0; j < GRID; j++) for (let i = 0; i < GRID; i++) {
+      const di = 2 * i + 1 - 2 * ci, dj = 2 * j + 1 - 2 * cj;
+      if (di * di + dj * dj <= r4) out[j * GRID + i] = 1;
+    }
+  };
+  if (WATER.has(terrain)) disc(5, 5, 52 + rng.int(12));
+  else if (MOUNTAIN.has(terrain)) { disc(4, 6, 18 + rng.int(6)); disc(7, 4, 14 + rng.int(6)); for (let k = 0; k < 3; k++) out[rng.int(CELLS)] = 1; }
+  else if (FOREST.has(terrain)) for (let k = 0; k < 10; k++) out[rng.int(CELLS)] = 1;
+  else if (terrain === "BAI_BIEN") for (let j = 0; j < 3; j++) for (let i = 0; i < GRID; i++) out[j * GRID + i] = 1;
+  return out;
+}
+
+/** Bản đồ chiếm chỗ: 0 = trống, còn lại = id plot. */
+export function occupancy(plots: readonly Plot[], ignoreId = -1): Int32Array {
+  const occ = new Int32Array(CELLS);
+  for (const p of plots) {
+    if (p.id === ignoreId) continue;
+    for (let j = p.cy; j < p.cy + p.size; j++) for (let i = p.cx; i < p.cx + p.size; i++) if (i < GRID && j < GRID) occ[j * GRID + i] = p.id;
+  }
+  return occ;
+}
+
+/** Khối size×size đặt tại (cx, cy) có nằm trọn trong lưới, không đè ô bị chặn hay plot khác không. */
+export function fits(blocked: Uint8Array, plots: readonly Plot[], cx: number, cy: number, size: number, ignoreId = -1): boolean {
+  if (!Number.isInteger(cx) || !Number.isInteger(cy) || cx < 0 || cy < 0 || cx + size > GRID || cy + size > GRID) return false;
+  const occ = occupancy(plots, ignoreId);
+  for (let j = cy; j < cy + size; j++) for (let i = cx; i < cx + size; i++) if (blocked[j * GRID + i] || occ[j * GRID + i]) return false;
+  return true;
+}
+
+/**
+ * Tìm chỗ trống cho khối size×size. Không có rng: chỗ đầu tiên theo thứ tự quét.
+ * Có rng: chọn ngẫu nhiên (theo seed) trong các chỗ gần tâm nhất, dùng cho tổ của sinh vật.
+ */
+export function findSpot(blocked: Uint8Array, plots: readonly Plot[], size: number, rng?: Rng): [number, number] | null {
+  const spots: [number, number, number][] = [];
+  for (let cy = 0; cy + size <= GRID; cy++) for (let cx = 0; cx + size <= GRID; cx++) {
+    if (!fits(blocked, plots, cx, cy, size)) continue;
+    if (!rng) return [cx, cy];
+    const dx = 2 * cx + size - GRID, dy = 2 * cy + size - GRID;
+    spots.push([cx, cy, dx * dx + dy * dy]);
+  }
+  if (!spots.length) return null;
+  spots.sort((a, b) => a[2] - b[2] || a[1] - b[1] || a[0] - b[0]);
+  const near = spots.slice(0, Math.min(8, spots.length));
+  const pick = near[rng!.int(near.length)]!;
+  return [pick[0], pick[1]];
+}

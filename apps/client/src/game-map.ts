@@ -77,10 +77,12 @@ export class GameMap{
   zoomBy(factor:number){this.zoom=Math.max(.25,Math.min(4,this.zoom*factor));this.view();}
   fit(){if(!this.state?.tiles.length)return;const pts=this.state.tiles.map((t)=>iso(t.x??0,t.y??0)),xs=pts.map((p)=>p[0]),ys=pts.map((p)=>p[1]);this.x=(Math.min(...xs)+Math.max(...xs))/2;this.y=(Math.min(...ys)+Math.max(...ys))/2;this.zoom=Math.max(.25,Math.min(1.4,this.app.screen.width/(Math.max(...xs)-Math.min(...xs)+230),this.app.screen.height/(Math.max(...ys)-Math.min(...ys)+180)));this.view();}
   private view(){if(!this.ready)return;const k=Math.min(1,1.1/this.zoom);for(const l of this.labels)l.scale.set(k);const width=this.app.screen.width/this.zoom,height=this.app.screen.height/this.zoom;this.root.scale.set(this.zoom);this.root.position.set(this.app.screen.width/2-this.x*this.zoom,this.app.screen.height/2-this.y*this.zoom);this.population.setView({x:this.x-width/2,y:this.y-height/2,width,height},this.zoom);}
-  private terrainCache=new Map<string,Texture>();
+  private terrainCache=new Map<string,Texture>();private terrainKey=new Map<number,string>();
   /** Mỗi (loại ô, mùa, biến thể) chỉ vẽ chi tiết một lần rồi dùng lại texture, nên bản đồ vẫn nhẹ. */
   private terrainTexture(code:string,season:number,tileId:number,links:number,edits?:readonly number[]):Texture{
     const key=`${code}:${season}:${tileId}:${links}:${edits?edits.join(","):""}`;let tex=this.terrainCache.get(key);
+    // mỗi ô lớn chỉ giữ một texture: vẽ lại địa hình/đổi mùa thì bỏ texture cũ để không phình bộ nhớ
+    const old=this.terrainKey.get(tileId);if(old!==undefined&&old!==key){this.terrainCache.get(old)?.destroy(true);this.terrainCache.delete(old);}this.terrainKey.set(tileId,key);
     if(!tex){const g=new Graphics();drawTerrainGrid(g,code,season,tileId,links,edits);tex=this.app.renderer.generateTexture({target:g,frame:new Rectangle(-110,-130,220,210),resolution:2});g.destroy();this.terrainCache.set(key,tex);}
     return tex;
   }

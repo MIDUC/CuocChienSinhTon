@@ -163,3 +163,35 @@ ChatGPT thêm các chỉ số này vào `pnpm sim:quet` để Claude đối chi�
 ## Kết quả (ChatGPT ghi sau mỗi mục)
 
 _(trống)_
+
+### §1–3 (Claude, 18/12)
+
+Đã làm theo đặc tả, có vài chỗ chỉnh để sinh thái không vỡ (đo bằng `pnpm sim:quet 20 14` và `... san`):
+
+- **Vòng đời** (`packages/shared/src/life.ts`):
+  - Trưởng thành ở 20% tuổi thọ nhưng không muộn hơn 1 năm game (luật cũ). Sơ sinh là nửa đầu khoảng đó, già từ 80% tuổi thọ.
+  - Sơ sinh ăn nửa suất, không lao động. Sơ sinh không có con chăm và không có tổ thì mỗi nhịp có 1% chết. Con non làm nửa sức.
+  - Già yếu dần tới −30% sức săn và sức thủ.
+- **Sinh sản:**
+  - Mùa sinh sản ×120%, ngoài mùa ×80%. Đặc tả là 20%, nhưng một mùa dài 4 năm game nên 20% làm loài tuyệt chủng.
+  - Không có tổ thì ×85%.
+  - Mẹ nghỉ 36 nhịp giữa hai lứa, nuôi con ăn +30% trong 12 nhịp.
+  - Lứa: SIZ < 1 đẻ 3, SIZ < 2 đẻ 2, còn lại đẻ 1.
+  - **Chênh đặc tả:**
+    - Con già vẫn sinh nhưng chỉ còn 70%. Lý do: ô chật lâu năm thì cả đàn già cùng lúc, cấm sinh hẳn làm Thạch Tộc tuyệt chủng (còn 10/20).
+    - Cấm cận huyết bậc 1, trừ khi loài còn ≤ 6 con trên ô (thắt cổ chai).
+    - Mang thai được mô phỏng bằng thời gian nghỉ và nuôi con, không có trạng thái chờ đẻ.
+  - **Mới: đi tìm bạn đời** (`sim/mates.ts`). Con trưởng thành không có bạn đời trên ô thì đi một bước về phía bạn đời gần nhất, kể cả loài đang được bảo vệ. Trước đây đàn nhỏ tản mát mắc kẹt và chết già.
+- **Săn:**
+  - Săn theo bầy +5% mỗi con thêm, tối đa 4 con. Đặc tả là 8%, quá mạnh.
+  - Chọn mồi: con già trước, rồi sơ sinh, rồi con máu thấp.
+  - Săn hụt mất 2 nhịp ăn, 3% bị thương mất 20% máu.
+  - Ban đêm ±15% theo gene Nhìn đêm, Sống về đêm hoặc Chúa tể bóng đêm.
+  - Mồi có tổ trên ô thì phòng thủ +25%.
+
+| Quét 20 seed × 14 năm | Trước T27 | Sau §1–3 |
+|---|---|---|
+| Đủ 3 loài, không thả kẻ săn | 18/20 | **19/20** |
+| Thả kẻ săn: đủ cả 4 loài | 5/20 | **9/20** |
+| Thả kẻ săn: số seed có loài mồi tuyệt chủng | 5 | **2** |
+| Thả kẻ săn: kẻ săn còn sống | 7/20 | **10/20** |

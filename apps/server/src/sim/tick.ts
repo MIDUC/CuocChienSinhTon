@@ -5,8 +5,8 @@ import { hasBuilding } from "./plots.js";
  * Mọi ngẫu nhiên lấy từ Rng(seed lãnh thổ, số nhịp) nên chạy lại cho cùng kết quả.
  */
 import {
-  ADULT_AGE_TICKS, COUNTER_KEYS, Rng, STAT_INDEX as S, TICKS_PER_QUARTER, TICKS_PER_YEAR,
-  dropEquipment, gene, type GameConfig, type ResourceKey,
+  COUNTER_KEYS, Rng, STAGE, STAT_INDEX as S, TICKS_PER_QUARTER, TICKS_PER_YEAR,
+  ageFactor, dropEquipment, gene, inBreedingSeason, isNightTick, lifeStage, seasonOfTick, type GameConfig, type ResourceKey,
 } from "@gameque/shared";
 import { dietOf } from "./diet.js";
 import { PopulationIndex } from "./populationIndex.js";
@@ -14,8 +14,11 @@ import { breed, hasEffective, recalc, sexOf } from "./genetics.js";
 import {
   BREED_STORE_TICKS, CORPSE_FOOD_PER_SIZ, FAITH_PER_INDIVIDUAL_YEAR, HERO_CHANCE, HERO_GENE, HUNGRY_BREED_MIN, MILESTONE_CHANCE,
   PREY_FOOD_PER_SIZ, PREY_REFUGE, HUNT_STORE_TICKS, PREY_PER_PREDATOR, STARVE_TICKS, STORE_TICKS, XP, xpToNext,
+  BIRTH_COOLDOWN, ELDER_XP, HUNT_FAIL_STORE_TICKS, HUNT_INJURY, NEWBORN_FOOD, NIGHT_HUNT, NIGHT_LINES, NO_NEST_BREED, NURSE_FOOD, NURSE_TICKS,
+  BOTTLENECK, NEST_HIDE, ELDER_FERTILITY, PACK_BONUS, PACK_MAX, PARENT_XP, SEASON_IN, SEASON_OFF, litterSize,
 } from "./rules.js";
-import { FLAG, type DeathCause, type Individual, type Territory } from "./types.js";
+import { ownNest } from "./nests.js";
+import { FLAG, type DeathCause, type Individual, type Territory, type Tile } from "./types.js";
 import { pairKey, type HuntSocialContext } from "./socialTypes.js";
 
 const C = Object.fromEntries(COUNTER_KEYS.map((k, i) => [k, i])) as Record<(typeof COUNTER_KEYS)[number], number>;
@@ -37,6 +40,7 @@ interface Work {
   xp: number;
   before: Int32Array; // bộ đếm đầu nhịp, để biết mốc nào vừa được vượt
   ageBefore: number;
+  stage: number; // giai đoạn đời đầu nhịp
   dead?: DeathCause;
 }
 
@@ -87,9 +91,16 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
     }
   }
 
-  const work: Work[] = t.individuals.map((ind) => ({
-    ind, eaten: 0, need: ind.stats[S.FOOD]!, xp: 0, before: Int32Array.from(ind.counters), ageBefore: ind.age,
-  }));
+  const work: Work[] = t.individuals.map((ind) => {
+    const stage = lifeStage(ind.age, ind.stats[S.LIF]!);
+    // Sơ sinh ăn nửa suất; mẹ đang nuôi con ăn thêm.
+    const nursing = ind.nextBreedTick !== undefined && t.tick < ind.nextBreedTick - BIRTH_COOLDOWN + NURSE_TICKS;
+    const need = Math.floor((ind.stats[S.FOOD]! * (stage === STAGE.NEWBORN ? NEWBORN_FOOD : nursing ? NURSE_FOOD : 100)) / 100);
+    return { ind, eaten: 0, need, xp: 0, before: Int32Array.from(ind.counters), ageBefore: ind.age, stage };
+  });
+  const speciesCount = new Map<number, number>();
+  for (const w of work) speciesCount.set(w.ind.speciesId, (speciesCount.get(w.ind.speciesId) ?? 0) + 1);
+  const night = isNightTick(t.tick), nestTile = t.tiles.length === 1 && t.tiles[0]!.plots ? t.tiles[0] : undefined;
   const prey = new PopulationIndex(work.filter((w) => !(w.ind.flags & (FLAG.HERO | FLAG.PROTECTED))), (w) => w.ind.speciesId);
   const resourceCursor: Partial<Record<ResourceKey, number>> = {};
   const kill = (w: Work, cause: DeathCause) => {
@@ -112,7 +123,7 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
       if (got >= target) break;
       if (source === "THIT") {
         if (got >= w.need && ind.store >= w.need * HUNT_STORE_TICKS) continue; // chỉ săn khi đói hoặc bụng dự trữ đã vơi
-        got += Math.floor((hunt(rng, w, prey, rep, kill,t.socialContext) * eff) / 100);
+        got += Math.floor((hunt(cfg, rng, w, prey, rep, kill, t.socialContext, speciesCount.get(ind.speciesId) ?? 1, night, nestTile) * eff) / 100);
       } else {
         const raw = take(t, resourceCursor, source, Math.ceil(((target - got) * 100) / eff));
         got += Math.floor((raw * eff) / 100);
@@ -130,7 +141,7 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
 
   // 3. lao động
   for (const w of work) {
-    if (w.dead || w.ind.stats[S.WRK]! <= 0) continue;
+    if (w.dead || w.ind.stats[S.WRK]! <= 0 || w.stage === STAGE.NEWBORN) continue;
     w.ind.counters[C.workTicks]!++;
     w.xp += XP.work;
   }
@@ -144,7 +155,7 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
   const matePositions = new Map<Work, number>();
   for (const w of work) {
     const i = w.ind;
-    if (w.dead || i.age < ADULT_AGE_TICKS || !(i.flags & FLAG.BREED) || i.stats[S.FER]! <= 0) continue;
+    if (w.dead || w.stage < STAGE.ADULT || !(i.flags & FLAG.BREED) || i.stats[S.FER]! <= 0) continue;
     const mode = t.species.get(i.speciesId)!.sexMode;
     if (mode === "VO_TINH" || (mode === "DUC_CAI" && sexOf(cfg, i) !== "SS001")) continue;
     let list = mates.get(i.speciesId);
@@ -152,43 +163,64 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
     matePositions.set(w, list.length);
     list.push(w);
   }
-  const speciesCount = new Map<number, number>();
-  for (const w of work) if (!w.dead) speciesCount.set(w.ind.speciesId, (speciesCount.get(w.ind.speciesId) ?? 0) + 1);
+  const alive = new Map<number, number>();
+  for (const w of work) if (!w.dead) alive.set(w.ind.speciesId, (alive.get(w.ind.speciesId) ?? 0) + 1);
+  const season = seasonOfTick(t.tick), homeTile = t.tiles.length === 1 ? t.tiles[0] : undefined;
   for (const w of shuffle(rng, [...work])) {
     const ind = w.ind;
     if(t.individuals.length+babies.length>=(t.populationLimit??Infinity))break;
     if (w.dead || used >= total) continue;
-    if (ind.age < ADULT_AGE_TICKS || !(ind.flags & FLAG.BREED) || ind.stats[S.FER]! <= 0) continue;
+    if (w.stage < STAGE.ADULT || !(ind.flags & FLAG.BREED) || ind.stats[S.FER]! <= 0) continue;
+    if ((ind.nextBreedTick ?? 0) > t.tick) continue; // còn đang nghỉ giữa hai lứa
     const fed = w.need > 0 ? Math.floor((w.eaten * 100) / w.need) : 100;
     if (fed < HUNGRY_BREED_MIN) continue;
     if (ind.store < w.need * BREED_STORE_TICKS) continue; // phải dư dả mới sinh con
     const sp = t.species.get(ind.speciesId)!;
     // Kẻ săn chỉ sinh khi mồi đủ nhiều so với bầy săn (tránh bùng nổ rồi chết đói cả bầy).
-    if (carnivore(cfg, ind) && prey.countExcluding(ind.speciesId) < PREY_PER_PREDATOR * (speciesCount.get(ind.speciesId) ?? 0)) continue;
+    if (carnivore(cfg, ind) && prey.countExcluding(ind.speciesId) < PREY_PER_PREDATOR * (alive.get(ind.speciesId) ?? 0)) continue;
     const sex = sexOf(cfg, ind);
     if (sp.sexMode === "DUC_CAI" && sex !== "SS002") continue; // chỉ con cái mang thai
     // FER × 1% mỗi nhịp × hệ số đủ ăn  → phần nghìn = FER(×100)/10 × fed/100
-    const perMille = Math.floor((ind.stats[S.FER]! * fed) / 1000);
+    let perMille = Math.floor((ind.stats[S.FER]! * fed) / 1000);
+    if (w.stage === STAGE.ELDER) perMille = Math.floor((perMille * ELDER_FERTILITY) / 100); // già vẫn sinh nhưng kém dần
+    perMille = Math.floor((perMille * (inBreedingSeason(season, carnivore(cfg, ind)) ? SEASON_IN : SEASON_OFF)) / 100);
+    // Lãnh thổ thật (có lưới ô nhỏ): không có tổ của đàn thì sinh kém hơn.
+    if (homeTile?.plots && !ownNest(homeTile, ind.speciesId)) perMille = Math.floor((perMille * NO_NEST_BREED) / 100);
     if (!rng.chance(perMille)) continue;
     let mate: Individual | null = null;
     if (sp.sexMode !== "VO_TINH") {
       const adults = mates.get(sp.id) ?? [];
       const self = matePositions.get(w);
       const count = adults.length - (self === undefined ? 0 : 1);
-      if (count > 0) {
+      // Chọn bạn đời: thử 3 con ngẫu nhiên, bỏ họ hàng bậc 1, lấy con mạnh nhất (con đực ATK cao thắng quyền giao phối).
+      // Loài còn quá ít trên ô (thắt cổ chai) thì đành giao phối họ hàng, nếu không sẽ tuyệt chủng.
+      const bottleneck = (alive.get(sp.id) ?? 0) <= BOTTLENECK;
+      let best = -1;
+      for (let k = 0; k < 3 && count > 0; k++) {
         let at = rng.int(count);
         if (self !== undefined && at >= self) at++;
-        mate = adults[at]!.ind;
+        const cand = adults[at]!.ind;
+        if (!bottleneck && related(ind, cand)) continue;
+        const score = cand.stats[S.ATK]! + cand.stats[S.DEF]! + cand.stats[S.SPD]! + cand.level * 100;
+        if (score > best) { best = score; mate = cand; }
       }
-      else if (sp.sexMode === "DUC_CAI") continue;
+      if (!mate && (count > 0 || sp.sexMode === "DUC_CAI")) continue;
     }
-    const child = breed(cfg, t, sp, ind, mate, rng, total - used);
-    if (!child) continue;
-    babies.push(child);
-    used += child.stats[S.SIZ]!;
-    ind.counters[C.offspring]!++;
-    if (mate) mate.counters[C.offspring]!++;
-    rep.births++;
+    const litter = litterSize(ind.stats[S.SIZ]!);
+    let born = 0;
+    for (let k = 0; k < litter; k++) {
+      if (t.individuals.length + babies.length >= (t.populationLimit ?? Infinity)) break;
+      const child = breed(cfg, t, sp, ind, mate, rng, total - used);
+      if (!child) break;
+      child.parents = [ind.id, mate?.id ?? ind.id];
+      babies.push(child);
+      used += child.stats[S.SIZ]!;
+      ind.counters[C.offspring]!++;
+      if (mate) mate.counters[C.offspring]!++;
+      rep.births++;
+      born++;
+    }
+    if (born) ind.nextBreedTick = t.tick + BIRTH_COOLDOWN;
   }
 
   // 5. già, đói, hồi máu
@@ -202,12 +234,19 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
   }
 
   // 6. kinh nghiệm, lên cấp, anh hùng, gene ẩn, mốc
+  const aliveIds = new Set<number>(), elders = new Set<number>();
+  for (const w of work) if (!w.dead) { aliveIds.add(w.ind.id); if (w.stage === STAGE.ELDER) elders.add(w.ind.speciesId); }
   let heroes = t.individuals.filter((i) => i.flags & FLAG.HERO).length;
   for (const w of work) {
     if (w.dead) continue;
     const ind = w.ind;
     const sp = t.species.get(ind.speciesId)!;
     w.xp += XP.alive;
+    if (w.stage === STAGE.JUVENILE) {
+      // Con non học từ cha mẹ còn sống cùng ô, và từ trưởng lão của đàn.
+      if (ind.parents?.some((id) => id !== ind.id && aliveIds.has(id))) w.xp += Math.floor((w.xp * PARENT_XP) / 100);
+      if (elders.has(ind.speciesId)) w.xp += Math.floor((w.xp * ELDER_XP) / 100);
+    }
     ind.xp += Math.floor((w.xp * (10000 + ind.stats[S.INT]!)) / 10000);
     let leveled = false;
     while (ind.xp >= xpToNext(ind.level)) {
@@ -251,6 +290,18 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
   return rep;
 }
 
+const PREY_ORDER = [1, 2, 2, 0]; // theo STAGE: con già bị bắt trước, rồi sơ sinh, rồi con khỏe
+/** Họ hàng bậc 1: cha mẹ, con, anh chị em ruột (chung ít nhất một cha hoặc mẹ). */
+export function related(a: Individual, b: Individual): boolean {
+  if (a.parents?.includes(b.id) || b.parents?.includes(a.id)) return true;
+  return !!a.parents && !!b.parents && a.parents.some((id) => b.parents!.includes(id));
+}
+const nightCache = new WeakMap<Individual, boolean>();
+function nightHunter(cfg: GameConfig, ind: Individual): boolean {
+  let v = nightCache.get(ind);
+  if (v === undefined) { v = ind.genes.some((g) => !g.hidden && NIGHT_LINES.includes(gene(cfg, g.code).line ?? g.code)); nightCache.set(ind, v); }
+  return v;
+}
 const carnivoreCache = new WeakMap<Individual, boolean>();
 function carnivore(cfg: GameConfig, ind: Individual): boolean {
   let v = carnivoreCache.get(ind);
@@ -260,9 +311,9 @@ function carnivore(cfg: GameConfig, ind: Individual): boolean {
 
 /** Săn một con mồi khác loài. Trả về lượng thức ăn (×100). */
 function hunt(
-  rng: Rng, hunter: Work, prey: PopulationIndex<Work>, rep: TickReport,
+  cfg: GameConfig, rng: Rng, hunter: Work, prey: PopulationIndex<Work>, rep: TickReport,
   kill: (w: Work, c: DeathCause) => void,
-  social?:HuntSocialContext,
+  social: HuntSocialContext | undefined, pack: number, night: boolean, nestTile?: Tile,
 ): number {
   const count = prey.countExcluding(hunter.ind.speciesId);
   if (count === 0) return 0;
@@ -270,16 +321,24 @@ function hunt(
   // ưu tiên con yếu/già: lấy 3 con ngẫu nhiên, chọn con máu thấp nhất (hòa thì con già hơn)
   const pick = () => prey.atExcluding(hunter.ind.speciesId, rng.int(count));
   const sample = [pick(), pick(), pick()];
-  sample.sort((a, b) => a.ind.hp - b.ind.hp || b.ind.age - a.ind.age);
+  // sơ sinh trước, rồi con già, rồi con non; cùng nhóm thì con máu thấp (hòa thì con già hơn)
+  sample.sort((a, b) => PREY_ORDER[a.stage]! - PREY_ORDER[b.stage]! || a.ind.hp - b.ind.hp || b.ind.age - a.ind.age);
   const target = sample[0]!;
   const h = hunter.ind.stats;
   const p = target.ind.stats;
-  const atk = Math.floor((h[S.ATK]! + h[S.SPD]! + h[S.PER]!)*(1000+(social?.attackBonus.get(hunter.ind.speciesId)??0))/1000);
-  const def = Math.floor((p[S.DEF]! + p[S.SPD]! + p[S.EVA]! + p[S.STL]!)*(1000+(social?.preySafety.get(target.ind.speciesId)??0))/1000);
+  // Săn theo bầy (+8% mỗi con cùng loài thêm), ban đêm theo gene nhìn đêm, sức theo tuổi của cả hai bên.
+  const bonus = (social?.attackBonus.get(hunter.ind.speciesId) ?? 0) + PACK_BONUS * Math.min(PACK_MAX, Math.max(0, pack - 1))
+    + (night ? (nightHunter(cfg, hunter.ind) ? NIGHT_HUNT : -NIGHT_HUNT) : 0);
+  const atk = Math.floor((h[S.ATK]! + h[S.SPD]! + h[S.PER]!) * Math.max(100, 1000 + bonus) / 1000 * ageFactor(hunter.ind.age, h[S.LIF]!) / 100);
+  const def = Math.floor((p[S.DEF]! + p[S.SPD]! + p[S.EVA]! + p[S.STL]!)*(1000+(social?.preySafety.get(target.ind.speciesId)??0))/1000 * ageFactor(target.ind.age, p[S.LIF]!) / 100
+    * (nestTile && ownNest(nestTile, target.ind.speciesId) ? 100 + NEST_HIDE : 100) / 100);
   // mồi càng hiếm càng khó tìm: × số mồi / (số mồi + PREY_REFUGE)
   const safety=social?.pairSafety.get(pairKey(hunter.ind.speciesId,target.ind.speciesId))??0;
   const perMille = Math.floor((atk * (1000-safety) * count) / (Math.max(1, atk + def) * (count + PREY_REFUGE)));
   if (!rng.chance(perMille)) {
+    // Săn hụt tốn sức, đôi khi bị thương.
+    hunter.ind.store = Math.max(0, hunter.ind.store - hunter.need * HUNT_FAIL_STORE_TICKS);
+    if (rng.chance(HUNT_INJURY)) hunter.ind.hp = Math.max(1, hunter.ind.hp - Math.floor(h[S.HP]! / 5));
     target.ind.counters[C.nearDeathSurvived]!++;
     target.xp += 3; // sống sót sau một trận trong lãnh thổ
     return 0;

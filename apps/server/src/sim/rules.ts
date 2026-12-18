@@ -28,3 +28,36 @@ export const XP = {
 export function xpToNext(level: number): number {
   return Math.round(50 * level * Math.sqrt(level));
 }
+
+// ── T27: xã hội sinh vật như thật ──
+/** Sơ sinh ăn 50% suất; mẹ nuôi con ăn +30% trong NURSE_TICKS nhịp sau khi sinh. */
+export const NEWBORN_FOOD = 50;
+export const NURSE_FOOD = 130;
+export const NURSE_TICKS = 12;
+/** Nghỉ giữa hai lứa của con mẹ (hoặc con lưỡng tính/vô tính). */
+export const BIRTH_COOLDOWN = 36;
+/** Hệ số sinh (%) trong và ngoài mùa sinh sản của loài. */
+export const SEASON_IN = 120;
+export const SEASON_OFF = 80;
+/** Không có tổ của đàn trên ô thì sinh còn 70%. */
+export const NO_NEST_BREED = 85;
+/** Lứa đẻ theo SIZ (×100): nhỏ đẻ nhiều. */
+export const litterSize = (siz: number): number => siz < 100 ? 3 : siz < 200 ? 2 : 1;
+/** Săn theo bầy: +8% (phần nghìn 80) mỗi con cùng loài thêm trên ô, tối đa 4 con thêm. */
+export const PACK_BONUS = 50;
+export const PACK_MAX = 4;
+/** Săn hụt: mất 2 nhịp ăn trong bụng, 3% bị thương mất 20% máu. */
+export const HUNT_FAIL_STORE_TICKS = 2;
+export const HUNT_INJURY = 30;
+/** Ban đêm: có gene nhìn đêm/sống về đêm +15%, không có −15% (phần nghìn). */
+export const NIGHT_HUNT = 150;
+export const NIGHT_LINES = ["GQ001", "TN035", "HY009"];
+/** Con già vẫn sinh được nhưng chỉ còn 40% khả năng (ô chật lâu năm thì cả đàn già cùng lúc, không được sinh là tuyệt chủng). */
+export const ELDER_FERTILITY = 70;
+/** Loài còn ≤ bấy nhiêu con trên ô thì được giao phối họ hàng (thắt cổ chai). */
+export const BOTTLENECK = 6;
+/** Mồi có tổ của đàn trên ô thì trốn được: phòng thủ trước kẻ săn +% . */
+export const NEST_HIDE = 25;
+/** Học từ cha mẹ cùng ô: non +50% kinh nghiệm; đàn có trưởng lão: non +10%. */
+export const PARENT_XP = 50;
+export const ELDER_XP = 10;

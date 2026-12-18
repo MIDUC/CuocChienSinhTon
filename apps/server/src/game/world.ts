@@ -1,5 +1,9 @@
 import { hasBuilding } from "../sim/plots.js";
 import { NEST_WINTER_SHELTER, ownNest, updateNests } from "../sim/nests.js";
+import { seekMates } from "../sim/mates.js";
+import { STAGE, lifeStage } from "@gameque/shared";
+/** Phần nghìn mỗi nhịp: sơ sinh không ai chăm thì chết (T27 §1). */
+const NEWBORN_UNCARED_DEATH=10;
 import { Rng, STAT_INDEX as S, TICK_MS, MAX_CATCHUP_TICKS, TICKS_PER_YEAR, TICKS_PER_QUARTER, effectiveGenes, dropEquipment } from "@gameque/shared";
 import { config as cfg } from "../config.js";
 import { FLAG, FAITH_PER_INDIVIDUAL_YEAR, addSpecies, emptyTerritory, founder, makeTile, randomSpeciesTemplate, recalc, runTick, type Individual, type Tile } from "../sim/index.js";
@@ -142,7 +146,7 @@ export function worldTick(g:PlayerGame,now:number):void {
     const liveIds=new Set(local.individuals.map((i)=>i.id));
     for(const [id,ind]of old)if(!liveIds.has(id)){ind.flags=(ind.flags&~(FLAG.PROTECTED|FLAG.BREED))|(originalFlags.get(id)!&(FLAG.PROTECTED|FLAG.BREED));recordDeath(g,ind,"starve",now,true);}
     const climate=hasBuilding(tile,"CT016")?(tile.buildingState?.[0]??0):Math.floor(t.tick/288)%4;
-    let work=0;
+    let work=0;const careRng=new Rng((t.seed^Math.imul(t.tick+1,0x85ebca6b)^Math.imul(tile.id,0xc2b2ae35))>>>0);
     for(const i of local.individuals){
       i.tileId=tile.id;
       if(originalFlags.has(i.id))i.flags=(i.flags&~(FLAG.PROTECTED|FLAG.BREED))|(originalFlags.get(i.id)!&(FLAG.PROTECTED|FLAG.BREED));
@@ -154,7 +158,11 @@ export function worldTick(g:PlayerGame,now:number):void {
       if(hasBuilding(tile,"CT004"))i.hp=Math.min(i.stats[S.HP]!,i.hp+100);
       if(hasBuilding(tile,"CT003")&&tile.res.XAC>0&&i.stats[S.RES]!<200)i.hp=Math.max(0,i.hp-20);
       if(i.hp<=0){recordDeath(g,i,"env",now);continue;}
-      work+=Math.floor(Math.max(0,i.stats[S.WRK]!)*(1000+(social.byKey.get(`${tile.id}:${i.speciesId}`)?.workBonus??0))/1000);
+      // Sơ sinh không làm việc, sơ sinh không có ai chăm (không con chăm con, không tổ) dễ chết; con non làm nửa sức.
+      const stage=lifeStage(i.age,i.stats[S.LIF]!),colony=social.byKey.get(`${tile.id}:${i.speciesId}`);
+      if(stage===STAGE.NEWBORN&&!colony?.carers&&!ownNest(tile,i.speciesId)&&careRng.chance(NEWBORN_UNCARED_DEATH)){recordDeath(g,i,"env",now);continue;}
+      const share=stage===STAGE.NEWBORN?0:stage===STAGE.JUVENILE?50:100;
+      work+=Math.floor(Math.max(0,i.stats[S.WRK]!)*share/100*(1000+(colony?.workBonus??0))/1000);
       survivors.push(i);
     }
     const state=tile.buildingState??=[];
@@ -170,6 +178,7 @@ export function worldTick(g:PlayerGame,now:number):void {
   }
   t.individuals=survivors;
   finishSocial(cfg,t,social);
+  if(t.social?.migration!==false)seekMates(cfg,t);
   updateNests(cfg,t);
   t.tick++;
   t.faithCarry+=survivors.length*FAITH_PER_INDIVIDUAL_YEAR;

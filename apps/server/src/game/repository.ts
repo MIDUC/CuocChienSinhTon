@@ -32,7 +32,7 @@ export async function loadGame(sql: Sql, id: string, lock = true): Promise<Playe
     building: t.building ?? undefined, buildingState: t.building_state, plots: unpackPlots(t.plot_ints, t.plot_codes) }));
   for (const t of world.tiles) migrateLegacyBuilding(t, BUILDING_SIZE[t.building ?? ""] ?? 4);
   world.individuals = individuals.rows.map((i): Individual => ({ id: i.id, speciesId: i.species_id, tileId: i.tile_id, seed: Number(i.seed),
-    name: i.name ?? undefined, lockedGene:i.locked_gene??undefined,lastMigrationTick:i.last_migration_tick, age: i.age, level: i.level, xp: i.xp, hp: i.hp, hunger: i.hunger, store: i.food_store, flags: i.flags,
+    name: i.name ?? undefined, lockedGene:i.locked_gene??undefined,lastMigrationTick:i.last_migration_tick, parents:i.parents?.length?i.parents:undefined, nextBreedTick:i.next_breed_tick>0?i.next_breed_tick:undefined, age: i.age, level: i.level, xp: i.xp, hp: i.hp, hunger: i.hunger, store: i.food_store, flags: i.flags,
     genes: parseGeneList(i.genes.join(",")), stats: Int32Array.from(i.stats), counters: Int32Array.from(i.counters), look: Int16Array.from(i.look), equip: i.equipment }));
   world.stash = new Map(items.rows.map((i) => [i.code, Number(i.qty)]));
   world.social={...emptySocial(),policy:row.social_policy,migration:row.social_migration,nextEvent:row.social_seq,
@@ -71,8 +71,8 @@ export async function saveGame(sql: Sql, g: PlayerGame): Promise<void> {
     [g.id,s.id,s.name,[...s.base],s.sexMode,[...s.look],s.born,DEATH_CAUSES.map((c) => s.deaths[c])]));
   await insertRows(sql, "game_tiles", ["account_id","id","x","y","terrain","capacity","resources","level","building","building_state","plot_ints","plot_codes"], t.tiles.map((x) =>
     [g.id,x.id,x.x ?? 0,x.y ?? 0,x.terrain,x.capacity,[x.res.CO,x.res.DA,x.res.NUOC,x.res.SANG,x.res.XAC],x.level ?? 1,null,Array.from(x.buildingState??[],(n)=>n??0),packPlots(x.plots??[]).ints,packPlots(x.plots??[]).codes]));
-  await insertRows(sql, "game_individuals", ["account_id","id","species_id","tile_id","seed","name","age","level","xp","hp","hunger","food_store","flags","genes","stats","counters","look","equipment","locked_gene","last_migration_tick"], t.individuals.map((i) =>
-    [g.id,i.id,i.speciesId,i.tileId ?? t.tiles[0]!.id,i.seed,i.name ?? null,i.age,i.level,i.xp,i.hp,i.hunger,i.store,i.flags,formatGeneList(i.genes).split(",").filter(Boolean),[...i.stats],[...i.counters],[...i.look],i.equip,i.lockedGene??null,i.lastMigrationTick??-1000]));
+  await insertRows(sql, "game_individuals", ["account_id","id","species_id","tile_id","seed","name","age","level","xp","hp","hunger","food_store","flags","genes","stats","counters","look","equipment","locked_gene","last_migration_tick","parents","next_breed_tick"], t.individuals.map((i) =>
+    [g.id,i.id,i.speciesId,i.tileId ?? t.tiles[0]!.id,i.seed,i.name ?? null,i.age,i.level,i.xp,i.hp,i.hunger,i.store,i.flags,formatGeneList(i.genes).split(",").filter(Boolean),[...i.stats],[...i.counters],[...i.look],i.equip,i.lockedGene??null,i.lastMigrationTick??-1000,i.parents??[],i.nextBreedTick??0]));
   await insertRows(sql, "game_items", ["account_id","code","qty"], [...t.stash].filter(([, n]) => n > 0).map(([code,n]) => [g.id,code,n]));
   await insertRows(sql, "game_souls", ["account_id","id","species_id","seed","name","flags","genes","stats","look","expires_at","locked_gene"], g.souls.map((s) =>
     [g.id,s.id,s.speciesId,s.seed,s.name ?? null,s.flags,formatGeneList(s.genes).split(",").filter(Boolean),[...s.stats],[...s.look],s.expiresAt,s.lockedGene??null]));

@@ -15,6 +15,10 @@ export interface Individual {
   tileId?: number;
   lockedGene?: string;
   lastMigrationTick?: number;
+  /** Cha và mẹ (con vô tính/lưỡng tính tự sinh: cả hai là id mẹ). */
+  parents?: number[];
+  /** Nhịp sớm nhất được sinh lứa tiếp theo. */
+  nextBreedTick?: number;
   speciesId: number;
   /** Seed riêng: quyết định biến động ±10% chỉ số gene. */
   seed: number;

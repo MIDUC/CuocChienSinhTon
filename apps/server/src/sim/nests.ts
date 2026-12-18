@@ -84,7 +84,7 @@ export function updateNests(cfg: GameConfig, t: Territory): number {
       const ruin = tile.plots.find((p) => p.kind === PLOT_NEST && p.mark >= 0 && p.code === code);
       if (ruin) { ruin.owner = speciesId; ruin.mark = -1; built++; continue; }
       const rng = new Rng((t.seed ^ Math.imul(tile.id, 0x27d4eb2d) ^ Math.imul(speciesId, 0x165667b1) ^ t.tick) >>> 0);
-      const spot = findSpot(tileBlocked(tile), tile.plots, 1, rng);
+      const spot = findSpot(tileBlocked(tile, t.tiles), tile.plots, 1, rng);
       if (!spot) continue;
       tile.plots.push({ id: nextPlotId(tile), kind: PLOT_NEST, code, cx: spot[0], cy: spot[1], size: 1, owner: speciesId, level: 1, mark: -1, since: t.tick, work: 0 });
       built++;
@@ -103,7 +103,7 @@ function growNest(cfg: GameConfig, t: Territory, tile: Tile, nest: Plot, members
   const fast = nest.code === "TO001" ? 2 : 1;
   if (t.tick - (nest.since ?? 0) < need.ticks / fast || members.length < need.group || (nest.work ?? 0) < need.work / fast || need.elder && !elder) return;
   if (nest.size < 2) {
-    const blocked = tileBlocked(tile), others = tile.plots!.filter((p) => p !== nest);
+    const blocked = tileBlocked(tile, t.tiles), others = tile.plots!.filter((p) => p !== nest);
     // Giữ chỗ cũ nếu nở ra được, không thì dời sang chỗ 2×2 trống gần tâm nhất.
     let spot: [number, number] | null = null;
     for (const [dx, dy] of [[0, 0], [-1, 0], [0, -1], [-1, -1]] as const) if (fits(blocked, others, nest.cx + dx, nest.cy + dy, 2)) { spot = [nest.cx + dx, nest.cy + dy]; break; }

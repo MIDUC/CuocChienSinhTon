@@ -1,4 +1,4 @@
-import { PLOT_BUILDING, PLOT_NEST, blockedCells, findSpot, type Plot } from "@gameque/shared";
+import { PLOT_BUILDING, PLOT_NEST, blockedCells, findSpot, terrainLinks, type Plot } from "@gameque/shared";
 import type { Tile } from "./types.js";
 
 /** Ô có công trình mã `code` không (một ô có thể có nhiều công trình trên lưới ô nhỏ). */
@@ -17,7 +17,8 @@ export const levelScale = (level: number): number => level <= 0 ? 0 : 100 + 30 *
 export const buildingPlots = (tile: Tile): Plot[] => (tile.plots ?? []).filter((p) => p.kind === PLOT_BUILDING);
 export const nestPlots = (tile: Tile): Plot[] => (tile.plots ?? []).filter((p) => p.kind === PLOT_NEST);
 export const nextPlotId = (tile: Tile): number => (tile.plots ?? []).reduce((m, p) => Math.max(m, p.id), 0) + 1;
-export const tileBlocked = (tile: Tile): Uint8Array => blockedCells(tile.terrain, tile.id);
+/** Ô nhỏ bị chặn của ô lớn; truyền `tiles` của lãnh thổ để nước/núi nối với ô kề (sông, dãy núi). */
+export const tileBlocked = (tile: Tile, tiles?: readonly Tile[]): Uint8Array => blockedCells(tile.terrain, tile.id, tiles ? terrainLinks(tiles, tile) : 0);
 
 /** Dữ liệu cũ chỉ có `building`: đặt nó vào khối trống đầu tiên rồi bỏ trường cũ. */
 export function migrateLegacyBuilding(tile: Tile, size: number): void {

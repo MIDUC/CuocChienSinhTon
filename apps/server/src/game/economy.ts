@@ -81,8 +81,8 @@ export function applyCommand(g:PlayerGame,c:GameCommand,now:number):{message:str
       if(hasBuilding(tile,c.code))throw new GameError("Ô đã có công trình này.");
       if(t.tiles.reduce((n,x)=>n+buildingPlots(x).length,0)>=buildLimit(t.playerLevel))throw new GameError("Cần lên cấp người chơi để xây thêm.");
       const size=BUILDING_SIZE[c.code]??4,plots=tile.plots??=[];
-      let cx=c.cx,cy=c.cy;if(cx===undefined||cy===undefined){const spot=findSpot(tileBlocked(tile),plots,size);if(!spot)throw new GameError(`Ô không còn chỗ trống ${size}×${size}.`);[cx,cy]=spot;}
-      if(!fits(tileBlocked(tile),plots,cx,cy,size))throw new GameError("Chỗ này bị chặn hoặc đè lên công trình/tổ khác.");
+      let cx=c.cx,cy=c.cy;if(cx===undefined||cy===undefined){const spot=findSpot(tileBlocked(tile,t.tiles),plots,size);if(!spot)throw new GameError(`Ô không còn chỗ trống ${size}×${size}.`);[cx,cy]=spot;}
+      if(!fits(tileBlocked(tile,t.tiles),plots,cx,cy,size))throw new GameError("Chỗ này bị chặn hoặc đè lên công trình/tổ khác.");
       spend(g,c.code);spend(g,"WOOD",20);spend(g,"STONE",10);bump(g,"build");
       plots.push({id:nextPlotId(tile),kind:PLOT_BUILDING,code:c.code,cx,cy,size,owner:0,level:1,mark:-1,since:t.tick,work:0});
       if(c.code==="CT016")(tile.buildingState??=[])[0]=Math.floor(t.tick/288)%4;
@@ -97,7 +97,7 @@ export function applyCommand(g:PlayerGame,c:GameCommand,now:number):{message:str
       const cost=(max>=5?300:100)*p.level;spend(g,p.code);charge(g,cost);p.level++;bump(g,"upgrade");
       return{message:`${BUILDING_NAMES[p.code]} lên cấp ${p.level}${p.level===max?" (tối đa)":""}.`};}
     case"moveBuilding":{const tile=tileOf(g,c.tileId),plots=tile.plots??[],p=plots.find((x)=>x.id===c.plotId&&x.kind===PLOT_BUILDING);if(!p)throw new GameError("Không có công trình này.");
-      if(!fits(tileBlocked(tile),plots,c.cx,c.cy,p.size,p.id))throw new GameError("Chỗ này bị chặn hoặc đè lên công trình/tổ khác.");
+      if(!fits(tileBlocked(tile,t.tiles),plots,c.cx,c.cy,p.size,p.id))throw new GameError("Chỗ này bị chặn hoặc đè lên công trình/tổ khác.");
       spend(g,"WOOD",5);p.cx=c.cx;p.cy=c.cy;return{message:`Đã dời ${BUILDING_NAMES[p.code]}.`};}
     case"quest":return{message:claimQuest(g,c.action,c.index,now,itemName)};
     case"recover":{if(t.individuals.length)throw new GameError("Chỉ khởi tạo lại đàn khi lãnh thổ không còn cá thể.");const tile=t.tiles.find((x)=>x.terrain==="DONG_CO");if(!tile)throw new GameError("Cần một ô đồng cỏ.");seedSpecies(g,"Mầm Sống Mới","TA001","HT039",tile.id,4);return{message:"Bốn cá thể mới đã được ban cho lãnh thổ."};}

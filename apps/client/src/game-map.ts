@@ -1,7 +1,7 @@
 import { Application, Container, Graphics, Rectangle, Sprite, Text, type Texture } from "pixi.js";
 import { drawTerrainGrid } from "./render/terrain.js";
 import { drawBuilding, nestGroup } from "./render/plots.js";
-import { GRID, PLOT_NEST, blockedCells, fits, occupancy, type Plot } from "@gameque/shared";
+import { GRID, PLOT_NEST, blockedCells, fits, occupancy, terrainLinks, type Plot } from "@gameque/shared";
 import buildingsJson from "../../../config/buildings.json";
 
 const TIER:Record<string,string>=Object.fromEntries((buildingsJson as {code:string;tier:string}[]).map((b)=>[b.code,b.tier]));
@@ -76,9 +76,9 @@ export class GameMap{
   private view(){if(!this.ready)return;const k=Math.min(1,1.1/this.zoom);for(const l of this.labels)l.scale.set(k);const width=this.app.screen.width/this.zoom,height=this.app.screen.height/this.zoom;this.root.scale.set(this.zoom);this.root.position.set(this.app.screen.width/2-this.x*this.zoom,this.app.screen.height/2-this.y*this.zoom);this.population.setView({x:this.x-width/2,y:this.y-height/2,width,height},this.zoom);}
   private terrainCache=new Map<string,Texture>();
   /** Mỗi (loại ô, mùa, biến thể) chỉ vẽ chi tiết một lần rồi dùng lại texture, nên bản đồ vẫn nhẹ. */
-  private terrainTexture(code:string,season:number,tileId:number):Texture{
-    const key=`${code}:${season}:${tileId}`;let tex=this.terrainCache.get(key);
-    if(!tex){const g=new Graphics();drawTerrainGrid(g,code,season,tileId);tex=this.app.renderer.generateTexture({target:g,frame:new Rectangle(-110,-130,220,210),resolution:2});g.destroy();this.terrainCache.set(key,tex);}
+  private terrainTexture(code:string,season:number,tileId:number,links:number):Texture{
+    const key=`${code}:${season}:${tileId}:${links}`;let tex=this.terrainCache.get(key);
+    if(!tex){const g=new Graphics();drawTerrainGrid(g,code,season,tileId,links);tex=this.app.renderer.generateTexture({target:g,frame:new Rectangle(-110,-130,220,210),resolution:2});g.destroy();this.terrainCache.set(key,tex);}
     return tex;
   }
   /** Công trình/tổ nướng thành texture một lần theo (mã, cỡ, hoang), đặt ở tâm khối trên ô. */
@@ -101,11 +101,11 @@ export class GameMap{
   }
   private placeOk([cx,cy]:[number,number]):boolean{
     const p=this.placement,t=p&&this.state?.tiles.find((x)=>x.id===p.tileId);
-    return!!p&&!!t&&fits(blockedCells(t.terrain,t.id),t.plots??[],cx,cy,p.size,p.ignoreId);
+    return!!p&&!!t&&fits(blockedCells(t.terrain,t.id,terrainLinks(this.state!.tiles,t)),t.plots??[],cx,cy,p.size,p.ignoreId);
   }
   private drawGrid(){
     const g=this.grid;g.clear();const p=this.placement,t=p&&this.state?.tiles.find((x)=>x.id===p.tileId);if(!p||!t)return;
-    const [x,y]=iso(t.x??0,t.y??0),blocked=blockedCells(t.terrain,t.id),occ=occupancy(t.plots??[],p.ignoreId),pt=(i:number,j:number)=>cellPoint(x,y,i,j);
+    const [x,y]=iso(t.x??0,t.y??0),blocked=blockedCells(t.terrain,t.id,terrainLinks(this.state!.tiles,t)),occ=occupancy(t.plots??[],p.ignoreId),pt=(i:number,j:number)=>cellPoint(x,y,i,j);
     const quad=(i:number,j:number,w:number)=>[...pt(i,j),...pt(i+w,j),...pt(i+w,j+w),...pt(i,j+w)];
     for(let j=0;j<GRID;j++)for(let i=0;i<GRID;i++)if(blocked[j*GRID+i]||occ[j*GRID+i])g.poly(quad(i,j,1)).fill({color:0xff5a7a,alpha:.28});
     for(let k=0;k<=GRID;k++)g.moveTo(...pt(k,0)).lineTo(...pt(k,GRID)).moveTo(...pt(0,k)).lineTo(...pt(GRID,k));
@@ -131,7 +131,7 @@ export class GameMap{
     for(const t of [...this.state!.tiles].sort((a,b)=>(a.x??0)+(a.y??0)-(b.x??0)-(b.y??0))){
       const [x,y]=iso(t.x??0,t.y??0),name=(TERRAIN_STYLE[t.terrain]??TERRAIN_STYLE.DONG_CO!)[3];
       const sel=t.id===this.selected;
-      const sprite=new Sprite(this.terrainTexture(t.terrain,season,t.id));sprite.position.set(x-110,y-130);this.tiles.addChild(sprite);
+      const sprite=new Sprite(this.terrainTexture(t.terrain,season,t.id,terrainLinks(this.state!.tiles,t)));sprite.position.set(x-110,y-130);this.tiles.addChild(sprite);
       if(sel)overlay.unshift(new Graphics().poly([x,y-49,x+98,y,x,y+49,x-98,y]).stroke({color:0xffffff,width:3}).poly([x,y-55,x+108,y,x,y+55,x-108,y]).stroke({color:0xff9ec7,width:2,alpha:.85}));
       const label=new Text({text:`${t.id} · ${t.buildingName??name} · ${Math.round(t.used/100)}/${Math.round(t.capacity/100)}`,style:{fontFamily:"Nunito,Quicksand,Segoe UI,sans-serif",fontSize:10,fontWeight:"700",fill:0x3b4466}});
       label.anchor.set(.5,.5);

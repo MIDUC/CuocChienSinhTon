@@ -1,5 +1,5 @@
 import { Graphics } from "pixi.js";
-import { GRID, blockedCells } from "@gameque/shared";
+import { GRID, LINK_I0, LINK_I1, LINK_J0, LINK_J1, blockedCells, mountainPeaks } from "@gameque/shared";
 
 /**
  * Vẽ một ô địa hình chi tiết (mặt cỏ có ngọn cỏ, rừng nhiều tầng tán, hồ có bờ cát và độ sâu,
@@ -204,23 +204,29 @@ function cactus(g: Graphics, x: number, y: number): void {
   g.roundRect(x - 1.3, y - 9, 2.6, 9, 1.3).fill(0x4f9a52).roundRect(x - 4, y - 6.5, 2.2, 4, 1.1).fill(0x4f9a52).roundRect(x + 1.8, y - 7.5, 2.2, 3.5, 1.1).fill(0x5fae5a).rect(x - .3, y - 8.5, .7, 7.5).fill({ color: 0xffffff, alpha: .3 });
 }
 
-/** Độ cao bậc thang của ô núi: càng gần đỉnh càng cao (cùng tâm với blockedCells). */
-function elevation(i: number, j: number): number {
+/** Độ cao bậc thang của ô núi: càng gần đỉnh càng cao (cùng tâm với blockedCells, kể cả sống núi nối ô kề). */
+function elevation(i: number, j: number, peaks: [number, number, number][]): number {
   let best = 0;
-  for (const [ci, cj, r4] of [[4, 6, 24], [7, 4, 20]] as const) { const di = 2 * i + 1 - 2 * ci, dj = 2 * j + 1 - 2 * cj; best = Math.max(best, r4 - (di * di + dj * dj)); }
+  for (const [ci, cj, r4] of peaks) { const di = 2 * i + 1 - 2 * ci, dj = 2 * j + 1 - 2 * cj; best = Math.max(best, r4 + 4 - (di * di + dj * dj)); }
   return best;
 }
 
-export function drawTerrainGrid(g: Graphics, code: string, season: number, tileId: number): void {
+export function drawTerrainGrid(g: Graphics, code: string, season: number, tileId: number, links = 0): void {
   const r = rng(0x9e3779b1 ^ Math.imul(tileId + 1, 2654435761) ^ season);
   const p = palette(code, season);
   sides(g, p, r);
-  const blocked = blockedCells(code, tileId);
+  const blocked = blockedCells(code, tileId, links), peaks = mountainPeaks(code, tileId, links);
   const isWater = code === "HO" || code === "BIEN_SAU" || code === "BAI_BIEN";
   const mountain = code === "NUI_DA" || code === "NUI_CAO" || code === "HANG_TOI" || code === "NUI_LUA";
   const forest = code === "RUNG" || code === "RUNG_NAM";
   const desert = code === "SA_MAC";
-  const water = (i: number, j: number) => isWater && i >= 0 && j >= 0 && i < N && j < N && !!blocked[j * N + i];
+  // ngoài mép ô: coi là nước nếu ô kề phía đó cũng là nước (sông nối liền, không viền cát ở chỗ nối)
+  const water = (i: number, j: number): boolean => {
+    if (!isWater) return false;
+    if (i < 0) return !!(links & LINK_I0) && water(0, j); if (i >= N) return !!(links & LINK_I1) && water(N - 1, j);
+    if (j < 0) return !!(links & LINK_J0) && water(i, 0); if (j >= N) return !!(links & LINK_J1) && water(i, N - 1);
+    return !!blocked[j * N + i];
+  };
   const shore = (i: number, j: number) => { for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) if (water(i + di, j + dj)) return true; return false; };
   const grass = SEASON_GRASS[season]!;
   const deep = code === "BIEN_SAU" ? 0x1f5e9e : 0x2f7fa8, shallow = code === "BIEN_SAU" ? 0x4a9ad0 : 0x6cc9d6;
@@ -253,9 +259,9 @@ export function drawTerrainGrid(g: Graphics, code: string, season: number, tileI
       continue;
     }
     if (mountain && b) {
-      const e = elevation(i, j), lift = 3 + Math.max(0, e) * .9 + h * 2;
+      const e = elevation(i, j, peaks), lift = 3 + Math.max(0, e) * 1.05 + h * 2;
       const lava = code === "NUI_LUA" && e > 14;
-      const top = lava ? 0xff7a3a : code === "NUI_LUA" ? mix(0x5a4a46, 0x3e3230, h) : (season === 3 || e > 16 || code === "NUI_CAO" && e > 8) ? mix(0xf7f9fc, 0xdfe6ef, h) : mix(0xb3afa5, 0x9d988e, h);
+      const top = lava ? 0xff7a3a : code === "NUI_LUA" ? mix(0x5a4a46, 0x3e3230, h) : (season === 3 || e > 26 || code === "NUI_CAO" && e > 14) ? mix(0xf7f9fc, 0xdfe6ef, h) : e > 18 ? mix(0xc2bdb2, 0xaea99e, h) : e > 8 ? mix(0xa9a397, 0x958f83, h) : mix(0x8f9a7c, 0x7f8a6c, h);
       block(g, i, j, lift, top);
       if (lava) g.circle(x, y - lift, 1.4).fill(0xffe36e);
       continue;
@@ -273,5 +279,5 @@ export function drawTerrainGrid(g: Graphics, code: string, season: number, tileI
     if (h2 < .16) { const fc = season === 0 ? [0xffb3cf, 0xffffff, 0xfff07a] : season === 1 ? [0xfff07a, 0xffffff, 0xff8a8a] : [0xffb35c, 0xd8823a]; g.circle(x + 1.5, y - 1, 1.1).fill(fc[Math.floor(h * 10) % fc.length]!).circle(x + 1.5, y - 1, .4).fill(0xffe9a0); }
     if (h > .97) rock(g, x, y, .3, false);
   }
-  g.poly(diamond()).stroke({ color: 0x2f3a2a, width: 1, alpha: .28 });
+  if (!(links & 15)) g.poly(diamond()).stroke({ color: 0x2f3a2a, width: 1, alpha: .28 });
 }

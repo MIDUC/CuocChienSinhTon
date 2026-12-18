@@ -53,13 +53,44 @@ const WATER = new Set(["HO", "BIEN_SAU"]);
 const MOUNTAIN = new Set(["NUI_DA", "NUI_CAO", "HANG_TOI", "NUI_LUA"]);
 const FOREST = new Set(["RUNG", "RUNG_NAM"]);
 
+/** Hướng nối với ô kề cùng loại (nước–nước, núi–núi). i là trục x ô lớn, j là trục y. */
+export const LINK_I0 = 1, LINK_I1 = 2, LINK_J0 = 4, LINK_J1 = 8, LINK_D00 = 16, LINK_D10 = 32, LINK_D01 = 64, LINK_D11 = 128;
+const linkClass = (terrain: string): number => WATER.has(terrain) ? 1 : MOUNTAIN.has(terrain) ? 2 : 0;
+const countSides = (links: number) => (links & 1) + (links >> 1 & 1) + (links >> 2 & 1) + (links >> 3 & 1);
+
+/** Mặt nạ nối của ô `tile` với các ô kề cùng loại trong danh sách (cả 4 cạnh và 4 góc). */
+export function terrainLinks(tiles: readonly { id: number; terrain: string; x?: number; y?: number }[], tile: { terrain: string; x?: number; y?: number }): number {
+  const cls = linkClass(tile.terrain);
+  if (!cls) return 0;
+  const x = tile.x ?? 0, y = tile.y ?? 0;
+  const same = (dx: number, dy: number) => tiles.some((t) => (t.x ?? 0) === x + dx && (t.y ?? 0) === y + dy && linkClass(t.terrain) === cls);
+  let m = 0;
+  for (const [dx, dy, bit] of [[-1, 0, LINK_I0], [1, 0, LINK_I1], [0, -1, LINK_J0], [0, 1, LINK_J1], [-1, -1, LINK_D00], [1, -1, LINK_D10], [-1, 1, LINK_D01], [1, 1, LINK_D11]] as const) if (same(dx, dy)) m |= bit;
+  return m;
+}
+
+const terrainSeed = (terrain: string, tileId: number) => (Math.imul(tileId + 1, 0x9e3779b1) ^ terrain.length * 7919) >>> 0;
+/** Đỉnh núi [tâm i, tâm j, bán kính² ×4]. Nối với núi kề: thêm sống núi chạy ra cạnh đó; nối ≥2 cạnh: đỉnh chính to và cao hơn. */
+function peaksWith(rng: Rng, links: number): [number, number, number][] {
+  const big = countSides(links) >= 2 ? 12 : 0;
+  const out: [number, number, number][] = [[4, 6, 18 + rng.int(6) + big], [7, 4, 14 + rng.int(6) + big]];
+  if (links & LINK_I1) out.push([8, 5, 22], [6, 5, 26]);
+  if (links & LINK_I0) out.push([2, 5, 22], [4, 5, 26]);
+  if (links & LINK_J1) out.push([5, 8, 22], [5, 6, 26]);
+  if (links & LINK_J0) out.push([5, 2, 22], [5, 4, 26]);
+  return out;
+}
+export const mountainPeaks = (terrain: string, tileId: number, links = 0): [number, number, number][] => peaksWith(new Rng(terrainSeed(terrain, tileId)), links);
+
 /**
- * Ô nhỏ không xây được theo địa hình (1 = chặn). Hàm thuần, xác định theo (loại ô, id ô):
- * hồ chặn vùng nước giữa ô, núi chặn chân hai đỉnh núi, rừng chặn gốc cây lớn, bãi biển chặn dải nước mép trên.
+ * Ô nhỏ không xây được theo địa hình (1 = chặn). Hàm thuần, xác định theo (loại ô, id ô, mặt nạ nối):
+ * hồ chặn vùng nước giữa ô, núi chặn chân các đỉnh núi, rừng chặn gốc cây lớn, bãi biển chặn dải nước mép trên.
+ * Hai ô nước kề nhau nối bằng kênh rộng 4 ô nhỏ thành sông; bốn ô nước liền nhau lấp góc thành một hồ lớn.
+ * Ô núi kề nhau nối sống núi thành dãy.
  */
-export function blockedCells(terrain: string, tileId: number): Uint8Array {
+export function blockedCells(terrain: string, tileId: number, links = 0): Uint8Array {
   const out = new Uint8Array(CELLS);
-  const rng = new Rng((Math.imul(tileId + 1, 0x9e3779b1) ^ terrain.length * 7919) >>> 0);
+  const rng = new Rng(terrainSeed(terrain, tileId));
   const disc = (ci: number, cj: number, r4: number) => {
     // (2i+1-2ci)² + (2j+1-2cj)² ≤ r4 : so sánh theo nửa ô để chỉ dùng số nguyên.
     for (let j = 0; j < GRID; j++) for (let i = 0; i < GRID; i++) {
@@ -67,8 +98,20 @@ export function blockedCells(terrain: string, tileId: number): Uint8Array {
       if (di * di + dj * dj <= r4) out[j * GRID + i] = 1;
     }
   };
-  if (WATER.has(terrain)) disc(5, 5, 52 + rng.int(12));
-  else if (MOUNTAIN.has(terrain)) { disc(4, 6, 18 + rng.int(6)); disc(7, 4, 14 + rng.int(6)); for (let k = 0; k < 3; k++) out[rng.int(CELLS)] = 1; }
+  const rect = (i0: number, j0: number, i1: number, j1: number) => { for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) out[j * GRID + i] = 1; };
+  if (WATER.has(terrain)) {
+    disc(5, 5, 52 + rng.int(12));
+    if (countSides(links) >= 3) disc(5, 5, 100);
+    if (links & LINK_I1) rect(5, 3, 9, 6);
+    if (links & LINK_I0) rect(0, 3, 4, 6);
+    if (links & LINK_J1) rect(3, 5, 6, 9);
+    if (links & LINK_J0) rect(3, 0, 6, 4);
+    const corner = (s1: number, s2: number, d: number) => (links & s1) && (links & s2) && (links & d);
+    if (corner(LINK_I0, LINK_J0, LINK_D00)) rect(0, 0, 4, 4);
+    if (corner(LINK_I1, LINK_J0, LINK_D10)) rect(5, 0, 9, 4);
+    if (corner(LINK_I0, LINK_J1, LINK_D01)) rect(0, 5, 4, 9);
+    if (corner(LINK_I1, LINK_J1, LINK_D11)) rect(5, 5, 9, 9);
+  } else if (MOUNTAIN.has(terrain)) { for (const [ci, cj, r4] of peaksWith(rng, links)) disc(ci, cj, r4); for (let k = 0; k < 3; k++) out[rng.int(CELLS)] = 1; }
   else if (FOREST.has(terrain)) for (let k = 0; k < 10; k++) out[rng.int(CELLS)] = 1;
   else if (terrain === "BAI_BIEN") for (let j = 0; j < 3; j++) for (let i = 0; i < GRID; i++) out[j * GRID + i] = 1;
   return out;

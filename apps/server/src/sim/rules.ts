@@ -65,3 +65,10 @@ export const SCULPT_STONE_LOWER = 1; // đá thu lại mỗi bậc hạ
 export const LAND_WATER_MAX = 5, LAND_WATER_REGEN = 1; // mỗi ô nước làm thêm
 export const LAND_FALL_GRASS = 2; // mỗi thác nước: cỏ hồi thêm (tưới ẩm)
 export const LAND_STONE_MAX = 3, LAND_STONE_PER_REGEN = 4; // mỗi bậc nâng: +3 đá tối đa; mỗi 4 bậc: +1 đá hồi
+
+// T29 — kinh nghiệm theo năm (thay cho kinh nghiệm từng nhịp khi ăn, làm, sống).
+export const YEAR_XP = 100;
+export const YEAR_XP_STAGE = [150, 150, 100, 60]; // theo STAGE: sơ sinh, non, trưởng thành, già
+export const YEAR_XP_WORK = 20; // % thêm nếu làm lao động
+export const YEAR_XP_NEST = 10; // % thêm mỗi cấp tổ
+export const BATTLE_XP_WIN = 40, BATTLE_XP_LOSE = 20, BATTLE_XP_KILL = 10; // kinh nghiệm mỗi trận cho con sống sót

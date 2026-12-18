@@ -1,3 +1,4 @@
+import { neighborPreyCounts } from "../sim/food.js";
 import { buildingLevel, hasBuilding, levelScale } from "../sim/plots.js";
 import { NEST_SHELTER, nestOf, ownNest, updateNests } from "../sim/nests.js";
 import { seekMates } from "../sim/mates.js";
@@ -123,17 +124,17 @@ export function worldTick(g:PlayerGame,now:number):void {
   // nhưng loài sắp tuyệt chủng thì không bị ăn hết.
   const speciesTotal=new Map<number,number>();
   for(const i of t.individuals)speciesTotal.set(i.speciesId,(speciesTotal.get(i.speciesId)??0)+1);
+  const nearPrey=neighborPreyCounts(cfg,t);
   for (const tile of t.tiles) {
     const members=groups.get(tile.id)??[];
     if(hasBuilding(tile,"CT013")) { survivors.push(...members); continue; }
     const old=new Map(members.map((i) => [i.id,i]));
     const originalFlags=new Map(members.map((i)=>[i.id,i.flags]));
     const temporary=new Map<Individual,{stats:Int32Array;mut:number;fer:number;food:number}>();
-    let foodBudget=3000;
     for(const i of members){
       if((speciesTotal.get(i.speciesId)??0)<=WORLD_RULES.breedingRefuge)i.flags|=FLAG.PROTECTED;
       const colony=social.byKey.get(`${tile.id}:${i.speciesId}`);if(colony?.queenId!==undefined&&colony.queenId!==i.id&&((colony.traits.get("XH011")??0)>0||(colony.traits.get("XH012")??0)>0))i.flags&=~FLAG.BREED;
-      if(hasBuilding(tile,"CT001")){const bonus=Math.min(foodBudget*levelScale(buildingLevel(tile,"CT001"))/100,i.stats[S.FOOD]!);i.store+=bonus;foodBudget-=bonus;}
+      
       if(hasBuilding(tile,"CT007")||hasBuilding(tile,"CT012")){
         temporary.set(i,{stats:i.stats,mut:i.stats[S.MUT]!,fer:i.stats[S.FER]!,food:i.stats[S.FOOD]!});
         if(hasBuilding(tile,"CT007"))i.stats[S.MUT]!+=2*levelScale(buildingLevel(tile,"CT007"));
@@ -141,7 +142,7 @@ export function worldTick(g:PlayerGame,now:number):void {
       }
     }
     const oldHeroes=members.filter((i)=>i.flags&FLAG.HERO).length,oldSouls=g.souls.length;
-    const local={...t,seed:(t.seed^Math.imul(tile.id,0x45d9f3b))>>>0,tiles:[tile],individuals:members,faith:0,faithCarry:0,populationLimit:members.length+roomLeft,heroLimit:oldHeroes+Math.max(0,t.playerLevel-heroes),socialContext:social.contexts.get(tile.id)};
+    const local={...t,seed:(t.seed^Math.imul(tile.id,0x45d9f3b))>>>0,tiles:[tile],individuals:members,faith:0,faithCarry:0,populationLimit:members.length+roomLeft,heroLimit:oldHeroes+Math.max(0,t.playerLevel-heroes),socialContext:social.contexts.get(tile.id),neighborPrey:nearPrey.get(tile.id)??0};
     runTick(cfg,local);
     t.nextId=local.nextId;
     const liveIds=new Set(local.individuals.map((i)=>i.id));
@@ -169,6 +170,7 @@ export function worldTick(g:PlayerGame,now:number):void {
     }
     const state=tile.buildingState??=[];
     state[0]??=0;
+    if(t.tick%TICKS_PER_YEAR===0&&state[2])state[2]=0; // khẩu phần chỉ có hiệu lực đến hết năm game
     state[1]=(state[1]??0)+work;
     // 10.000 điểm lao động = 1 gỗ/đá (trước là 1.000: 14 năm game ra hơn 40.000 gỗ, nâng ô gần như miễn phí).
     const production=Math.floor(state[1]/LABOR_PER_MATERIAL);
@@ -178,7 +180,8 @@ export function worldTick(g:PlayerGame,now:number):void {
     roomLeft+=members.length-local.individuals.length;
     heroes+=local.individuals.filter((i)=>i.flags&FLAG.HERO).length+g.souls.length-oldSouls-oldHeroes;
   }
-  t.individuals=survivors;
+  // Thứ tự chuẩn theo id: giống thứ tự khi nạp từ DB (ORDER BY id), để lưu–nạp giữa chừng vẫn cho cùng kết quả.
+  t.individuals=survivors.sort((a,b)=>a.id-b.id);
   finishSocial(cfg,t,social);
   if(t.social?.migration!==false)seekMates(cfg,t);
   updateNests(cfg,t);

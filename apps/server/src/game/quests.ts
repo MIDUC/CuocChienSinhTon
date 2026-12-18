@@ -13,7 +13,7 @@ import { GameError, type PlayerGame, type QuestState } from "./model.js";
 import { stageInfo } from "./chapters.js";
 
 /** Bộ đếm trọn đời. Thứ tự chỉ được THÊM VÀO CUỐI (là chỉ mục mảng int[] trong DB). */
-export const PROGRESS_KEYS = ["roll", "pveWin", "pveFight", "upgrade", "build", "useItem", "species", "move", "buy", "feed", "pvpWin", "equip", "gene", "rename", "breedToggle", "demolish", "sculpt"] as const;
+export const PROGRESS_KEYS = ["roll", "pveWin", "pveFight", "upgrade", "build", "useItem", "species", "move", "buy", "feed", "pvpWin", "equip", "gene", "rename", "breedToggle", "demolish", "sculpt", "release"] as const;
 export type ProgressKey = (typeof PROGRESS_KEYS)[number];
 
 export function bump(g: PlayerGame, key: ProgressKey, n = 1): void {

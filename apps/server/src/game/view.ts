@@ -1,3 +1,5 @@
+import { territoryFood } from "../sim/food.js";
+import { landBonus } from "../sim/tick.js";
 import { STAT_INDEX as S, TICK_MS, effectiveGenes, statsToObject } from "@gameque/shared";
 import { config as cfg } from "../config.js";
 import { SHOP, itemName } from "./economy.js";
@@ -18,12 +20,14 @@ export function snapshot(g:PlayerGame,now:number){
     const codes=effectiveGenes(cfg,i.genes).filter((r)=>cfg.genes.get(r.code)!.kind!=="Vô hình").map((r)=>r.code);
     return{id:i.id,speciesId:i.speciesId,tileId:i.tileId,name:i.name,seed:i.seed,age:i.age,level:i.level,hp:i.hp,maxHp:i.stats[S.HP],flags:i.flags,store:i.store,hunger:i.hunger,codes,look:[...i.look],equip:i.equip};
   });
+  // T29: cung–cầu thức ăn mỗi năm của từng ô (×100) cho màn hình lãnh thổ.
+  const food=territoryFood(cfg,g.world,(t)=>t.edits?landBonus(g.world,t):undefined);
   return{
     player:{id:g.id,username:g.username,name:g.name,level:g.world.playerLevel,xp:g.xp,nextXp:g.world.playerLevel*100},
     version:g.version,serverTime:now,lastTickAt:g.lastTickAt,nextTickAt:g.lastTickAt+TICK_MS,
     catchingUp:Math.max(0,Math.floor((now-g.lastTickAt)/TICK_MS)),tick:g.world.tick,faith:g.world.faith,pveLevel:g.pveLevel,
     speed:{mult:g.speedMult,until:g.speedUntil,budget:g.speedBudget},pity:g.pity,defense:g.defense,
-    tiles:g.world.tiles.map((t)=>({...t,used:used.get(t.id)??0,buildingName:buildingPlots(t).map((p)=>BUILDING_NAMES[p.code]).join(", ")||undefined,plots:t.plots??[],building:undefined})),
+    tiles:g.world.tiles.map((t)=>({...t,food:food.get(t.id),used:used.get(t.id)??0,buildingName:buildingPlots(t).map((p)=>BUILDING_NAMES[p.code]).join(", ")||undefined,plots:t.plots??[],building:undefined})),
     species:[...g.world.species.values()].map((s)=>({id:s.id,name:s.name,sexMode:s.sexMode,population:counts.get(s.id)?.count??0,averageLevel:(counts.get(s.id)?.levels??0)/Math.max(1,counts.get(s.id)?.count??0),born:s.born,deaths:s.deaths})),
     units,inventory:[...g.world.stash].filter(([,qty])=>qty>0).map(([code,qty])=>({code,qty,name:itemName(code)})),
     souls:g.souls.map((s)=>({id:s.id,name:s.name??g.world.species.get(s.speciesId)?.name,expiresAt:s.expiresAt,speciesId:s.speciesId})),

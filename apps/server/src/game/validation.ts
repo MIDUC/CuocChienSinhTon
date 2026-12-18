@@ -22,6 +22,7 @@ export function command(input:unknown):GameCommand{
     case"demolish":return{type,tileId:integer(c.tileId),plotId:integer(c.plotId)};
     case"upgradeBuilding":return{type,tileId:integer(c.tileId),plotId:integer(c.plotId)};
     case"moveBuilding":return{type,tileId:integer(c.tileId),plotId:integer(c.plotId),cx:integer(c.cx,0,9),cy:integer(c.cy,0,9)};
+    case"release":return{type,ids:ids(c.ids,500)};
     case"sculpt":{if(!SCULPT_TOOLS.includes(c.tool as SculptTool))throw new GameError("Công cụ vẽ địa hình không hợp lệ.");if(!Array.isArray(c.cells)||c.cells.length<1||c.cells.length>100)throw new GameError("Chọn từ 1 đến 100 ô nhỏ.");return{type,tileId:integer(c.tileId),tool:c.tool as SculptTool,cells:[...new Set(c.cells.map((x)=>integer(x,0,99)))]};}
     case"defense":return{type,ids:ids(c.ids)};
     case"recover":return{type};

@@ -39,6 +39,7 @@ export type GameCommand =
   | { type: "demolish"; tileId: number; plotId: number }
   | { type: "upgradeBuilding"; tileId: number; plotId: number }
   | { type: "moveBuilding"; tileId: number; plotId: number; cx: number; cy: number }
+  | { type: "release"; ids: number[] }
   | { type: "sculpt"; tileId: number; tool: SculptTool; cells: number[] }
   | { type: "defense"; ids: number[] }
   | { type: "recover" }

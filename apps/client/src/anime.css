@@ -126,3 +126,10 @@ button.wide{display:block;width:100%}
 .sculpt-tools button small{font-size:10px;font-weight:600;opacity:.75}
 .sculpt-tools button.active{opacity:1;background:linear-gradient(135deg,#9fe0ff,#c9b6ff);box-shadow:0 0 0 2px #fff,0 4px 10px #3b446633}
 .sculpt-entry .hint{font-size:13px;opacity:.8;margin:.2em 0 .5em}
+/* T29: thức ăn mỗi năm của ô */
+.food-grid span small{display:block;font-size:11px;font-weight:600;opacity:.75}
+.resource-grid.food-grid span.food-short{background:#ffe3e8;border-color:#ff9eb0}
+.resource-grid.food-grid span.food-full{background:#fff4d6;border-color:#ffd27a}
+.resource-grid.food-grid span.food-ok{background:#e4f8e8;border-color:#9fe0b0}
+.food-note{font-size:13px;margin:.3em 0 .6em}.food-note.short{color:#c0304f}.food-note.ok{color:#2f8a4f}
+button.danger{color:#c0304f}

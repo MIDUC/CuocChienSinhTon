@@ -1,5 +1,6 @@
 import { buildingPlots, hasBuilding, nextPlotId, tileBlocked } from "../sim/plots.js";
 import { CELLS, CELL_LAND, CELL_SPRING, CELL_WATER, EDIT_NONE, LEVEL_MAX, SPRING_MAX, W_SPRING, W_STILL, cellKind, encodeCell, landform, occupancy, terrainLinks, PLOT_BUILDING, findSpot, fits, Rng, STAT_INDEX as S, COUNTER_KEYS, effectiveGenes, gene, type GeneDef } from "@gameque/shared";
+import { RATION_FOOD } from "../sim/food.js";
 import { SCULPT_FAITH, SCULPT_STONE_LOWER, SCULPT_STONE_RAISE } from "../sim/rules.js";
 import { BUILDING_MAX_LEVEL, BUILDING_SIZE, config as cfg, gachaRows } from "../config.js";
 /** Hạn mức công trình toàn lãnh thổ theo cấp người chơi. */
@@ -11,7 +12,7 @@ import { emptySocial } from "../sim/socialTypes.js";
 import { bump, claimQuest } from "./quests.js";
 
 export const SHOP = [
-  {code:"FOOD",name:"Khẩu phần đa năng",price:5,desc:"Bổ sung dự trữ cho các con trên một ô."},
+  {code:"FOOD",name:"Khẩu phần đa năng",price:5,desc:"Ô có thêm 20 thức ăn mỗi loại đến hết năm game."},
   {code:"SPEED6",name:"Tua 6 nhịp",price:10,desc:"Tiến 30 phút thật; tín ngưỡng thưởng tối đa 10 điểm."},
   {code:"SPEED72",name:"Tua một năm",price:100,desc:"Tiến 72 nhịp; tín ngưỡng thưởng tối đa 100 điểm."},
   {code:"SPEED2",name:"Gia tốc ×2",price:100,desc:"Một giờ thật, tín ngưỡng thêm tối đa 100 điểm."},
@@ -98,6 +99,16 @@ export function applyCommand(g:PlayerGame,c:GameCommand,now:number):{message:str
       const cost=(max>=5?300:100)*p.level;spend(g,p.code);charge(g,cost);p.level++;bump(g,"upgrade");
       return{message:`${BUILDING_NAMES[p.code]} lên cấp ${p.level}${p.level===max?" (tối đa)":""}.`};}
     case"sculpt":return sculpt(g,c);
+    case"release":{
+      // T29: loại cá thể khỏi đàn để nhường thức ăn cho con mới. Trang bị về kho; không tính là chết.
+      const set=new Set(c.ids);const gone=t.individuals.filter((i)=>set.has(i.id));
+      if(gone.length!==set.size)throw new GameError("Có cá thể không còn trong lãnh thổ.");
+      for(const i of gone)for(const code of i.equip)grant(g,code);
+      t.individuals=t.individuals.filter((i)=>!set.has(i.id));
+      if(g.defense)g.defense=g.defense.filter((id)=>!set.has(id));
+      bump(g,"release",gone.length);
+      return{message:`Đã thả ${gone.length} cá thể khỏi đàn.`};
+    }
     case"moveBuilding":{const tile=tileOf(g,c.tileId),plots=tile.plots??[],p=plots.find((x)=>x.id===c.plotId&&x.kind===PLOT_BUILDING);if(!p)throw new GameError("Không có công trình này.");
       if(!fits(tileBlocked(tile,t.tiles),plots,c.cx,c.cy,p.size,p.id))throw new GameError("Chỗ này bị chặn hoặc đè lên công trình/tổ khác.");
       spend(g,"WOOD",5);p.cx=c.cx;p.cy=c.cy;return{message:`Đã dời ${BUILDING_NAMES[p.code]}.`};}
@@ -105,7 +116,7 @@ export function applyCommand(g:PlayerGame,c:GameCommand,now:number):{message:str
     case"recover":{if(t.individuals.length)throw new GameError("Chỉ khởi tạo lại đàn khi lãnh thổ không còn cá thể.");const tile=t.tiles.find((x)=>x.terrain==="DONG_CO");if(!tile)throw new GameError("Cần một ô đồng cỏ.");seedSpecies(g,"Mầm Sống Mới","TA001","HT039",tile.id,4);return{message:"Bốn cá thể mới đã được ban cho lãnh thổ."};}
     case"use":{
       const code=c.code;bump(g,"useItem");if(code==="FOOD")bump(g,"feed");if(code.startsWith("GENE:"))bump(g,"gene");
-      if(code==="FOOD"){const tile=tileOf(g,c.tileId??0);spend(g,code);let budget=20000;for(const i of t.individuals.filter((i)=>i.tileId===tile.id)){const add=Math.min(budget,Math.max(0,i.stats[S.FOOD]!*48-i.store));i.store+=add;budget-=add;if(!budget)break;}return{message:"Đã bổ sung thức ăn dự trữ."};}
+      if(code==="FOOD"){const tile=tileOf(g,c.tileId??0);spend(g,code);const st=tile.buildingState??=[];st[0]??=0;st[1]??=0;st[2]=(st[2]??0)+RATION_FOOD;return{message:`Ô có thêm ${RATION_FOOD} thức ăn mỗi loại đến hết năm game.`};}
       if(code==="SPEED6"||code==="SPEED72"){spend(g,code);acceleratedTicks(g,code==="SPEED6"?6:72,now,code==="SPEED6"?1000:10000);return{message:"Lãnh thổ đã tiến thêm thời gian."};}
       if(code==="SPEED2"||code==="SPEED3"){if(g.speedUntil>now)throw new GameError("Gia tốc hiện tại vẫn còn hiệu lực.");spend(g,code);g.speedMult=code==="SPEED2"?2:3;g.speedUntil=now+3600000;g.speedBudget=10000;return{message:`Đã bật gia tốc ×${g.speedMult} trong một giờ.`};}
       if(code==="TILE"||code==="TILE_HIGH"){if(t.tiles.length>=256)throw new GameError("Lãnh thổ đã đạt 256 ô.");spend(g,code);const tile=addTile(g,rng.pick(cfg.sim.terrains).code);if(code==="TILE_HIGH"){tile.level=3;tile.capacity*=2;}return{message:"Đã mở thêm một ô lãnh thổ."};}

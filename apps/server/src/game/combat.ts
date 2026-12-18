@@ -1,3 +1,4 @@
+import { BATTLE_XP_KILL, BATTLE_XP_LOSE, BATTLE_XP_WIN } from "../sim/rules.js";
 import { buildingLevel, hasBuilding, levelScale } from "../sim/plots.js";
 import { BODY_PLANS, Rng, STAT_INDEX as S, COUNTER_KEYS, buildFighter, effectiveGenes, type Fighter } from "@gameque/shared";
 import { config as cfg } from "../config.js";
@@ -69,7 +70,8 @@ export function settleArmy(g:PlayerGame,outcome:BattleOutcome,side:0|1,now:numbe
     i.counters[COUNTER_KEYS.indexOf("kills")]!+=kills.get(key)??0;
     if(i.hp<=0){dead.add(i.id);recordDeath(g,i,"battle",now);continue;}
     i.counters[COUNTER_KEYS.indexOf("battlesSurvived")]!++;
-    i.xp+=outcome.winner===side?10:5;
+    // T29: chiến đấu là nguồn kinh nghiệm thứ hai (cùng với kinh nghiệm theo năm).
+    i.xp+=(outcome.winner===side?BATTLE_XP_WIN:BATTLE_XP_LOSE)+BATTLE_XP_KILL*(kills.get(key)??0);
     while(i.xp>=xpToNext(i.level)){i.xp-=xpToNext(i.level);i.level++;recalc(cfg,g.world.species.get(i.speciesId)!,i);}
   }
   g.world.individuals=g.world.individuals.filter((i)=>!dead.has(i.id));

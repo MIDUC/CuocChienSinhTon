@@ -71,6 +71,8 @@ export interface EcoMetrics {
   deathAgePct: Record<string, number[]>; // nguyên nhân → [tổng % tuổi thọ lúc chết, số con]
 }
 export interface Territory {
+  /** T29: số con không ăn thịt ở ô kề (mô phỏng từng ô của game thật), không lưu DB. */
+  neighborPrey?: number;
   metrics?: EcoMetrics;
   social?: SocialState;
   socialContext?: HuntSocialContext;

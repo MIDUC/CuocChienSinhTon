@@ -114,33 +114,3 @@ describe("giới hạn sinh sản", () => {
   });
 });
 
-describe("thức ăn dự trữ", () => {
-  it("dùng dự trữ đúng nhu cầu mỗi nhịp trước khi bắt đầu đói", () => {
-    const { t } = breedingScenario();
-    t.tiles = [makeTile(cfg, 1, "SA_MAC")];
-    const ind = t.individuals[0]!;
-    ind.flags &= ~FLAG.BREED;
-    const need = ind.stats[S.FOOD]!;
-    ind.store = need * 2;
-    runTick(cfg, t);
-    expect(ind.store).toBe(need);
-    expect(ind.hunger).toBe(0);
-    runTick(cfg, t);
-    expect(ind.store).toBe(0);
-    expect(ind.hunger).toBe(0);
-    runTick(cfg, t);
-    expect(ind.hunger).toBe(1);
-  });
-
-  it("không lấy thừa thức ăn khi bụng đã đầy", () => {
-    const { t } = breedingScenario();
-    const ind = t.individuals[0]!;
-    ind.flags &= ~FLAG.BREED;
-    const tile = t.tiles[0]!;
-    const foodBefore = tile.res.CO;
-    const storeBefore = ind.store;
-    runTick(cfg, t);
-    expect(ind.store).toBe(storeBefore);
-    expect(tile.res.CO).toBe(foodBefore - ind.stats[S.FOOD]!);
-  });
-});

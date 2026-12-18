@@ -4,6 +4,8 @@ import type { Snapshot } from "./api.js";
 import { PopulationRenderer } from "./render/population.js";
 
 const TILE_W=200,TILE_H=100;
+/** Con vật nhỏ hẳn so với ô (ô rộng 200): khoảng 1/12 bề rộng ô. */
+export const UNIT_SIZE=16;
 /** Màu ô theo phong cách anime: [mặt trên, cạnh trái, cạnh phải, tên]. Có sẵn 17 loại ô của thiết kế 06; ô mới chỉ cần thêm dòng. */
 export const TERRAIN_STYLE:Record<string,[number,number,number,string]>={
   DONG_CO:[0x8fd46b,0x5f9f52,0x74b45c,"Đồng cỏ"],RUNG:[0x5fb57a,0x3d7f59,0x4f9a68,"Rừng"],HO:[0x7fd3e8,0x4a95b8,0x5fb0cf,"Hồ"],
@@ -30,13 +32,13 @@ export const iso=(x:number,y:number):[number,number]=>[(x-y)*TILE_W/2,(x+y)*TILE
 /** Nền và hình gene cùng một camera; bản đồ chỉ dựng lại khi đổi dữ liệu/ô chọn. */
 export class GameMap{
   private app=new Application();private tiles=new Container();private root=new Container();
-  private population!:PopulationRenderer;private state?:Snapshot;private zoom=.9;private x=0;private y=0;private selected=1;private ready=false;
+  private population!:PopulationRenderer;private state?:Snapshot;private zoom=.9;private x=0;private y=0;private selected=1;private ready=false;private labels:Container[]=[];
   private drag?:{id:number;x:number;y:number;startX:number;startY:number;panX:number;panY:number};
   constructor(private host:HTMLElement,private cfg:GameConfig,private visuals:Map<string,VisualDef>,private onSelect:(id:number)=>void){}
   async init(){
     await this.app.init({resizeTo:this.host,backgroundAlpha:0,antialias:true,resolution:Math.min(devicePixelRatio,2),autoDensity:true});
     this.host.append(this.app.canvas);this.app.stage.addChild(this.root);this.root.addChild(this.tiles);this.app.ticker.maxFPS=30;
-    this.population=new PopulationRenderer(this.app,this.cfg,this.visuals);this.app.stage.addChild(this.population.stage);this.ready=true;
+    this.population=new PopulationRenderer(this.app,this.cfg,this.visuals);this.population.unitSize=UNIT_SIZE;this.app.stage.addChild(this.population.stage);this.ready=true;
     const c=this.app.canvas;
     c.addEventListener("wheel",(e)=>{e.preventDefault();this.zoom=Math.max(.25,Math.min(4,this.zoom*(e.deltaY<0?1.12:1/1.12)));this.view();},{passive:false});
     c.addEventListener("pointerdown",(e)=>{this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,panX:this.x,panY:this.y};c.setPointerCapture(e.pointerId);});
@@ -50,14 +52,15 @@ export class GameMap{
   setState(s:Snapshot,selected:number){
     if(!this.ready)return;const first=!this.state,changed=this.state?.version!==s.version||this.state?.player.id!==s.player.id;this.state=s;this.selected=selected;this.draw();if(first)this.fit();if(!changed){this.view();return;}
     const positions=new Map(s.tiles.map((t)=>[t.id,iso(t.x??0,t.y??0)])),leaders=new Set(s.social.groups.map((g)=>g.leaderId));
-    this.population.setPopulation(s.units.map((u)=>{const p=positions.get(u.tileId!)??[0,0],h=Math.imul(u.id,2654435761)>>>0;return{id:u.id,x:p[0]!+(h%80-40),y:p[1]!+((h>>>8)%34-17),role:leaders.has(u.id)?"Thủ lĩnh":undefined,genes:u.codes.map((code)=>({code,tier:1,hidden:false})),look:Int16Array.from(u.look),equip:u.equip};}));this.view();
+    this.population.setPopulation(s.units.map((u)=>{const p=positions.get(u.tileId!)??[0,0],h=Math.imul(u.id,2654435761)>>>0;const a=(h%1000)/1000-.5,b=((h>>>10)%1000)/1000-.5;return{id:u.id,x:p[0]!+(a-b)*150,y:p[1]!+(a+b)*75,role:leaders.has(u.id)?"Thủ lĩnh":undefined,genes:u.codes.map((code)=>({code,tier:1,hidden:false})),look:Int16Array.from(u.look),equip:u.equip};}));this.view();
   }
   focus(id:number){const t=this.state?.tiles.find((t)=>t.id===id);if(t){[this.x,this.y]=iso(t.x??0,t.y??0);this.view();}}
   zoomBy(factor:number){this.zoom=Math.max(.25,Math.min(4,this.zoom*factor));this.view();}
   fit(){if(!this.state?.tiles.length)return;const pts=this.state.tiles.map((t)=>iso(t.x??0,t.y??0)),xs=pts.map((p)=>p[0]),ys=pts.map((p)=>p[1]);this.x=(Math.min(...xs)+Math.max(...xs))/2;this.y=(Math.min(...ys)+Math.max(...ys))/2;this.zoom=Math.max(.25,Math.min(1.4,this.app.screen.width/(Math.max(...xs)-Math.min(...xs)+230),this.app.screen.height/(Math.max(...ys)-Math.min(...ys)+180)));this.view();}
-  private view(){if(!this.ready)return;const width=this.app.screen.width/this.zoom,height=this.app.screen.height/this.zoom;this.root.scale.set(this.zoom);this.root.position.set(this.app.screen.width/2-this.x*this.zoom,this.app.screen.height/2-this.y*this.zoom);this.population.setView({x:this.x-width/2,y:this.y-height/2,width,height},this.zoom);}
+  private view(){if(!this.ready)return;const k=Math.min(1,1.1/this.zoom);for(const l of this.labels)l.scale.set(k);const width=this.app.screen.width/this.zoom,height=this.app.screen.height/this.zoom;this.root.scale.set(this.zoom);this.root.position.set(this.app.screen.width/2-this.x*this.zoom,this.app.screen.height/2-this.y*this.zoom);this.population.setView({x:this.x-width/2,y:this.y-height/2,width,height},this.zoom);}
   private draw(){
     for(const child of this.tiles.removeChildren())child.destroy({children:true});
+    this.labels=[];
     const season=seasonOf(this.state!.tick),phase=dayPhase();
     this.host.dataset.season=String(season);this.host.dataset.phase=phase;
     this.tiles.tint=PHASE_TINT[phase];
@@ -88,9 +91,9 @@ export class GameMap{
       if(season===3&&!["HO","BIEN_SAU","SA_MAC","NUI_LUA"].includes(t.terrain))for(const [dx,dy] of [[-70,2],[64,4],[-14,-30],[24,30],[-40,-14]] as [number,number][])g.circle(x+dx,y+dy,3).fill({color:0xffffff,alpha:.9});
       this.tiles.addChild(g);
       const label=new Text({text:`${t.id} · ${t.buildingName??name} · ${Math.round(t.used/100)}/${Math.round(t.capacity/100)}`,style:{fontFamily:"Nunito,Quicksand,Segoe UI,sans-serif",fontSize:10,fontWeight:"700",fill:0x3b4466}});
-      label.anchor.set(.5,.5);label.position.set(x,y+36);
-      const pill=new Graphics().roundRect(x-label.width/2-7,y+36-8,label.width+14,16,8).fill({color:0xffffff,alpha:sel?.95:.72}).stroke({color:sel?0xff9ec7:0xffffff,width:1});
-      overlay.push(pill,label);
+      label.anchor.set(.5,.5);
+      const pill=new Graphics().roundRect(-label.width/2-7,-8,label.width+14,16,8).fill({color:0xffffff,alpha:sel?.95:.72}).stroke({color:sel?0xff9ec7:0xffffff,width:1});
+      const tag=new Container();tag.position.set(x,y+36);tag.addChild(pill,label);this.labels.push(tag);overlay.push(tag);
       if(t.building){const b=new Graphics().roundRect(x+40,y-26,26,22,4).fill(0xfff4e0).stroke({color:OUTLINE,width:1.4,alpha:.7}).poly([x+35,y-25,x+53,y-40,x+71,y-25]).fill(0xff8fa3).stroke({color:OUTLINE,width:1.4,alpha:.7}).roundRect(x+50,y-16,7,12,2).fill(0x9b6b4a).star(x+53,y-46,5,4,2).fill(0xffe36e);overlay.push(b);}
     }
     // Nhãn và công trình vẽ sau mọi ô để ô phía trước không che.

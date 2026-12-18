@@ -37,6 +37,8 @@ export class PopulationRenderer {
   private keys: string[] = [];
   private groups: Cluster[] = [];
   private detailed = false;
+  /** Chiều cao hình một con (đơn vị thế giới). Bản đồ dùng nhỏ để con vật nhỏ so với ô đất; xem trận dùng mặc định. */
+  unitSize = 64;
   private total = 0;
   private view: Viewport = { x: 0, y: 0, width: 1000, height: 700 };
   private zoom = 1;
@@ -111,12 +113,12 @@ export class PopulationRenderer {
       actor.sprite.anchor.set(0.5, texture ? 128 / 138 : 0.5);
       actor.sprite.position.set(point.x, point.y);
       actor.sprite.zIndex=point.y;actor.label.zIndex=point.y+.1;
-      actor.sprite.scale.set(texture ? 64 / TEXTURE_SIZE*texture.scale : 1 / this.zoom);
+      actor.sprite.scale.set(texture ? this.unitSize / TEXTURE_SIZE*texture.scale : 1 / this.zoom);
       actor.sprite.visible = true;
       const label = detailed ? (this.zoom>=1.5?(point as RenderIndividual).role??"":"") : String(groups[n]!.count);
       if (actor.label.text !== label) actor.label.text = label;
       actor.label.visible = !!label;
-      actor.label.position.set(point.x, point.y + 9 / this.zoom);
+      actor.label.position.set(point.x, point.y + Math.min(9 / this.zoom, this.unitSize * 0.15 + 4 / this.zoom));
       actor.label.scale.set(1 / this.zoom);
     }
     for (let n = count; n < this.actors.length; n++) {

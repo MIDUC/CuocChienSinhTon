@@ -13,8 +13,8 @@
 
 | Bước | Task | Nội dung | Trạng thái |
 |---|---|---|---|
-| 1 | T25 | Lưới 10×10 ô nhỏ, đặt công trình theo hạng 3×3/4×4/5×5, tổ cấp 1 | ⏳ chờ ChatGPT |
-| 2 | T26 | Hình SVG cho 26 công trình (bản thường và bản `-max`) và 18 tổ | ⏳ làm song song với T25 |
+| 1 | T25 | Lưới 10×10 ô nhỏ, đặt công trình theo hạng 3×3/4×4/5×5, tổ cấp 1 | ✅ Claude làm (18/12) |
+| 2 | T26 | Hình SVG cho 26 công trình (bản thường và bản `-max`) và 18 tổ | 🟡 đang dùng hình vẽ bằng code tạm (`render/plots.ts`) |
 | 3 | T27 §1–2 | Vòng đời 4 giai đoạn, sinh sản như thật | ⏳ |
 | 4 | T27 §3 | Săn theo bầy, chọn mồi yếu, cảnh giới, ngày và đêm | ⏳ |
 | 5 | T27 §4–5 | Tổ theo loài có 3 cấp, cấp công trình theo hạng | ⏳ |

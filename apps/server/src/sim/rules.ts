@@ -72,3 +72,9 @@ export const YEAR_XP_STAGE = [150, 150, 100, 60]; // theo STAGE: sơ sinh, non, 
 export const YEAR_XP_WORK = 20; // % thêm nếu làm lao động
 export const YEAR_XP_NEST = 10; // % thêm mỗi cấp tổ
 export const BATTLE_XP_WIN = 40, BATTLE_XP_LOSE = 20, BATTLE_XP_KILL = 10; // kinh nghiệm mỗi trận cho con sống sót
+
+// Sản lượng năm tính theo ×100. Khi thả, kho nhận trực tiếp số đơn vị nguyên.
+export const MATERIAL_PER_YEAR = 100;
+export const MATERIAL_HUNGRY = 50;
+export const MATERIAL_ON_RELEASE = 2;
+export const MINER_ORE = 50;

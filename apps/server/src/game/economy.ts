@@ -1,3 +1,5 @@
+import { materialsOf } from "../sim/materials.js";
+import { MATERIAL_ON_RELEASE } from "../sim/rules.js";
 import { buildingPlots, hasBuilding, nextPlotId, tileBlocked } from "../sim/plots.js";
 import { CELLS, CELL_LAND, CELL_SPRING, CELL_WATER, EDIT_NONE, LEVEL_MAX, SPRING_MAX, W_SPRING, W_STILL, cellKind, encodeCell, landform, occupancy, terrainLinks, PLOT_BUILDING, findSpot, fits, Rng, STAT_INDEX as S, COUNTER_KEYS, effectiveGenes, gene, type GeneDef } from "@gameque/shared";
 import { RATION_FOOD } from "../sim/food.js";
@@ -103,7 +105,10 @@ export function applyCommand(g:PlayerGame,c:GameCommand,now:number):{message:str
       // T29: loại cá thể khỏi đàn để nhường thức ăn cho con mới. Trang bị về kho; không tính là chết.
       const set=new Set(c.ids);const gone=t.individuals.filter((i)=>set.has(i.id));
       if(gone.length!==set.size)throw new GameError("Có cá thể không còn trong lãnh thổ.");
-      for(const i of gone)for(const code of i.equip)grant(g,code);
+      for (const i of gone) {
+        for (const code of i.equip) grant(g, code);
+        for (const code of materialsOf(cfg, i)) grant(g, code, MATERIAL_ON_RELEASE);
+      }
       t.individuals=t.individuals.filter((i)=>!set.has(i.id));
       if(g.defense)g.defense=g.defense.filter((id)=>!set.has(id));
       bump(g,"release",gone.length);

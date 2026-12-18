@@ -7,7 +7,7 @@
 
 Mỗi ô đất lớn được chia thành 100 ô nhỏ (10×10). Có hai loại vật thể chiếm ô nhỏ:
 
-- **Công trình** do người chơi đặt. Mỗi công trình chiếm một khối ô nhỏ, ví dụ 2×2 hoặc 3×3.
+- **Công trình** do người chơi đặt. Mỗi công trình chiếm một khối vuông ô nhỏ theo hạng: thường 3×3 (9 ô), đặc biệt 4×4 (16 ô), huyền thoại 5×5 (25 ô).
 - **Tổ hoặc nhà** do sinh vật tự xây, mỗi đàn một tổ.
 
 Nhờ vậy một ô lớn chứa được nhiều công trình, và người chơi thấy các đàn sống ở đâu trên ô.
@@ -40,11 +40,19 @@ Nhờ vậy một ô lớn chứa được nhiều công trình, và người ch
 
 ### 2. Kích thước công trình
 
-- Thêm cột "Kích thước" (ví dụ `2x2`) cho bảng công trình trong `design/nguon` (Excel là nguồn), rồi chạy `python3 build.py` và `pnpm run config`. Không sửa tay `config/*.json`.
-- Gợi ý kích thước:
-  - 2×2: công trình nhỏ.
-  - 3×3: Lò Rèn Xương, Đền, Cổng Di Cư.
-  - 4×4: công trình đặc biệt (CT013, CT016).
+- **Quy định của Duc:** công trình thường rộng 9 ô nhỏ (3×3), công trình đặc biệt 16 ô (4×4), công trình huyền thoại 25 ô (5×5). Không có cỡ nào khác.
+- Thêm cột "Hạng" (Thường/Đặc biệt/Huyền thoại) cho bảng công trình trong `design/nguon` (Excel là nguồn), rồi chạy `python3 build.py` và `pnpm run config`. Không sửa tay `config/*.json`. Kích thước suy ra từ hạng, không lưu riêng.
+- Xếp hạng 17 công trình hiện có:
+
+| Hạng | Cỡ | Công trình |
+|---|---|---|
+| Thường | 3×3 | CT003 Hố Xác, CT004 Suối Nguồn, CT006 Kho Gene, CT008 Đá Phong Ấn, CT011 Tượng Tổ Tiên, CT012 Tổ Ấp, CT017 Mồi Nhử |
+| Đặc biệt | 4×4 | CT002 Đàn Hiến Tế, CT005 Lò Lai Ghép, CT007 Tháp Bức Xạ, CT009 Đấu Trường, CT013 Hầm Ngủ Đông, CT015 Tháp Dịch Bệnh, CT016 Đá Thời Tiết |
+| Huyền thoại | 5×5 | CT001 Cây Thần, CT010 Lăng Mộ Anh Hùng, CT014 Cổng Di Cư |
+
+- Công trình mới sau này (vd Lò Rèn Xương ở T17) phải ghi hạng ngay khi thêm vào bảng.
+- Tổ của sinh vật không phải công trình, giữ cỡ 1×1 hoặc 2×2 (mục 4).
+- Hình vẽ từng công trình và tổ: xem `T26-hinh-cong-trinh.md`.
 
 ### 3. Lệnh của người chơi
 

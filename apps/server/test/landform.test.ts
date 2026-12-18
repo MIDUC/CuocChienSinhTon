@@ -49,5 +49,5 @@ describe("vẽ địa hình (T28)", () => {
       const back = await db.transaction((tx) => loadGame(tx, g.id));
       expect(back.world.tiles.find((t) => t.id === tile.id)!.edits).toEqual(tile.edits);
     } finally { await db.close(); }
-  });
+  }, 30_000); // Bao gồm thời gian khởi động PostgreSQL nhúng trên máy chạy kiểm thử.
 });

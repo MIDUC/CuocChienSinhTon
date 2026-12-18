@@ -62,7 +62,7 @@ describe("công trình trên lưới ô nhỏ",()=>{
       const back=await db.transaction((tx)=>loadGame(tx,g.id));
       expect(back.world.tiles.find((t)=>t.id===tile.id)!.plots).toEqual(tile.plots);
     }finally{await db.close();}
-  });
+  }, 30_000); // Bao gồm thời gian khởi động PostgreSQL nhúng trên máy chạy kiểm thử.
 });
 
 describe("tổ của sinh vật",()=>{

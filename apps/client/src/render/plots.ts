@@ -29,9 +29,91 @@ function sparkle(g: Graphics, x: number, y: number, r: number, c = 0xffe36e) { g
 
 const BASE: Record<string, number> = { "Thường": 0xc9a77a, "Đặc biệt": 0xd8d3e8, "Huyền thoại": 0xfff1c8 };
 
+/** Bộ sinh số giả ngẫu nhiên nhỏ cho hình vẽ (chỉ dùng ở client, cố định để texture giống nhau mỗi lần). */
+function prng(seed: number) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 10000) / 10000; }; }
+
+/** Một chùm lá: bóng tối bên dưới, thân lá, mảng sáng phía trên trái, mép lá răng cưa và vài đốm nắng. */
+function leafCluster(g: Graphics, x: number, y: number, r: number, rnd: () => number) {
+  const deep = 0x2c6e43, mid = 0x46a05a, lite = 0x7cca6c, sun = 0xc4ec8a;
+  g.circle(x + r * .08, y + r * .12, r).fill(deep);
+  for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI * 2 + rnd() * .4; g.circle(x + Math.cos(a) * r * .86, y + Math.sin(a) * r * .8 + r * .06, r * (.26 + rnd() * .08)).fill(deep); }
+  g.circle(x - r * .04, y - r * .02, r * .9).fill(mid);
+  for (let k = 0; k < 7; k++) { const a = Math.PI * (1.05 + k * .14) + rnd() * .2; g.circle(x + Math.cos(a) * r * .7, y + Math.sin(a) * r * .66, r * (.2 + rnd() * .06)).fill(mid); }
+  g.circle(x - r * .28, y - r * .3, r * .52).fill(lite);
+  for (let k = 0; k < 4; k++) g.circle(x - r * (.1 + rnd() * .45), y - r * (.2 + rnd() * .4), r * (.12 + rnd() * .08)).fill(lite);
+  for (let k = 0; k < 3; k++) g.ellipse(x - r * (.2 + rnd() * .35), y - r * (.35 + rnd() * .3), r * .11, r * .07).fill({ color: sun, alpha: .9 });
+  // gân lá li ti ở phần tối cho cảm giác nhiều lá
+  for (let k = 0; k < 6; k++) { const a = rnd() * Math.PI * 2, d = r * (.4 + rnd() * .45); g.ellipse(x + Math.cos(a) * d, y + Math.sin(a) * d * .9 + r * .2, r * .09, r * .05).fill({ color: 0x1f5434, alpha: .55 }); }
+}
+
+/** Cây Thần: cổ thụ mọc thẳng trên cỏ (không bệ), rễ bò trên mặt đất, rêu và hoa quanh gốc, tán nhiều chùm, quả phát sáng, đom đóm. */
+function drawGreatTree(g: Graphics, hw: number, hh: number, s: number) {
+  const rnd = prng(20261218);
+  // bóng tán và thảm rêu hòa vào nền cỏ
+  g.ellipse(hw * .12, hh * .1, hw * 1.05, hh * .95).fill({ color: 0x1d3a26, alpha: .16 });
+  g.ellipse(0, 0, hw * .78, hh * .7).fill({ color: 0x3f8f45, alpha: .35 });
+  g.ellipse(-hw * .1, -hh * .05, hw * .5, hh * .45).fill({ color: 0x5aa84e, alpha: .35 });
+  // rễ bò ra 8 hướng, có mặt trên sáng
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2 + .3 + rnd() * .3, L = .26 + rnd() * .2;
+    const ex = Math.cos(a) * hw * L, ey = Math.sin(a) * hh * L, mx = Math.cos(a + .25) * hw * L * .55, my = Math.sin(a + .25) * hh * L * .55 - 1.5 * s;
+    g.moveTo(Math.cos(a) * 4 * s, -2 * s + Math.sin(a) * 2 * s).quadraticCurveTo(mx, my, ex, ey).stroke({ color: 0x5b3a26, width: 3.4 * s, cap: "round" });
+    g.moveTo(Math.cos(a) * 4 * s, -2.8 * s + Math.sin(a) * 2 * s).quadraticCurveTo(mx, my - .8 * s, ex, ey - .5 * s).stroke({ color: 0x9a6a45, width: 1.8 * s, cap: "round" });
+  }
+  // hoa, nấm, cỏ quanh gốc
+  for (let k = 0; k < 26; k++) {
+    const a = rnd() * Math.PI * 2, d = .35 + rnd() * .6, x = Math.cos(a) * hw * d, y = Math.sin(a) * hh * d;
+    const t = rnd();
+    if (t < .45) { g.moveTo(x, y).lineTo(x - .8 * s, y - 2.6 * s).moveTo(x, y).lineTo(x + .9 * s, y - 2.2 * s).stroke({ color: 0x3d8a3e, width: .7 * s, cap: "round" }); }
+    else if (t < .8) { const c = [0xfff4f8, 0xffc0d4, 0xfff09a, 0xc9b6ff][k % 4]!; g.moveTo(x, y).lineTo(x, y - 2 * s).stroke({ color: 0x3d8a3e, width: .5 * s }); for (let q = 0; q < 5; q++) { const b = q * 1.2566; g.circle(x + Math.cos(b) * .8 * s, y - 2.2 * s + Math.sin(b) * .55 * s, .55 * s).fill(c); } g.circle(x, y - 2.2 * s, .4 * s).fill(0xffd34d); }
+    else { g.rect(x - .35 * s, y - 1.8 * s, .7 * s, 1.8 * s).fill(0xf4ead8); g.ellipse(x, y - 1.9 * s, 1.5 * s, .9 * s).fill(0xe2574c); g.circle(x - .5 * s, y - 2.1 * s, .25 * s).fill(0xffffff).circle(x + .45 * s, y - 2.2 * s, .2 * s).fill(0xffffff); }
+  }
+  // đá cổ khắc chữ phát sáng ở 3 góc
+  for (const [x, y] of [[-hw * .78, 0], [hw * .78, -hh * .05], [hw * .05, hh * .8]] as [number, number][]) {
+    g.ellipse(x, y + .6 * s, 3 * s, 1.4 * s).fill({ color: 0x1d2540, alpha: .2 });
+    g.poly([x - 2.6 * s, y, x - 2 * s, y - 5 * s, x + .4 * s, y - 6.2 * s, x + 2.4 * s, y - 4.5 * s, x + 2.6 * s, y]).fill(0x9aa3ad).stroke({ color: 0x4a5160, width: .6 * s, alpha: .7 });
+    g.poly([x + .4 * s, y - 6.2 * s, x + 2.4 * s, y - 4.5 * s, x + 2.6 * s, y, x + .6 * s, y + .3 * s]).fill(0x7c8591);
+    g.circle(x - .6 * s, y - 3 * s, 1.6 * s).fill({ color: 0x8ff3ff, alpha: .25 }); g.moveTo(x - 1.2 * s, y - 4 * s).lineTo(x - .2 * s, y - 3 * s).lineTo(x - 1 * s, y - 2 * s).stroke({ color: 0x8ff3ff, width: .5 * s, cap: "round" });
+  }
+  // thân: gốc loe, hai mặt sáng tối, vân vỏ cây, hốc cây
+  const T = -30 * s;
+  g.poly([-9 * s, 1 * s, -6 * s, -4 * s, -4.4 * s, -14 * s, -4.8 * s, T, 4.6 * s, T, 4.2 * s, -14 * s, 6 * s, -4 * s, 10 * s, 1.5 * s, 3 * s, 3 * s, -2 * s, 3 * s]).fill(0x7a4f33).stroke({ color: 0x3a2618, width: .9 * s, alpha: .8, join: "round" });
+  g.poly([-9 * s, 1 * s, -6 * s, -4 * s, -4.4 * s, -14 * s, -4.8 * s, T, -.5 * s, T, -.8 * s, 3 * s, -2 * s, 3 * s]).fill(0x9c6a46);
+  g.poly([-3.6 * s, -8 * s, -3.4 * s, T, -2 * s, T, -2.2 * s, -8 * s]).fill({ color: 0xc28e5e, alpha: .6 });
+  for (const [x0, w] of [[-3, .5], [-.4, .45], [2.2, .55], [3.6, .4], [-4.6, .4]] as [number, number][]) {
+    g.moveTo(x0 * s, 1 * s).bezierCurveTo((x0 + 1.2) * s, -8 * s, (x0 - 1) * s, -18 * s, (x0 + .4) * s, T).stroke({ color: 0x4a2f1e, width: w * s, alpha: .7 });
+  }
+  g.ellipse(1.4 * s, -12 * s, 1.5 * s, 2.3 * s).fill(0x2d1b10).stroke({ color: 0xb78456, width: .5 * s });
+  g.circle(1.4 * s, -12 * s, .6 * s).fill({ color: 0xffe36e, alpha: .9 });
+  // dây leo quấn thân
+  g.moveTo(-5 * s, -2 * s).bezierCurveTo(4 * s, -7 * s, -5 * s, -15 * s, 4 * s, -22 * s).stroke({ color: 0x3d8a3e, width: .8 * s });
+  for (let k = 0; k < 5; k++) g.ellipse(-3 * s + k * 1.6 * s, -4 * s - k * 4 * s, 1.1 * s, .6 * s).fill(0x5fb65a);
+  // cành lớn tỏa lên tán
+  for (const [x1, y1, x2, y2, w] of [[-2, -26, -18, -40, 2.6], [2, -27, 17, -42, 2.4], [0, -29, -2, -52, 2.2], [-1, -28, -10, -58, 1.6], [1, -28, 11, -56, 1.5]] as [number, number, number, number, number][])
+    g.moveTo(x1 * s, y1 * s).quadraticCurveTo((x1 + x2) / 2 * s, (y1 + y2) / 2 * s + 4 * s, x2 * s, y2 * s).stroke({ color: 0x6b442c, width: w * s, cap: "round" });
+  // tán: chùm phía sau trước, phía trước sau
+  const clusters: [number, number, number][] = [[-6, -66, 11], [9, -64, 10], [-19, -56, 12], [20, -54, 11], [1, -58, 13], [-27, -44, 10], [27, -42, 10], [-12, -46, 13], [13, -45, 13], [0, -40, 12], [-21, -36, 9], [21, -34, 9]];
+  for (const [x, y, r] of clusters) leafCluster(g, x * s, y * s, r * s, rnd);
+  // dây rủ từ tán
+  for (const [x, y, L] of [[-24, -32, 9], [-14, -35, 12], [16, -33, 10], [25, -30, 8], [6, -32, 7]] as [number, number, number][]) {
+    g.moveTo(x * s, y * s).quadraticCurveTo((x + 1) * s, (y + L / 2) * s, (x - .5) * s, (y + L) * s).stroke({ color: 0x3f8a4a, width: .6 * s });
+    for (let k = 1; k <= 3; k++) g.ellipse((x + (k % 2 ? .7 : -.7)) * s, (y + L * k / 3.4) * s, .9 * s, .5 * s).fill(0x6cc062);
+  }
+  // quả phát sáng
+  for (const [x, y, c] of [[-16, -42, 0xff7aa2], [11, -50, 0xffe36e], [-3, -60, 0xb98cff], [22, -40, 0xffa65e], [-24, -50, 0xffe36e], [5, -38, 0x8ff3ff]] as [number, number, number][]) {
+    g.circle(x * s, y * s, 4 * s).fill({ color: c, alpha: .22 });
+    g.circle(x * s, y * s, 2.1 * s).fill(c).stroke({ color: dark(c, .45), width: .5 * s });
+    g.circle(x * s - .7 * s, y * s - .7 * s, .65 * s).fill({ color: 0xffffff, alpha: .85 });
+  }
+  // đom đóm và hạt sáng
+  for (let k = 0; k < 14; k++) { const x = (rnd() - .5) * hw * 2.1, y = -rnd() * 74 * s; g.circle(x, y, 1.4 * s).fill({ color: 0xfff6a8, alpha: .25 }); g.circle(x, y, .55 * s).fill(0xfffbd6); }
+  sparkle(g, -4 * s, -80 * s, 2.6 * s); sparkle(g, 26 * s, -62 * s, 2 * s); sparkle(g, -30 * s, -60 * s, 2 * s);
+}
+
 /** Vẽ công trình `code` trên khối cạnh `size`. */
 export function drawBuilding(g: Graphics, code: string, size: number, tier: string): void {
   const hw = CELL_HW * size * .92, hh = CELL_HH * size * .92, s = size / 4;
+  if (code === "CT001") { drawGreatTree(g, hw, hh, s); return; }
   g.ellipse(hw * .15, hh * .25, hw * .9, hh * .8).fill({ color: 0x1d2540, alpha: .18 });
   if (tier === "Huyền thoại") {
     g.ellipse(0, -hh * 3.2, hw * .95, hw * .95).fill({ color: 0xffe36e, alpha: .18 });

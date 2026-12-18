@@ -1,5 +1,6 @@
 import { buildingPlots, hasBuilding, nextPlotId, tileBlocked } from "../sim/plots.js";
-import { PLOT_BUILDING, findSpot, fits, Rng, STAT_INDEX as S, COUNTER_KEYS, effectiveGenes, gene, type GeneDef } from "@gameque/shared";
+import { CELLS, CELL_LAND, CELL_SPRING, CELL_WATER, EDIT_NONE, LEVEL_MAX, SPRING_MAX, W_SPRING, W_STILL, cellKind, encodeCell, landform, occupancy, terrainLinks, PLOT_BUILDING, findSpot, fits, Rng, STAT_INDEX as S, COUNTER_KEYS, effectiveGenes, gene, type GeneDef } from "@gameque/shared";
+import { SCULPT_FAITH, SCULPT_STONE_LOWER, SCULPT_STONE_RAISE } from "../sim/rules.js";
 import { BUILDING_MAX_LEVEL, BUILDING_SIZE, config as cfg, gachaRows } from "../config.js";
 /** Hạn mức công trình toàn lãnh thổ theo cấp người chơi. */
 export const buildLimit=(playerLevel:number)=>3+2*playerLevel;
@@ -96,6 +97,7 @@ export function applyCommand(g:PlayerGame,c:GameCommand,now:number):{message:str
       // Nâng cấp cần thêm một bản thiết kế cùng loại và tín ngưỡng; huyền thoại đắt gấp ba.
       const cost=(max>=5?300:100)*p.level;spend(g,p.code);charge(g,cost);p.level++;bump(g,"upgrade");
       return{message:`${BUILDING_NAMES[p.code]} lên cấp ${p.level}${p.level===max?" (tối đa)":""}.`};}
+    case"sculpt":return sculpt(g,c);
     case"moveBuilding":{const tile=tileOf(g,c.tileId),plots=tile.plots??[],p=plots.find((x)=>x.id===c.plotId&&x.kind===PLOT_BUILDING);if(!p)throw new GameError("Không có công trình này.");
       if(!fits(tileBlocked(tile,t.tiles),plots,c.cx,c.cy,p.size,p.id))throw new GameError("Chỗ này bị chặn hoặc đè lên công trình/tổ khác.");
       spend(g,"WOOD",5);p.cx=c.cx;p.cy=c.cy;return{message:`Đã dời ${BUILDING_NAMES[p.code]}.`};}
@@ -118,4 +120,37 @@ export function applyCommand(g:PlayerGame,c:GameCommand,now:number):{message:str
       throw new GameError("Vật phẩm cần được đeo hoặc xây trên ô; không thể dùng trực tiếp.");
     }
   }
+}
+
+/**
+ * T28: vẽ địa hình từng ô nhỏ. Bỏ qua ô có công trình/tổ và ô không đổi gì.
+ * Đào nước / lấp đất tốn tín ngưỡng; nguồn nước tốn nhiều hơn và tối đa SPRING_MAX mỗi ô; nâng tốn đá, hạ được trả đá.
+ */
+function sculpt(g:PlayerGame,c:Extract<GameCommand,{type:"sculpt"}>):{message:string}{
+  const t=g.world,tile=tileOf(g,c.tileId),occ=occupancy(tile.plots??[],-1),links=terrainLinks(t.tiles,tile),cur=landform(tile.terrain,tile.id,links,tile.edits);
+  const edits=tile.edits?[...tile.edits]:new Array<number>(CELLS).fill(EDIT_NONE);
+  // loại gốc của ô (dòng chảy là kết quả tính ra, không phải loại ô)
+  const kindOf=(k:number)=>edits[k]!>=0?cellKind(edits[k]!):cur.water[k]===W_STILL?CELL_WATER:CELL_LAND;
+  let faith=0,stoneIn=0,stoneOut=0,changed=0;
+  for(const k of c.cells){
+    if(occ[k])continue;
+    const lv=cur.level[k]!,w=cur.water[k]!;
+    switch(c.tool){
+      case"water":if(w===W_STILL)continue;edits[k]=encodeCell(lv,CELL_WATER);faith+=SCULPT_FAITH.water;break;
+      case"spring":if(w===W_SPRING)continue;edits[k]=encodeCell(lv,CELL_SPRING);faith+=SCULPT_FAITH.spring;break;
+      case"land":if(!w&&!cur.obstacle[k])continue;edits[k]=encodeCell(lv,CELL_LAND);faith+=SCULPT_FAITH.land;break;
+      case"raise":if(lv>=LEVEL_MAX)continue;edits[k]=encodeCell(lv+1,kindOf(k));stoneIn+=SCULPT_STONE_RAISE;break;
+      case"lower":if(lv<=0)continue;edits[k]=encodeCell(lv-1,kindOf(k));stoneOut+=SCULPT_STONE_LOWER;break;
+    }
+    changed++;
+  }
+  if(!changed)throw new GameError("Không có ô nhỏ nào thay đổi (ô có công trình hoặc tổ thì không vẽ được).");
+  if(edits.filter((e)=>e>=0&&cellKind(e)===CELL_SPRING).length>SPRING_MAX)throw new GameError(`Mỗi ô chỉ đặt tối đa ${SPRING_MAX} nguồn nước.`);
+  if(faith)charge(g,faith);
+  if(stoneIn)spend(g,"STONE",stoneIn);
+  if(stoneOut)grant(g,"STONE",stoneOut);
+  tile.edits=edits.some((e)=>e>=0)?edits:undefined;
+  bump(g,"sculpt",changed);
+  const cost=[faith?`${faith} tín ngưỡng`:"",stoneIn?`${stoneIn} đá`:"",stoneOut?`nhận lại ${stoneOut} đá`:""].filter(Boolean).join(", ");
+  return{message:`Đã vẽ ${changed} ô nhỏ${cost?` (${cost})`:""}.`};
 }

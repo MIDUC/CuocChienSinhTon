@@ -8,4 +8,5 @@ export * from "./battle.js";
 export * from "./equipment.js";
 export * from "./visual.js";
 export * from "./plots.js";
+export * from "./landform.js";
 export * from "./life.js";

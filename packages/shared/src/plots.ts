@@ -49,8 +49,8 @@ export function unpackPlots(ints: ArrayLike<number> | null | undefined, codes: A
   return out;
 }
 
-const WATER = new Set(["HO", "BIEN_SAU"]);
-const MOUNTAIN = new Set(["NUI_DA", "NUI_CAO", "HANG_TOI", "NUI_LUA"]);
+export const WATER = new Set(["HO", "BIEN_SAU"]);
+export const MOUNTAIN = new Set(["NUI_DA", "NUI_CAO", "HANG_TOI", "NUI_LUA"]);
 const FOREST = new Set(["RUNG", "RUNG_NAM"]);
 
 /** Hướng nối với ô kề cùng loại (nước–nước, núi–núi). i là trục x ô lớn, j là trục y. */
@@ -87,8 +87,9 @@ export const mountainPeaks = (terrain: string, tileId: number, links = 0): [numb
  * hồ chặn vùng nước giữa ô, núi chặn chân các đỉnh núi, rừng chặn gốc cây lớn, bãi biển chặn dải nước mép trên.
  * Hai ô nước kề nhau nối bằng kênh rộng 4 ô nhỏ thành sông; bốn ô nước liền nhau lấp góc thành một hồ lớn.
  * Ô núi kề nhau nối sống núi thành dãy.
+ * Đây là địa hình gốc, chưa tính chỗ người chơi tự vẽ: dùng `blockedCells` trong landform.ts.
  */
-export function blockedCells(terrain: string, tileId: number, links = 0): Uint8Array {
+export function baseBlocked(terrain: string, tileId: number, links = 0): Uint8Array {
   const out = new Uint8Array(CELLS);
   const rng = new Rng(terrainSeed(terrain, tileId));
   const disc = (ci: number, cj: number, r4: number) => {

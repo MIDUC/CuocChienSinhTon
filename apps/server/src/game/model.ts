@@ -39,6 +39,7 @@ export type GameCommand =
   | { type: "demolish"; tileId: number; plotId: number }
   | { type: "upgradeBuilding"; tileId: number; plotId: number }
   | { type: "moveBuilding"; tileId: number; plotId: number; cx: number; cy: number }
+  | { type: "sculpt"; tileId: number; tool: SculptTool; cells: number[] }
   | { type: "defense"; ids: number[] }
   | { type: "recover" }
   | { type: "quest"; action: "daily" | "bonus" | "story" | "checkin"; index?: number }
@@ -52,3 +53,7 @@ export function individual(game: PlayerGame, id: number): Individual {
   if (!ind) throw new GameError("Cá thể không còn sống hoặc không thuộc lãnh thổ.", 404);
   return ind;
 }
+
+/** T28: công cụ vẽ địa hình theo ô nhỏ. */
+export type SculptTool = "water" | "spring" | "land" | "raise" | "lower";
+export const SCULPT_TOOLS: readonly SculptTool[] = ["water", "spring", "land", "raise", "lower"];

@@ -58,6 +58,8 @@ export interface Tile {
   buildingState?: number[];
   /** Công trình và tổ trên lưới 10×10 ô nhỏ. */
   plots?: Plot[];
+  /** T28: địa hình ô nhỏ người chơi tự vẽ, 100 số (EDIT_NONE = giữ gốc), xem landform.ts. */
+  edits?: number[];
   terrain: string;
   capacity: number; // Σ SIZ ×100
   res: Record<ResourceKey, number>; // ×100

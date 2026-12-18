@@ -57,3 +57,11 @@ export const BOTTLENECK = 6;
 /** Học từ cha mẹ cùng ô: non +50% kinh nghiệm; đàn có trưởng lão: non +10%. */
 export const PARENT_XP = 50;
 export const ELDER_XP = 10;
+
+// T28 — địa hình tự vẽ: chi phí mỗi ô nhỏ và tài nguyên ô nhận thêm (đơn vị như bảng loại ô, chưa ×100).
+export const SCULPT_FAITH = { water: 1, land: 1, spring: 20 } as const; // tín ngưỡng mỗi ô nhỏ
+export const SCULPT_STONE_RAISE = 2; // đá mỗi bậc nâng
+export const SCULPT_STONE_LOWER = 1; // đá thu lại mỗi bậc hạ
+export const LAND_WATER_MAX = 5, LAND_WATER_REGEN = 1; // mỗi ô nước làm thêm
+export const LAND_FALL_GRASS = 2; // mỗi thác nước: cỏ hồi thêm (tưới ẩm)
+export const LAND_STONE_MAX = 3, LAND_STONE_PER_REGEN = 4; // mỗi bậc nâng: +3 đá tối đa; mỗi 4 bậc: +1 đá hồi

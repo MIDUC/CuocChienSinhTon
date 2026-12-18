@@ -37,12 +37,15 @@ function seasonal(code:string,color:number,season:number):number{
 /** Ngày/đêm theo giờ máy người chơi (nhẹ, chỉ đổi nền và độ tối). */
 export function dayPhase(date=new Date()):"day"|"dusk"|"night"|"dawn"{const h=date.getHours();return h>=6&&h<17?"day":h>=17&&h<19?"dusk":h>=19||h<5?"night":"dawn";}
 const PHASE_TINT={day:0xffffff,dawn:0xffe6dc,dusk:0xffd2b8,night:0x9aa6d8};
+export type SculptTool="water"|"spring"|"land"|"raise"|"lower";
+const SCULPT_TOOLS:[SculptTool,string,string][]=[["water","Đào nước","1 tín ngưỡng/ô"],["spring","Nguồn nước","20 tín ngưỡng · tự chảy"],["land","Đất phẳng","1 tín ngưỡng/ô · lấp nước"],["raise","Nâng","+1 bậc · 2 đá"],["lower","Hạ","−1 bậc · trả 1 đá"]];
+const TOOL_COLOR:Record<SculptTool,number>={water:0x3fa9f5,spring:0x8ff3ff,land:0xd9b45a,raise:0x9b8f80,lower:0xff9e5e};
 export const iso=(x:number,y:number):[number,number]=>[(x-y)*TILE_W/2,(x+y)*TILE_H/2];
 /** Nền và hình gene cùng một camera; bản đồ chỉ dựng lại khi đổi dữ liệu/ô chọn. */
 export class GameMap{
   private app=new Application();private tiles=new Container();private root=new Container();
   private population!:PopulationRenderer;private state?:Snapshot;private zoom=.9;private x=0;private y=0;private selected=1;private ready=false;private labels:Container[]=[];
-  private placement?:Placement;private preview?:[number,number];private grid=new Graphics();private bar?:HTMLDivElement;
+  private placement?:Placement;private sculpt?:{tileId:number;tool:SculptTool;cells:Set<number>;painting:boolean;onApply:(tool:SculptTool,cells:number[])=>void};private preview?:[number,number];private grid=new Graphics();private bar?:HTMLDivElement;
   private plotCache=new Map<string,{tex:Texture;x:number;y:number}>();
   private drag?:{id:number;x:number;y:number;startX:number;startY:number;panX:number;panY:number};
   constructor(private host:HTMLElement,private cfg:GameConfig,private visuals:Map<string,VisualDef>,private onSelect:(id:number)=>void){}
@@ -52,9 +55,9 @@ export class GameMap{
     this.population=new PopulationRenderer(this.app,this.cfg,this.visuals);this.population.unitSize=UNIT_SIZE;this.app.stage.addChild(this.population.stage);this.ready=true;
     const c=this.app.canvas;
     c.addEventListener("wheel",(e)=>{e.preventDefault();this.zoom=Math.max(.25,Math.min(4,this.zoom*(e.deltaY<0?1.12:1/1.12)));this.view();},{passive:false});
-    c.addEventListener("pointerdown",(e)=>{this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,panX:this.x,panY:this.y};c.setPointerCapture(e.pointerId);});
-    c.addEventListener("pointermove",(e)=>{const d=this.drag;if(this.placement&&e.pointerType==="mouse"&&(!d||Math.hypot(e.clientX-d.startX,e.clientY-d.startY)<=8)){const cell=this.cellAt(e.clientX,e.clientY);if(cell){this.preview=cell;this.drawGrid();}}if(!d||d.id!==e.pointerId)return;this.x=d.panX-(e.clientX-d.x)/this.zoom;this.y=d.panY-(e.clientY-d.y)/this.zoom;this.view();});
-    c.addEventListener("pointerup",(e)=>{const d=this.drag;this.drag=undefined;if(!d||Math.hypot(e.clientX-d.startX,e.clientY-d.startY)>8)return;const rect=c.getBoundingClientRect(),wx=(e.clientX-rect.left-this.app.screen.width/2)/this.zoom+this.x,wy=(e.clientY-rect.top-this.app.screen.height/2)/this.zoom+this.y;const xx=Math.round(wx/TILE_W+wy/TILE_H),yy=Math.round(wy/TILE_H-wx/TILE_W);if(this.placement){const cell=this.cellAt(e.clientX,e.clientY);if(!cell)return;const p=this.placement;const same=this.preview&&this.preview[0]===cell[0]&&this.preview[1]===cell[1];this.preview=cell;this.drawGrid();if((same||e.pointerType==="mouse")&&this.placeOk(cell)){this.stopPlacement();p.onPick(cell[0],cell[1]);}return;}
+    c.addEventListener("pointerdown",(e)=>{const sc=this.sculpt;if(sc){const cell=this.cellIn(sc.tileId,e.clientX,e.clientY,1);if(cell){sc.painting=true;sc.cells.add(cell[1]*GRID+cell[0]);c.setPointerCapture(e.pointerId);this.drawGrid();return;}}this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,panX:this.x,panY:this.y};c.setPointerCapture(e.pointerId);});
+    c.addEventListener("pointermove",(e)=>{const sc=this.sculpt;if(sc?.painting){const cell=this.cellIn(sc.tileId,e.clientX,e.clientY,1);if(cell&&!sc.cells.has(cell[1]*GRID+cell[0])){sc.cells.add(cell[1]*GRID+cell[0]);this.drawGrid();}return;}const d=this.drag;if(this.placement&&e.pointerType==="mouse"&&(!d||Math.hypot(e.clientX-d.startX,e.clientY-d.startY)<=8)){const cell=this.cellAt(e.clientX,e.clientY);if(cell){this.preview=cell;this.drawGrid();}}if(!d||d.id!==e.pointerId)return;this.x=d.panX-(e.clientX-d.x)/this.zoom;this.y=d.panY-(e.clientY-d.y)/this.zoom;this.view();});
+    c.addEventListener("pointerup",(e)=>{const sc=this.sculpt;if(sc?.painting){sc.painting=false;const cells=[...sc.cells];sc.cells.clear();this.drawGrid();if(cells.length)sc.onApply(sc.tool,cells);return;}const d=this.drag;this.drag=undefined;if(!d||Math.hypot(e.clientX-d.startX,e.clientY-d.startY)>8)return;const rect=c.getBoundingClientRect(),wx=(e.clientX-rect.left-this.app.screen.width/2)/this.zoom+this.x,wy=(e.clientY-rect.top-this.app.screen.height/2)/this.zoom+this.y;const xx=Math.round(wx/TILE_W+wy/TILE_H),yy=Math.round(wy/TILE_H-wx/TILE_W);if(this.placement){const cell=this.cellAt(e.clientX,e.clientY);if(!cell)return;const p=this.placement;const same=this.preview&&this.preview[0]===cell[0]&&this.preview[1]===cell[1];this.preview=cell;this.drawGrid();if((same||e.pointerType==="mouse")&&this.placeOk(cell)){this.stopPlacement();p.onPick(cell[0],cell[1]);}return;}
       const tile=this.state?.tiles.find((t)=>(t.x??0)===xx&&(t.y??0)===yy);if(tile)this.onSelect(tile.id);});
     c.addEventListener("pointercancel",()=>{this.drag=undefined;});
     document.addEventListener("visibilitychange",()=>{if(document.hidden)this.app.stop();else this.app.start();});
@@ -76,9 +79,9 @@ export class GameMap{
   private view(){if(!this.ready)return;const k=Math.min(1,1.1/this.zoom);for(const l of this.labels)l.scale.set(k);const width=this.app.screen.width/this.zoom,height=this.app.screen.height/this.zoom;this.root.scale.set(this.zoom);this.root.position.set(this.app.screen.width/2-this.x*this.zoom,this.app.screen.height/2-this.y*this.zoom);this.population.setView({x:this.x-width/2,y:this.y-height/2,width,height},this.zoom);}
   private terrainCache=new Map<string,Texture>();
   /** Mỗi (loại ô, mùa, biến thể) chỉ vẽ chi tiết một lần rồi dùng lại texture, nên bản đồ vẫn nhẹ. */
-  private terrainTexture(code:string,season:number,tileId:number,links:number):Texture{
-    const key=`${code}:${season}:${tileId}:${links}`;let tex=this.terrainCache.get(key);
-    if(!tex){const g=new Graphics();drawTerrainGrid(g,code,season,tileId,links);tex=this.app.renderer.generateTexture({target:g,frame:new Rectangle(-110,-130,220,210),resolution:2});g.destroy();this.terrainCache.set(key,tex);}
+  private terrainTexture(code:string,season:number,tileId:number,links:number,edits?:readonly number[]):Texture{
+    const key=`${code}:${season}:${tileId}:${links}:${edits?edits.join(","):""}`;let tex=this.terrainCache.get(key);
+    if(!tex){const g=new Graphics();drawTerrainGrid(g,code,season,tileId,links,edits);tex=this.app.renderer.generateTexture({target:g,frame:new Rectangle(-110,-130,220,210),resolution:2});g.destroy();this.terrainCache.set(key,tex);}
     return tex;
   }
   /** Công trình/tổ nướng thành texture một lần theo (mã, cỡ, hoang), đặt ở tâm khối trên ô. */
@@ -91,8 +94,9 @@ export class GameMap{
     sprite.position.set(px+entry.x,py+entry.y);sprite.label=String(py);return sprite;
   }
   /** Ô nhỏ dưới con trỏ trên ô đang đặt, đã dời để khối nằm giữa con trỏ và trọn trong lưới. */
-  private cellAt(clientX:number,clientY:number):[number,number]|undefined{
-    const p=this.placement,t=p&&this.state?.tiles.find((x)=>x.id===p.tileId);if(!p||!t)return;
+  private cellAt(clientX:number,clientY:number):[number,number]|undefined{const p=this.placement;return p&&this.cellIn(p.tileId,clientX,clientY,p.size);}
+  private cellIn(tileId:number,clientX:number,clientY:number,size:number):[number,number]|undefined{
+    const p={size},t=this.state?.tiles.find((x)=>x.id===tileId);if(!t)return;
     const rect=this.app.canvas.getBoundingClientRect(),wx=(clientX-rect.left-this.app.screen.width/2)/this.zoom+this.x,wy=(clientY-rect.top-this.app.screen.height/2)/this.zoom+this.y;
     const [x,y]=iso(t.x??0,t.y??0),u=(wx-x)/98,v=(wy-y)/49,a=(u+v)/2+.5,b=(v-u)/2+.5;
     if(a<-.05||a>1.05||b<-.05||b>1.05)return;
@@ -101,11 +105,19 @@ export class GameMap{
   }
   private placeOk([cx,cy]:[number,number]):boolean{
     const p=this.placement,t=p&&this.state?.tiles.find((x)=>x.id===p.tileId);
-    return!!p&&!!t&&fits(blockedCells(t.terrain,t.id,terrainLinks(this.state!.tiles,t)),t.plots??[],cx,cy,p.size,p.ignoreId);
+    return!!p&&!!t&&fits(blockedCells(t.terrain,t.id,terrainLinks(this.state!.tiles,t),t.edits),t.plots??[],cx,cy,p.size,p.ignoreId);
   }
   private drawGrid(){
-    const g=this.grid;g.clear();const p=this.placement,t=p&&this.state?.tiles.find((x)=>x.id===p.tileId);if(!p||!t)return;
-    const [x,y]=iso(t.x??0,t.y??0),blocked=blockedCells(t.terrain,t.id,terrainLinks(this.state!.tiles,t)),occ=occupancy(t.plots??[],p.ignoreId),pt=(i:number,j:number)=>cellPoint(x,y,i,j);
+    const g=this.grid;g.clear();
+    if(this.sculpt){const sc=this.sculpt,t=this.state?.tiles.find((x)=>x.id===sc.tileId);if(!t)return;
+      const [x,y]=iso(t.x??0,t.y??0),occ=occupancy(t.plots??[],-1),pt=(i:number,j:number)=>cellPoint(x,y,i,j),quad=(i:number,j:number)=>[...pt(i,j),...pt(i+1,j),...pt(i+1,j+1),...pt(i,j+1)];
+      for(let k=0;k<GRID*GRID;k++)if(occ[k])g.poly(quad(k%GRID,Math.floor(k/GRID))).fill({color:0xff5a7a,alpha:.25});
+      for(let k=0;k<=GRID;k++)g.moveTo(...pt(k,0)).lineTo(...pt(k,GRID)).moveTo(...pt(0,k)).lineTo(...pt(GRID,k));
+      g.stroke({color:0xffffff,width:.6,alpha:.6});
+      for(const k of sc.cells)g.poly(quad(k%GRID,Math.floor(k/GRID))).fill({color:TOOL_COLOR[sc.tool],alpha:.55}).stroke({color:0xffffff,width:.8});
+      return;}
+    const p=this.placement,t=p&&this.state?.tiles.find((x)=>x.id===p.tileId);if(!p||!t)return;
+    const [x,y]=iso(t.x??0,t.y??0),blocked=blockedCells(t.terrain,t.id,terrainLinks(this.state!.tiles,t),t.edits),occ=occupancy(t.plots??[],p.ignoreId),pt=(i:number,j:number)=>cellPoint(x,y,i,j);
     const quad=(i:number,j:number,w:number)=>[...pt(i,j),...pt(i+w,j),...pt(i+w,j+w),...pt(i,j+w)];
     for(let j=0;j<GRID;j++)for(let i=0;i<GRID;i++)if(blocked[j*GRID+i]||occ[j*GRID+i])g.poly(quad(i,j,1)).fill({color:0xff5a7a,alpha:.28});
     for(let k=0;k<=GRID;k++)g.moveTo(...pt(k,0)).lineTo(...pt(k,GRID)).moveTo(...pt(0,k)).lineTo(...pt(GRID,k));
@@ -114,13 +126,21 @@ export class GameMap{
   }
   /** Chế độ đặt: phóng to vào ô, hiện lưới; chạm một lần để xem trước, chạm lại cùng chỗ (hoặc bấm chuột) để đặt. */
   startPlacement(p:Placement){
-    this.placement=p;this.preview=undefined;this.focus(p.tileId);this.zoom=Math.max(this.zoom,2.4);this.view();this.drawGrid();
+    this.sculpt=undefined;this.placement=p;this.preview=undefined;this.focus(p.tileId);this.zoom=Math.max(this.zoom,2.4);this.view();this.drawGrid();
     this.bar?.remove();const bar=this.bar=document.createElement("div");bar.className="place-bar";
     bar.innerHTML=`<span>Đặt <b></b> (${p.size}×${p.size}) · chạm để xem, chạm lại để đặt</span><button type="button">Huỷ</button>`;
     bar.querySelector("b")!.textContent=p.label;bar.querySelector("button")!.addEventListener("click",()=>this.stopPlacement());this.host.append(bar);
   }
-  stopPlacement(){this.placement=undefined;this.preview=undefined;this.grid.clear();this.bar?.remove();this.bar=undefined;}
-  get placing(){return!!this.placement;}
+  stopPlacement(){this.sculpt=undefined;this.placement=undefined;this.preview=undefined;this.grid.clear();this.bar?.remove();this.bar=undefined;}
+  get placing(){return!!this.placement||!!this.sculpt;}
+  /** Chế độ vẽ địa hình (T28): chọn công cụ, chạm hoặc kéo trên các ô nhỏ; thả tay thì gửi cả nét vẽ. */
+  startSculpt(tileId:number,onApply:(tool:SculptTool,cells:number[])=>void){
+    this.stopPlacement();this.sculpt={tileId,tool:"water",cells:new Set(),painting:false,onApply};this.focus(tileId);this.zoom=Math.max(this.zoom,2.4);this.view();this.drawGrid();
+    const bar=this.bar=document.createElement("div");bar.className="place-bar sculpt-bar";
+    bar.innerHTML=`<div class="sculpt-tools">${SCULPT_TOOLS.map(([k,name,cost])=>`<button type="button" data-tool="${k}" class="${k==="water"?"active":""}"><b>${name}</b><small>${cost}</small></button>`).join("")}</div><span>Chạm hoặc kéo trên ô để vẽ · ô có công trình/tổ bị bỏ qua</span><button type="button" data-done>Xong</button>`;
+    bar.querySelectorAll<HTMLButtonElement>("[data-tool]").forEach((b)=>b.addEventListener("click",()=>{this.sculpt!.tool=b.dataset.tool as SculptTool;bar.querySelectorAll("[data-tool]").forEach((x)=>x.classList.toggle("active",x===b));}));
+    bar.querySelector("[data-done]")!.addEventListener("click",()=>this.stopPlacement());this.host.append(bar);
+  }
   private draw(){
     for(const child of this.tiles.removeChildren())if(child!==this.grid)child.destroy({children:true});
     this.labels=[];
@@ -131,7 +151,7 @@ export class GameMap{
     for(const t of [...this.state!.tiles].sort((a,b)=>(a.x??0)+(a.y??0)-(b.x??0)-(b.y??0))){
       const [x,y]=iso(t.x??0,t.y??0),name=(TERRAIN_STYLE[t.terrain]??TERRAIN_STYLE.DONG_CO!)[3];
       const sel=t.id===this.selected;
-      const sprite=new Sprite(this.terrainTexture(t.terrain,season,t.id,terrainLinks(this.state!.tiles,t)));sprite.position.set(x-110,y-130);this.tiles.addChild(sprite);
+      const sprite=new Sprite(this.terrainTexture(t.terrain,season,t.id,terrainLinks(this.state!.tiles,t),t.edits));sprite.position.set(x-110,y-130);this.tiles.addChild(sprite);
       if(sel)overlay.unshift(new Graphics().poly([x,y-49,x+98,y,x,y+49,x-98,y]).stroke({color:0xffffff,width:3}).poly([x,y-55,x+108,y,x,y+55,x-108,y]).stroke({color:0xff9ec7,width:2,alpha:.85}));
       const label=new Text({text:`${t.id} · ${t.buildingName??name} · ${Math.round(t.used/100)}/${Math.round(t.capacity/100)}`,style:{fontFamily:"Nunito,Quicksand,Segoe UI,sans-serif",fontSize:10,fontWeight:"700",fill:0x3b4466}});
       label.anchor.set(.5,.5);

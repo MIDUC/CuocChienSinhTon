@@ -6,7 +6,7 @@ import { hasBuilding } from "./plots.js";
  */
 import {
   COUNTER_KEYS, Rng, STAGE, STAT_INDEX as S, TICKS_PER_QUARTER, TICKS_PER_YEAR,
-  ageFactor, dropEquipment, lifespanTicks, gene, inBreedingSeason, isNightTick, lifeStage, seasonOfTick, type GameConfig, type ResourceKey,
+  ageFactor, dropEquipment, landformGain, terrainLinks, lifespanTicks, gene, inBreedingSeason, isNightTick, lifeStage, seasonOfTick, type GameConfig, type ResourceKey,
 } from "@gameque/shared";
 import { dietOf } from "./diet.js";
 import { PopulationIndex } from "./populationIndex.js";
@@ -16,6 +16,7 @@ import {
   PREY_FOOD_PER_SIZ, PREY_REFUGE, HUNT_STORE_TICKS, PREY_PER_PREDATOR, STARVE_TICKS, STORE_TICKS, XP, xpToNext,
   BIRTH_COOLDOWN, ELDER_XP, HUNT_FAIL_STORE_TICKS, HUNT_INJURY, NEWBORN_FOOD, NIGHT_HUNT, NIGHT_LINES, NURSE_FOOD, NURSE_TICKS,
   BOTTLENECK, ELDER_FERTILITY, PACK_BONUS, PACK_MAX, PARENT_XP, SEASON_IN, SEASON_OFF, litterSize,
+  LAND_FALL_GRASS, LAND_STONE_MAX, LAND_STONE_PER_REGEN, LAND_WATER_MAX, LAND_WATER_REGEN,
 } from "./rules.js";
 import { NEST_BREED, NEST_HIDE, nestLevel, nestOf } from "./nests.js";
 import { FLAG, type DeathCause, type EcoMetrics, type Individual, type Territory, type Tile } from "./types.js";
@@ -85,10 +86,13 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
   // 1. hồi tài nguyên ô
   for (const tile of t.tiles) {
     const def = cfg.sim.terrains.find((x) => x.code === tile.terrain)!;
-    for (const [r, v] of Object.entries(def.resources) as [ResourceKey, { max: number; regen: number }][]) {
-      const scale=100+((tile.level??1)-1)*50;
-      tile.res[r] = Math.min(v.max * scale, (tile.res[r] ?? 0) + v.regen * scale);
+    const scale = 100 + ((tile.level ?? 1) - 1) * 50;
+    const res: Partial<Record<ResourceKey, { max: number; regen: number }>> = { ...def.resources };
+    if (tile.edits) for (const [r, v] of Object.entries(landBonus(t, tile)) as [ResourceKey, { max: number; regen: number }][]) {
+      const o = res[r] ?? { max: 0, regen: 0 }; res[r] = { max: Math.max(0, o.max + v.max), regen: Math.max(0, o.regen + v.regen) };
     }
+    for (const [r, v] of Object.entries(res) as [ResourceKey, { max: number; regen: number }][])
+      tile.res[r] = Math.min(v.max * scale, (tile.res[r] ?? 0) + v.regen * scale);
   }
 
   const work: Work[] = t.individuals.map((ind) => {
@@ -393,3 +397,13 @@ function checkMilestones(cfg: GameConfig, w: Work, rng: Rng, rep: TickReport): b
 }
 
 export { hasEffective };
+
+/** T28: tài nguyên ô nhận thêm từ địa hình người chơi tự vẽ (ô nước, thác, bậc nâng), cộng vào bảng loại ô. */
+export function landBonus(t: Territory, tile: Tile): Partial<Record<ResourceKey, { max: number; regen: number }>> {
+  const gain = landformGain(tile.terrain, tile.id, terrainLinks(t.tiles, tile), tile.edits);
+  const out: Partial<Record<ResourceKey, { max: number; regen: number }>> = {};
+  if (gain.water !== 0) out.NUOC = { max: gain.water * LAND_WATER_MAX, regen: gain.water * LAND_WATER_REGEN };
+  if (gain.falls > 0) out.CO = { max: gain.falls * LAND_FALL_GRASS * 10, regen: gain.falls * LAND_FALL_GRASS };
+  if (gain.raised > 0) out.DA = { max: gain.raised * LAND_STONE_MAX, regen: Math.floor(gain.raised / LAND_STONE_PER_REGEN) };
+  return out;
+}

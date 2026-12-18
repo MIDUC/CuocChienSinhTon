@@ -18,7 +18,7 @@ export const buildingPlots = (tile: Tile): Plot[] => (tile.plots ?? []).filter((
 export const nestPlots = (tile: Tile): Plot[] => (tile.plots ?? []).filter((p) => p.kind === PLOT_NEST);
 export const nextPlotId = (tile: Tile): number => (tile.plots ?? []).reduce((m, p) => Math.max(m, p.id), 0) + 1;
 /** Ô nhỏ bị chặn của ô lớn; truyền `tiles` của lãnh thổ để nước/núi nối với ô kề (sông, dãy núi). */
-export const tileBlocked = (tile: Tile, tiles?: readonly Tile[]): Uint8Array => blockedCells(tile.terrain, tile.id, tiles ? terrainLinks(tiles, tile) : 0);
+export const tileBlocked = (tile: Tile, tiles?: readonly Tile[]): Uint8Array => blockedCells(tile.terrain, tile.id, tiles ? terrainLinks(tiles, tile) : 0, tile.edits);
 
 /** Dữ liệu cũ chỉ có `building`: đặt nó vào khối trống đầu tiên rồi bỏ trường cũ. */
 export function migrateLegacyBuilding(tile: Tile, size: number): void {

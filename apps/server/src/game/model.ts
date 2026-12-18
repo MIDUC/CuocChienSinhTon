@@ -39,11 +39,12 @@ export type GameCommand =
   | { type: "demolish"; tileId: number; plotId: number }
   | { type: "upgradeBuilding"; tileId: number; plotId: number }
   | { type: "moveBuilding"; tileId: number; plotId: number; cx: number; cy: number }
+  | { type: "craft"; code: string; count?: number }
   | { type: "release"; ids: number[] }
   | { type: "sculpt"; tileId: number; tool: SculptTool; cells: number[] }
   | { type: "defense"; ids: number[] }
   | { type: "recover" }
-  | { type: "quest"; action: "daily" | "bonus" | "story" | "checkin"; index?: number }
+  | { type: "quest"; action: "daily" | "bonus" | "forgeBonus" | "story" | "checkin"; index?: number }
   | { type: "social"; policy:"balanced"|"cooperate"|"wild"; migration:boolean };
 
 export class GameError extends Error {

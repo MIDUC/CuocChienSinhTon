@@ -13,7 +13,7 @@ import { GameError, type PlayerGame, type QuestState } from "./model.js";
 import { stageInfo } from "./chapters.js";
 
 /** Bộ đếm trọn đời. Thứ tự chỉ được THÊM VÀO CUỐI (là chỉ mục mảng int[] trong DB). */
-export const PROGRESS_KEYS = ["roll", "pveWin", "pveFight", "upgrade", "build", "useItem", "species", "move", "buy", "feed", "pvpWin", "equip", "gene", "rename", "breedToggle", "demolish", "sculpt", "release"] as const;
+export const PROGRESS_KEYS = ["roll", "pveWin", "pveFight", "upgrade", "build", "useItem", "species", "move", "buy", "feed", "pvpWin", "equip", "gene", "rename", "breedToggle", "demolish", "sculpt", "release", "craft"] as const;
 export type ProgressKey = (typeof PROGRESS_KEYS)[number];
 
 export function bump(g: PlayerGame, key: ProgressKey, n = 1): void {
@@ -42,7 +42,8 @@ const MEASURES = {
   biggestGroup: (g: PlayerGame) => g.world.social?.groups.reduce((n, x) => Math.max(n, x.count), 0) ?? 0,
 };
 export type Measure = keyof typeof MEASURES;
-const MEASURE_KEYS = Object.keys(MEASURES) as Measure[];
+// Giữ nguyên vị trí các chỉ số phụ trong quest_base của tài khoản cũ.
+const MEASURE_KEYS: Measure[] = [...(Object.keys(MEASURES) as Measure[]).filter(k => k !== "craft"), "craft"];
 const measure = (g: PlayerGame, m: Measure) => MEASURES[m](g);
 
 export interface Reward { faith?: number; items?: [string, number][]; gene?: "Hiếm" | "Ít gặp" }
@@ -62,7 +63,9 @@ const DAILY: QuestDef[] = [
   { id: "d-buy", title: "Ghé chợ muôn loài", desc: "Mua 1 món ở chợ.", measure: "buy", target: 1, reward: { faith: 10, items: [["WOOD", 10]] } },
   { id: "d-equip", title: "Trang bị cho chiến binh", desc: "Đeo trang bị cho 1 cá thể.", measure: "equip", target: 1, reward: { faith: 15, items: [["STONE", 10]] } },
   { id: "d-care", title: "Định luật cho lúc vắng", desc: "Bật hoặc tắt sinh sản / bảo vệ cho đàn 1 lần.", measure: "breedToggle", target: 1, reward: { faith: 10, items: [["FOOD", 2]] } },
+  { id: "d-craft", title: "Lò rèn đỏ lửa", desc: "Rèn 1 món trang bị.", measure: "craft", target: 1, reward: { faith: 20 } },
 ];
+const FORGE_BONUS: QuestDef = { id: "b-craft", title: "Thợ rèn lành nghề", desc: "Rèn 5 món trong ngày.", measure: "craft", target: 5, reward: { faith: 50 } };
 export const DAILY_BONUS: Reward = { faith: 30, items: [["DNA", 2], ["SPEED6", 1]] };
 
 /** Điểm danh 7 ngày (theo chuỗi ngày liên tiếp). */
@@ -129,20 +132,22 @@ function emptyQuest(): QuestState { return { day: -1, base: [], claimed: 0, stor
 /** Sang ngày mới thì chốt chỉ số đầu ngày. Trả về true nếu trạng thái đổi (cần lưu). */
 export function syncQuestDay(g: PlayerGame, now: number): boolean {
   const q = (g.quest ??= emptyQuest()), day = questDay(now);
-  if (q.day === day && q.base.length === MEASURE_KEYS.length) return false;
+  // Giữ bộ nhiệm vụ đang làm và các phần thưởng đã nhận tới hết ngày chuyển phiên bản.
+  if (q.day === day && q.base.length >= MEASURE_KEYS.length - 1) return false;
   q.day = day; q.claimed = 0; q.base = MEASURE_KEYS.map((m) => measure(g, m));
   return true;
 }
 
 export function dailyQuests(g: PlayerGame): QuestDef[] {
   const day = g.quest?.day ?? 0, rng = new Rng((g.world.seed ^ Math.imul(day + 1, 0x2c1b3c6d)) >>> 0);
-  const pool = [...DAILY], out: QuestDef[] = [];
+  const legacy = g.quest?.base.length === MEASURE_KEYS.length - 1;
+  const pool = legacy ? DAILY.filter(d => d.measure !== "craft") : [...DAILY], out: QuestDef[] = [];
   // Ba nhiệm vụ khác nhau; không lấy hai nhiệm vụ cùng chỉ số (vd hai cái "con non").
   while (out.length < 3 && pool.length) { const q = pool.splice(rng.int(pool.length), 1)[0]!; if (!out.some((x) => x.measure === q.measure)) out.push(q); }
   return out;
 }
 function dailyProgress(g: PlayerGame, q: QuestDef): number {
-  const base = g.quest?.base[MEASURE_KEYS.indexOf(q.measure)] ?? measure(g, q.measure);
+  const base = g.quest?.base[MEASURE_KEYS.indexOf(q.measure)] ?? (q.measure === "craft" ? 0 : measure(g, q.measure));
   return Math.max(0, measure(g, q.measure) - base);
 }
 
@@ -159,7 +164,7 @@ function giveReward(g: PlayerGame, r: Reward, seed: number): string[] {
   return got;
 }
 
-export function claimQuest(g: PlayerGame, action: "daily" | "bonus" | "story" | "checkin", index: number | undefined, now: number, names: (code: string) => string): string {
+export function claimQuest(g: PlayerGame, action: "daily" | "bonus" | "forgeBonus" | "story" | "checkin", index: number | undefined, now: number, names: (code: string) => string): string {
   syncQuestDay(g, now);
   const q = g.quest!;
   const say = (title: string, got: string[]) => `${title}: nhận ${got.map((x) => x.replace(/^(\d+) ([A-Z_:0-9]+)$/, (_m, n, code) => `${n} ${names(code)}`)).join(", ")}.`;
@@ -170,6 +175,12 @@ export function claimQuest(g: PlayerGame, action: "daily" | "bonus" | "story" | 
     if (dailyProgress(g, def) < def.target) throw new GameError("Nhiệm vụ chưa hoàn thành.");
     q.claimed |= 1 << k;
     return say(def.title, giveReward(g, def.reward, g.world.seed ^ q.day ^ k));
+  }
+  if (action === "forgeBonus") {
+    if (q.claimed & 16) throw new GameError("Đã nhận thưởng rèn hôm nay.");
+    if (dailyProgress(g, FORGE_BONUS) < FORGE_BONUS.target) throw new GameError("Cần rèn đủ 5 món hôm nay.");
+    q.claimed |= 16;
+    return say(FORGE_BONUS.title, giveReward(g, FORGE_BONUS.reward, g.world.seed ^ q.day));
   }
   if (action === "bonus") {
     if (q.claimed & 8) throw new GameError("Đã nhận Quà Thiên Giới hôm nay.");
@@ -199,10 +210,12 @@ export function questView(g: PlayerGame, now: number) {
     const progress = fresh ? Math.min(d.target, dailyProgress(g, d)) : 0;
     return { index: k, id: d.id, title: d.title, desc: d.desc, progress, target: d.target, done: progress >= d.target, claimed: fresh && !!(q.claimed & (1 << k)), reward: rewardView(d.reward) };
   });
+  const forged = fresh ? Math.min(FORGE_BONUS.target, dailyProgress(g, FORGE_BONUS)) : 0;
   const story = STORY[q.story];
   const next = stageInfo(g.pveLevel + 1);
   return {
     day, resetsAt: (day + 1) * 86_400_000 - 7 * 3_600_000,
+    forgeBonus: { ...FORGE_BONUS, progress: forged, done: forged >= FORGE_BONUS.target, claimed: fresh && !!(q.claimed & 16), reward: rewardView(FORGE_BONUS.reward) },
     daily, bonus: { done: fresh && (q.claimed & 7) === 7, claimed: fresh && !!(q.claimed & 8), reward: rewardView(DAILY_BONUS) },
     checkin: { streak: q.streak, today: q.checkinDay === day, next: q.checkinDay === day - 1 ? (q.streak % 7) + 1 : 1, rewards: CHECKIN.map(rewardView) },
     story: story ? { index: q.story, total: STORY.length, title: story.title, text: story.text, desc: story.desc, progress: Math.min(story.target, measure(g, story.measure)), target: story.target, reward: rewardView(story.reward) } : null,

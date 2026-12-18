@@ -4,14 +4,14 @@ import { buildingPlots, hasBuilding, nextPlotId, tileBlocked } from "../sim/plot
 import { CELLS, CELL_LAND, CELL_SPRING, CELL_WATER, EDIT_NONE, LEVEL_MAX, SPRING_MAX, W_SPRING, W_STILL, cellKind, encodeCell, landform, occupancy, terrainLinks, PLOT_BUILDING, findSpot, fits, Rng, STAT_INDEX as S, COUNTER_KEYS, effectiveGenes, gene, type GeneDef } from "@gameque/shared";
 import { RATION_FOOD } from "../sim/food.js";
 import { SCULPT_FAITH, SCULPT_STONE_LOWER, SCULPT_STONE_RAISE } from "../sim/rules.js";
-import { BUILDING_MAX_LEVEL, BUILDING_SIZE, config as cfg, gachaRows } from "../config.js";
+import { BUILDING_MAX_LEVEL, BUILDING_SIZE, MATERIALS, RECIPES, config as cfg, gachaRows } from "../config.js";
 /** Hạn mức công trình toàn lãnh thổ theo cấp người chơi. */
 export const buildLimit=(playerLevel:number)=>3+2*playerLevel;
 import { FLAG, breed, capacityUsed, equipItem, makeIndividual, recalc, unequipItem } from "../sim/index.js";
 import { GameError, individual, type GameCommand, type PlayerGame } from "./model.js";
 import { acceleratedTicks, addTile, BUILDING_NAMES, recordDeath, seedSpecies, tileOf, WORLD_RULES } from "./world.js";
 import { emptySocial } from "../sim/socialTypes.js";
-import { bump, claimQuest } from "./quests.js";
+import { bump, claimQuest, syncQuestDay } from "./quests.js";
 
 export const SHOP = [
   {code:"FOOD",name:"Khẩu phần đa năng",price:5,desc:"Ô có thêm 20 thức ăn mỗi loại đến hết năm game."},
@@ -28,7 +28,7 @@ export const SHOP = [
   {code:"INSURANCE",name:"Bảo hiểm quay",price:10,desc:"Lần quay tiếp theo tăng thêm một bước bảo hiểm."},
 ] as const;
 const EXTRA_NAMES:Record<string,string>={TILE:"Vé mở ô",TILE_HIGH:"Vé ô màu mỡ",SAMPLE:"Lấy mẫu gene",TRAIN:"Đánh tập"};
-export const itemName = (code:string):string => SHOP.find((x)=>x.code===code)?.name ?? EXTRA_NAMES[code] ?? BUILDING_NAMES[code] ?? (code.startsWith("GENE:")?cfg.genes.get(code.slice(5))?.name:undefined) ?? cfg.equipment.get(code)?.name ?? code;
+export const itemName = (code:string):string => MATERIALS.get(code)?.name ?? SHOP.find((x)=>x.code===code)?.name ?? EXTRA_NAMES[code] ?? BUILDING_NAMES[code] ?? (code.startsWith("GENE:")?cfg.genes.get(code.slice(5))?.name:undefined) ?? cfg.equipment.get(code)?.name ?? code;
 export function quantity(g:PlayerGame,code:string):number{return g.world.stash.get(code)??0;}
 export function grant(g:PlayerGame,code:string,count=1):void{g.world.stash.set(code,quantity(g,code)+count);}
 export function spend(g:PlayerGame,code:string,count=1):void{if(quantity(g,code)<count)throw new GameError(`Không đủ ${itemName(code)}.`);g.world.stash.set(code,quantity(g,code)-count);}
@@ -101,6 +101,25 @@ export function applyCommand(g:PlayerGame,c:GameCommand,now:number):{message:str
       const cost=(max>=5?300:100)*p.level;spend(g,p.code);charge(g,cost);p.level++;bump(g,"upgrade");
       return{message:`${BUILDING_NAMES[p.code]} lên cấp ${p.level}${p.level===max?" (tối đa)":""}.`};}
     case"sculpt":return sculpt(g,c);
+    case "craft": {
+      const recipe = RECIPES.get(c.code);
+      if (!recipe) throw new GameError("Không có công thức rèn này.");
+      const count = c.count ?? 1;
+      if (!Number.isInteger(count) || count < 1 || count > 10) throw new GameError("Mỗi lần chỉ rèn từ 1 đến 10 món.");
+      const costs = Object.entries(recipe.cost);
+      const faith = recipe.faith * count;
+      // Kiểm tra cả lô trước khi thay đổi kho hoặc tín ngưỡng.
+      for (const [code, qty] of costs) {
+        if (quantity(g, code) < qty * count) throw new GameError(`Không đủ ${itemName(code)}.`);
+      }
+      if (t.faith < faith * 100) throw new GameError("Không đủ điểm tín ngưỡng.");
+      syncQuestDay(g, now);
+      for (const [code, qty] of costs) spend(g, code, qty * count);
+      charge(g, faith);
+      grant(g, c.code, count);
+      bump(g, "craft", count);
+      return { message: `Đã rèn ${count} ${itemName(c.code)}.` };
+    }
     case"release":{
       // T29: loại cá thể khỏi đàn để nhường thức ăn cho con mới. Trang bị về kho; không tính là chết.
       const set=new Set(c.ids);const gone=t.individuals.filter((i)=>set.has(i.id));

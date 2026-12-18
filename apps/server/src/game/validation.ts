@@ -22,11 +22,12 @@ export function command(input:unknown):GameCommand{
     case"demolish":return{type,tileId:integer(c.tileId),plotId:integer(c.plotId)};
     case"upgradeBuilding":return{type,tileId:integer(c.tileId),plotId:integer(c.plotId)};
     case"moveBuilding":return{type,tileId:integer(c.tileId),plotId:integer(c.plotId),cx:integer(c.cx,0,9),cy:integer(c.cy,0,9)};
+    case "craft": return { type, code: text(c.code, 5, 5), count: c.count === undefined ? 1 : integer(c.count, 1, 10) };
     case"release":return{type,ids:ids(c.ids,500)};
     case"sculpt":{if(!SCULPT_TOOLS.includes(c.tool as SculptTool))throw new GameError("Công cụ vẽ địa hình không hợp lệ.");if(!Array.isArray(c.cells)||c.cells.length<1||c.cells.length>100)throw new GameError("Chọn từ 1 đến 100 ô nhỏ.");return{type,tileId:integer(c.tileId),tool:c.tool as SculptTool,cells:[...new Set(c.cells.map((x)=>integer(x,0,99)))]};}
     case"defense":return{type,ids:ids(c.ids)};
     case"recover":return{type};
-    case"quest":{if(!["daily","bonus","story","checkin"].includes(String(c.action)))throw new GameError("Loại nhiệm vụ không hợp lệ.");return{type,action:c.action as "daily",index:c.index===undefined?undefined:integer(c.index,0,9)};}
+    case"quest":{if(!["daily","bonus","forgeBonus","story","checkin"].includes(String(c.action)))throw new GameError("Loại nhiệm vụ không hợp lệ.");return{type,action:c.action as "daily",index:c.index===undefined?undefined:integer(c.index,0,9)};}
     case "social": {
       const { policy, migration } = c;
       if ((policy !== "balanced" && policy !== "cooperate" && policy !== "wild") || typeof migration !== "boolean")

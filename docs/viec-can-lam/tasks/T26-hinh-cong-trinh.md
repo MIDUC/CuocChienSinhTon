@@ -55,7 +55,39 @@ Bạn là hoạ sĩ cho một game nuôi sinh vật người que tiến hoá, g�
 
 Mỗi dòng gồm mã, tên, hạng và cỡ, công dụng (để hiểu ý nghĩa), rồi mô tả hình.
 
-#### Hạng Thường (3×3, `viewBox 0 0 240 240`)
+#### Hạng Thường (3×3, `viewBox 0 0 240 240`): công trình người que tự xây bằng gỗ, đá, xương
+
+Phong cách mộc mạc, thủ công, như do người que tự dựng.
+
+- **XD001 Hang Ổ:** tăng sức chứa ô.
+  - Một gò đất tròn phủ cỏ, cửa hang vòm có khung gỗ.
+  - Có một tấm thảm lá trước cửa.
+- **XD002 Kho Hạt:** giữ thức ăn dư qua mùa đông.
+  - Một chòi gỗ nhỏ dựng trên 4 chân cột.
+  - Mái rơm, cạnh chòi có bao hạt căng tròn và vài hạt rơi ra.
+- **XD003 Giếng Đá:** thêm nước.
+  - Giếng tròn bằng đá cuội, có khung gỗ, mái nhỏ và gàu treo dây.
+  - Mặt nước xanh lấp lánh.
+- **XD004 Ruộng Cỏ:** cỏ mọc nhanh hơn.
+  - Ba luống đất nâu song song, trên luống có mầm xanh và vài cây cỏ cao.
+  - Có hàng rào que thấp và một con bù nhìn nhỏ.
+- **XD005 Bãi Đá Lát:** đi nhanh, di cư nhanh.
+  - Một sân đá lát phẳng gồm các phiến đá đa giác màu kem và xám.
+  - Có cọc mốc chỉ đường bằng gỗ, mũi tên vẽ bằng hình, không có chữ.
+- **XD006 Hàng Rào Gai:** gây sát thương kẻ tấn công.
+  - Một vòng hàng rào cọc gỗ vót nhọn, đan bụi gai có hoa đỏ nhỏ.
+  - Có cổng ở giữa.
+- **XD007 Tháp Canh:** phát hiện kẻ săn, tăng phòng thủ.
+  - Tháp gỗ cao 3 tầng thang, chòi canh mái nhọn trên đỉnh.
+  - Treo một lá cờ hồng và một cái tù và.
+- **XD008 Lò Rèn Xương:** rèn trang bị.
+  - Lò đá có miệng lửa cam, ống khói bốc khói.
+  - Đe đá phía trước, kệ treo vài món vũ khí bằng xương to tròn.
+- **XD009 Lều Thuốc:** làm thuốc gene.
+  - Lều vải tím có ngôi sao trên đỉnh.
+  - Trước lều có nồi thuốc xanh bốc bong bóng, kệ lọ thuốc nhiều màu và bó thảo dược treo.
+
+#### Hạng Đặc biệt (4×4, `viewBox 0 0 320 320`): công trình thần ban, có phép
 
 - **CT003 Hố Xác:** giữ xác lâu cho loài ăn xác.
   - Một hố đất tròn, bờ đá cuội.
@@ -83,8 +115,6 @@ Mỗi dòng gồm mã, tên, hạng và cỡ, công dụng (để hiểu ý ngh�
 - **CT017 Mồi Nhử:** bẫy dụ loài săn mồi.
   - Một khúc thịt hoạt hình (đùi gà có xương) đặt trên đĩa đá.
   - Phía sau là cái lồng gỗ dựng nghiêng chống bằng que, kiểu bẫy cổ điển.
-
-#### Hạng Đặc biệt (4×4, `viewBox 0 0 320 320`)
 
 - **CT002 Đàn Hiến Tế:** hiến 1 con để truyền gene.
   - Bệ đá tròn 2 bậc, giữa là phiến đá phẳng có vòng ký hiệu phát sáng xanh ngọc.
@@ -129,19 +159,52 @@ Mỗi dòng gồm mã, tên, hạng và cỡ, công dụng (để hiểu ý ngh�
   - Trên đỉnh vòm có viên pha lê.
   - Hai bên chân cổng có dây leo hoa.
 
-### Tổ của sinh vật (sinh vật tự xây, nhỏ hơn công trình)
+### Cấp độ công trình (hình theo cấp)
 
-Tổ không có hạng, vẽ 2 cỡ cho mỗi loại:
+Không vẽ lại cả hình cho mỗi cấp, để game vẫn nhẹ.
 
-- `TO00x-1.svg`: 1×1, `viewBox 0 0 80 80`, hình thoi đế trên (40,40), phải (80,60), dưới (40,80), trái (0,60).
-- `TO00x-2.svg`: 2×2, `viewBox 0 0 160 160`, hình thoi đế trên (80,80), phải (160,120), dưới (80,160), trái (0,120). Bản 2×2 là bản 1×1 to hơn và có thêm chi tiết.
+- **Bản thường** `<MÃ>.svg` dùng cho mọi cấp trừ cấp cuối. Game tự thêm sao cấp nhỏ ở góc.
+- **Bản cấp tối đa** `<MÃ>-max.svg` cùng `viewBox` với bản thường. Đây là bản to đẹp hơn: thêm tầng, thêm cờ hoặc đèn, vật liệu quý hơn (đá thành đá trắng viền vàng, gỗ thành gỗ sơn). Cấp tối đa là 3 với hạng thường, 4 với đặc biệt, 5 với huyền thoại.
 
-Mỗi file tối đa 25 phần tử, dưới 3 KB.
+### Tổ của sinh vật (sinh vật tự xây, khác nhau theo loài, có 3 cấp)
 
-- **TO001 Tổ cỏ** (loài ăn cỏ): một ụ cỏ khô tròn có lỗ cửa tối phía trước, vài cọng cỏ dựng ở đỉnh. Bản 2×2 có thêm bông hoa trắng.
-- **TO002 Hang đá** (loài ăn khoáng, ở núi): một đống đá xám xếp chồng có cửa hang vòm tối, rêu xanh trên đỉnh. Bản 2×2 có viên pha lê nhỏ cạnh cửa.
-- **TO003 Hang xương** (loài ăn thịt): một gò đất nâu có cửa hang, hai chiếc ngà cong trắng dựng hai bên cửa như cổng. Bản 2×2 có thêm cái sọ thú tròn dễ thương trên đỉnh.
-- **TO004 Nhà que** (loài có tính xã hội cao): một túp lều chóp bằng que gỗ buộc dây, phủ vải kem có sọc hồng, khói bếp nhỏ. Bản 2×2 là 2 lều cạnh nhau và một đống lửa trại.
+Mỗi loại tổ vẽ 3 file theo cấp:
+
+| Cấp | File | Cỡ | `viewBox` | Hình thoi đế |
+|---|---|---|---|---|
+| 1 | `TO00x-1.svg` | 1×1 | `0 0 80 80` | trên (40,40), phải (80,60), dưới (40,80), trái (0,60) |
+| 2 | `TO00x-2.svg` | 2×2 | `0 0 160 160` | trên (80,80), phải (160,120), dưới (80,160), trái (0,120) |
+| 3 | `TO00x-3.svg` | 2×2 | `0 0 160 160` | như cấp 2 |
+
+- Cấp 1 dưới 3 KB và tối đa 25 phần tử; cấp 2 và 3 dưới 5 KB.
+- Cấp 2 là bản 1×1 to hơn và có thêm chi tiết. Cấp 3 là khu tổ của cả đàn: tổ chính, thêm tổ phụ hoặc kho, có trang trí riêng của loài.
+
+Danh sách tổ:
+
+- **TO001 Tổ cỏ** (loài ăn cỏ, sống đồng cỏ):
+  - Cấp 1: một ụ cỏ khô tròn có lỗ cửa tối, vài cọng cỏ dựng ở đỉnh.
+  - Cấp 2: ụ cỏ to có bông hoa trắng.
+  - Cấp 3: ba ụ cỏ nối nhau bằng lối mòn, có đống hạt dự trữ.
+- **TO002 Hang đá** (loài ăn khoáng, sống núi):
+  - Cấp 1: đống đá xám có cửa hang vòm tối, rêu trên đỉnh.
+  - Cấp 2: thêm pha lê nhỏ cạnh cửa.
+  - Cấp 3: vách đá có 2 cửa hang và bậc đá, pha lê tím phát sáng.
+- **TO003 Hang xương** (loài ăn thịt):
+  - Cấp 1: gò đất nâu có cửa hang, 2 ngà cong dựng hai bên.
+  - Cấp 2: thêm sọ thú tròn dễ thương trên đỉnh.
+  - Cấp 3: cổng ngà to, hàng rào xương, tảng đá canh gác của thủ lĩnh.
+- **TO004 Nhà que** (loài xã hội cao, có gene Xây tổ hoặc Kiến trúc):
+  - Cấp 1: lều chóp bằng que gỗ phủ vải kem sọc hồng, có khói bếp.
+  - Cấp 2: hai lều và đống lửa trại.
+  - Cấp 3: làng nhỏ gồm 3 lều quanh cột tô-tem của đàn và lửa trại.
+- **TO005 Tổ trên cây** (loài leo trèo hoặc có cánh, sống rừng):
+  - Cấp 1: một cái cây nhỏ có tổ chim tròn trên cành.
+  - Cấp 2: nhà gỗ nhỏ trên cây có thang dây.
+  - Cấp 3: hai nhà cây nối bằng cầu dây.
+- **TO006 Tổ nước** (loài ăn thuỷ sinh hoặc lưỡng cư, ở hồ hay đầm):
+  - Cấp 1: một ụ bùn và cành trên mép nước, kiểu tổ hải ly.
+  - Cấp 2: ụ to có lá sen.
+  - Cấp 3: đập cành nhỏ có hai ụ tổ và vịnh nước con.
 
 ### Kiểm tra trước khi gửi (ChatGPT tự kiểm)
 
@@ -164,5 +227,5 @@ Mỗi file tối đa 25 phần tử, dưới 3 KB.
 - **Vị trí** trên ô lớn theo công thức trong T25 mục 5. Ảnh rộng bằng `N × 19.6` px ở zoom 1 (N là cạnh khối), và đáy hình thoi đế trùng với khối ô nhỏ.
 - Trong khi chưa có SVG của công trình nào thì giữ hình tạm hiện tại (nhà nhỏ mái hồng).
 - **Xong khi:**
-  - Đủ 17 công trình và 8 file tổ (4 loại × 2 cỡ), `pnpm hinh` không báo lỗi.
+  - Đủ 26 công trình (9 XD + 17 CT), mỗi cái có bản thường và bản `-max`, cùng 18 file tổ (6 loại × 3 cấp), `pnpm hinh` không báo lỗi.
   - Có ảnh chụp một ô có đủ 3 hạng công trình cạnh nhau, đặt vào `docs/anh/`.

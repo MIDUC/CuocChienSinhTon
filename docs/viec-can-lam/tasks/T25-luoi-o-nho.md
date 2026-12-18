@@ -42,14 +42,15 @@ Nhờ vậy một ô lớn chứa được nhiều công trình, và người ch
 
 - **Quy định của Duc:** công trình thường rộng 9 ô nhỏ (3×3), công trình đặc biệt 16 ô (4×4), công trình huyền thoại 25 ô (5×5). Không có cỡ nào khác.
 - Thêm cột "Hạng" (Thường/Đặc biệt/Huyền thoại) cho bảng công trình trong `design/nguon` (Excel là nguồn), rồi chạy `python3 build.py` và `pnpm run config`. Không sửa tay `config/*.json`. Kích thước suy ra từ hạng, không lưu riêng.
-- Xếp hạng 17 công trình hiện có:
+- Xếp hạng (khớp với `design/thiet-ke/05-cong-trinh.md`):
 
-| Hạng | Cỡ | Công trình |
-|---|---|---|
-| Thường | 3×3 | CT003 Hố Xác, CT004 Suối Nguồn, CT006 Kho Gene, CT008 Đá Phong Ấn, CT011 Tượng Tổ Tiên, CT012 Tổ Ấp, CT017 Mồi Nhử |
-| Đặc biệt | 4×4 | CT002 Đàn Hiến Tế, CT005 Lò Lai Ghép, CT007 Tháp Bức Xạ, CT009 Đấu Trường, CT013 Hầm Ngủ Đông, CT015 Tháp Dịch Bệnh, CT016 Đá Thời Tiết |
-| Huyền thoại | 5×5 | CT001 Cây Thần, CT010 Lăng Mộ Anh Hùng, CT014 Cổng Di Cư |
+| Hạng | Cỡ | Cấp tối đa | Công trình |
+|---|---|---|---|
+| Thường | 3×3 | 3 | XD001 Hang Ổ, XD002 Kho Hạt, XD003 Giếng Đá, XD004 Ruộng Cỏ, XD005 Bãi Đá Lát, XD006 Hàng Rào Gai, XD007 Tháp Canh, XD008 Lò Rèn Xương, XD009 Lều Thuốc (xây bằng nguyên liệu, xem thiết kế 05 §1; nếu chưa có trong Excel thì thêm vào) |
+| Đặc biệt | 4×4 | 4 | CT002–CT009, CT011–CT013, CT015–CT017 |
+| Huyền thoại | 5×5 | 5 | CT001 Cây Thần, CT010 Lăng Mộ Anh Hùng, CT014 Cổng Di Cư |
 
+- Luật cấp độ công trình nằm ở T27 mục 5.
 - Công trình mới sau này (vd Lò Rèn Xương ở T17) phải ghi hạng ngay khi thêm vào bảng.
 - Tổ của sinh vật không phải công trình, giữ cỡ 1×1 hoặc 2×2 (mục 4).
 - Hình vẽ từng công trình và tổ: xem `T26-hinh-cong-trinh.md`.
@@ -67,14 +68,9 @@ Nhờ vậy một ô lớn chứa được nhiều công trình, và người ch
 ### 4. Sinh vật tự xây tổ (sim, xác định)
 
 - Mỗi đàn (`social.groups`) đứng trên một ô lớn **từ 1 năm game (72 nhịp) trở lên** thì xây một tổ.
-  - Tổ chiếm 1×1 ô nhỏ nếu đàn có tối đa 6 con, 2×2 nếu đàn lớn hơn.
+  - Tổ mới xây là cấp 1 (1×1); loại tổ và cách lên cấp 2–3 theo T27 mục 4.
   - Vị trí chọn bằng `Rng` trong các ô trống gần tâm ô.
-- Loại tổ theo kiểu sống, mã `TO001` đến `TO004`; tên lấy từ Excel nếu được, không thì đặt trong `extra.py`:
-  - Ăn cỏ: tổ cỏ.
-  - Ăn khoáng hoặc ở núi: hang đá.
-  - Ăn thịt: hang xương.
-  - Có gene xã hội cao: nhà que (lều).
-- **Tác dụng của tổ:** con sinh ra trong ô có tổ của đàn mình được +10% sức chịu lạnh mùa đông (số nguyên ×100).
+- Loại tổ (TO001–TO006) và tác dụng theo cấp: xem T27 mục 4. Trong T25 chỉ cần cấp 1 chạy được.
 - Không đủ ô nhỏ trống thì không xây.
 - Khi đàn rời ô hoặc tan, tổ bỏ hoang. Sau 1 năm game không ai dùng, tổ biến mất và trả lại ô nhỏ.
 - **Bắt buộc:**

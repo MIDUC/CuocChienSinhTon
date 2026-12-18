@@ -43,7 +43,10 @@ Thứ tự đề xuất: T15 → T03 → T04 → T05 → T06 → T07 → T11 →
 | T19 (mới) | Khiên Thần 8 giờ sau khi thua + Khiên Người Mới 7 ngày | |
 | T20 (mới) | Thời tiết, thiên tai (thiết kế 06 §6–7) | |
 | T26 (mới) | **Hình công trình và tổ** bằng SVG kiểu anime, theo hạng 3×3 / 4×4 / 5×5; lời nhắn dán thẳng cho ChatGPT trong `tasks/T26-hinh-cong-trinh.md` | Làm cùng T25 |
+| T27 (mới) | **Xã hội sinh vật như thật**: vòng đời 4 giai đoạn, mùa sinh sản, chọn bạn đời, săn theo bầy, tổ theo loài 3 cấp, cấp công trình theo hạng, tác động người chơi; `tasks/T27-xa-hoi-sinh-vat.md` | Claude kiểm tra theo `kiem-tra.md` |
 | T25 (mới, ưu tiên) | **Lưới 10×10 ô nhỏ trong mỗi ô đất**: người chơi đặt nhiều công trình theo khối, sinh vật tự xây tổ; chi tiết `tasks/T25-luoi-o-nho.md` | Giữ chỉ tiêu `pnpm sim:quet` |
+
+**Cách làm từ nay:** ChatGPT làm từng task → Claude kiểm tra → sửa đến khi đạt. Thứ tự, bộ kiểm tra và tiêu chí sinh thái ở `kiem-tra.md`.
 
 ## Quy tắc chung cho cả hai
 

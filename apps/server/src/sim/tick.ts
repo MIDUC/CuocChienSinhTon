@@ -6,7 +6,7 @@ import { hasBuilding } from "./plots.js";
  */
 import {
   COUNTER_KEYS, Rng, STAGE, STAT_INDEX as S, TICKS_PER_QUARTER, TICKS_PER_YEAR,
-  ageFactor, dropEquipment, gene, inBreedingSeason, isNightTick, lifeStage, seasonOfTick, type GameConfig, type ResourceKey,
+  ageFactor, dropEquipment, lifespanTicks, gene, inBreedingSeason, isNightTick, lifeStage, seasonOfTick, type GameConfig, type ResourceKey,
 } from "@gameque/shared";
 import { dietOf } from "./diet.js";
 import { PopulationIndex } from "./populationIndex.js";
@@ -18,7 +18,7 @@ import {
   BOTTLENECK, ELDER_FERTILITY, PACK_BONUS, PACK_MAX, PARENT_XP, SEASON_IN, SEASON_OFF, litterSize,
 } from "./rules.js";
 import { NEST_BREED, NEST_HIDE, nestLevel, nestOf } from "./nests.js";
-import { FLAG, type DeathCause, type Individual, type Territory, type Tile } from "./types.js";
+import { FLAG, type DeathCause, type EcoMetrics, type Individual, type Territory, type Tile } from "./types.js";
 import { pairKey, type HuntSocialContext } from "./socialTypes.js";
 
 const C = Object.fromEntries(COUNTER_KEYS.map((k, i) => [k, i])) as Record<(typeof COUNTER_KEYS)[number], number>;
@@ -123,7 +123,7 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
       if (got >= target) break;
       if (source === "THIT") {
         if (got >= w.need && ind.store >= w.need * HUNT_STORE_TICKS) continue; // chỉ săn khi đói hoặc bụng dự trữ đã vơi
-        got += Math.floor((hunt(cfg, rng, w, prey, rep, kill, t.socialContext, speciesCount.get(ind.speciesId) ?? 1, night, nestTile) * eff) / 100);
+        got += Math.floor((hunt(cfg, rng, w, prey, rep, kill, t.socialContext, speciesCount.get(ind.speciesId) ?? 1, night, nestTile, t.metrics) * eff) / 100);
       } else {
         const raw = take(t, resourceCursor, source, Math.ceil(((target - got) * 100) / eff));
         got += Math.floor((raw * eff) / 100);
@@ -213,6 +213,7 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
       const child = breed(cfg, t, sp, ind, mate, rng, total - used);
       if (!child) break;
       child.parents = [ind.id, mate?.id ?? ind.id];
+      if (t.metrics) { t.metrics.birthsBySeason[season]!++; if (k === 0 && mate && related(ind, mate)) t.metrics.inbred++; }
       babies.push(child);
       used += child.stats[S.SIZ]!;
       ind.counters[C.offspring]!++;
@@ -272,6 +273,7 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
   for (const w of work) {
     if (!w.dead) continue;
     t.species.get(w.ind.speciesId)!.deaths[w.dead]++;
+    if (t.metrics) { const d = (t.metrics.deathAgePct[w.dead] ??= [0, 0]); d[0]! += Math.floor((w.ind.age * 100) / Math.max(1, lifespanTicks(w.ind.stats[S.LIF]!))); d[1]!++; }
     rep.deaths[w.dead]++;
     // trang bị của con chết: về kho (chết trong trận thì có thể vỡ)
     if (w.ind.equip.length) for (const c of dropEquipment(cfg, rng, w.ind.equip, w.dead === "battle").back) t.stash.set(c, (t.stash.get(c) ?? 0) + 1);
@@ -321,11 +323,12 @@ function carnivore(cfg: GameConfig, ind: Individual): boolean {
 function hunt(
   cfg: GameConfig, rng: Rng, hunter: Work, prey: PopulationIndex<Work>, rep: TickReport,
   kill: (w: Work, c: DeathCause) => void,
-  social: HuntSocialContext | undefined, pack: number, night: boolean, nestTile?: Tile,
+  social: HuntSocialContext | undefined, pack: number, night: boolean, nestTile?: Tile, metrics?: EcoMetrics,
 ): number {
   const count = prey.countExcluding(hunter.ind.speciesId);
   if (count === 0) return 0;
   rep.hunts++;
+  if (metrics) metrics.hunts++;
   // ưu tiên con yếu/già: lấy 3 con ngẫu nhiên, chọn con máu thấp nhất (hòa thì con già hơn)
   const pick = () => prey.atExcluding(hunter.ind.speciesId, rng.int(count));
   const sample = [pick(), pick(), pick()];
@@ -352,6 +355,7 @@ function hunt(
     return 0;
   }
   rep.huntsOk++;
+  if (metrics) { metrics.huntsOk++; metrics.huntedByStage[target.stage]!++; }
   if(social){const key=`${hunter.ind.speciesId}:${target.ind.speciesId}`;social.predation.set(key,(social.predation.get(key)??0)+1);}
   kill(target, "hunted");
   hunter.ind.counters[C.kills]!++;

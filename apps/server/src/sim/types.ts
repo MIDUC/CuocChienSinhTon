@@ -63,7 +63,13 @@ export interface Tile {
   res: Record<ResourceKey, number>; // ×100
 }
 
+/** Số đo sinh thái cho công cụ quét (T27 §7); chỉ có khi được bật, không lưu DB. */
+export interface EcoMetrics {
+  hunts: number; huntsOk: number; huntedByStage: number[]; birthsBySeason: number[]; inbred: number;
+  deathAgePct: Record<string, number[]>; // nguyên nhân → [tổng % tuổi thọ lúc chết, số con]
+}
 export interface Territory {
+  metrics?: EcoMetrics;
   social?: SocialState;
   socialContext?: HuntSocialContext;
   /** Ngân sách cục bộ khi mô phỏng từng ô của game thật. */

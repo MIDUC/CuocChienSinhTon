@@ -195,3 +195,55 @@ _(trống)_
 | Thả kẻ săn: đủ cả 4 loài | 5/20 | **9/20** |
 | Thả kẻ săn: số seed có loài mồi tuyệt chủng | 5 | **2** |
 | Thả kẻ săn: kẻ săn còn sống | 7/20 | **10/20** |
+
+### §4–7 (Claude, 18/12)
+
+- **Tổ:**
+  - Có 6 loại, chọn theo gene, chế độ ăn và nơi ở: Nhà que, Tổ trên cây, Tổ nước, Hang xương, Hang đá, Tổ cỏ.
+  - Có 3 cấp. Cấp 2 và 3 to 2×2, lên cấp theo thời gian, cỡ đàn, điểm lao động và trưởng lão. Tổ cỏ lên cấp nhanh gấp đôi.
+  - Tổ bỏ hoang mỗi năm mất 1 cấp.
+  - Tác dụng theo cấp:
+
+    | | Không có tổ | Cấp 1 | Cấp 2 | Cấp 3 |
+    |---|---|---|---|---|
+    | Tỉ lệ sinh | 85% | 100% | 110% | 120% |
+    | Đỡ rét | | 10% | 15% | 20% |
+    | Mồi trốn | | +25% | +40% | +55% |
+
+  - Thế mạnh riêng:
+    - Hang đá che rét gấp đôi.
+    - Hang xương +10% săn.
+    - Nhà que +10% lao động.
+    - Tổ trên cây giúp con sơ sinh trốn gấp đôi.
+- **Công trình:**
+  - Nâng cấp bằng một bản thiết kế cùng loại cộng tín ngưỡng: 100 × cấp, huyền thoại 300 × cấp.
+  - Cấp tối đa: đặc biệt 4, huyền thoại 5.
+  - Tác dụng +30% mỗi cấp, áp cho Cây Thần, Suối Nguồn, Tháp Bức Xạ, Tổ Ấp và Tượng Tổ Tiên.
+  - Tác dụng phụ ở cấp tối đa: **chưa làm**.
+- **Chỉ số:** `pnpm sim:quet 20 14 bao-cao` in báo cáo gộp 4 kịch bản: bỏ mặc, thả kẻ săn, chăm và phá.
+- **Tác động người chơi:**
+  - **Đã kiểm qua kịch bản:** chăm (Tổ Ấp, cho ăn, nâng ô) và phá (thả kẻ săn mỗi năm, phá tổ).
+  - **Chưa làm:**
+    - Phạt cho ăn quá nhiều.
+    - Gene chạy nhanh đột biến nhanh hơn khi bị săn nhiều.
+    - Phạt tắt sinh sản lâu.
+
+**Kết quả `pnpm sim:quet 20 14 bao-cao`:**
+
+| Chỉ tiêu (kiem-tra.md) | Kết quả | Đạt? |
+|---|---|---|
+| Chết già ≥ 30% (bỏ mặc) | 92% | ✅ |
+| Tuổi chết TB 50–90% tuổi thọ | chết già 100%, chết môi trường ~20% (sơ sinh) | ✅ |
+| Tháp tuổi trưởng thành 35–65% | 48% (bỏ mặc), 52% (chăm) | ✅ |
+| Sinh trong mùa sinh sản ≥ 60% | bỏ mặc 1326/2121 = 63% | ✅ |
+| Cận huyết bậc 1 = 0 | 242 lần, chỉ khi loài còn ≤ 6 con trên ô (thắt cổ chai) | ⚠️ chênh có chủ đích |
+| Tỉ lệ săn thành công 20–50% | 13–14% | ❌ thấp |
+| ≥ 50% mồi bị săn là sơ sinh hoặc già | 21–37% | ❌ |
+| Đỉnh mồi trước đỉnh kẻ săn | 11/20 (thả năm 2), 19/20 (thả mỗi năm) | ⚠️ |
+| Đa dạng gene năm 14 ≥ 70% năm 0 | 266% (bỏ mặc), 134% (phá) | ✅ |
+| Gene Chịu lạnh trên ô núi tăng | 73% → 46% | ❌ chưa thấy chọn lọc |
+| ≥ 15/20 seed có tổ cấp 3 | 20/20 (bỏ mặc, chăm), 7/20 (có kẻ săn) | ✅ |
+| Chăm ≥ bỏ mặc +20% | dân số 116 so với 69 (+68%) | ✅ |
+| Bỏ mặc vẫn sống | 20/20 còn loài, 19/20 đủ 3 loài | ✅ |
+
+Còn việc: tăng tỉ lệ săn lên khoảng 20% và bắt con yếu nhiều hơn; làm chọn lọc gene Chịu lạnh rõ hơn trên núi.

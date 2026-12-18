@@ -1,7 +1,7 @@
 import { buildingLevel, hasBuilding, levelScale } from "../sim/plots.js";
 import { NEST_SHELTER, nestOf, ownNest, updateNests } from "../sim/nests.js";
 import { seekMates } from "../sim/mates.js";
-import { STAGE, lifeStage } from "@gameque/shared";
+import { STAGE, lifeStage, lifespanTicks } from "@gameque/shared";
 /** Phần nghìn mỗi nhịp: sơ sinh không ai chăm thì chết (T27 §1). */
 const NEWBORN_UNCARED_DEATH=10;
 import { Rng, STAT_INDEX as S, TICK_MS, MAX_CATCHUP_TICKS, TICKS_PER_YEAR, TICKS_PER_QUARTER, effectiveGenes, dropEquipment } from "@gameque/shared";
@@ -85,6 +85,7 @@ export function newGame(id: string, username: string, name: string, seed: number
 
 export function recordDeath(g: PlayerGame, ind: Individual, cause: "env"|"battle"|"starve", now: number, counted=false): void {
   if (!counted) g.world.species.get(ind.speciesId)!.deaths[cause]++;
+  if (!counted && g.world.metrics) { const d=(g.world.metrics.deathAgePct[cause]??=[0,0]); d[0]!+=Math.floor(ind.age*100/Math.max(1,lifespanTicks(ind.stats[S.LIF]!))); d[1]!++; }
   if ((ind.flags & FLAG.HERO) && !g.souls.some((s) => s.id === ind.id)) {
     const immortal=ind.genes.some((ref) => cfg.genes.get(ref.code)?.name === "Bất tử linh hồn");
     const mausoleum=g.world.tiles.some((t) => hasBuilding(t,"CT010")) && g.souls.length < g.world.playerLevel;

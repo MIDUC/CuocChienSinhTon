@@ -202,3 +202,28 @@ assert set(WEAPON_KIND)=={e[0] for e in EQUIPMENT if e[2]=="vu_khi"}, "mỗi vũ
 for _i,_a in enumerate(ATTACKS):
     _codes=_a[2].split()+[e[0] for e in EQUIPMENT if e[6]==_a[0] and e[0] not in _a[2].split()]
     ATTACKS[_i]=(_a[0],_a[1]," ".join(_codes))+_a[3:]
+
+# Mã đã phát hành chỉ được thêm vào cuối. HY* lấy từ danh mục gene khi xuất.
+MATERIALS = [
+    ("VL001", "Lông thú", "Lớp lông giữ ấm", "PT007 PT008 PT043 NH037"),
+    ("VL002", "Lông vũ", "Lông nhẹ từ cánh chim", "CB005"),
+    ("VL003", "Da thú", "Da bền để may giáp và yên", "PT001 PT002 PT003 PT004"),
+    ("VL004", "Vảy", "Vảy cứng bảo vệ cơ thể", "PT005 PT006 NH018"),
+    ("VL005", "Xương", "Xương cứng làm lõi vũ khí", "PT009 VK034 CB019"),
+    ("VL006", "Sừng", "Sừng chắc để gia cố trang bị", "CB020 CB021 CB022 PT003"),
+    ("VL007", "Nanh vuốt", "Răng và móng sắc nhọn", "CB023 CB024 CB025 CB036 CB037 CB038 VK024"),
+    ("VL008", "Độc tố", "Dịch độc dùng tẩm vũ khí", "VK001 VK002 VK003 VK004 VK014 VK019 VK035 VK036 VK037 VK041 CB045"),
+    ("VL009", "Tơ", "Sợi bền để bện dây và khâu da", "VK011 VK012 VK039 VK047 CB046"),
+    ("VL010", "Axit", "Dịch ăn mòn", "VK005 VK020 VK029 VK031"),
+    ("VL011", "Vỏ mai", "Mảnh vỏ cứng làm giáp", "PT027 PT028 PT046"),
+    ("VL012", "Quặng sinh học", "Khoáng chất tích tụ trong cơ thể", "PT010 PT011 PT042 VK046"),
+    ("VL013", "Tinh thể sáng", "Tinh thể giữ ánh sáng", "CB049 NH038 NH039 VK021"),
+    ("VL014", "Pin sinh học", "Mô tích điện", "CB050 VK009 VK010 VK045"),
+    ("VL015", "Hỏa tuyến", "Tuyến sinh nhiệt", "VK006 VK007 VK033 VK042 PT050"),
+    ("VL016", "Băng tinh", "Tinh thể lạnh", "VK008"),
+    ("VL017", "Gai", "Gai nhọn làm đầu vũ khí", "CB043 CB044 PT029"),
+    ("VL018", "Bào tử", "Hạt nhỏ mang hoạt chất", "VK015 VK022 VK023 VK027"),
+    ("VL019", "Keo nhớt", "Chất kết dính tự nhiên", "VK013 VK026 VK040 PT026 PT039"),
+    ("VL020", "Màng cánh", "Màng mỏng và nhẹ", "CB004 CB007 VK043"),
+    ("VL021", "Tinh hoa huyền thoại", "Tinh chất từ gene huyền thoại", "HY*"),
+]

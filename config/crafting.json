@@ -1,0 +1,284 @@
+{
+ "materials": [
+  {
+   "code": "VL001",
+   "name": "Lông thú",
+   "desc": "Lớp lông giữ ấm",
+   "genes": [
+    "PT007",
+    "PT008",
+    "PT043",
+    "NH037"
+   ]
+  },
+  {
+   "code": "VL002",
+   "name": "Lông vũ",
+   "desc": "Lông nhẹ từ cánh chim",
+   "genes": [
+    "CB005"
+   ]
+  },
+  {
+   "code": "VL003",
+   "name": "Da thú",
+   "desc": "Da bền để may giáp và yên",
+   "genes": [
+    "PT001",
+    "PT002",
+    "PT003",
+    "PT004"
+   ]
+  },
+  {
+   "code": "VL004",
+   "name": "Vảy",
+   "desc": "Vảy cứng bảo vệ cơ thể",
+   "genes": [
+    "PT005",
+    "PT006",
+    "NH018"
+   ]
+  },
+  {
+   "code": "VL005",
+   "name": "Xương",
+   "desc": "Xương cứng làm lõi vũ khí",
+   "genes": [
+    "PT009",
+    "VK034",
+    "CB019"
+   ]
+  },
+  {
+   "code": "VL006",
+   "name": "Sừng",
+   "desc": "Sừng chắc để gia cố trang bị",
+   "genes": [
+    "CB020",
+    "CB021",
+    "CB022",
+    "PT003"
+   ]
+  },
+  {
+   "code": "VL007",
+   "name": "Nanh vuốt",
+   "desc": "Răng và móng sắc nhọn",
+   "genes": [
+    "CB023",
+    "CB024",
+    "CB025",
+    "CB036",
+    "CB037",
+    "CB038",
+    "VK024"
+   ]
+  },
+  {
+   "code": "VL008",
+   "name": "Độc tố",
+   "desc": "Dịch độc dùng tẩm vũ khí",
+   "genes": [
+    "VK001",
+    "VK002",
+    "VK003",
+    "VK004",
+    "VK014",
+    "VK019",
+    "VK035",
+    "VK036",
+    "VK037",
+    "VK041",
+    "CB045"
+   ]
+  },
+  {
+   "code": "VL009",
+   "name": "Tơ",
+   "desc": "Sợi bền để bện dây và khâu da",
+   "genes": [
+    "VK011",
+    "VK012",
+    "VK039",
+    "VK047",
+    "CB046"
+   ]
+  },
+  {
+   "code": "VL010",
+   "name": "Axit",
+   "desc": "Dịch ăn mòn",
+   "genes": [
+    "VK005",
+    "VK020",
+    "VK029",
+    "VK031"
+   ]
+  },
+  {
+   "code": "VL011",
+   "name": "Vỏ mai",
+   "desc": "Mảnh vỏ cứng làm giáp",
+   "genes": [
+    "PT027",
+    "PT028",
+    "PT046"
+   ]
+  },
+  {
+   "code": "VL012",
+   "name": "Quặng sinh học",
+   "desc": "Khoáng chất tích tụ trong cơ thể",
+   "genes": [
+    "PT010",
+    "PT011",
+    "PT042",
+    "VK046"
+   ]
+  },
+  {
+   "code": "VL013",
+   "name": "Tinh thể sáng",
+   "desc": "Tinh thể giữ ánh sáng",
+   "genes": [
+    "CB049",
+    "NH038",
+    "NH039",
+    "VK021"
+   ]
+  },
+  {
+   "code": "VL014",
+   "name": "Pin sinh học",
+   "desc": "Mô tích điện",
+   "genes": [
+    "CB050",
+    "VK009",
+    "VK010",
+    "VK045"
+   ]
+  },
+  {
+   "code": "VL015",
+   "name": "Hỏa tuyến",
+   "desc": "Tuyến sinh nhiệt",
+   "genes": [
+    "VK006",
+    "VK007",
+    "VK033",
+    "VK042",
+    "PT050"
+   ]
+  },
+  {
+   "code": "VL016",
+   "name": "Băng tinh",
+   "desc": "Tinh thể lạnh",
+   "genes": [
+    "VK008"
+   ]
+  },
+  {
+   "code": "VL017",
+   "name": "Gai",
+   "desc": "Gai nhọn làm đầu vũ khí",
+   "genes": [
+    "CB043",
+    "CB044",
+    "PT029"
+   ]
+  },
+  {
+   "code": "VL018",
+   "name": "Bào tử",
+   "desc": "Hạt nhỏ mang hoạt chất",
+   "genes": [
+    "VK015",
+    "VK022",
+    "VK023",
+    "VK027"
+   ]
+  },
+  {
+   "code": "VL019",
+   "name": "Keo nhớt",
+   "desc": "Chất kết dính tự nhiên",
+   "genes": [
+    "VK013",
+    "VK026",
+    "VK040",
+    "PT026",
+    "PT039"
+   ]
+  },
+  {
+   "code": "VL020",
+   "name": "Màng cánh",
+   "desc": "Màng mỏng và nhẹ",
+   "genes": [
+    "CB004",
+    "CB007",
+    "VK043"
+   ]
+  },
+  {
+   "code": "VL021",
+   "name": "Tinh hoa huyền thoại",
+   "desc": "Tinh chất từ gene huyền thoại",
+   "genes": [
+    "HY001",
+    "HY002",
+    "HY003",
+    "HY004",
+    "HY005",
+    "HY006",
+    "HY007",
+    "HY008",
+    "HY009",
+    "HY010",
+    "HY011",
+    "HY012",
+    "HY013",
+    "HY014",
+    "HY015",
+    "HY016",
+    "HY017",
+    "HY018",
+    "HY019",
+    "HY020",
+    "HY021",
+    "HY022",
+    "HY023",
+    "HY024",
+    "HY025",
+    "HY026",
+    "HY027",
+    "HY028",
+    "HY029",
+    "HY030",
+    "HY031",
+    "HY032",
+    "HY033",
+    "HY034",
+    "HY035",
+    "HY036",
+    "HY037",
+    "HY038",
+    "HY039",
+    "HY040",
+    "HY041",
+    "HY042",
+    "HY043",
+    "HY044",
+    "HY045",
+    "HY046",
+    "HY047",
+    "HY048",
+    "HY049",
+    "HY050"
+   ]
+  }
+ ],
+ "recipes": []
+}

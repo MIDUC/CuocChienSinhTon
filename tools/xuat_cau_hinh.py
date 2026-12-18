@@ -119,6 +119,21 @@ gacha = [{"ticket": r["Vé"], "price": r["Giá (Điểm Tín Ngưỡng)"], "item
          for r in rows(wb["Bể quay"])]
 
 OUT.mkdir(exist_ok=True)
-for name, data in [("stats", stats), ("genes", genes), ("buildings", buildings), ("gacha", gacha), ("sim", sim), ("equipment", equipment)]:
+gene_codes = {g["code"] for g in genes}
+materials = []
+material_codes = set()
+for row in rows(wb["Vật liệu"]):
+    code = row["Mã"]
+    if not re.fullmatch(r"VL[0-9]{3}", code) or code in material_codes:
+        raise ValueError(f"Mã vật liệu sai hoặc trùng: {code}")
+    sources = ([g["code"] for g in genes if g["code"].startswith("HY")]
+               if row["Gene"] == "HY*" else row["Gene"].split())
+    if not sources or not gene_codes.issuperset(sources):
+        raise ValueError(f"Gene không hợp lệ cho {code}: {set(sources) - gene_codes}")
+    material_codes.add(code)
+    materials.append(dict(code=code, name=row["Tên"], desc=row["Mô tả ngắn"], genes=sources))
+
+crafting = {"materials": materials, "recipes": []}
+for name, data in [("crafting", crafting), ("stats", stats), ("genes", genes), ("buildings", buildings), ("gacha", gacha), ("sim", sim), ("equipment", equipment)]:
     (OUT / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf8")
     print(f"config/{name}.json: {len(data)}")

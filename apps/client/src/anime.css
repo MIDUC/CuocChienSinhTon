@@ -108,3 +108,12 @@ button.wide{display:block;width:100%}
 .away-table .up{color:#1f9f7a;font-weight:800}.away-table .down{color:#d6335a}
 .game-toast{border-radius:999px!important;background:var(--ink)!important;color:#fff!important;font-family:var(--round);font-weight:700;box-shadow:0 10px 30px #3b446655!important}
 @media (max-width:800px){.checkin{grid-template-columns:repeat(3,1fr)}.checkin-day.big{grid-column:span 3}}
+/* Lưới ô nhỏ: thanh chế độ đặt và danh sách công trình/tổ */
+.place-bar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;display:flex;gap:10px;align-items:center;background:var(--glass);border:2px solid #fff;border-radius:999px;padding:6px 8px 6px 16px;font-weight:700;color:var(--ink);box-shadow:0 6px 18px #3b446633;max-width:calc(100% - 24px)}
+.place-bar span{font-size:13px}
+.place-bar button{margin:0;padding:6px 14px}
+.plot-list{display:grid;gap:8px;margin:8px 0}
+.plot-list article{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:8px 10px;box-shadow:0 2px 8px #3b446614}
+.plot-list small{display:block;opacity:.7}
+.plot-actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.plot-actions button{margin:0;padding:4px 10px;font-size:12px}

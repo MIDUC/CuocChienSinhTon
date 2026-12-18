@@ -1,5 +1,13 @@
 import { Application, Container, Graphics, Rectangle, Sprite, Text, type Texture } from "pixi.js";
 import { drawTerrain } from "./render/terrain.js";
+import { drawBuilding, drawNest } from "./render/plots.js";
+import { GRID, PLOT_NEST, blockedCells, fits, occupancy, type Plot } from "@gameque/shared";
+import buildingsJson from "../../../config/buildings.json";
+
+const TIER:Record<string,string>=Object.fromEntries((buildingsJson as {code:string;tier:string}[]).map((b)=>[b.code,b.tier]));
+/** Toạ độ bản đồ của góc ô nhỏ (ci, cj) trên ô lớn có tâm (x, y); ci, cj chạy 0..GRID. */
+export const cellPoint=(x:number,y:number,ci:number,cj:number):[number,number]=>[x+(ci-cj)/GRID*98,y+((ci+cj)/GRID-1)*49];
+interface Placement{tileId:number;size:number;ignoreId:number;label:string;onPick:(cx:number,cy:number)=>void}
 import type { GameConfig, VisualDef } from "@gameque/shared";
 import type { Snapshot } from "./api.js";
 import { PopulationRenderer } from "./render/population.js";
@@ -34,6 +42,8 @@ export const iso=(x:number,y:number):[number,number]=>[(x-y)*TILE_W/2,(x+y)*TILE
 export class GameMap{
   private app=new Application();private tiles=new Container();private root=new Container();
   private population!:PopulationRenderer;private state?:Snapshot;private zoom=.9;private x=0;private y=0;private selected=1;private ready=false;private labels:Container[]=[];
+  private placement?:Placement;private preview?:[number,number];private grid=new Graphics();private bar?:HTMLDivElement;
+  private plotCache=new Map<string,{tex:Texture;x:number;y:number}>();
   private drag?:{id:number;x:number;y:number;startX:number;startY:number;panX:number;panY:number};
   constructor(private host:HTMLElement,private cfg:GameConfig,private visuals:Map<string,VisualDef>,private onSelect:(id:number)=>void){}
   async init(){
@@ -43,8 +53,9 @@ export class GameMap{
     const c=this.app.canvas;
     c.addEventListener("wheel",(e)=>{e.preventDefault();this.zoom=Math.max(.25,Math.min(4,this.zoom*(e.deltaY<0?1.12:1/1.12)));this.view();},{passive:false});
     c.addEventListener("pointerdown",(e)=>{this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,panX:this.x,panY:this.y};c.setPointerCapture(e.pointerId);});
-    c.addEventListener("pointermove",(e)=>{const d=this.drag;if(!d||d.id!==e.pointerId)return;this.x=d.panX-(e.clientX-d.x)/this.zoom;this.y=d.panY-(e.clientY-d.y)/this.zoom;this.view();});
-    c.addEventListener("pointerup",(e)=>{const d=this.drag;this.drag=undefined;if(!d||Math.hypot(e.clientX-d.startX,e.clientY-d.startY)>8)return;const rect=c.getBoundingClientRect(),wx=(e.clientX-rect.left-this.app.screen.width/2)/this.zoom+this.x,wy=(e.clientY-rect.top-this.app.screen.height/2)/this.zoom+this.y;const xx=Math.round(wx/TILE_W+wy/TILE_H),yy=Math.round(wy/TILE_H-wx/TILE_W);const tile=this.state?.tiles.find((t)=>(t.x??0)===xx&&(t.y??0)===yy);if(tile)this.onSelect(tile.id);});
+    c.addEventListener("pointermove",(e)=>{const d=this.drag;if(this.placement&&e.pointerType==="mouse"&&(!d||Math.hypot(e.clientX-d.startX,e.clientY-d.startY)<=8)){const cell=this.cellAt(e.clientX,e.clientY);if(cell){this.preview=cell;this.drawGrid();}}if(!d||d.id!==e.pointerId)return;this.x=d.panX-(e.clientX-d.x)/this.zoom;this.y=d.panY-(e.clientY-d.y)/this.zoom;this.view();});
+    c.addEventListener("pointerup",(e)=>{const d=this.drag;this.drag=undefined;if(!d||Math.hypot(e.clientX-d.startX,e.clientY-d.startY)>8)return;const rect=c.getBoundingClientRect(),wx=(e.clientX-rect.left-this.app.screen.width/2)/this.zoom+this.x,wy=(e.clientY-rect.top-this.app.screen.height/2)/this.zoom+this.y;const xx=Math.round(wx/TILE_W+wy/TILE_H),yy=Math.round(wy/TILE_H-wx/TILE_W);if(this.placement){const cell=this.cellAt(e.clientX,e.clientY);if(!cell)return;const p=this.placement;const same=this.preview&&this.preview[0]===cell[0]&&this.preview[1]===cell[1];this.preview=cell;this.drawGrid();if((same||e.pointerType==="mouse")&&this.placeOk(cell)){this.stopPlacement();p.onPick(cell[0],cell[1]);}return;}
+      const tile=this.state?.tiles.find((t)=>(t.x??0)===xx&&(t.y??0)===yy);if(tile)this.onSelect(tile.id);});
     c.addEventListener("pointercancel",()=>{this.drag=undefined;});
     document.addEventListener("visibilitychange",()=>{if(document.hidden)this.app.stop();else this.app.start();});
     new ResizeObserver(()=>this.view()).observe(this.host);
@@ -53,7 +64,11 @@ export class GameMap{
   setState(s:Snapshot,selected:number){
     if(!this.ready)return;const first=!this.state,changed=this.state?.version!==s.version||this.state?.player.id!==s.player.id;this.state=s;this.selected=selected;this.draw();if(first)this.fit();if(!changed){this.view();return;}
     const positions=new Map(s.tiles.map((t)=>[t.id,iso(t.x??0,t.y??0)])),leaders=new Set(s.social.groups.map((g)=>g.leaderId));
-    this.population.setPopulation(s.units.map((u)=>{const p=positions.get(u.tileId!)??[0,0],h=Math.imul(u.id,2654435761)>>>0;const a=(h%1000)/1000-.5,b=((h>>>10)%1000)/1000-.5;return{id:u.id,x:p[0]!+(a-b)*150,y:p[1]!+(a+b)*75,role:leaders.has(u.id)?"Thủ lĩnh":undefined,genes:u.codes.map((code)=>({code,tier:1,hidden:false})),look:Int16Array.from(u.look),equip:u.equip};}));this.view();
+    // Đàn có tổ trên ô thì quanh quẩn gần tổ (bán kính ~3 ô nhỏ), không có tổ thì rải khắp ô.
+    const nests=new Map<string,[number,number]>();for(const t of s.tiles)for(const n of t.plots??[])if(n.kind===PLOT_NEST&&n.mark<0)nests.set(`${t.id}:${n.owner}`,[n.cx+.5,n.cy+.5]);
+    this.population.setPopulation(s.units.map((u)=>{const p=positions.get(u.tileId!)??[0,0],h=Math.imul(u.id,2654435761)>>>0;const a=(h%1000)/1000-.5,b=((h>>>10)%1000)/1000-.5;const nest=nests.get(`${u.tileId}:${u.speciesId}`);
+      const [ux,uy]=nest?cellPoint(p[0]!,p[1]!,Math.max(.5,Math.min(GRID-.5,nest[0]+a*6)),Math.max(.5,Math.min(GRID-.5,nest[1]+b*6))):[p[0]!+(a-b)*150,p[1]!+(a+b)*75];
+      return{id:u.id,x:ux,y:uy,role:leaders.has(u.id)?"Thủ lĩnh":undefined,genes:u.codes.map((code)=>({code,tier:1,hidden:false})),look:Int16Array.from(u.look),equip:u.equip};}));this.view();
   }
   focus(id:number){const t=this.state?.tiles.find((t)=>t.id===id);if(t){[this.x,this.y]=iso(t.x??0,t.y??0);this.view();}}
   zoomBy(factor:number){this.zoom=Math.max(.25,Math.min(4,this.zoom*factor));this.view();}
@@ -66,13 +81,53 @@ export class GameMap{
     if(!tex){const g=new Graphics();drawTerrain(g,code,season,variant);tex=this.app.renderer.generateTexture({target:g,frame:new Rectangle(-110,-130,220,210),resolution:2});g.destroy();this.terrainCache.set(key,tex);}
     return tex;
   }
+  /** Công trình/tổ nướng thành texture một lần theo (mã, cỡ, hoang), đặt ở tâm khối trên ô. */
+  private plotSprite(p:Plot,x:number,y:number):Sprite{
+    const abandoned=p.kind===PLOT_NEST&&p.mark>=0,key=`${p.code}:${p.size}:${abandoned}`;let entry=this.plotCache.get(key);
+    if(!entry){const g=new Graphics();if(p.kind===PLOT_NEST)drawNest(g,p.code,abandoned);else drawBuilding(g,p.code,p.size,TIER[p.code]??"Đặc biệt");
+      const b=g.getLocalBounds(),frame=new Rectangle(Math.floor(b.x)-2,Math.floor(b.y)-2,Math.ceil(b.width)+4,Math.ceil(b.height)+4);
+      entry={tex:this.app.renderer.generateTexture({target:g,frame,resolution:4}),x:frame.x,y:frame.y};g.destroy();this.plotCache.set(key,entry);}
+    const [px,py]=cellPoint(x,y,p.cx+p.size/2,p.cy+p.size/2),sprite=new Sprite(entry.tex);
+    sprite.position.set(px+entry.x,py+entry.y);sprite.label=String(py);return sprite;
+  }
+  /** Ô nhỏ dưới con trỏ trên ô đang đặt, đã dời để khối nằm giữa con trỏ và trọn trong lưới. */
+  private cellAt(clientX:number,clientY:number):[number,number]|undefined{
+    const p=this.placement,t=p&&this.state?.tiles.find((x)=>x.id===p.tileId);if(!p||!t)return;
+    const rect=this.app.canvas.getBoundingClientRect(),wx=(clientX-rect.left-this.app.screen.width/2)/this.zoom+this.x,wy=(clientY-rect.top-this.app.screen.height/2)/this.zoom+this.y;
+    const [x,y]=iso(t.x??0,t.y??0),u=(wx-x)/98,v=(wy-y)/49,a=(u+v)/2+.5,b=(v-u)/2+.5;
+    if(a<-.05||a>1.05||b<-.05||b>1.05)return;
+    const half=Math.floor(p.size/2),clamp=(n:number)=>Math.max(0,Math.min(GRID-p.size,n));
+    return[clamp(Math.floor(a*GRID)-half),clamp(Math.floor(b*GRID)-half)];
+  }
+  private placeOk([cx,cy]:[number,number]):boolean{
+    const p=this.placement,t=p&&this.state?.tiles.find((x)=>x.id===p.tileId);
+    return!!p&&!!t&&fits(blockedCells(t.terrain,t.id),t.plots??[],cx,cy,p.size,p.ignoreId);
+  }
+  private drawGrid(){
+    const g=this.grid;g.clear();const p=this.placement,t=p&&this.state?.tiles.find((x)=>x.id===p.tileId);if(!p||!t)return;
+    const [x,y]=iso(t.x??0,t.y??0),blocked=blockedCells(t.terrain,t.id),occ=occupancy(t.plots??[],p.ignoreId),pt=(i:number,j:number)=>cellPoint(x,y,i,j);
+    const quad=(i:number,j:number,w:number)=>[...pt(i,j),...pt(i+w,j),...pt(i+w,j+w),...pt(i,j+w)];
+    for(let j=0;j<GRID;j++)for(let i=0;i<GRID;i++)if(blocked[j*GRID+i]||occ[j*GRID+i])g.poly(quad(i,j,1)).fill({color:0xff5a7a,alpha:.28});
+    for(let k=0;k<=GRID;k++)g.moveTo(...pt(k,0)).lineTo(...pt(k,GRID)).moveTo(...pt(0,k)).lineTo(...pt(GRID,k));
+    g.stroke({color:0xffffff,width:.8,alpha:.75});
+    if(this.preview){const ok=this.placeOk(this.preview);g.poly(quad(this.preview[0],this.preview[1],p.size)).fill({color:ok?0x5fe08a:0xff5a7a,alpha:.5}).stroke({color:ok?0x2f9a55:0xd0304f,width:1.6});}
+  }
+  /** Chế độ đặt: phóng to vào ô, hiện lưới; chạm một lần để xem trước, chạm lại cùng chỗ (hoặc bấm chuột) để đặt. */
+  startPlacement(p:Placement){
+    this.placement=p;this.preview=undefined;this.focus(p.tileId);this.zoom=Math.max(this.zoom,2.4);this.view();this.drawGrid();
+    this.bar?.remove();const bar=this.bar=document.createElement("div");bar.className="place-bar";
+    bar.innerHTML=`<span>Đặt <b></b> (${p.size}×${p.size}) · chạm để xem, chạm lại để đặt</span><button type="button">Huỷ</button>`;
+    bar.querySelector("b")!.textContent=p.label;bar.querySelector("button")!.addEventListener("click",()=>this.stopPlacement());this.host.append(bar);
+  }
+  stopPlacement(){this.placement=undefined;this.preview=undefined;this.grid.clear();this.bar?.remove();this.bar=undefined;}
+  get placing(){return!!this.placement;}
   private draw(){
-    for(const child of this.tiles.removeChildren())child.destroy({children:true});
+    for(const child of this.tiles.removeChildren())if(child!==this.grid)child.destroy({children:true});
     this.labels=[];
     const season=seasonOf(this.state!.tick),phase=dayPhase();
     this.host.dataset.season=String(season);this.host.dataset.phase=phase;
     this.tiles.tint=PHASE_TINT[phase];
-    const overlay:Container[]=[];
+    const overlay:Container[]=[],plots:Sprite[]=[];
     for(const t of [...this.state!.tiles].sort((a,b)=>(a.x??0)+(a.y??0)-(b.x??0)-(b.y??0))){
       const [x,y]=iso(t.x??0,t.y??0),name=(TERRAIN_STYLE[t.terrain]??TERRAIN_STYLE.DONG_CO!)[3];
       const sel=t.id===this.selected;
@@ -82,9 +137,13 @@ export class GameMap{
       label.anchor.set(.5,.5);
       const pill=new Graphics().roundRect(-label.width/2-7,-8,label.width+14,16,8).fill({color:0xffffff,alpha:sel?.95:.72}).stroke({color:sel?0xff9ec7:0xffffff,width:1});
       const tag=new Container();tag.position.set(x,y+36);tag.addChild(pill,label);this.labels.push(tag);overlay.push(tag);
-      if(t.building){const b=new Graphics().roundRect(x+40,y-26,26,22,4).fill(0xfff4e0).stroke({color:OUTLINE,width:1.4,alpha:.7}).poly([x+35,y-25,x+53,y-40,x+71,y-25]).fill(0xff8fa3).stroke({color:OUTLINE,width:1.4,alpha:.7}).roundRect(x+50,y-16,7,12,2).fill(0x9b6b4a).star(x+53,y-46,5,4,2).fill(0xffe36e);overlay.push(b);}
+      for(const p of t.plots??[])plots.push(this.plotSprite(p,x,y));
     }
     // Nhãn và công trình vẽ sau mọi ô để ô phía trước không che.
+    // Không dùng zIndex: Pixi v8 tự bật sắp xếp cả container và đẩy công trình xuống dưới mặt ô.
+    plots.sort((a,b)=>Number(a.label)-Number(b.label));
+    if(plots.length)this.tiles.addChild(...plots);
     if(overlay.length)this.tiles.addChild(...overlay);
+    this.tiles.addChild(this.grid);this.drawGrid();
   }
 }

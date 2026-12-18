@@ -20,6 +20,7 @@ export function command(input:unknown):GameCommand{
     case"upgrade":return{type,tileId:integer(c.tileId)};
     case"build":return{type,tileId:integer(c.tileId),code:text(c.code,5,5),cx:c.cx===undefined?undefined:integer(c.cx,0,9),cy:c.cy===undefined?undefined:integer(c.cy,0,9)};
     case"demolish":return{type,tileId:integer(c.tileId),plotId:integer(c.plotId)};
+    case"upgradeBuilding":return{type,tileId:integer(c.tileId),plotId:integer(c.plotId)};
     case"moveBuilding":return{type,tileId:integer(c.tileId),plotId:integer(c.plotId),cx:integer(c.cx,0,9),cy:integer(c.cy,0,9)};
     case"defense":return{type,ids:ids(c.ids)};
     case"recover":return{type};

@@ -1,4 +1,4 @@
-import { hasBuilding } from "../sim/plots.js";
+import { buildingLevel, hasBuilding, levelScale } from "../sim/plots.js";
 import { BODY_PLANS, Rng, STAT_INDEX as S, COUNTER_KEYS, buildFighter, effectiveGenes, type Fighter } from "@gameque/shared";
 import { config as cfg } from "../config.js";
 import { FLAG, addSpecies, emptyTerritory, founder, randomSpeciesTemplate, recalc, xpToNext } from "../sim/index.js";
@@ -22,7 +22,7 @@ export function army(g:PlayerGame,ids:number[]|undefined,side:0|1):{fighters:Fig
     const active=activeCodes(cfg,ind.genes),codes=[...active];
     const stats=Int32Array.from(ind.stats);stats[S.HP]=ind.hp;
     const tile=tiles.get(ind.tileId!);
-    if(hasBuilding(tile,"CT011"))stats[S.SOC]!+=100;
+    if(hasBuilding(tile,"CT011"))stats[S.SOC]!+=levelScale(buildingLevel(tile,"CT011"));
     let socialBonus=0;
     if((counts.get(ind.speciesId)??0)>=5){socialBonus=Math.min(100,Math.floor((morale.get(`${ind.tileId}:${ind.speciesId}`)??0)/10));if(active.has("XH026"))socialBonus+=150;}
     if(active.has("XH030")&&heroes.has(ind.speciesId))socialBonus+=100;

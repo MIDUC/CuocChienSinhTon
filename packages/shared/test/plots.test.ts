@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CELLS, GRID, PLOT_BUILDING, Rng, blockedCells, findSpot, fits, packPlots, unpackPlots, type Plot } from "../src/index.js";
 
-const plot = (id: number, cx: number, cy: number, size: number): Plot => ({ id, kind: PLOT_BUILDING, code: "CT001", cx, cy, size, owner: 0, level: 1, mark: -1 });
+const plot = (id: number, cx: number, cy: number, size: number): Plot => ({ id, kind: PLOT_BUILDING, code: "CT001", cx, cy, size, owner: 0, level: 1, mark: -1, since: 0, work: 0 });
 const count = (a: Uint8Array) => a.reduce((n, v) => n + v, 0);
 
 describe("lưới ô nhỏ", () => {
@@ -42,5 +42,7 @@ describe("lưới ô nhỏ", () => {
     const { ints, codes } = packPlots(plots);
     expect(unpackPlots(ints, codes)).toEqual(plots);
     expect(unpackPlots(null, null)).toEqual([]);
+    // bản lưu cũ 8 số mỗi plot
+    expect(unpackPlots([1, 0, 2, 3, 4, 0, 1, -1], ["CT001"])).toEqual([{ id: 1, kind: 0, code: "CT001", cx: 2, cy: 3, size: 4, owner: 0, level: 1, mark: -1 }]);
   });
 });

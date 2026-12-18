@@ -26,7 +26,7 @@ export function sweepSeed(seed:number,years:number,hunter=false):SweepRow{
     }
   }
   const causes=ids.map((id)=>{const d=g.world.species.get(id)!.deaths as Record<string,number>;return Object.entries(d).sort((a,b)=>b[1]-a[1]).filter(([,v])=>v>0).slice(0,2).map(([k,v])=>`${k}${v}`).join(",")||"-";});
-  const nests=g.world.tiles.flatMap((t)=>(t.plots??[]).filter((p)=>p.kind===1).map((p)=>p.code+(p.mark>=0?"h":""))).sort().join(",")||"-";
+  const nests=g.world.tiles.flatMap((t)=>(t.plots??[]).filter((p)=>p.kind===1).map((p)=>p.code.slice(2)+"c"+p.level+(p.mark>=0?"h":""))).sort().join(",")||"-";
   return{seed,final:count(),extinct,peak,low,causes,faith:Math.floor(g.world.faith/100),series,nests};
 }
 

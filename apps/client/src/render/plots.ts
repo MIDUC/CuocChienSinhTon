@@ -1,4 +1,4 @@
-import { Graphics } from "pixi.js";
+import { Container, Graphics } from "pixi.js";
 
 /**
  * Hình tạm cho công trình và tổ trên lưới ô nhỏ, vẽ bằng code theo phong cách anime (viền mềm, tô 2 tông, vệt sáng).
@@ -128,7 +128,7 @@ export function drawBuilding(g: Graphics, code: string, size: number, tier: stri
   }
 }
 
-/** Tổ cấp 1 (1×1) của sinh vật theo loại. */
+/** Tổ đơn 1×1 của sinh vật theo loại, tâm ở gốc. */
 export function drawNest(g: Graphics, code: string, abandoned: boolean): void {
   const hw = CELL_HW, hh = CELL_HH;
   g.ellipse(1, 1.5, hw * .8, hh * .7).fill({ color: 0x1d2540, alpha: .18 });
@@ -142,4 +142,17 @@ export function drawNest(g: Graphics, code: string, abandoned: boolean): void {
     case "TO006": g.ellipse(0, 0, 9, 4).fill({ color: 0x4a9ad0, alpha: .7 }); g.ellipse(0, -2.5, 6.5, 4.5).fill(c(0x8a6448)).stroke(stroke); for (const x of [-4, 0, 4]) g.moveTo(x - 2, -4).lineTo(x + 2, -6).stroke({ color: c(0x6b4a30), width: 1 }); g.ellipse(1, -1.5, 1.8, 1.6).fill(0x2e2a3c); break;
     default: g.ellipse(0, -3, 7.5, 5.5).fill(c(0xd9b45a)).stroke(stroke).ellipse(-2, -5.5, 4, 2.2).fill(c(0xf0d68a)); g.ellipse(1, -1.5, 2.2, 2.2).fill(0x4a3a2a); for (const x of [-3, 0, 3]) g.moveTo(x, -8).lineTo(x + .8, -12).stroke({ color: c(0x9fbf5a), width: 1 });
   }
+}
+
+/**
+ * Khu tổ theo cấp: cấp 1 một tổ nhỏ (1×1); cấp 2 tổ to (2×2); cấp 3 tổ chính và hai tổ phụ (2×2).
+ * Trả về Container để nướng thành texture.
+ */
+export function nestGroup(code: string, abandoned: boolean, level: number): Container {
+  const c = new Container();
+  const add = (x: number, y: number, z: number) => { const g = new Graphics(); drawNest(g, code, abandoned); g.position.set(x, y); g.scale.set(z); c.addChild(g); };
+  if (level <= 1) add(0, 0, 1);
+  else if (level === 2) add(0, 1, 1.8);
+  else { add(-9, -3, 1); add(9, -3, 1); add(0, 3, 1.7); }
+  return c;
 }

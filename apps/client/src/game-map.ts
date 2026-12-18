@@ -1,6 +1,6 @@
 import { Application, Container, Graphics, Rectangle, Sprite, Text, type Texture } from "pixi.js";
 import { drawTerrain } from "./render/terrain.js";
-import { drawBuilding, drawNest } from "./render/plots.js";
+import { drawBuilding, nestGroup } from "./render/plots.js";
 import { GRID, PLOT_NEST, blockedCells, fits, occupancy, type Plot } from "@gameque/shared";
 import buildingsJson from "../../../config/buildings.json";
 
@@ -83,10 +83,10 @@ export class GameMap{
   }
   /** Công trình/tổ nướng thành texture một lần theo (mã, cỡ, hoang), đặt ở tâm khối trên ô. */
   private plotSprite(p:Plot,x:number,y:number):Sprite{
-    const abandoned=p.kind===PLOT_NEST&&p.mark>=0,key=`${p.code}:${p.size}:${abandoned}`;let entry=this.plotCache.get(key);
-    if(!entry){const g=new Graphics();if(p.kind===PLOT_NEST)drawNest(g,p.code,abandoned);else drawBuilding(g,p.code,p.size,TIER[p.code]??"Đặc biệt");
+    const abandoned=p.kind===PLOT_NEST&&p.mark>=0,key=`${p.code}:${p.size}:${p.kind===PLOT_NEST?p.level:0}:${abandoned}`;let entry=this.plotCache.get(key);
+    if(!entry){let g:Container;if(p.kind===PLOT_NEST)g=nestGroup(p.code,abandoned,p.level);else{const b=new Graphics();drawBuilding(b,p.code,p.size,TIER[p.code]??"Đặc biệt");g=b;}
       const b=g.getLocalBounds(),frame=new Rectangle(Math.floor(b.x)-2,Math.floor(b.y)-2,Math.ceil(b.width)+4,Math.ceil(b.height)+4);
-      entry={tex:this.app.renderer.generateTexture({target:g,frame,resolution:4}),x:frame.x,y:frame.y};g.destroy();this.plotCache.set(key,entry);}
+      entry={tex:this.app.renderer.generateTexture({target:g,frame,resolution:4}),x:frame.x,y:frame.y};g.destroy({children:true});this.plotCache.set(key,entry);}
     const [px,py]=cellPoint(x,y,p.cx+p.size/2,p.cy+p.size/2),sprite=new Sprite(entry.tex);
     sprite.position.set(px+entry.x,py+entry.y);sprite.label=String(py);return sprite;
   }

@@ -1,5 +1,5 @@
-import { hasBuilding } from "../sim/plots.js";
-import { NEST_WINTER_SHELTER, ownNest, updateNests } from "../sim/nests.js";
+import { buildingLevel, hasBuilding, levelScale } from "../sim/plots.js";
+import { NEST_SHELTER, nestOf, ownNest, updateNests } from "../sim/nests.js";
 import { seekMates } from "../sim/mates.js";
 import { STAGE, lifeStage } from "@gameque/shared";
 /** Phần nghìn mỗi nhịp: sơ sinh không ai chăm thì chết (T27 §1). */
@@ -132,11 +132,11 @@ export function worldTick(g:PlayerGame,now:number):void {
     for(const i of members){
       if((speciesTotal.get(i.speciesId)??0)<=WORLD_RULES.breedingRefuge)i.flags|=FLAG.PROTECTED;
       const colony=social.byKey.get(`${tile.id}:${i.speciesId}`);if(colony?.queenId!==undefined&&colony.queenId!==i.id&&((colony.traits.get("XH011")??0)>0||(colony.traits.get("XH012")??0)>0))i.flags&=~FLAG.BREED;
-      if(hasBuilding(tile,"CT001")){const bonus=Math.min(foodBudget,i.stats[S.FOOD]!);i.store+=bonus;foodBudget-=bonus;}
+      if(hasBuilding(tile,"CT001")){const bonus=Math.min(foodBudget*levelScale(buildingLevel(tile,"CT001"))/100,i.stats[S.FOOD]!);i.store+=bonus;foodBudget-=bonus;}
       if(hasBuilding(tile,"CT007")||hasBuilding(tile,"CT012")){
         temporary.set(i,{stats:i.stats,mut:i.stats[S.MUT]!,fer:i.stats[S.FER]!,food:i.stats[S.FOOD]!});
-        if(hasBuilding(tile,"CT007"))i.stats[S.MUT]!+=200;
-        if(hasBuilding(tile,"CT012")){i.stats[S.FER]!+=100;i.stats[S.FOOD]!+=20;}
+        if(hasBuilding(tile,"CT007"))i.stats[S.MUT]!+=2*levelScale(buildingLevel(tile,"CT007"));
+        if(hasBuilding(tile,"CT012")){i.stats[S.FER]!+=levelScale(buildingLevel(tile,"CT012"));i.stats[S.FOOD]!+=20;}
       }
     }
     const oldHeroes=members.filter((i)=>i.flags&FLAG.HERO).length,oldSouls=g.souls.length;
@@ -153,15 +153,16 @@ export function worldTick(g:PlayerGame,now:number):void {
       const original=temporary.get(i);
       if(original&&i.stats===original.stats){i.stats[S.MUT]=original.mut;i.stats[S.FER]=original.fer;i.stats[S.FOOD]=original.food;}
       let damage=environmentDamage(i,tile,climate);
-      if(climate===3&&damage>0&&ownNest(tile,i.speciesId))damage-=Math.floor(damage*NEST_WINTER_SHELTER/100);
+      if(climate===3&&damage>0){const nest=nestOf(tile,i.speciesId);if(nest)damage-=Math.floor(damage*Math.min(60,NEST_SHELTER[nest.level]!*(nest.code==="TO002"?2:1))/100);}
       i.hp=Math.max(0,i.hp-damage);
-      if(hasBuilding(tile,"CT004"))i.hp=Math.min(i.stats[S.HP]!,i.hp+100);
+      if(hasBuilding(tile,"CT004"))i.hp=Math.min(i.stats[S.HP]!,i.hp+levelScale(buildingLevel(tile,"CT004")));
       if(hasBuilding(tile,"CT003")&&tile.res.XAC>0&&i.stats[S.RES]!<200)i.hp=Math.max(0,i.hp-20);
       if(i.hp<=0){recordDeath(g,i,"env",now);continue;}
       // Sơ sinh không làm việc, sơ sinh không có ai chăm (không con chăm con, không tổ) dễ chết; con non làm nửa sức.
       const stage=lifeStage(i.age,i.stats[S.LIF]!),colony=social.byKey.get(`${tile.id}:${i.speciesId}`);
       if(stage===STAGE.NEWBORN&&!colony?.carers&&!ownNest(tile,i.speciesId)&&careRng.chance(NEWBORN_UNCARED_DEATH)){recordDeath(g,i,"env",now);continue;}
-      const share=stage===STAGE.NEWBORN?0:stage===STAGE.JUVENILE?50:100;
+      // Nhà que (TO004): đàn làm việc giỏi hơn 10%.
+      const share=(stage===STAGE.NEWBORN?0:stage===STAGE.JUVENILE?50:100)*(nestOf(tile,i.speciesId)?.code==="TO004"?110:100)/100;
       work+=Math.floor(Math.max(0,i.stats[S.WRK]!)*share/100*(1000+(colony?.workBonus??0))/1000);
       survivors.push(i);
     }

@@ -4,7 +4,7 @@ import { newGame } from "../src/game/world.js";
 import { applyCommand, grant } from "../src/game/economy.js";
 import { openDatabase } from "../src/db.js";
 import { loadGame, saveGame } from "../src/game/repository.js";
-import { hasBuilding, migrateLegacyBuilding } from "../src/sim/plots.js";
+import { buildingLevel, hasBuilding, levelScale, migrateLegacyBuilding } from "../src/sim/plots.js";
 import { BUILDING_SIZE } from "../src/config.js";
 import { worldTick } from "../src/game/world.js";
 import { NEST_RUIN_TICKS, updateNests } from "../src/sim/nests.js";
@@ -72,7 +72,7 @@ describe("tổ của sinh vật",()=>{
     const a=run(31,TICKS_PER_YEAR*2),b=run(31,TICKS_PER_YEAR*2);
     expect(nests(a).length).toBeGreaterThan(0);
     expect(nests(a)).toEqual(nests(b));
-    for(const n of nests(a)){expect(n.size).toBe(1);expect(n.level).toBe(1);expect(n.code).toMatch(/^TO00[1-6]$/);}
+    for(const n of nests(a)){expect(n.size).toBe(n.level>1?2:1);expect(n.level).toBeGreaterThanOrEqual(1);expect(n.code).toMatch(/^TO00[1-6]$/);}
     // Thạch Tộc ăn khoáng ở hang đá.
     const stone=[...a.world.species.values()].find((s)=>s.name==="Thạch Tộc");
     if(stone)for(const n of nests(a).filter((n)=>n.owner===stone.id))expect(n.code).toBe("TO002");
@@ -80,8 +80,22 @@ describe("tổ của sinh vật",()=>{
   it("đàn rời đi thì tổ bỏ hoang, sau một năm thì sập",()=>{
     const g=run(32,TICKS_PER_YEAR*2),tile=g.world.tiles.find((t)=>t.plots?.some((p)=>p.kind===1))!,nest=tile.plots!.find((p)=>p.kind===1)!;
     g.world.individuals=g.world.individuals.filter((i)=>!(i.tileId===tile.id&&i.speciesId===nest.owner));
-    updateNests(cfg,g.world);expect(nest.mark).toBe(g.world.tick);
+    nest.level=1;updateNests(cfg,g.world);expect(nest.mark).toBe(g.world.tick);
     g.world.tick+=NEST_RUIN_TICKS;updateNests(cfg,g.world);
     expect(tile.plots!.includes(nest)).toBe(false);
+  });
+});
+describe("cấp công trình theo hạng",()=>{
+  it("nâng cấp cần bản thiết kế + tín ngưỡng, dừng ở cấp tối đa theo hạng, tác dụng tăng theo cấp",()=>{
+    const g=rich(26),tile=grass(g);g.world.faith=10_000_000;grant(g,"CT004",10);grant(g,"CT001",10);
+    applyCommand(g,{type:"build",tileId:tile.id,code:"CT004",cx:0,cy:0},now);
+    const p=tile.plots![0]!;
+    for(let k=0;k<3;k++)applyCommand(g,{type:"upgradeBuilding",tileId:tile.id,plotId:p.id},now);
+    expect(p.level).toBe(4);
+    expect(()=>applyCommand(g,{type:"upgradeBuilding",tileId:tile.id,plotId:p.id},now)).toThrow("tối đa");
+    expect(buildingLevel(tile,"CT004")).toBe(4);expect(levelScale(4)).toBe(190);expect(levelScale(1)).toBe(100);
+    applyCommand(g,{type:"build",tileId:tile.id,code:"CT001",cx:5,cy:5},now);
+    const legend=tile.plots!.find((x)=>x.code==="CT001")!;for(let k=0;k<4;k++)applyCommand(g,{type:"upgradeBuilding",tileId:tile.id,plotId:legend.id},now);
+    expect(legend.level).toBe(5);
   });
 });

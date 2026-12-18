@@ -39,8 +39,6 @@ export const BIRTH_COOLDOWN = 36;
 /** Hệ số sinh (%) trong và ngoài mùa sinh sản của loài. */
 export const SEASON_IN = 120;
 export const SEASON_OFF = 80;
-/** Không có tổ của đàn trên ô thì sinh còn 70%. */
-export const NO_NEST_BREED = 85;
 /** Lứa đẻ theo SIZ (×100): nhỏ đẻ nhiều. */
 export const litterSize = (siz: number): number => siz < 100 ? 3 : siz < 200 ? 2 : 1;
 /** Săn theo bầy: +8% (phần nghìn 80) mỗi con cùng loài thêm trên ô, tối đa 4 con thêm. */
@@ -56,8 +54,6 @@ export const NIGHT_LINES = ["GQ001", "TN035", "HY009"];
 export const ELDER_FERTILITY = 70;
 /** Loài còn ≤ bấy nhiêu con trên ô thì được giao phối họ hàng (thắt cổ chai). */
 export const BOTTLENECK = 6;
-/** Mồi có tổ của đàn trên ô thì trốn được: phòng thủ trước kẻ săn +% . */
-export const NEST_HIDE = 25;
 /** Học từ cha mẹ cùng ô: non +50% kinh nghiệm; đàn có trưởng lão: non +10%. */
 export const PARENT_XP = 50;
 export const ELDER_XP = 10;

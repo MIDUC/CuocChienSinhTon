@@ -1,6 +1,6 @@
 import { buildingPlots, hasBuilding, nextPlotId, tileBlocked } from "../sim/plots.js";
 import { PLOT_BUILDING, findSpot, fits, Rng, STAT_INDEX as S, COUNTER_KEYS, effectiveGenes, gene, type GeneDef } from "@gameque/shared";
-import { BUILDING_SIZE, config as cfg, gachaRows } from "../config.js";
+import { BUILDING_MAX_LEVEL, BUILDING_SIZE, config as cfg, gachaRows } from "../config.js";
 /** Hạn mức công trình toàn lãnh thổ theo cấp người chơi. */
 export const buildLimit=(playerLevel:number)=>3+2*playerLevel;
 import { FLAG, breed, capacityUsed, equipItem, makeIndividual, recalc, unequipItem } from "../sim/index.js";
@@ -84,13 +84,18 @@ export function applyCommand(g:PlayerGame,c:GameCommand,now:number):{message:str
       let cx=c.cx,cy=c.cy;if(cx===undefined||cy===undefined){const spot=findSpot(tileBlocked(tile),plots,size);if(!spot)throw new GameError(`Ô không còn chỗ trống ${size}×${size}.`);[cx,cy]=spot;}
       if(!fits(tileBlocked(tile),plots,cx,cy,size))throw new GameError("Chỗ này bị chặn hoặc đè lên công trình/tổ khác.");
       spend(g,c.code);spend(g,"WOOD",20);spend(g,"STONE",10);bump(g,"build");
-      plots.push({id:nextPlotId(tile),kind:PLOT_BUILDING,code:c.code,cx,cy,size,owner:0,level:1,mark:-1});
+      plots.push({id:nextPlotId(tile),kind:PLOT_BUILDING,code:c.code,cx,cy,size,owner:0,level:1,mark:-1,since:t.tick,work:0});
       if(c.code==="CT016")(tile.buildingState??=[])[0]=Math.floor(t.tick/288)%4;
       return{message:`Đã xây ${BUILDING_NAMES[c.code]}.`};}
     case"demolish":{const tile=tileOf(g,c.tileId),plots=tile.plots??[],p=plots.find((x)=>x.id===c.plotId);if(!p)throw new GameError("Không có công trình hay tổ này.");
       tile.plots=plots.filter((x)=>x!==p);bump(g,"demolish");
       if(p.kind===PLOT_BUILDING){grant(g,"WOOD",10);grant(g,"STONE",5);return{message:`Đã phá ${BUILDING_NAMES[p.code]}, hoàn lại 10 gỗ và 5 đá.`};}
       return{message:"Đã phá tổ; đàn sẽ phải dựng lại."};}
+    case"upgradeBuilding":{const tile=tileOf(g,c.tileId),p=(tile.plots??[]).find((x)=>x.id===c.plotId&&x.kind===PLOT_BUILDING);if(!p)throw new GameError("Không có công trình này.");
+      const max=BUILDING_MAX_LEVEL[p.code]??4;if(p.level>=max)throw new GameError(`${BUILDING_NAMES[p.code]} đã đạt cấp tối đa ${max}.`);
+      // Nâng cấp cần thêm một bản thiết kế cùng loại và tín ngưỡng; huyền thoại đắt gấp ba.
+      const cost=(max>=5?300:100)*p.level;spend(g,p.code);charge(g,cost);p.level++;bump(g,"upgrade");
+      return{message:`${BUILDING_NAMES[p.code]} lên cấp ${p.level}${p.level===max?" (tối đa)":""}.`};}
     case"moveBuilding":{const tile=tileOf(g,c.tileId),plots=tile.plots??[],p=plots.find((x)=>x.id===c.plotId&&x.kind===PLOT_BUILDING);if(!p)throw new GameError("Không có công trình này.");
       if(!fits(tileBlocked(tile),plots,c.cx,c.cy,p.size,p.id))throw new GameError("Chỗ này bị chặn hoặc đè lên công trình/tổ khác.");
       spend(g,"WOOD",5);p.cx=c.cx;p.cy=c.cy;return{message:`Đã dời ${BUILDING_NAMES[p.code]}.`};}

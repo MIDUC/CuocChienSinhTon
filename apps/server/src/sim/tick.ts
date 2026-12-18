@@ -14,10 +14,10 @@ import { breed, hasEffective, recalc, sexOf } from "./genetics.js";
 import {
   BREED_STORE_TICKS, CORPSE_FOOD_PER_SIZ, FAITH_PER_INDIVIDUAL_YEAR, HERO_CHANCE, HERO_GENE, HUNGRY_BREED_MIN, MILESTONE_CHANCE,
   PREY_FOOD_PER_SIZ, PREY_REFUGE, HUNT_STORE_TICKS, PREY_PER_PREDATOR, STARVE_TICKS, STORE_TICKS, XP, xpToNext,
-  BIRTH_COOLDOWN, ELDER_XP, HUNT_FAIL_STORE_TICKS, HUNT_INJURY, NEWBORN_FOOD, NIGHT_HUNT, NIGHT_LINES, NO_NEST_BREED, NURSE_FOOD, NURSE_TICKS,
-  BOTTLENECK, NEST_HIDE, ELDER_FERTILITY, PACK_BONUS, PACK_MAX, PARENT_XP, SEASON_IN, SEASON_OFF, litterSize,
+  BIRTH_COOLDOWN, ELDER_XP, HUNT_FAIL_STORE_TICKS, HUNT_INJURY, NEWBORN_FOOD, NIGHT_HUNT, NIGHT_LINES, NURSE_FOOD, NURSE_TICKS,
+  BOTTLENECK, ELDER_FERTILITY, PACK_BONUS, PACK_MAX, PARENT_XP, SEASON_IN, SEASON_OFF, litterSize,
 } from "./rules.js";
-import { ownNest } from "./nests.js";
+import { NEST_BREED, NEST_HIDE, nestLevel, nestOf } from "./nests.js";
 import { FLAG, type DeathCause, type Individual, type Territory, type Tile } from "./types.js";
 import { pairKey, type HuntSocialContext } from "./socialTypes.js";
 
@@ -185,7 +185,7 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
     if (w.stage === STAGE.ELDER) perMille = Math.floor((perMille * ELDER_FERTILITY) / 100); // già vẫn sinh nhưng kém dần
     perMille = Math.floor((perMille * (inBreedingSeason(season, carnivore(cfg, ind)) ? SEASON_IN : SEASON_OFF)) / 100);
     // Lãnh thổ thật (có lưới ô nhỏ): không có tổ của đàn thì sinh kém hơn.
-    if (homeTile?.plots && !ownNest(homeTile, ind.speciesId)) perMille = Math.floor((perMille * NO_NEST_BREED) / 100);
+    if (homeTile?.plots) perMille = Math.floor((perMille * NEST_BREED[nestLevel(homeTile, ind.speciesId)]!) / 100);
     if (!rng.chance(perMille)) continue;
     let mate: Individual | null = null;
     if (sp.sexMode !== "VO_TINH") {
@@ -290,6 +290,14 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
   return rep;
 }
 
+/** Mồi trốn trong tổ của đàn: theo cấp; sơ sinh ở tổ cấp 2+ trốn gấp rưỡi, tổ trên cây gấp đôi. */
+function hideBonus(tile: Tile, target: Work): number {
+  const nest = nestOf(tile, target.ind.speciesId);
+  if (!nest) return 0;
+  let v = NEST_HIDE[nest.level]!;
+  if (target.stage === STAGE.NEWBORN && (nest.level >= 2 || nest.code === "TO005")) v = Math.floor((v * (nest.code === "TO005" ? 200 : 150)) / 100);
+  return v;
+}
 const PREY_ORDER = [1, 2, 2, 0]; // theo STAGE: con già bị bắt trước, rồi sơ sinh, rồi con khỏe
 /** Họ hàng bậc 1: cha mẹ, con, anh chị em ruột (chung ít nhất một cha hoặc mẹ). */
 export function related(a: Individual, b: Individual): boolean {
@@ -327,11 +335,11 @@ function hunt(
   const h = hunter.ind.stats;
   const p = target.ind.stats;
   // Săn theo bầy (+8% mỗi con cùng loài thêm), ban đêm theo gene nhìn đêm, sức theo tuổi của cả hai bên.
-  const bonus = (social?.attackBonus.get(hunter.ind.speciesId) ?? 0) + PACK_BONUS * Math.min(PACK_MAX, Math.max(0, pack - 1))
+  const bonus = (social?.attackBonus.get(hunter.ind.speciesId) ?? 0) + (nestTile && nestOf(nestTile, hunter.ind.speciesId)?.code === "TO003" ? 100 : 0) + PACK_BONUS * Math.min(PACK_MAX, Math.max(0, pack - 1))
     + (night ? (nightHunter(cfg, hunter.ind) ? NIGHT_HUNT : -NIGHT_HUNT) : 0);
   const atk = Math.floor((h[S.ATK]! + h[S.SPD]! + h[S.PER]!) * Math.max(100, 1000 + bonus) / 1000 * ageFactor(hunter.ind.age, h[S.LIF]!) / 100);
   const def = Math.floor((p[S.DEF]! + p[S.SPD]! + p[S.EVA]! + p[S.STL]!)*(1000+(social?.preySafety.get(target.ind.speciesId)??0))/1000 * ageFactor(target.ind.age, p[S.LIF]!) / 100
-    * (nestTile && ownNest(nestTile, target.ind.speciesId) ? 100 + NEST_HIDE : 100) / 100);
+    * (100 + (nestTile ? hideBonus(nestTile, target) : 0)) / 100);
   // mồi càng hiếm càng khó tìm: × số mồi / (số mồi + PREY_REFUGE)
   const safety=social?.pairSafety.get(pairKey(hunter.ind.speciesId,target.ind.speciesId))??0;
   const perMille = Math.floor((atk * (1000-safety) * count) / (Math.max(1, atk + def) * (count + PREY_REFUGE)));

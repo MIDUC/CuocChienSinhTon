@@ -24,21 +24,27 @@ export interface Plot {
   owner: number; // tổ: speciesId; công trình: 0
   level: number;
   mark: number; // tổ: nhịp bắt đầu bỏ hoang (-1 nếu đang dùng); công trình: dự phòng
+  since?: number; // nhịp dựng (tổ) / lên cấp gần nhất
+  work?: number; // điểm lao động tích để lên cấp tổ
 }
 
 /** Số nguyên mỗi plot khi lưu phẳng (mã lưu riêng ở mảng chuỗi). Chỉ thêm vào cuối. */
-export const PLOT_INTS = 8;
+export const PLOT_INTS = 10;
 export function packPlots(plots: Plot[]): { ints: number[]; codes: string[] } {
   const ints: number[] = [], codes: string[] = [];
-  for (const p of plots) { ints.push(p.id, p.kind, p.cx, p.cy, p.size, p.owner, p.level, p.mark); codes.push(p.code); }
+  for (const p of plots) { ints.push(p.id, p.kind, p.cx, p.cy, p.size, p.owner, p.level, p.mark, p.since ?? 0, p.work ?? 0); codes.push(p.code); }
   return { ints, codes };
 }
 export function unpackPlots(ints: ArrayLike<number> | null | undefined, codes: ArrayLike<string> | null | undefined): Plot[] {
   const out: Plot[] = [];
   if (!ints || !codes) return out;
+  // Bản lưu cũ 8 số mỗi plot vẫn đọc được: suy ra bước từ độ dài.
+  const stride = codes.length ? Math.floor(ints.length / codes.length) : PLOT_INTS;
   for (let k = 0; k < codes.length; k++) {
-    const o = k * PLOT_INTS;
-    out.push({ id: ints[o]!, kind: ints[o + 1]!, cx: ints[o + 2]!, cy: ints[o + 3]!, size: ints[o + 4]!, owner: ints[o + 5]!, level: ints[o + 6]!, mark: ints[o + 7]!, code: codes[k]! });
+    const o = k * stride;
+    const p: Plot = { id: ints[o]!, kind: ints[o + 1]!, cx: ints[o + 2]!, cy: ints[o + 3]!, size: ints[o + 4]!, owner: ints[o + 5]!, level: ints[o + 6]!, mark: ints[o + 7]!, code: codes[k]! };
+    if (stride > 8) { p.since = ints[o + 8]!; p.work = ints[o + 9]!; }
+    out.push(p);
   }
   return out;
 }

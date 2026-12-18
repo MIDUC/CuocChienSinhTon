@@ -1,4 +1,5 @@
-import { Application, Container, Graphics, Text } from "pixi.js";
+import { Application, Container, Graphics, Rectangle, Sprite, Text, type Texture } from "pixi.js";
+import { drawTerrain } from "./render/terrain.js";
 import type { GameConfig, VisualDef } from "@gameque/shared";
 import type { Snapshot } from "./api.js";
 import { PopulationRenderer } from "./render/population.js";
@@ -58,6 +59,13 @@ export class GameMap{
   zoomBy(factor:number){this.zoom=Math.max(.25,Math.min(4,this.zoom*factor));this.view();}
   fit(){if(!this.state?.tiles.length)return;const pts=this.state.tiles.map((t)=>iso(t.x??0,t.y??0)),xs=pts.map((p)=>p[0]),ys=pts.map((p)=>p[1]);this.x=(Math.min(...xs)+Math.max(...xs))/2;this.y=(Math.min(...ys)+Math.max(...ys))/2;this.zoom=Math.max(.25,Math.min(1.4,this.app.screen.width/(Math.max(...xs)-Math.min(...xs)+230),this.app.screen.height/(Math.max(...ys)-Math.min(...ys)+180)));this.view();}
   private view(){if(!this.ready)return;const k=Math.min(1,1.1/this.zoom);for(const l of this.labels)l.scale.set(k);const width=this.app.screen.width/this.zoom,height=this.app.screen.height/this.zoom;this.root.scale.set(this.zoom);this.root.position.set(this.app.screen.width/2-this.x*this.zoom,this.app.screen.height/2-this.y*this.zoom);this.population.setView({x:this.x-width/2,y:this.y-height/2,width,height},this.zoom);}
+  private terrainCache=new Map<string,Texture>();
+  /** Mỗi (loại ô, mùa, biến thể) chỉ vẽ chi tiết một lần rồi dùng lại texture, nên bản đồ vẫn nhẹ. */
+  private terrainTexture(code:string,season:number,variant:number):Texture{
+    const key=`${code}:${season}:${variant}`;let tex=this.terrainCache.get(key);
+    if(!tex){const g=new Graphics();drawTerrain(g,code,season,variant);tex=this.app.renderer.generateTexture({target:g,frame:new Rectangle(-110,-130,220,210),resolution:2});g.destroy();this.terrainCache.set(key,tex);}
+    return tex;
+  }
   private draw(){
     for(const child of this.tiles.removeChildren())child.destroy({children:true});
     this.labels=[];
@@ -66,30 +74,10 @@ export class GameMap{
     this.tiles.tint=PHASE_TINT[phase];
     const overlay:Container[]=[];
     for(const t of [...this.state!.tiles].sort((a,b)=>(a.x??0)+(a.y??0)-(b.x??0)-(b.y??0))){
-      const [x,y]=iso(t.x??0,t.y??0),[top0,left,right,name]=TERRAIN_STYLE[t.terrain]??TERRAIN_STYLE.DONG_CO!,top=seasonal(t.terrain,top0,season);
-      const sel=t.id===this.selected,h=14;
-      const g=new Graphics()
-        .poly([x-98,y,x,y+49,x,y+49+h,x-98,y+h]).fill(left).stroke({color:OUTLINE,width:1.6,alpha:.55})
-        .poly([x,y+49,x+98,y,x+98,y+h,x,y+49+h]).fill(right).stroke({color:OUTLINE,width:1.6,alpha:.55})
-        .poly([x,y-49,x+98,y,x,y+49,x-98,y]).fill(top).stroke({color:sel?0xffffff:OUTLINE,width:sel?4:1.6,alpha:sel?1:.6})
-        // Vệt sáng kiểu cel-shading ở nửa trên mặt ô.
-        .poly([x,y-41,x+60,y-11,x,y+19,x-60,y-11]).fill({color:0xffffff,alpha:.13});
-      if(sel)g.poly([x,y-55,x+108,y,x,y+55,x-108,y]).stroke({color:0xff9ec7,width:2,alpha:.8});
-      const tree=(tx:number,ty:number,s=1)=>{const leaf=season===2?0xf09a4a:season===3?0xe9f2ff:season===0?0x7fd48a:0x48a866,shade=season===2?0xc9682e:season===3?0xb8cbe6:0x2f7d51;
-        g.rect(tx-2*s,ty-8*s,4*s,14*s).fill(0x8a5a3c).circle(tx,ty-20*s,13*s).fill(shade).stroke({color:OUTLINE,width:1.4,alpha:.6}).circle(tx-3*s,ty-24*s,9*s).fill(leaf).circle(tx-6*s,ty-28*s,3*s).fill({color:0xffffff,alpha:.55});
-        if(season===0)for(const [px,py] of [[-6,-18],[5,-26],[7,-15]] as [number,number][])g.circle(tx+px*s,ty+py*s,2.2*s).fill(0xffb7d5);};
-      if(t.terrain==="RUNG"||t.terrain==="RUNG_NAM"){tree(x-52,y-2);tree(x+40,y-8,1.15);tree(x-8,y+18,.85);}
-      else if(t.terrain==="NUI_DA"||t.terrain==="NUI_CAO"||t.terrain==="HANG_TOI"){g.poly([x-62,y+4,x-38,y-40,x-14,y+4]).fill(0x9d97b8).stroke({color:OUTLINE,width:1.4,alpha:.6}).poly([x-38,y-40,x-30,y-12,x-14,y+4]).fill(0xc7c2dc);
-        if(season===3||t.terrain==="NUI_CAO")g.poly([x-38,y-40,x-46,y-26,x-38,y-29,x-31,y-24]).fill(0xffffff);g.poly([x+22,y+8,x+36,y-14,x+50,y+8]).fill(0xaaa4c4).stroke({color:OUTLINE,width:1.2,alpha:.5});}
-      else if(t.terrain==="HO"||t.terrain==="BIEN_SAU"){for(let i=0;i<3;i++)g.moveTo(x-50+i*24,y+12-i*11).lineTo(x-26+i*24,y+12-i*11).stroke({color:0xffffff,width:2,alpha:.7});g.star(x+30,y-12,4,5,2).fill({color:0xffffff,alpha:.9});
-        if(season===3)g.poly([x,y-30,x+52,y-4,x,y+22,x-52,y-4]).fill({color:0xeaf6ff,alpha:.55});}
-      else if(t.terrain==="SA_MAC"){g.ellipse(x-30,y+6,26,8).fill({color:0xe8c374,alpha:.8});g.rect(x+30,y-22,5,22).fill(0x5fae5a).rect(x+24,y-14,6,4).fill(0x5fae5a);}
-      else if(t.terrain==="NUI_LUA"){g.poly([x-40,y+6,x-14,y-38,x+12,y+6]).fill(0x7a3a3a).stroke({color:OUTLINE,width:1.4,alpha:.6}).circle(x-14,y-40,5).fill(0xffa040);}
-      else if(t.terrain==="TU_DIA"){for(const [dx,dy] of [[-30,0],[20,-10],[0,14]] as [number,number][])g.moveTo(x+dx,y+dy).lineTo(x+dx+14,y+dy-6).stroke({color:0xff4f6a,width:2,alpha:.8});}
-      else {for(const [dx,dy] of [[-62,-2],[57,-4],[-20,20],[30,16]] as [number,number][]){g.moveTo(x+dx,y+dy).lineTo(x+dx+3,y+dy-8).lineTo(x+dx+6,y+dy).stroke({color:mix(top,0x2f6b3a,.45),width:1.4});}
-        const flower=season===0?0xffa6c9:season===1?0xfff07a:season===2?0xffb35c:0xffffff;for(const [dx,dy] of [[-40,8],[44,-10],[10,-24],[-8,26]] as [number,number][])g.circle(x+dx,y+dy,2.6).fill(flower);}
-      if(season===3&&!["HO","BIEN_SAU","SA_MAC","NUI_LUA"].includes(t.terrain))for(const [dx,dy] of [[-70,2],[64,4],[-14,-30],[24,30],[-40,-14]] as [number,number][])g.circle(x+dx,y+dy,3).fill({color:0xffffff,alpha:.9});
-      this.tiles.addChild(g);
+      const [x,y]=iso(t.x??0,t.y??0),name=(TERRAIN_STYLE[t.terrain]??TERRAIN_STYLE.DONG_CO!)[3];
+      const sel=t.id===this.selected;
+      const sprite=new Sprite(this.terrainTexture(t.terrain,season,t.id%4));sprite.position.set(x-110,y-130);this.tiles.addChild(sprite);
+      if(sel)overlay.unshift(new Graphics().poly([x,y-49,x+98,y,x,y+49,x-98,y]).stroke({color:0xffffff,width:3}).poly([x,y-55,x+108,y,x,y+55,x-108,y]).stroke({color:0xff9ec7,width:2,alpha:.85}));
       const label=new Text({text:`${t.id} · ${t.buildingName??name} · ${Math.round(t.used/100)}/${Math.round(t.capacity/100)}`,style:{fontFamily:"Nunito,Quicksand,Segoe UI,sans-serif",fontSize:10,fontWeight:"700",fill:0x3b4466}});
       label.anchor.set(.5,.5);
       const pill=new Graphics().roundRect(-label.width/2-7,-8,label.width+14,16,8).fill({color:0xffffff,alpha:sel?.95:.72}).stroke({color:sel?0xff9ec7:0xffffff,width:1});

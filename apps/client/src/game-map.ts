@@ -1,5 +1,5 @@
 import { Application, Container, Graphics, Rectangle, Sprite, Text, type Texture } from "pixi.js";
-import { drawTerrain } from "./render/terrain.js";
+import { drawTerrainGrid } from "./render/terrain.js";
 import { drawBuilding, nestGroup } from "./render/plots.js";
 import { GRID, PLOT_NEST, blockedCells, fits, occupancy, type Plot } from "@gameque/shared";
 import buildingsJson from "../../../config/buildings.json";
@@ -76,9 +76,9 @@ export class GameMap{
   private view(){if(!this.ready)return;const k=Math.min(1,1.1/this.zoom);for(const l of this.labels)l.scale.set(k);const width=this.app.screen.width/this.zoom,height=this.app.screen.height/this.zoom;this.root.scale.set(this.zoom);this.root.position.set(this.app.screen.width/2-this.x*this.zoom,this.app.screen.height/2-this.y*this.zoom);this.population.setView({x:this.x-width/2,y:this.y-height/2,width,height},this.zoom);}
   private terrainCache=new Map<string,Texture>();
   /** Mỗi (loại ô, mùa, biến thể) chỉ vẽ chi tiết một lần rồi dùng lại texture, nên bản đồ vẫn nhẹ. */
-  private terrainTexture(code:string,season:number,variant:number):Texture{
-    const key=`${code}:${season}:${variant}`;let tex=this.terrainCache.get(key);
-    if(!tex){const g=new Graphics();drawTerrain(g,code,season,variant);tex=this.app.renderer.generateTexture({target:g,frame:new Rectangle(-110,-130,220,210),resolution:2});g.destroy();this.terrainCache.set(key,tex);}
+  private terrainTexture(code:string,season:number,tileId:number):Texture{
+    const key=`${code}:${season}:${tileId}`;let tex=this.terrainCache.get(key);
+    if(!tex){const g=new Graphics();drawTerrainGrid(g,code,season,tileId);tex=this.app.renderer.generateTexture({target:g,frame:new Rectangle(-110,-130,220,210),resolution:2});g.destroy();this.terrainCache.set(key,tex);}
     return tex;
   }
   /** Công trình/tổ nướng thành texture một lần theo (mã, cỡ, hoang), đặt ở tâm khối trên ô. */
@@ -131,7 +131,7 @@ export class GameMap{
     for(const t of [...this.state!.tiles].sort((a,b)=>(a.x??0)+(a.y??0)-(b.x??0)-(b.y??0))){
       const [x,y]=iso(t.x??0,t.y??0),name=(TERRAIN_STYLE[t.terrain]??TERRAIN_STYLE.DONG_CO!)[3];
       const sel=t.id===this.selected;
-      const sprite=new Sprite(this.terrainTexture(t.terrain,season,t.id%4));sprite.position.set(x-110,y-130);this.tiles.addChild(sprite);
+      const sprite=new Sprite(this.terrainTexture(t.terrain,season,t.id));sprite.position.set(x-110,y-130);this.tiles.addChild(sprite);
       if(sel)overlay.unshift(new Graphics().poly([x,y-49,x+98,y,x,y+49,x-98,y]).stroke({color:0xffffff,width:3}).poly([x,y-55,x+108,y,x,y+55,x-108,y]).stroke({color:0xff9ec7,width:2,alpha:.85}));
       const label=new Text({text:`${t.id} · ${t.buildingName??name} · ${Math.round(t.used/100)}/${Math.round(t.capacity/100)}`,style:{fontFamily:"Nunito,Quicksand,Segoe UI,sans-serif",fontSize:10,fontWeight:"700",fill:0x3b4466}});
       label.anchor.set(.5,.5);

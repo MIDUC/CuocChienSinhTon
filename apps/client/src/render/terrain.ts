@@ -1,4 +1,5 @@
 import { Graphics } from "pixi.js";
+import { GRID, blockedCells } from "@gameque/shared";
 
 /**
  * Vẽ một ô địa hình chi tiết (mặt cỏ có ngọn cỏ, rừng nhiều tầng tán, hồ có bờ cát và độ sâu,
@@ -167,5 +168,110 @@ export function drawTerrain(g: Graphics, code: string, season: number, variant: 
     }
   }
   // viền mặt ô mảnh để các ô tách nhau
+  g.poly(diamond()).stroke({ color: 0x2f3a2a, width: 1, alpha: .28 });
+}
+
+// ───────────────────────── Ô đất chia 10×10 ô nhỏ ─────────────────────────
+// Mỗi ô lớn vẽ thành 100 ô đất nhỏ khớp đúng lưới đặt công trình: cây, đá, nước, núi nằm theo từng ô nhỏ,
+// và ô bị chặn (nước, chân núi, gốc cây lớn) lấy cùng hàm blockedCells với máy chủ.
+const N = GRID, CW = HALF_W / N, CH = HALF_H / N;
+const P = (ci: number, cj: number): [number, number] => [(ci - cj) * CW, (ci + cj) * CH - HALF_H];
+function cellPoly(i: number, j: number, dy = 0, w = 1): number[] {
+  const a = P(i, j), b = P(i + w, j), c = P(i + w, j + w), d = P(i, j + w);
+  return [a[0], a[1] + dy, b[0], b[1] + dy, c[0], c[1] + dy, d[0], d[1] + dy];
+}
+const center = (i: number, j: number): [number, number] => P(i + .5, j + .5);
+/** Khối nhô lên từ ô nhỏ (i,j) cao h: mặt trên + hai mặt bên nhìn thấy. */
+function block(g: Graphics, i: number, j: number, h: number, top: number, sink = 0): void {
+  const l = P(i, j + 1), b = P(i + 1, j + 1), r = P(i + 1, j);
+  g.poly([l[0], l[1] + sink, b[0], b[1] + sink, b[0], b[1] - h, l[0], l[1] - h]).fill(shade(top, -.18));
+  g.poly([b[0], b[1] + sink, r[0], r[1] + sink, r[0], r[1] - h, b[0], b[1] - h]).fill(shade(top, -.32));
+  g.poly(cellPoly(i, j, -h)).fill(top);
+  g.poly(cellPoly(i, j, -h)).stroke({ color: shade(top, -.4), width: .5, alpha: .35 });
+}
+const hash = (tileId: number, i: number, j: number, salt = 0) => { let h = Math.imul(tileId + 1, 0x9e3779b1) ^ Math.imul(i * 31 + j + 1, 0x85ebca6b) ^ Math.imul(salt + 7, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; return (h >>> 0) / 4294967296; };
+
+function tuft(g: Graphics, x: number, y: number, c: number, s = 1): void {
+  for (const [dx, h] of [[-1.4, 3.2], [0, 4.2], [1.4, 3]] as const) g.moveTo(x + dx * s, y).quadraticCurveTo(x + dx * s * .6, y - h * .6 * s, x + dx * s * 1.3, y - h * s).stroke({ color: c, width: .8, cap: "round" });
+}
+function bush(g: Graphics, x: number, y: number, season: number): void {
+  const c = season === 2 ? [0xb8662a, 0xe8a24a] : season === 3 ? [0x9fb3b0, 0xf2f6fa] : [0x2f7a45, 0x6fbf62];
+  g.ellipse(x + 1.5, y + .5, 4.5, 1.6).fill({ color: 0x000000, alpha: .16 });
+  g.circle(x - 2, y - 2, 2.6).fill(c[0]!).circle(x + 2, y - 2.2, 2.6).fill(c[0]!).circle(x, y - 3.6, 2.8).fill(c[0]!).circle(x - .8, y - 4.4, 1.6).fill(c[1]!);
+}
+function cactus(g: Graphics, x: number, y: number): void {
+  g.ellipse(x + 2, y + .5, 3.5, 1.2).fill({ color: 0x000000, alpha: .16 });
+  g.roundRect(x - 1.3, y - 9, 2.6, 9, 1.3).fill(0x4f9a52).roundRect(x - 4, y - 6.5, 2.2, 4, 1.1).fill(0x4f9a52).roundRect(x + 1.8, y - 7.5, 2.2, 3.5, 1.1).fill(0x5fae5a).rect(x - .3, y - 8.5, .7, 7.5).fill({ color: 0xffffff, alpha: .3 });
+}
+
+/** Độ cao bậc thang của ô núi: càng gần đỉnh càng cao (cùng tâm với blockedCells). */
+function elevation(i: number, j: number): number {
+  let best = 0;
+  for (const [ci, cj, r4] of [[4, 6, 24], [7, 4, 20]] as const) { const di = 2 * i + 1 - 2 * ci, dj = 2 * j + 1 - 2 * cj; best = Math.max(best, r4 - (di * di + dj * dj)); }
+  return best;
+}
+
+export function drawTerrainGrid(g: Graphics, code: string, season: number, tileId: number): void {
+  const r = rng(0x9e3779b1 ^ Math.imul(tileId + 1, 2654435761) ^ season);
+  const p = palette(code, season);
+  sides(g, p, r);
+  const blocked = blockedCells(code, tileId);
+  const isWater = code === "HO" || code === "BIEN_SAU" || code === "BAI_BIEN";
+  const mountain = code === "NUI_DA" || code === "NUI_CAO" || code === "HANG_TOI" || code === "NUI_LUA";
+  const forest = code === "RUNG" || code === "RUNG_NAM";
+  const desert = code === "SA_MAC";
+  const water = (i: number, j: number) => isWater && i >= 0 && j >= 0 && i < N && j < N && !!blocked[j * N + i];
+  const shore = (i: number, j: number) => { for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) if (water(i + di, j + dj)) return true; return false; };
+  const grass = SEASON_GRASS[season]!;
+  const deep = code === "BIEN_SAU" ? 0x1f5e9e : 0x2f7fa8, shallow = code === "BIEN_SAU" ? 0x4a9ad0 : 0x6cc9d6;
+  // 1. mặt đất từng ô nhỏ (lớp phẳng), duyệt từ sau ra trước
+  for (let s = 0; s <= 2 * (N - 1); s++) for (let i = Math.max(0, s - N + 1); i <= Math.min(N - 1, s); i++) {
+    const j = s - i, h = hash(tileId, i, j);
+    if (water(i, j)) {
+      // nước: sâu dần vào giữa hồ, mặt thấp hơn bờ một chút
+      let depth = 0; for (let k = 1; k <= 3; k++) if (water(i - k, j) && water(i + k, j) && water(i, j - k) && water(i, j + k)) depth = k;
+      const c = season === 3 ? mix(0xe4f2fb, 0xbfdcef, depth / 3) : mix(shallow, deep, depth / 3);
+      g.poly(cellPoly(i, j, 1.2)).fill(shade(c, (h - .5) * .06));
+      continue;
+    }
+    let c: number;
+    if (isWater && (code === "BAI_BIEN" || shore(i, j))) c = mix(0xeedcaa, 0xe0c88e, h);
+    else if (mountain) c = season === 3 ? mix(0xe8edf3, 0xd6dee8, h) : mix(0xa8a49a, 0x938f85, h);
+    else if (desert) c = mix(0xf0d699, 0xdcbc78, ((i * 3 + j * 5) % 7) / 7 * .7 + h * .3);
+    else if (forest) c = season === 3 ? mix(0xe3edf3, 0xd2dfe8, h) : mix(shade(mix(grass, 0x3f7f4a, .45), -.05), shade(mix(grass, 0x3f7f4a, .55), -.1), h);
+    else c = mix(p.ground, shade(p.ground, -.1), h);
+    if ((i + j) % 2) c = shade(c, .03); // ô cờ rất nhẹ cho thấy lưới
+    g.poly(cellPoly(i, j)).fill(c);
+    g.poly(cellPoly(i, j)).stroke({ color: shade(c, -.35), width: .4, alpha: .22 });
+  }
+  // 2. vật thể theo ô nhỏ (cây, đá, khối núi, cỏ), cùng thứ tự sau → trước để che đúng
+  for (let s = 0; s <= 2 * (N - 1); s++) for (let i = Math.max(0, s - N + 1); i <= Math.min(N - 1, s); i++) {
+    const j = s - i, h = hash(tileId, i, j, 1), h2 = hash(tileId, i, j, 2), [x, y] = center(i, j), b = !!blocked[j * N + i];
+    if (water(i, j)) {
+      if (season !== 3 && h < .12) g.ellipse(x, y + 1, 2.4, 1.1).fill(season === 2 ? 0x9a8a3a : 0x3f8f4a).circle(x + .6, y + .6, .6).fill(season === 0 ? 0xffc0d8 : 0xffffff);
+      else if (h < .35) g.moveTo(x - 3, y + 1.2).quadraticCurveTo(x, y + .2, x + 3, y + 1.2).stroke({ color: 0xffffff, width: .6, alpha: season === 3 ? .9 : .55 });
+      continue;
+    }
+    if (mountain && b) {
+      const e = elevation(i, j), lift = 3 + Math.max(0, e) * .9 + h * 2;
+      const lava = code === "NUI_LUA" && e > 14;
+      const top = lava ? 0xff7a3a : code === "NUI_LUA" ? mix(0x5a4a46, 0x3e3230, h) : (season === 3 || e > 16 || code === "NUI_CAO" && e > 8) ? mix(0xf7f9fc, 0xdfe6ef, h) : mix(0xb3afa5, 0x9d988e, h);
+      block(g, i, j, lift, top);
+      if (lava) g.circle(x, y - lift, 1.4).fill(0xffe36e);
+      continue;
+    }
+    if (forest && b) { if (h2 < .45) conifer(g, x, y, .5 + h * .15, season); else broadleaf(g, x, y, .42 + h * .12, season, r); continue; }
+    if (b) { rock(g, x, y, .55, season === 3); continue; } // đá rải (núi) hoặc chỗ chặn khác
+    // ô trống: chi tiết nhỏ theo loại đất
+    if (isWater && shore(i, j)) { if (h < .25 && season !== 3) g.moveTo(x, y).lineTo(x + (h2 - .5) * 2, y - 4 - h2 * 3).stroke({ color: season === 2 ? 0xb08a3a : 0x4f8a3a, width: .8 }); continue; }
+    if (desert) { if (h < .05) cactus(g, x, y); else if (h < .09) rock(g, x, y, .35, false); else if (h < .25) g.moveTo(x - 4, y).quadraticCurveTo(x, y - 1.5, x + 4, y).stroke({ color: 0xc9a560, width: .6, alpha: .6 }); continue; }
+    if (mountain) { if (h < .12) rock(g, x, y, .35, season === 3); else if (h < .3 && season !== 3) tuft(g, x, y, 0x7f9a5a, .8); continue; }
+    if (forest) { if (h < .3) bush(g, x, y, season); else if (h < .55) tuft(g, x, y, season === 3 ? 0xb8c8c8 : 0x2f6b3a); else if (season === 2 && h < .75) g.ellipse(x, y, 1.6, .7).fill(0xd2843a); continue; }
+    // đồng cỏ và mặc định
+    if (season === 3) { if (h < .2) tuft(g, x, y, 0xb8c8c8, .8); continue; }
+    if (h < .55) tuft(g, x, y, shade(p.ground, -.3 + h2 * .2));
+    if (h2 < .16) { const fc = season === 0 ? [0xffb3cf, 0xffffff, 0xfff07a] : season === 1 ? [0xfff07a, 0xffffff, 0xff8a8a] : [0xffb35c, 0xd8823a]; g.circle(x + 1.5, y - 1, 1.1).fill(fc[Math.floor(h * 10) % fc.length]!).circle(x + 1.5, y - 1, .4).fill(0xffe9a0); }
+    if (h > .97) rock(g, x, y, .3, false);
+  }
   g.poly(diamond()).stroke({ color: 0x2f3a2a, width: 1, alpha: .28 });
 }

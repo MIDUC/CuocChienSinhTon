@@ -1,4 +1,4 @@
-import { neighborPreyCounts } from "../sim/food.js";
+import { neighborPreyCounts, yearlyProducts } from "../sim/food.js";
 import { buildingLevel, hasBuilding, levelScale } from "../sim/plots.js";
 import { NEST_SHELTER, nestOf, ownNest, updateNests } from "../sim/nests.js";
 import { seekMates } from "../sim/mates.js";
@@ -188,7 +188,14 @@ export function worldTick(g:PlayerGame,now:number):void {
   t.tick++;
   t.faithCarry+=survivors.length*FAITH_PER_INDIVIDUAL_YEAR;
   t.faith+=Math.floor(t.faithCarry/TICKS_PER_YEAR);t.faithCarry%=TICKS_PER_YEAR;
-  if(t.tick%TICKS_PER_YEAR===0)g.xp+=5;
+  if(t.tick%TICKS_PER_YEAR===0){
+    g.xp+=5;
+    // T29: sản vật hằng năm theo kiểu ăn (nanh vuốt → tinh chất gene, đá, linh khí → tín ngưỡng)
+    const p=yearlyProducts(cfg,t.individuals),dna=Math.floor(p.DNA/100),stone=Math.floor(p.STONE/100);
+    if(dna)t.stash.set("DNA",(t.stash.get("DNA")??0)+dna);
+    if(stone)t.stash.set("STONE",(t.stash.get("STONE")??0)+stone);
+    t.faith+=p.faith;
+  }
   promotePlayer(g);
   g.souls=g.souls.filter((s)=>s.expiresAt===null||s.expiresAt>now);
   const live=new Set(survivors.map((i)=>i.id));g.defense=g.defense.filter((id)=>live.has(id));

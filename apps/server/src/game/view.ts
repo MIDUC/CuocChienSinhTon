@@ -1,4 +1,4 @@
-import { territoryFood } from "../sim/food.js";
+import { territoryFood, yearlyProducts } from "../sim/food.js";
 import { landBonus } from "../sim/tick.js";
 import { STAT_INDEX as S, TICK_MS, effectiveGenes, statsToObject } from "@gameque/shared";
 import { config as cfg } from "../config.js";
@@ -29,6 +29,7 @@ export function snapshot(g:PlayerGame,now:number){
     speed:{mult:g.speedMult,until:g.speedUntil,budget:g.speedBudget},pity:g.pity,defense:g.defense,
     tiles:g.world.tiles.map((t)=>({...t,food:food.get(t.id),used:used.get(t.id)??0,buildingName:buildingPlots(t).map((p)=>BUILDING_NAMES[p.code]).join(", ")||undefined,plots:t.plots??[],building:undefined})),
     species:[...g.world.species.values()].map((s)=>({id:s.id,name:s.name,sexMode:s.sexMode,population:counts.get(s.id)?.count??0,averageLevel:(counts.get(s.id)?.levels??0)/Math.max(1,counts.get(s.id)?.count??0),born:s.born,deaths:s.deaths})),
+    products:yearlyProducts(cfg,g.world.individuals),
     units,inventory:[...g.world.stash].filter(([,qty])=>qty>0).map(([code,qty])=>({code,qty,name:itemName(code)})),
     souls:g.souls.map((s)=>({id:s.id,name:s.name??g.world.species.get(s.speciesId)?.name,expiresAt:s.expiresAt,speciesId:s.speciesId})),
     quests:questView(g,now),lore:{unlocked:unlockedLore(g.pveLevel),total:LORE_COUNT,chapters:CHAPTERS.map((c)=>({name:c.name,region:c.region,boss:c.boss}))},

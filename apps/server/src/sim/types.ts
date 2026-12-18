@@ -60,6 +60,8 @@ export interface Tile {
   plots?: Plot[];
   /** T28: địa hình ô nhỏ người chơi tự vẽ, 100 số (EDIT_NONE = giữ gốc), xem landform.ts. */
   edits?: number[];
+  /** T29: kho thức ăn của ô (×100) theo STOCK_KEYS; ăn không hết thì cộng dồn. */
+  stock?: number[];
   terrain: string;
   capacity: number; // Σ SIZ ×100
   res: Record<ResourceKey, number>; // ×100

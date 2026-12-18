@@ -45,7 +45,7 @@ export async function openDatabase(url = process.env.DATABASE_URL, dir = process
     };
   }
   // Migration idempotent; PostgreSQL máy chủ và bản nhúng dùng cùng lược đồ.
-  for(const file of ["003_gameplay.sql","004_gene_seal.sql","005_social_ecosystem.sql","006_migration_cooldown.sql","007_quests.sql","008_plots.sql","009_life.sql","010_landform.sql"]){
+  for(const file of ["003_gameplay.sql","004_gene_seal.sql","005_social_ecosystem.sql","006_migration_cooldown.sql","007_quests.sql","008_plots.sql","009_life.sql","010_landform.sql","011_food_stock.sql"]){
     const schema=await readFile(new URL("../sql/"+file,import.meta.url),"utf8");
     await db.transaction(async(tx)=>{for(const statement of schema.replace(/--[^\r\n]*/g,"").split(";").map((s)=>s.trim()).filter(Boolean))await tx.query(statement);});
   }

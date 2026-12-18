@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ADULT_AGE_TICKS, Rng, STAGE, STAT_INDEX as S, TICKS_PER_YEAR } from "@gameque/shared";
 import { config as cfg } from "../src/config.js";
-import { addSpecies, emptyTerritory, founder, makeTile, randomSpeciesTemplate, runTick } from "../src/sim/index.js";
-import { MEAT_PER_PREY, foodState, needPerYear, tileSupply } from "../src/sim/food.js";
+import { FLAG, addSpecies, emptyTerritory, founder, makeTile, randomSpeciesTemplate, runTick } from "../src/sim/index.js";
+import { MEAT_PER_PREY, STOCK_YEARS, foodState, needPerYear, tileSupply, yearlyProducts } from "../src/sim/food.js";
 import { yearlyXp } from "../src/sim/tick.js";
 import { newGame } from "../src/game/world.js";
 import { applyCommand } from "../src/game/economy.js";
@@ -68,5 +68,32 @@ describe("nguồn thức ăn theo năm (T29)", () => {
     expect(g.world.individuals.length).toBe(n - 1);
     expect(g.world.stash.get("TB001")).toBe(before + 1);
     expect(() => applyCommand(g, { type: "release", ids: [victim.id] }, now)).toThrow();
+  });
+  it("mỗi kiểu ăn có đóng góp riêng: ăn thịt giữ đồng cỏ và cho tinh chất gene, ăn khoáng cho đá", () => {
+    const { t } = herd("TA001", 10);
+    const before = tileSupply(cfg, t.tiles[0]!, t.individuals).CO;
+    herd("TA006", 4, 2, t);
+    expect(tileSupply(cfg, t.tiles[0]!, t.individuals).CO).toBe(Math.floor((before * 120) / 100));
+    herd("TA002", 2, 3, t);
+    for (const i of t.individuals) i.hunger = 0;
+    const p = yearlyProducts(cfg, t.individuals);
+    expect(p).toEqual({ DNA: 4 * 50, STONE: 2 * 100, faith: 0 });
+  });
+  it("ăn không hết thì cộng dồn vào kho; năm thiếu lấy kho ra bù; kho có trần", () => {
+    const { t, sp } = herd("TA001", 5); // cần 50, có 100 cỏ/năm
+    for (const i of t.individuals) i.flags &= ~FLAG.BREED; // tắt sinh sản để chỉ xem kho
+    for (let k = 0; k < TICKS_PER_YEAR; k++) runTick(cfg, t);
+    const stock = t.tiles[0]!.stock![0]!;
+    expect(stock).toBeGreaterThan(4500); // dư ~50 cỏ một năm
+    expect(stock).toBeLessThanOrEqual(5000);
+    herd("TA001", 10, 2, t); // giờ 15 con cần 150 > 100: kho bù nên vẫn no
+    for (const i of t.individuals) i.flags &= ~FLAG.BREED;
+    runTick(cfg, t);
+    expect(t.individuals.every((i) => i.hunger === 0)).toBe(true);
+    expect(t.tiles[0]!.stock![0]!).toBeLessThan(stock);
+    t.tiles[0]!.stock = [10 ** 9, 0, 0, 0, 0, 0];
+    runTick(cfg, t);
+    expect(t.tiles[0]!.stock![0]!).toBeLessThanOrEqual(100 * 100 * STOCK_YEARS);
+    expect(sp.born).toBe(0);
   });
 });

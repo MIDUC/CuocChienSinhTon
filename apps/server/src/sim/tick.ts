@@ -9,7 +9,7 @@ import {
   ageFactor, dropEquipment, landformGain, terrainLinks, lifespanTicks, gene, inBreedingSeason, isNightTick, lifeStage, seasonOfTick, type GameConfig, type ResourceKey,
 } from "@gameque/shared";
 import { dietOf } from "./diet.js";
-import { foodState, isCarnivore, neighborPreyCounts, reserveChild, type FoodState } from "./food.js";
+import { foodState, isCarnivore, neighborPreyCounts, updateStock, reserveChild, type FoodState } from "./food.js";
 import { PopulationIndex } from "./populationIndex.js";
 import { breed, hasEffective, recalc, sexOf } from "./genetics.js";
 import {
@@ -121,6 +121,7 @@ export function runTick(cfg: GameConfig, t: Territory): TickReport {
     for (const tile of t.tiles) {
       const st = foodState(cfg, tile, byTile.get(tile.id) ?? [], tile.edits ? landBonus(t, tile) : undefined, t.tiles.length === 1 ? (t.neighborPrey ?? 0) : (near ??= neighborPreyCounts(cfg, t)).get(tile.id) ?? 0);
       foodByTile.set(tile.id, st);
+      updateStock(tile, st);
       for (const [i, v] of st.fed) fedOf.set(i, v);
     }
   }

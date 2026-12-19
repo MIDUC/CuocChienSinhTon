@@ -49,8 +49,8 @@ export function unpackPlots(ints: ArrayLike<number> | null | undefined, codes: A
   return out;
 }
 
-export const WATER = new Set(["HO", "BIEN_SAU"]);
-export const MOUNTAIN = new Set(["NUI_DA", "NUI_CAO", "HANG_TOI", "NUI_LUA"]);
+export const WATER = new Set(["HO", "BIEN_SAU", "DAM_LAY"]);
+export const MOUNTAIN = new Set(["NUI_DA", "NUI_CAO", "HANG_TOI", "HANG_PHA_LE", "NUI_LUA"]);
 const FOREST = new Set(["RUNG", "RUNG_NAM"]);
 
 /** Hướng nối với ô kề cùng loại (nước–nước, núi–núi). i là trục x ô lớn, j là trục y. */

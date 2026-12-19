@@ -234,4 +234,46 @@ Script xuất phải báo lỗi nếu:
 
 ## Kết quả (ChatGPT ghi sau khi làm)
 
-_(chưa có)_
+Đã triển khai 21 vật liệu và 49 công thức theo hai sheet **Vật liệu** và **Công thức rèn**. Tệp `config/crafting.json` sinh từ bảng tính. Bộ xuất lấy toàn bộ mã HY từ cùng danh mục dùng để xuất `genes.json`. Đã thử mã trang bị TB999, nguyên liệu VL999 và hai dòng TB001. Cả ba trường hợp đều bị từ chối.
+
+Máy chủ cộng vật liệu theo gene biểu hiện mỗi năm và khi thả, kiểm tra đủ chi phí cả lô trước khi rèn 1–10 món, lưu vào kho hiện có và trả dự báo trong snapshot. Kho đồ có nhóm vật phẩm, bộ lọc và chỉ dẫn tìm gene còn thiếu. Bảng cá thể cho biết sản vật và phần nhận khi thả. Đã cập nhật hướng dẫn và hai nhiệm vụ rèn.
+
+### Kiểm chứng
+
+- `pnpm test` đạt 180/180 (55 dùng chung, 19 client, 106 máy chủ, trong đó có 14 kiểm thử mới). Chạy với `VITEST_MIN_FORKS=1` và `VITEST_MAX_FORKS=1` để giảm tải trên máy thử.
+- `pnpm typecheck` đạt cả ba gói. `pnpm --filter @gameque/client build` thành công.
+- `pnpm sim:quet 20 14` trên cùng 20 seed, kịch bản mặc định.
+
+| Phiên bản | Đủ mọi loài | Còn ít nhất một loài |
+|---|---:|---:|
+| Trước T30, de46ee6 | 15/20 | 20/20 |
+| Sau T30 | 15/20 | 20/20 |
+
+So sánh toàn bộ kết quả in ra trước và sau cho thấy cả 20 dòng seed đều giống nhau.
+
+Đã kiểm tra trên Web với dữ liệu thử trong RAM. Chuẩn bị bằng lệnh game ở seed 1999, phiên bản 0, quay 100 điểm ra Tuyến tơ (CB046), tiêm cho Tộc Mầm #1 rồi mua Tua một năm. Trong Kho đồ, Giáp da ban đầu bị khóa. Dùng vật phẩm tua tới nhịp 72 thu 27 Da thú, 1 Tơ và 3 Quặng sinh học. Lọc Giáp và chỉ hiện món rèn được, rèn TB021 còn 24 Da thú và 0 Tơ. Bảng cá thể hiện nhận 2 Da thú và 2 Tơ nếu thả. Đeo giáp thành công, HP tối đa từ 26 lên 28. Không cấp sẵn vật liệu.
+
+### Kho sau 5 năm
+
+Dùng `newGame` rồi chạy 360 lần `worldTick`, thời gian mỗi bước tăng 300.000 ms, không can thiệp, không thả hay rèn. Số liệu là đơn vị nguyên đã vào kho. Các mã ngoài bảng đều bằng 0 trong cả ba lần chạy.
+
+| Vật liệu | 7919 | 15838 | 23757 |
+|---|---:|---:|---:|
+| VL001 Lông thú | 0 | 0 | 3 |
+| VL003 Da thú | 178 | 210 | 222 |
+| VL006 Sừng | 0 | 0 | 1 |
+| VL010 Axit | 0 | 6 | 1 |
+| VL012 Quặng sinh học | 10 | 10 | 15 |
+| VL018 Bào tử | 1 | 0 | 0 |
+| VL020 Màng cánh | 0 | 3 | 0 |
+| VL021 Tinh hoa huyền thoại | 56 | 43 | 6 |
+
+Tại nhịp 0 cả ba seed chỉ có nguồn VL003 và VL012 (dự kiến 16 da và 2 quặng mỗi năm). Sáu loại khác xuất hiện sau khi đàn sinh sản gồm VL001, VL006, VL010, VL018, VL020, VL021. Cần lưu ý lượng VL021 khá cao ở hai seed đầu khi cân bằng đồ huyền thoại.
+
+13 loại còn lại không có ở đàn gốc và cũng chưa thu được trong ba lần đo gồm VL002 Lông vũ, VL004 Vảy, VL005 Xương, VL007 Nanh vuốt, VL008 Độc tố, VL009 Tơ, VL011 Vỏ mai, VL013 Tinh thể sáng, VL014 Pin sinh học, VL015 Hỏa tuyến, VL016 Băng tinh, VL017 Gai và VL019 Keo nhớt. Đây là ứng viên cho ải hoặc chợ. Kết quả ba seed không loại trừ khả năng đột biến ở lần chơi khác.
+
+### Cách hiểu và điều chỉnh
+
+- Dùng gene có hiệu lực theo luật chung, kể cả điều kiện và xung đột. Chỉ tính một lần mỗi loại cho một con. Phần ăn khoáng cộng riêng 0,5 quặng/năm kể cả khi đói, không cộng khi thả. Dự báo giữ phần lẻ, nhập kho lấy phần nguyên theo từng loại trên toàn lãnh thổ.
+- Đặc tả không ấn định chu kỳ và giá trị thưởng khi rèn 5 món. Chọn nhiệm vụ thưởng riêng mỗi ngày, 50 tín ngưỡng, độc lập với Quà Thiên Giới. Mục Lò rèn đỏ lửa nằm trong bể nhiệm vụ ngày và thưởng 20 tín ngưỡng. Giữ nguyên các chỉ mục cũ và nhiệm vụ đã chọn trong ngày của tài khoản trước T30.
+- Nạp danh mục vật liệu ở mục 2 để mô phỏng dùng ngay, nạp công thức ở mục 4. Không thêm bảng DB. Ba kiểm thử lưu/nạp cũ có lúc mất hơn 5 giây khi khởi động PostgreSQL nhúng nên đặt giới hạn riêng 30 giây cho ba ca này, giữ nguyên các phép kiểm tra.

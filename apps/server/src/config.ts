@@ -17,3 +17,9 @@ export const buildingRows = load<{code:string;name:string;tier:string}[]>("build
 export const BUILDING_SIZE: Record<string,number> = Object.fromEntries(buildingRows.map((b)=>[b.code,TIER_SIZE[b.tier]??4]));
 export const BUILDING_MAX_LEVEL: Record<string,number> = Object.fromEntries(buildingRows.map((b)=>[b.code,TIER_MAX_LEVEL[b.tier]??4]));
 export const gachaRows = load<{ticket:string;price:number;item:string;category:string;rate:number;note:string|null}[]>("gacha.json");
+
+interface Material { code: string; name: string; desc: string; genes: string[] }
+interface Recipe { item: string; cost: Record<string, number>; faith: number }
+const crafting = load<{ materials: Material[]; recipes: Recipe[] }>("crafting.json");
+export const MATERIALS = new Map(crafting.materials.map(m => [m.code, m]));
+export const RECIPES = new Map(crafting.recipes.map(r => [r.item, r]));

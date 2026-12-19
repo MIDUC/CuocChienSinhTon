@@ -164,6 +164,19 @@ ws.append(["","Gai phản đòn",", ".join(f"{c} {nm(c)}: {v/100:g} máu" for c,
 ws.append(["","Cưỡi được","Dáng "+", ".join(f"{c} {nm(c)}" for c in MOUNT_PLANS)+", và con có cánh không phải dáng đứng thẳng/giọt nhớt; to bằng hoặc hơn người cưỡi."])
 from extra import EQUIPMENT, EQUIP_SLOTS, EQUIP_LEVEL, EQUIP_BREAK, WEAPON_KINDS, WEAPON_KIND
 O=dict(EQUIP_SLOTS); LK=dict(WEAPON_KINDS); AN={a[0]:a[1] for a in ATTACKS}
+from extra import CRAFT_FAITH, RECIPES
+equip_info = {c: (n, r) for c, n, _, r, *_ in EQUIPMENT}
+recipe_rows = []
+for code, cost in RECIPES:
+    if code not in equip_info:
+        raise ValueError(f"Trang bị không tồn tại: {code}")
+    name, rarity = equip_info[code]
+    recipe_rows.append([code, name, rarity, cost, CRAFT_FAITH[rarity]])
+sheet(wb.create_sheet("Công thức rèn"),
+      ["Mã trang bị", "Tên", "Độ hiếm", "Nguyên liệu", "Tín ngưỡng"],
+      recipe_rows, [15, 26, 18, 62, 16])
+from extra import MATERIALS
+sheet(wb.create_sheet("Vật liệu"), ["Mã", "Tên", "Mô tả ngắn", "Gene"], MATERIALS, [10, 26, 44, 75])
 ws=wb.create_sheet("Trang bị")
 CAN=lambda nd: "Tay rảnh (cầm tay)" if nd=="tay" else "Có chân (gắn vào chân)" if nd=="chan" else ("Gắn vào: "+" hoặc ".join(NAMES[c] for c in nd.split())) if nd else ""
 sheet(ws,["Mã","Tên","Ô","Loại","Độ hiếm","Cấp cần","Cộng thẳng","Cộng %","Đòn mở","Cần","Hình"],

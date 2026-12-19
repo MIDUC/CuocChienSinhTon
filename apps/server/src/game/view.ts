@@ -1,3 +1,5 @@
+import { materialsOf, yearlyMaterials } from "../sim/materials.js";
+import { MATERIAL_ON_RELEASE } from "../sim/rules.js";
 import { territoryFood, yearlyProducts } from "../sim/food.js";
 import { landBonus } from "../sim/tick.js";
 import { STAT_INDEX as S, TICK_MS, effectiveGenes, statsToObject } from "@gameque/shared";
@@ -29,6 +31,7 @@ export function snapshot(g:PlayerGame,now:number){
     speed:{mult:g.speedMult,until:g.speedUntil,budget:g.speedBudget},pity:g.pity,defense:g.defense,
     tiles:g.world.tiles.map((t)=>({...t,food:food.get(t.id),used:used.get(t.id)??0,buildingName:buildingPlots(t).map((p)=>BUILDING_NAMES[p.code]).join(", ")||undefined,plots:t.plots??[],building:undefined})),
     species:[...g.world.species.values()].map((s)=>({id:s.id,name:s.name,sexMode:s.sexMode,population:counts.get(s.id)?.count??0,averageLevel:(counts.get(s.id)?.levels??0)/Math.max(1,counts.get(s.id)?.count??0),born:s.born,deaths:s.deaths})),
+    materialsPerYear: Object.fromEntries(Array.from(yearlyMaterials(cfg, g.world.individuals), ([code, total]) => [code, total / 100])),
     products:yearlyProducts(cfg,g.world.individuals),
     units,inventory:[...g.world.stash].filter(([,qty])=>qty>0).map(([code,qty])=>({code,qty,name:itemName(code)})),
     souls:g.souls.map((s)=>({id:s.id,name:s.name??g.world.species.get(s.speciesId)?.name,expiresAt:s.expiresAt,speciesId:s.speciesId})),
@@ -44,5 +47,5 @@ export function inspectIndividual(g:PlayerGame,id:number){
   const i=g.world.individuals.find((x)=>x.id===id);
   if(!i)return undefined;
   const active=new Set(effectiveGenes(cfg,i.genes).map((r)=>r.code));
-  return{...i,stats:statsToObject(i.stats),genes:i.genes.map((r)=>({...r,name:cfg.genes.get(r.code)!.name,kind:cfg.genes.get(r.code)!.kind,rarity:cfg.genes.get(r.code)!.rarity,description:cfg.genes.get(r.code)!.desc,active:active.has(r.code)}))};
+  return{...i,materials:materialsOf(cfg,i),materialOnRelease:MATERIAL_ON_RELEASE,stats:statsToObject(i.stats),genes:i.genes.map((r)=>({...r,name:cfg.genes.get(r.code)!.name,kind:cfg.genes.get(r.code)!.kind,rarity:cfg.genes.get(r.code)!.rarity,description:cfg.genes.get(r.code)!.desc,active:active.has(r.code)}))};
 }

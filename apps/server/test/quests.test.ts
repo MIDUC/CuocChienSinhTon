@@ -44,7 +44,7 @@ describe("nhiệm vụ",()=>{
       const back=await db.transaction((tx)=>loadGame(tx,g.id));
       expect(back.quest).toEqual(g.quest);expect(back.progress).toEqual(g.progress);
     }finally{await db.close();}
-  });
+  }, 30_000); // Bao gồm thời gian khởi động PostgreSQL nhúng trên máy chạy kiểm thử.
 });
 describe("chương PvE",()=>{
   it("6 ải một chương, ải 6 là trùm, có Bia Đá Cổ",()=>{

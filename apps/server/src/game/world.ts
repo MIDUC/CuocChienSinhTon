@@ -1,3 +1,4 @@
+import { yearlyMaterials } from "../sim/materials.js";
 import { neighborPreyCounts, yearlyProducts } from "../sim/food.js";
 import { buildingLevel, hasBuilding, levelScale } from "../sim/plots.js";
 import { NEST_SHELTER, nestOf, ownNest, updateNests } from "../sim/nests.js";
@@ -195,6 +196,10 @@ export function worldTick(g:PlayerGame,now:number):void {
     if(dna)t.stash.set("DNA",(t.stash.get("DNA")??0)+dna);
     if(stone)t.stash.set("STONE",(t.stash.get("STONE")??0)+stone);
     t.faith+=p.faith;
+    for (const [code, total] of yearlyMaterials(cfg, t.individuals)) {
+      const amount = Math.floor(total / 100);
+      if (amount) t.stash.set(code, (t.stash.get(code) ?? 0) + amount);
+    }
   }
   promotePlayer(g);
   g.souls=g.souls.filter((s)=>s.expiresAt===null||s.expiresAt>now);

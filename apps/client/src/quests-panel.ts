@@ -12,16 +12,20 @@ const bar=(n:number,max:number)=>`<span class="qbar" role="progressbar" aria-val
 
 /** Số phần thưởng đang chờ nhận, dùng làm chấm đỏ trên tab. */
 export function claimable(s:Snapshot):number{
-  const q=s.quests;return q.daily.filter((d)=>d.done&&!d.claimed).length+(q.bonus.done&&!q.bonus.claimed?1:0)+(q.checkin.today?0:1)+(q.story&&q.story.progress>=q.story.target?1:0);
+  const q=s.quests;return (q.forgeBonus.done&&!q.forgeBonus.claimed?1:0)+q.daily.filter((d)=>d.done&&!d.claimed).length+(q.bonus.done&&!q.bonus.claimed?1:0)+(q.checkin.today?0:1)+(q.story&&q.story.progress>=q.story.target?1:0);
 }
 
 export function questsPanel(host:HTMLElement,s:Snapshot,act:(c:GameCommand)=>void):void{
   const q=s.quests,left=Math.max(0,q.resetsAt-Date.now()),h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000);
-  const story=q.story;
+  const story=q.story, forge=q.forgeBonus;
   host.innerHTML=`<div class="eyebrow">NHIỆM VỤ · ĐỔI SAU ${h} GIỜ ${m} PHÚT</div><h2>Lời nguyện của muôn loài</h2>
   ${story?`<section class="quest-story card-glow"><div class="eyebrow">CỐT TRUYỆN ${story.index+1}/${story.total}</div><h3>${esc(story.title)}</h3><p class="story-text">“${esc(story.text)}”</p><p>${esc(story.desc)}</p>${bar(story.progress,story.target)}<div class="quest-foot"><small>${story.progress}/${story.target}</small>${rewardChips(story.reward)}<button class="primary" data-quest="story" ${story.progress>=story.target?"":"disabled"}>${story.progress>=story.target?"Nhận thưởng":"Chưa xong"}</button></div></section>`:`<section class="quest-story card-glow"><h3>Đã đi hết cốt truyện hiện có</h3><p>Ngươi đã hạ Sứ Giả Bị Lãng Quên. Các ải ở Hố Sao sâu vẫn còn chờ.</p></section>`}
   <h3>Nhiệm vụ hôm nay</h3>${q.daily.map((d)=>`<article class="quest ${d.claimed?"is-claimed":d.done?"is-done":""}"><div><b>${esc(d.title)}</b><small>${esc(d.desc)}</small>${bar(d.progress,d.target)}<div class="quest-foot"><small>${d.progress}/${d.target}</small>${rewardChips(d.reward)}</div></div><button data-quest="daily" data-index="${d.index}" ${d.done&&!d.claimed?"":"disabled"}>${d.claimed?"Đã nhận":d.done?"Nhận":"…"}</button></article>`).join("")}
   <article class="quest bonus ${q.bonus.claimed?"is-claimed":q.bonus.done?"is-done":""}"><div><b>Quà Thiên Giới</b><small>Nhận đủ 3 nhiệm vụ ngày để mở.</small><div class="quest-foot">${rewardChips(q.bonus.reward)}</div></div><button data-quest="bonus" ${q.bonus.done&&!q.bonus.claimed?"":"disabled"}>${q.bonus.claimed?"Đã nhận":"Mở quà"}</button></article>
+  <h3>Nhiệm vụ thưởng</h3>
+  <article class="quest"><div><b>${esc(forge.title)}</b><small>${esc(forge.desc)}</small>
+    ${bar(forge.progress,forge.target)}<div class="quest-foot">${forge.progress}/${forge.target} ${rewardChips(forge.reward)}</div></div>
+    <button data-quest="forgeBonus" ${forge.done&&!forge.claimed?"":"disabled"}>${forge.claimed?"Đã nhận":"Nhận"}</button></article>
   <h3>Điểm danh 7 ngày</h3><div class="checkin">${q.checkin.rewards.map((r,n)=>{const day=n+1,got=q.checkin.today?day<=q.checkin.streak:day<q.checkin.next,now=!q.checkin.today&&day===q.checkin.next;return`<div class="checkin-day ${got?"got":""} ${now?"now":""} ${day===7?"big":""}"><small>Ngày ${day}</small>${rewardChips(r)}</div>`;}).join("")}</div>
   <button class="primary wide" data-quest="checkin" ${q.checkin.today?"disabled":""}>${q.checkin.today?`Đã điểm danh · chuỗi ${q.checkin.streak} ngày`:`Điểm danh ngày ${q.checkin.next}`}</button>`;
   for(const b of host.querySelectorAll<HTMLButtonElement>("[data-quest]"))b.addEventListener("click",()=>act({type:"quest",action:b.dataset.quest as "daily",index:b.dataset.index===undefined?undefined:Number(b.dataset.index)}));

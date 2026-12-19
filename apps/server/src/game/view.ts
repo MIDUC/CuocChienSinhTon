@@ -1,5 +1,5 @@
 import { climateOf, environmentDamage, fitOf } from "../sim/climate.js";
-import { tileHeat } from "@gameque/shared";
+import { highestRarity, tileHeat } from "@gameque/shared";
 import { materialsOf, yearlyMaterials } from "../sim/materials.js";
 import { MATERIAL_ON_RELEASE } from "../sim/rules.js";
 import { territoryFood, yearlyProducts } from "../sim/food.js";
@@ -29,8 +29,11 @@ export function snapshot(g:PlayerGame,now:number){
     else if (fitOf(cfg,i,c.tile,c.season).needPct < 100) group.fit++;
     else group.neutral++;
     c.groups.set(i.speciesId,group);
-    const codes=effectiveGenes(cfg,i.genes).filter((r)=>cfg.genes.get(r.code)!.kind!=="Vô hình").map((r)=>r.code);
-    return{id:i.id,speciesId:i.speciesId,tileId:i.tileId,name:i.name,seed:i.seed,age:i.age,level:i.level,hp:i.hp,maxHp:i.stats[S.HP],flags:i.flags,store:i.store,hunger:i.hunger,codes,look:[...i.look],equip:i.equip};
+    // Giữ đặc điểm bề mặt dù Nhớt trơn không có tệp hình riêng.
+    const active=effectiveGenes(cfg,i.genes);
+    const rarity=highestRarity(active.map(g=>cfg.genes.get(g.code)!));
+    const codes=active.filter((r)=>r.code==="PT026"||cfg.genes.get(r.code)!.kind!=="Vô hình").map((r)=>r.code);
+    return{id:i.id,speciesId:i.speciesId,tileId:i.tileId,name:i.name,seed:i.seed,age:i.age,level:i.level,hp:i.hp,maxHp:i.stats[S.HP],flags:i.flags,store:i.store,hunger:i.hunger,codes,rarity,look:[...i.look],equip:i.equip};
   });
   // T29: cung–cầu thức ăn mỗi năm của từng ô (×100) cho màn hình lãnh thổ.
   const food=territoryFood(cfg,g.world,(t)=>t.edits?landBonus(g.world,t):undefined);

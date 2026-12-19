@@ -6,7 +6,7 @@ import data from "../../../config/visuals.json";
 import samples from "../../../design/hinh-anh/mau.json";
 import { SPECIMENS } from "../src/specimens.js";
 import { stickmanSvg } from "../src/render/svg.js";
-import { MAX_BROW_DEGREES, faceGroup } from "../src/render/illustratedFace.js";
+import { faceGroup } from "../src/render/illustratedFace.js";
 import { unitMood } from "../src/render/appearance.js";
 
 const visuals=new Map((data as VisualDef[]).map(v=>[v.code,v]));
@@ -71,7 +71,7 @@ describe("hình anime",()=>{
   });
 });
 
-describe("Minh họa",()=>{
+describe("Anime ngầu",()=>{
   const draw=(codes:string[],species=1,seed=1)=>render(codes,[],visuals,"minhhoa",species,seed)("high","happy");
   it("24 mẫu × ba biểu cảm đạt giới hạn và giữ nguyên từng nét khi dựng lại",()=>{
     for(const level of ["low","mid","high"] as const){
@@ -83,33 +83,32 @@ describe("Minh họa",()=>{
           expect(svg).toBe(paint(level,mood));
           max=Math.max(max,check(svg,level,true));
           count=Math.max(count,svg.match(/<[a-z]/g)!.length);
-          const angle=svg.match(/data-brow="(-?\d+)"/);
-          expect(Math.abs(Number(angle?.[1]))).toBeLessThanOrEqual(MAX_BROW_DEGREES);
         }
       });
-      console.log("Minh họa",level,max,"byte",count,"phần tử");
+      console.log("Anime ngầu",level,max,"byte",count,"phần tử");
     }
   });
-  it("loài quyết định dáng mắt, cá thể đổi nét trong tám nhóm",()=>{
-    const face=(s:number,n:number)=>draw(["HT039"],s,n).split("data-eye=")[1]!;
-    expect(face(1,1)).not.toBe(face(2,1));
-    expect(face(1,1)).not.toBe(face(1,2));
-    expect(face(1,1).split('"')[1]).toBe(face(1,2).split('"')[1]);
+  it("chiến binh có mắt góc cạnh, giữ biến thể cá thể trong tám nhóm",()=>{
+    expect(draw(["HT039"])).toContain("M-11 -3L0 0");
+    expect(draw(["HT039"],1,1)).not.toBe(draw(["HT039"],2,1));
+    expect(draw(["HT039"],1,1)).not.toBe(draw(["HT039"],1,2));
     expect(new Set(Array.from({length:512},(_,i)=>faceGroup(i))).size).toBe(8);
   });
-  it("lọn lông cong, chỉ nhím có răng nhọn",()=>{
-    for(const code of ["PT007","PT043","TN041","HT047","NH037","PT029"]){
-      const edge=draw(code==="PT029"?["HT038","CB043",code]:["HT038",code]).match(/data-coat="([^"]+)"><path [^>]* d="([^"]+)"/);
-      expect(edge?.[1],code).toBe(code==="PT029"?"quills":code==="NH037"?"shaggy":"fur");
-      expect(edge![2]!.includes("L")).toBe(code==="PT029");
-    }
+  it("túi thân bạch tuộc và tám xúc tu đều uốn cong",()=>{
+    const octopus=draw(["HT054"]);
+    const arms=octopus.split('data-tentacles="8"')[1]!.split("data-soft")[0]!;
+    expect(arms.match(/d="M[^"]+C[^"]+"/g)).toHaveLength(8);
+    expect(octopus).toContain('data-soft="octopus"');
   });
-  it("nhớt có bọt và ánh phản chiếu, viền theo màu thân",()=>{
-    for(const code of ["HT053","PT026"]){
+  it("thân mềm không có góc nhọn hay mày chiến binh",()=>{
+    for(const code of ["HT053","PT026","HT054"]){
       const svg=draw([code]);
-      expect(svg).toContain("data-bubbles");
-      expect(svg).toContain("#fffbea");
-      expect(svg.match(/data-coat="slime".*?stroke="([^"]+)"/)?.[1]).not.toBe(svg.match(/stroke="([^"]+)"/)?.[1]);
+      const edge=svg.match(/data-soft="[^"]+"><path [^>]* d="([^"]+)"/)![1]!;
+      expect(edge).toContain("C");
+      expect(edge).not.toMatch(/[LHV]/);
+      expect(svg).not.toContain("M-11 -3L0 0");
+      if(code!=="HT054")expect(svg).toContain("data-bubbles");
+      expect(svg).toContain("#eaffff");
     }
   });
 });

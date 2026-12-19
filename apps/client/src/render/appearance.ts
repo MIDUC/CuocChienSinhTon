@@ -1,5 +1,5 @@
 /** Giá trị anime cũ vẫn mở đúng kiểu Chibi của bản T32. */
-export const artNames={minhhoa:"Minh họa",anime:"Chibi",phac:"Nét phác"};
+export const artNames={minhhoa:"Anime ngầu",anime:"Chibi",phac:"Nét phác"};
 export function artStyle():keyof typeof artNames {
   const value=typeof localStorage!=="undefined"&&localStorage.getItem("game-art");
   return value==="phac"||value==="anime"?value:"minhhoa";

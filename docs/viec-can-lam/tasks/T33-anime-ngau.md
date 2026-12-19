@@ -23,7 +23,7 @@
    - Cánh có mép răng cưa. Đuôi có đầu nhọn.
    - Tóc hoặc lông đầu (khi có gene lông hoặc Đầu thú) vẽ thành chỏm nhọn dựng ngược.
    - Không gene nào được trông dễ thương hơn bản `phac`.
-7. **Hào quang theo độ hiếm** (chỉ `mid` và `high`): cá thể có gene Sử thi thì thêm một nét viền ngoài thứ hai màu tím mảnh, có gene Huyền thoại thì màu vàng cam. Vẽ bằng stroke thường, **không** dùng `filter` hay blur. Độ hiếm lấy từ `composeVisual` (đã có `rarity`).
+7. **Hào quang theo độ hiếm** (chỉ `mid` và `high`): cá thể có gene Sử thi thì thêm một nét viền ngoài thứ hai màu tím mảnh, có gene Huyền thoại thì màu vàng cam. Vẽ bằng stroke thường, **không** dùng `filter` hay blur. `composeVisual` đã nhận `rarity` của từng gene: thêm trường độ hiếm cao nhất vào `ComposedVisual` (thêm field, không đổi field cũ) rồi dùng nó.
 8. **Tư thế:** `rest` là thế thủ, người hơi nghiêng về trước, gối hơi chùng, tay sẵn sàng. `fight` lao người mạnh hơn. Chỉ đổi góc khớp qua `buildRig` hoặc tham số tư thế. Không đổi bộ xương chuẩn hay JSON gene.
 
 ## 2. Giữ lựa chọn chibi

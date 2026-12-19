@@ -12,13 +12,16 @@ import { coverHead, coverSegment, coversFor, hrand, type Region } from "./cover.
 import { anatomicalWing } from "./wings.js";
 import { anatomicalWidths, bodyContour, bodyDetails, materialFacets, materialHead, anatomicalTail } from "./anatomy.js";
 
-export type ArtStyle = "muc" | "day" | "neon" | "phac";
+import { animeSvg, type Detail, type Mood } from "./anime.js";
+export type ArtStyle = "anime" | "muc" | "day" | "neon" | "phac";
 
 export interface SvgOptions {
   palette: { line: string };
   size?: number;
   label?: string;
   style?: ArtStyle;
+  detail?: Detail;
+  mood?: Mood;
   ground?: boolean;
   id?: string; // tiền tố id cho defs (nhiều SVG trên một trang)
   /** rest (mặc định) = đứng nghỉ, fight = thế đánh. */
@@ -45,6 +48,7 @@ function taper(a: P, b: P, wa: number, wb: number): string {
 interface Limb { pts: P[]; w: number[]; far?: boolean; region?: Region; salt?: number }
 
 export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
+  if(opt.style==="anime")return animeSvg(v,opt);
   const style = opt.style ?? "muc"; // kiểu A là mặc định
   const id = opt.id ?? "s";
   const r = buildRig(v, opt.palette.line, opt.action ?? "rest");

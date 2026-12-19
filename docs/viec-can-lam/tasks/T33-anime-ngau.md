@@ -105,3 +105,30 @@ Vẽ theo `COVERS`, `PATTERNS`, `materialKind` và dáng cơ thể sẵn có:
 - Ghi mục "Kết quả" cuối file: KB, ms, FPS, cách sinh mặt, chỗ lệch spec và lý do.
 
 ## Kết quả (ChatGPT ghi sau khi làm)
+
+Đã thay hai hướng T33 cũ bằng Minh họa. Kiểu mặc định mới dùng bộ xương có sẵn, viền nâu pha màu gene, bóng đổ, chất liệu riêng và tư thế theo biểu cảm. Sổ tay chuyển Minh họa → Chibi → Nét phác. Giá trị lưu `anime` vẫn mở Chibi.
+
+- Hash `speciesId` chọn dáng mắt, con ngươi, mũi và mày. Hash `seed` chia 8 nhóm cho độ rung, cỡ và khoảng cách mắt, độ cong miệng. Một nhóm có thêm dấu riêng. Mày giới hạn 8° để giữ nét điềm tĩnh khi tập trung.
+- Texture cao 96 px, tối đa 192 hình, ba biểu cảm. Vẽ đường SVG phẳng trực tiếp lên canvas cho Minh họa và Chibi ở bản đồ và trận. Chân dung vẫn là SVG. Viền tím hoặc vàng và sao chỉ xuất hiện từ mức vừa.
+- Bảng so sánh có 24 mẫu, hàng 5 cá thể cùng loài và hàng slime, lông mượt, lông xù, lông nhím, vảy. Ảnh Playwright 2× trong `docs/anh/T32/` đều dưới 1 MB.
+
+| Mức | SVG lớn nhất trong 24 mẫu × 3 biểu cảm (1 KB = 1.000 byte) | Giới hạn |
+| --- | ---: | ---: |
+| Thấp | 5,947 KB, 32 phần tử | 7 KB, 50 phần tử |
+| Vừa | 9,106 KB | 14 KB |
+| Cao | 9,108 KB | 32 KB |
+
+| Đo bằng `tools/do-anime.cjs` | Chibi T32 | Minh họa |
+| --- | ---: | ---: |
+| Trung vị nghỉ, 72 lần | 1,6 ms | 1,8 ms |
+| Trung vị đánh, 72 lần | 2,2 ms | 2,8 ms |
+| FPS với 500 con | 13,26 | 12,42 |
+
+Chromium headless với SwiftShader, hệ số điểm ảnh 2. Cả hai kiểu dùng chung đường dựng texture mới. Ở zoom 0,65, 500 con được gộp thành 136 biểu tượng. FPS giảm 6,3%. Kết quả này chỉ phản ánh cảnh gộp đàn trong công cụ T32.
+
+Điểm bổ sung và tương thích
+
+- Máy chủ chuyển thêm thông tin hiển thị về độ hiếm, PT026 và danh tính trong bản xem lại để hình khớp với chân dung. PT026 chưa có hình riêng trong JSON. Bản xem lại cũ dùng mã cá thể và phe khi thiếu seed và mã loài. Giữ nguyên luật chơi, DB và JSON hình gene.
+- Theo yêu cầu về sinh vật ra ngoài bản đồ, sửa tọa độ và thêm chuyển động đi, dừng, cúi kiếm ăn, ngẩng đầu trên ô cùng độ cao. Chỉ thay hiển thị, giữ nguyên hình đất, cây, tổ và vị trí lưu.
+
+`pnpm test` đạt 206/206 (62 shared, 30 client, 114 server). Hai bài cân bằng vượt 5 giây khi chạy đồng thời với Playwright đã đạt khi chạy lại toàn bộ riêng, giữ nguyên timeout. `pnpm typecheck`, `pnpm hinh` (295/295 gene, 0 lỗi) và `pnpm --filter ./apps/client build` đều đạt. Vite cảnh báo có gói sau nén mã lớn hơn 500 kB.

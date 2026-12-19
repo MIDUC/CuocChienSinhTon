@@ -159,6 +159,13 @@
    "code": "DONG_CO",
    "name": "Đồng cỏ",
    "capacity": 20,
+   "heat": 0,
+   "humid": "thuong",
+   "light": "thuong",
+   "special": "",
+   "adapt": [
+    "TN012"
+   ],
    "resources": {
     "CO": {
      "max": 400,
@@ -178,6 +185,14 @@
    "code": "RUNG",
    "name": "Rừng",
    "capacity": 16,
+   "heat": 0,
+   "humid": "uot",
+   "light": "thuong",
+   "special": "rung",
+   "adapt": [
+    "TN011",
+    "TN044"
+   ],
    "resources": {
     "CO": {
      "max": 600,
@@ -197,6 +212,13 @@
    "code": "NUI_DA",
    "name": "Núi đá",
    "capacity": 12,
+   "heat": -1,
+   "humid": "kho",
+   "light": "sang",
+   "special": "da",
+   "adapt": [
+    "TN042"
+   ],
    "resources": {
     "DA": {
      "max": 500,
@@ -212,6 +234,14 @@
    "code": "HO",
    "name": "Hồ nước",
    "capacity": 10,
+   "heat": 0,
+   "humid": "nuoc",
+   "light": "thuong",
+   "special": "nuoc",
+   "adapt": [
+    "TN007",
+    "TN008"
+   ],
    "resources": {
     "NUOC": {
      "max": 600,
@@ -231,6 +261,15 @@
    "code": "SA_MAC",
    "name": "Sa mạc",
    "capacity": 10,
+   "heat": 2,
+   "humid": "kho",
+   "light": "sang",
+   "special": "nong",
+   "adapt": [
+    "TN043",
+    "TN002",
+    "TN014"
+   ],
    "resources": {
     "DA": {
      "max": 200,
@@ -239,6 +278,266 @@
     "SANG": {
      "max": 400,
      "regen": 400
+    }
+   }
+  },
+  {
+   "code": "DAM_LAY",
+   "name": "Đầm lầy",
+   "capacity": 12,
+   "heat": 1,
+   "humid": "uot",
+   "light": "thuong",
+   "special": "bun",
+   "adapt": [
+    "TN013",
+    "TN016"
+   ],
+   "resources": {
+    "NUOC": {
+     "max": 400,
+     "regen": 30
+    },
+    "CO": {
+     "max": 300,
+     "regen": 25
+    }
+   }
+  },
+  {
+   "code": "RUNG_NAM",
+   "name": "Rừng Nấm",
+   "capacity": 14,
+   "heat": 0,
+   "humid": "uot",
+   "light": "toi",
+   "special": "nam",
+   "adapt": [
+    "TN049"
+   ],
+   "resources": {
+    "CO": {
+     "max": 400,
+     "regen": 30
+    },
+    "SANG": {
+     "max": 30,
+     "regen": 30
+    }
+   }
+  },
+  {
+   "code": "HANG_TOI",
+   "name": "Hang tối",
+   "capacity": 8,
+   "heat": 0,
+   "humid": "thuong",
+   "light": "toi",
+   "special": "toi",
+   "adapt": [
+    "TN009",
+    "TN018"
+   ],
+   "resources": {
+    "DA": {
+     "max": 400,
+     "regen": 20
+    },
+    "SANG": {
+     "max": 0,
+     "regen": 0
+    }
+   }
+  },
+  {
+   "code": "HANG_PHA_LE",
+   "name": "Hang Pha Lê",
+   "capacity": 8,
+   "heat": 0,
+   "humid": "kho",
+   "light": "thuong",
+   "special": "pha_le",
+   "adapt": [
+    "TN009",
+    "TN018"
+   ],
+   "resources": {
+    "DA": {
+     "max": 300,
+     "regen": 15
+    },
+    "SANG": {
+     "max": 100,
+     "regen": 100
+    }
+   }
+  },
+  {
+   "code": "NUI_CAO",
+   "name": "Núi cao",
+   "capacity": 8,
+   "heat": -2,
+   "humid": "kho",
+   "light": "sang",
+   "special": "thieu_khi",
+   "adapt": [
+    "TN042",
+    "TN010",
+    "TN039"
+   ],
+   "resources": {
+    "DA": {
+     "max": 300,
+     "regen": 15
+    },
+    "SANG": {
+     "max": 300,
+     "regen": 300
+    }
+   }
+  },
+  {
+   "code": "BANG_GIA",
+   "name": "Băng giá",
+   "capacity": 8,
+   "heat": -3,
+   "humid": "kho",
+   "light": "thuong",
+   "special": "bang",
+   "adapt": [
+    "TN005",
+    "TN023",
+    "TN041",
+    "TN048"
+   ],
+   "resources": {
+    "NUOC": {
+     "max": 300,
+     "regen": 10
+    },
+    "DA": {
+     "max": 100,
+     "regen": 5
+    }
+   }
+  },
+  {
+   "code": "NUI_LUA",
+   "name": "Núi lửa",
+   "capacity": 8,
+   "heat": 3,
+   "humid": "kho",
+   "light": "sang",
+   "special": "lua",
+   "adapt": [
+    "TN022"
+   ],
+   "resources": {
+    "DA": {
+     "max": 600,
+     "regen": 40
+    },
+    "SANG": {
+     "max": 300,
+     "regen": 300
+    }
+   }
+  },
+  {
+   "code": "BIEN_SAU",
+   "name": "Biển sâu",
+   "capacity": 14,
+   "heat": -1,
+   "humid": "nuoc",
+   "light": "toi",
+   "special": "ap_suat",
+   "adapt": [
+    "TN007",
+    "TN008",
+    "TN027"
+   ],
+   "resources": {
+    "NUOC": {
+     "max": 1000,
+     "regen": 60
+    }
+   }
+  },
+  {
+   "code": "BAI_BIEN",
+   "name": "Bãi biển",
+   "capacity": 14,
+   "heat": 1,
+   "humid": "uot",
+   "light": "sang",
+   "special": "ven_bien",
+   "adapt": [
+    "TN007",
+    "TN008",
+    "TN046",
+    "TN047"
+   ],
+   "resources": {
+    "NUOC": {
+     "max": 300,
+     "regen": 30
+    },
+    "DA": {
+     "max": 150,
+     "regen": 10
+    }
+   }
+  },
+  {
+   "code": "DAT_DOC",
+   "name": "Đất Độc",
+   "capacity": 8,
+   "heat": 1,
+   "humid": "uot",
+   "light": "thuong",
+   "special": "doc",
+   "adapt": [
+    "TN017"
+   ],
+   "resources": {
+    "CO": {
+     "max": 300,
+     "regen": 20
+    }
+   }
+  },
+  {
+   "code": "TU_DIA",
+   "name": "Tử Địa",
+   "capacity": 6,
+   "heat": 0,
+   "humid": "thuong",
+   "light": "toi",
+   "special": "tu_dia",
+   "adapt": [],
+   "resources": {}
+  },
+  {
+   "code": "DAT_THIENG",
+   "name": "Đất Thiêng",
+   "capacity": 12,
+   "heat": 0,
+   "humid": "thuong",
+   "light": "sang",
+   "special": "thieng",
+   "adapt": [],
+   "resources": {
+    "CO": {
+     "max": 300,
+     "regen": 30
+    },
+    "NUOC": {
+     "max": 200,
+     "regen": 20
+    },
+    "SANG": {
+     "max": 300,
+     "regen": 300
     }
    }
   }

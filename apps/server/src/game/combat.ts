@@ -99,15 +99,54 @@ export function captureTile(winner:PlayerGame,loser:PlayerGame,tileId:number,now
   loser.world.tiles=loser.world.tiles.filter((t)=>t.id!==tileId);
   const claimed=addTile(winner,tile.terrain);
   claimed.level=tile.level;claimed.capacity=tile.capacity;claimed.res={...tile.res};claimed.building=undefined;claimed.plots=tile.plots?.map((p)=>({...p}));claimed.buildingState=tile.buildingState?.slice();
-  const displaced=loser.world.individuals.filter((i)=>i.tileId===tileId).sort((a,b)=>(b.stats[S.ATK]!+b.stats[S.HP]!)-(a.stats[S.ATK]!+a.stats[S.HP]!));
-  const used=new Map(loser.world.tiles.map((t)=>[t.id,0]));
-  for(const i of loser.world.individuals)if(i.tileId!==tileId)used.set(i.tileId!, (used.get(i.tileId!)??0)+i.stats[S.SIZ]!);
-  const removed=new Set<number>();
-  for(const i of displaced){
-    const next=loser.world.tiles.find((t)=>t.capacity-(used.get(t.id)??0)>=i.stats[S.SIZ]!);
-    if(next){i.tileId=next.id;used.set(next.id,(used.get(next.id)??0)+i.stats[S.SIZ]!);}
-    else{removed.add(i.id);recordDeath(loser,i,"env",now);}
+  const tiles=[...loser.world.tiles].sort((a,b)=>a.id-b.id);
+  const units=[...loser.world.individuals].sort((a,b)=>
+    a.stats[S.ATK]!+a.stats[S.HP]!-b.stats[S.ATK]!-b.stats[S.HP]! || a.id-b.id);
+  let excess=units.reduce((n,i)=>n+i.stats[S.SIZ]!,0)-tiles.reduce((n,t)=>n+t.capacity,0);
+  let cut=0;
+  while(excess>0 && cut<units.length)excess-=units[cut++]!.stats[S.SIZ]!;
+
+  // Thử giữ chỗ cũ trước. Nếu chỗ trống phân mảnh, xếp lại từ con lớn nhất.
+  const order=units.map((_,i)=>i).sort((a,b)=>units[b]!.stats[S.SIZ]!-units[a]!.stats[S.SIZ]! || b-a);
+  function pack(start:number,keep:boolean){
+    const free=new Map(tiles.map(t=>[t.id,t.capacity]));
+    const moves=new Map<number,number>();
+    if(keep)for(let k=start;k<units.length;k++){
+      const i=units[k]!;
+      if(i.tileId===tileId)continue;
+      const left=(free.get(i.tileId!)??0)-i.stats[S.SIZ]!;
+      if(left<0)return null;
+      free.set(i.tileId!,left);
+    }
+    for(const k of order){
+      if(k<start)continue;
+      const i=units[k]!;
+      if(keep && i.tileId!==tileId)continue;
+      let best:number|undefined, gap=Infinity;
+      for(const [id,space] of free){
+        const left=space-i.stats[S.SIZ]!;
+        if(left>=0 && left<gap){best=id;gap=left;if(!left)break;}
+      }
+      if(best===undefined)return null;
+      moves.set(i.id,best);
+      free.set(best,gap);
+    }
+    return moves;
   }
-  loser.world.individuals=loser.world.individuals.filter((i)=>!removed.has(i.id));
-  loser.defense=loser.defense.filter((id)=>!removed.has(id));
+  let moves=pack(cut,true)??pack(cut,false);
+  if(!moves){
+    // Tránh xếp lại hàng nghìn lần khi nhiều con không vừa bất kỳ ô nào.
+    let high=units.length;
+    while(cut<high){
+      const mid=Math.floor((cut+high)/2);
+      if(pack(mid,false))high=mid;
+      else cut=mid+1;
+    }
+    moves=pack(cut,false)!;
+  }
+  const removed=new Set<number>();
+  for(const i of units.slice(0,cut)){removed.add(i.id);recordDeath(loser,i,"env",now);}
+  loser.world.individuals=loser.world.individuals.filter(i=>!removed.has(i.id));
+  for(const i of loser.world.individuals)i.tileId=moves.get(i.id)??i.tileId;
+  loser.defense=loser.defense.filter(id=>!removed.has(id));
 }

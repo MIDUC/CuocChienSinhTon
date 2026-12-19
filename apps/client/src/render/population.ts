@@ -10,6 +10,7 @@ import { buildRig } from "./rig.js";
 
 export interface RenderIndividual extends Positioned {
   role?: string;
+  faceLeft?: boolean;
   genes: GeneRef[];
   look: Int16Array;
   equip: string[];
@@ -114,6 +115,7 @@ export class PopulationRenderer {
       actor.sprite.position.set(point.x, point.y);
       actor.sprite.zIndex=point.y;actor.label.zIndex=point.y+.1;
       actor.sprite.scale.set(texture ? this.unitSize / TEXTURE_SIZE*texture.scale : 1 / this.zoom);
+      if(detailed && visible[n]!.faceLeft)actor.sprite.scale.x*=-1;
       actor.sprite.visible = true;
       const label = detailed ? (this.zoom>=1.5?(point as RenderIndividual).role??"":"") : String(groups[n]!.count);
       if (actor.label.text !== label) actor.label.text = label;

@@ -1,5 +1,5 @@
 import { inventory, forge, materialName } from "./forge.js";
-import { buildConfig, COLOR_PALETTE, composeVisual, effectiveGenes, gene, TICKS_PER_YEAR, TIER_MAX_LEVEL, TIER_SIZE, type EquipConfig, type GeneDef, type SimConfig, type StatDef, type VisualDef } from "@gameque/shared";
+import { FIELD_WIDTH, startingX, buildConfig, COLOR_PALETTE, composeVisual, effectiveGenes, gene, TICKS_PER_YEAR, TIER_MAX_LEVEL, TIER_SIZE, type EquipConfig, type GeneDef, type SimConfig, type StatDef, type VisualDef } from "@gameque/shared";
 import statsJson from "../../../config/stats.json";
 import genesJson from "../../../config/genes.json";
 import simJson from "../../../config/sim.json";
@@ -80,12 +80,30 @@ async function run(action:()=>Promise<void>){if(busy)return;busy=true;root.class
 async function change(c:GameCommand){const result=await issue(c);update(result.state);renderPanel();notify(result.message);}
 const options=(list:{id:number;name:string}[],value?:number)=>list.map((x)=>`<option value="${x.id}"${x.id===value?" selected":""}>${esc(x.name)}</option>`).join("");
 const tileOptions=()=>options(current().tiles.map((t)=>({id:t.id,name:`Ô ${t.id} · ${cfg.sim.terrains.find((x)=>x.code===t.terrain)?.name??t.terrain}`})),selectedTile);
+function climatePanel(s: Snapshot, t: Snapshot["tiles"][number]) {
+  const def = cfg.sim.terrains.find(d => d.code === t.terrain)!;
+  const labels: Record<string,string> = {kho:"khô",thuong:"thường",uot:"ướt",nuoc:"nước",toi:"tối",sang:"sáng"};
+  const features: Record<string,string> = {
+    rung:"Rừng ẩm, nhiều cỏ", da:"Đá dồi dào", nuoc:"Mặt nước", nong:"Nắng nóng", bun:"Đất ngập nước",
+    nam:"Nấm, ít ánh sáng", toi:"Không có ánh sáng", pha_le:"Khoáng và ánh sáng phản chiếu",
+    thieu_khi:"Không khí loãng", bang:"Mùa đông lạnh thêm hai bậc", lua:"Nhiệt và lửa",
+    ap_suat:"Áp suất cao, cần biết bơi", ven_bien:"Có nước và đá", doc:"Độc khi chịu độc dưới 2",
+    thieng:"Thêm 20% tín ngưỡng thụ động", tu_dia:"Không có tài nguyên"
+  };
+  const names = new Map(s.species.map(sp => [sp.id,sp.name]));
+  return `<p>Nhiệt ${t.climate > 0 ? "+" : ""}${t.climate} · Ẩm ${labels[def.humid]} · Ánh sáng ${labels[def.light]}<br>
+    ${features[def.special] ?? "Đồng cỏ ôn hòa"}</p>
+    ${t.fitness.map(g => `<div class="climate-row"><b>${esc(names.get(g.speciesId))}</b>
+      ${g.fit ? `<span class="fit">Hợp ×${g.fit}</span>` : ""}
+      ${g.neutral ? `<span>Chịu được ×${g.neutral}</span>` : ""}
+      ${g.danger ? `<span class="danger">Nguy hiểm ×${g.danger}</span>` : ""}</div>`).join("")}`;
+}
 function renderPanel(){
   const s=current();for(const b of root.querySelectorAll<HTMLButtonElement>("[data-tab]"))b.setAttribute("aria-current",String(b.dataset.tab===tab));
   content.replaceChildren();
   if(tab==="territory"){
     const t=s.tiles.find((t)=>t.id===selectedTile)!;
-    content.innerHTML=`<div class="eyebrow">LÃNH THỔ · ${s.tiles.length} Ô</div><h2>Chăm một vùng đất</h2><label>Ô đang chọn<select id="tile-select">${tileOptions()}</select></label><h3>${esc(cfg.sim.terrains.find((x)=>x.code===t.terrain)?.name??t.terrain)} · cấp ${t.level}</h3><p>Sức chứa ${num(t.used/100)} / ${num(t.capacity/100)}<br>${s.units.filter((u)=>u.tileId===t.id).length} cá thể · ${esc(t.buildingName??"Chưa có công trình")}</p>${foodCards(t)}<h3>Nhóm trên ô đang chọn</h3>${groupCards(s,s.social.groups.filter(g=>g.tileId===t.id))||"<p>Chưa có nhóm trên ô này.</p>"}<button id="upgrade">Nâng ô · ${10*(t.level??1)}đ, ${20*(t.level??1)} gỗ, ${15*(t.level??1)} đá</button><button id="feed">Dùng khẩu phần · +20 mỗi loại đến hết năm</button><h3>Công trình và tổ · ${plotCells(t)}/100 ô nhỏ</h3><div class="plot-list">${(t.plots??[]).map((p)=>{const b=p.kind===0,info=BUILDING_INFO.get(p.code);return`<article><div><b>${esc(b?info?.name??p.code:NEST_NAMES[p.code]??p.code)}</b><small>${b?`${esc(info?.tier??"")} · ${p.size}×${p.size} · cấp ${p.level}`:`${esc(s.species.find((x)=>x.id===p.owner)?.name??"Loài đã mất")} · cấp ${p.level}${p.mark>=0?" · bỏ hoang":""}`}</small></div><span class="plot-actions">${b?`<button data-plot-act="${p.code}">Thao tác</button>${p.level<(TIER_MAX_LEVEL[info?.tier??""]??4)?`<button data-plot-up="${p.id}">Nâng cấp</button>`:""}<button data-plot-move="${p.id}">Dời</button>`:""}<button data-plot-del="${p.id}">Phá</button></span></article>`;}).join("")||"<p>Chưa có công trình hay tổ. Đàn ở yên một năm game sẽ tự dựng tổ.</p>"}</div><div class="sculpt-entry"><h3>Địa hình</h3><p class="hint">Đào sông, đắp núi, đặt nguồn nước trên cao để nước chảy xuống thành thác. Ô nước làm thêm cho thêm nước, núi nâng cho thêm đá, thác tưới cỏ.</p><button type="button" id="sculpt-tile">Vẽ địa hình ô này</button></div><form id="building-form"><label>Bản thiết kế trong kho<select name="code">${s.inventory.filter((i)=>i.code.startsWith("CT")).map((i)=>`<option value="${i.code}">${esc(i.name)} ×${i.qty} · ${esc(BUILDING_INFO.get(i.code)?.tier??"")} ${BUILDING_SIZE(i.code)}×${BUILDING_SIZE(i.code)}</option>`).join("")}</select></label><p>Chi phí: 20 gỗ + 10 đá. Thường 3×3, Đặc biệt 4×4, Huyền thoại 5×5 ô nhỏ.</p><button type="submit">Chọn chỗ trên bản đồ</button><button type="button" id="auto-build">Tự đặt chỗ trống</button></form><h3>Loài mới · 20 điểm</h3><form id="species-form"><label>Tên loài<input name="name" placeholder="Tên loài của bạn" minlength="2" maxlength="40" required></label><label>Dáng cơ thể<select name="body">${cfg.sim.slots.find((x)=>x.name==="Dáng cơ thể")!.codes.map((c)=>`<option value="${c}"${c==="HT039"?" selected":""}>${esc(gene(cfg,c).name)}</option>`).join("")}</select></label><label>Chế độ ăn<select name="diet">${cfg.sim.slots.find((x)=>x.name==="Chế độ ăn")!.codes.map((c)=>`<option value="${c}">${esc(gene(cfg,c).name)}</option>`).join("")}</select></label><label>Tập tính khởi đầu<select name="social"><option value="cooperate">Hợp tác, chia sẻ</option><option value="herd">Bầy đàn che chở</option><option value="solitary">Đơn độc</option><option value="colony">Tổ có nữ hoàng</option><option value="hunter">Bầy hợp tác săn</option></select></label><button type="submit">Gieo một loài mới</button></form>${!s.units.length?'<button id="recover">Nhận đàn phục hồi miễn phí</button>':""}`;
+    content.innerHTML=`<div class="eyebrow">LÃNH THỔ · ${s.tiles.length} Ô</div><h2>Chăm một vùng đất</h2><label>Ô đang chọn<select id="tile-select">${tileOptions()}</select></label><h3>${esc(cfg.sim.terrains.find((x)=>x.code===t.terrain)?.name??t.terrain)} · cấp ${t.level}</h3><p>Sức chứa ${num(t.used/100)} / ${num(t.capacity/100)}<br>${s.units.filter((u)=>u.tileId===t.id).length} cá thể · ${esc(t.buildingName??"Chưa có công trình")}</p>${climatePanel(s,t)}${foodCards(t)}<h3>Nhóm trên ô đang chọn</h3>${groupCards(s,s.social.groups.filter(g=>g.tileId===t.id))||"<p>Chưa có nhóm trên ô này.</p>"}<button id="upgrade">Nâng ô · ${10*(t.level??1)}đ, ${20*(t.level??1)} gỗ, ${15*(t.level??1)} đá</button><button id="feed">Dùng khẩu phần · +20 mỗi loại đến hết năm</button><h3>Công trình và tổ · ${plotCells(t)}/100 ô nhỏ</h3><div class="plot-list">${(t.plots??[]).map((p)=>{const b=p.kind===0,info=BUILDING_INFO.get(p.code);return`<article><div><b>${esc(b?info?.name??p.code:NEST_NAMES[p.code]??p.code)}</b><small>${b?`${esc(info?.tier??"")} · ${p.size}×${p.size} · cấp ${p.level}`:`${esc(s.species.find((x)=>x.id===p.owner)?.name??"Loài đã mất")} · cấp ${p.level}${p.mark>=0?" · bỏ hoang":""}`}</small></div><span class="plot-actions">${b?`<button data-plot-act="${p.code}">Thao tác</button>${p.level<(TIER_MAX_LEVEL[info?.tier??""]??4)?`<button data-plot-up="${p.id}">Nâng cấp</button>`:""}<button data-plot-move="${p.id}">Dời</button>`:""}<button data-plot-del="${p.id}">Phá</button></span></article>`;}).join("")||"<p>Chưa có công trình hay tổ. Đàn ở yên một năm game sẽ tự dựng tổ.</p>"}</div><div class="sculpt-entry"><h3>Địa hình</h3><p class="hint">Đào sông, đắp núi, đặt nguồn nước trên cao để nước chảy xuống thành thác. Ô nước làm thêm cho thêm nước, núi nâng cho thêm đá, thác tưới cỏ.</p><button type="button" id="sculpt-tile">Vẽ địa hình ô này</button></div><form id="building-form"><label>Bản thiết kế trong kho<select name="code">${s.inventory.filter((i)=>i.code.startsWith("CT")).map((i)=>`<option value="${i.code}">${esc(i.name)} ×${i.qty} · ${esc(BUILDING_INFO.get(i.code)?.tier??"")} ${BUILDING_SIZE(i.code)}×${BUILDING_SIZE(i.code)}</option>`).join("")}</select></label><p>Chi phí: 20 gỗ + 10 đá. Thường 3×3, Đặc biệt 4×4, Huyền thoại 5×5 ô nhỏ.</p><button type="submit">Chọn chỗ trên bản đồ</button><button type="button" id="auto-build">Tự đặt chỗ trống</button></form><h3>Loài mới · 20 điểm</h3><form id="species-form"><label>Tên loài<input name="name" placeholder="Tên loài của bạn" minlength="2" maxlength="40" required></label><label>Dáng cơ thể<select name="body">${cfg.sim.slots.find((x)=>x.name==="Dáng cơ thể")!.codes.map((c)=>`<option value="${c}"${c==="HT039"?" selected":""}>${esc(gene(cfg,c).name)}</option>`).join("")}</select></label><label>Chế độ ăn<select name="diet">${cfg.sim.slots.find((x)=>x.name==="Chế độ ăn")!.codes.map((c)=>`<option value="${c}">${esc(gene(cfg,c).name)}</option>`).join("")}</select></label><label>Tập tính khởi đầu<select name="social"><option value="cooperate">Hợp tác, chia sẻ</option><option value="herd">Bầy đàn che chở</option><option value="solitary">Đơn độc</option><option value="colony">Tổ có nữ hoàng</option><option value="hunter">Bầy hợp tác săn</option></select></label><button type="submit">Gieo một loài mới</button></form>${!s.units.length?'<button id="recover">Nhận đàn phục hồi miễn phí</button>':""}`;
     content.querySelector("#tile-select")!.addEventListener("change",(e)=>{selectedTile=Number((e.target as HTMLSelectElement).value);map?.focus(selectedTile);map?.setState(s,selectedTile);renderPanel();});
     click("#upgrade",()=>change({type:"upgrade",tileId:t.id}));click("#feed",()=>change({type:"use",code:"FOOD",tileId:t.id}));click("#recover",()=>change({type:"recover"}));content.querySelectorAll<HTMLButtonElement>("[data-plot-act]").forEach((b)=>b.addEventListener("click",()=>void buildingDialog(t.id,b.dataset.plotAct!)));
     content.querySelectorAll<HTMLButtonElement>("[data-plot-up]").forEach((b)=>b.addEventListener("click",()=>{const p=t.plots!.find((x)=>x.id===Number(b.dataset.plotUp))!,info=BUILDING_INFO.get(p.code),max=TIER_MAX_LEVEL[info?.tier??""]??4;
@@ -119,7 +137,7 @@ function renderPanel(){
   }else if(tab==="quests")questsPanel(content,s,(c)=>void run(()=>change(c)));
   else if(tab==="pvp")void renderPvp();
   else if(tab==="society")renderSociety();
-  else content.innerHTML=`<div class="eyebrow">SỔ TAY SINH TỒN</div><h2>Bắt đầu từ một đàn nhỏ</h2><ol><li>Chọn ô để xem tài nguyên, sức chứa và công trình. Loài ăn cỏ hợp đồng cỏ; loài ăn đá hợp núi đá.</li><li>Mở Sinh vật, chọn con để đặt tên, đeo đồ, xem gene và bảo vệ những cá thể quan trọng.</li><li>Mỗi ô cho một lượng thức ăn mỗi năm: đồng cỏ 100 cỏ nuôi 10 con ăn cỏ; 10 con ăn cỏ cho 50 thịt nuôi 5 con ăn thịt (săn được cả sang ô kề). Thức ăn không để dành sang năm sau. Còn dư thì đàn đẻ thêm đến khi vừa đủ; thiếu thì không đẻ, không hồi máu. Ăn không hết thì cộng dồn vào kho của ô (tối đa 5 năm cung), năm thiếu lấy kho ra bù. Muốn có con mới khi ô đã đầy, hãy thả bớt một con.</li><li>Mỗi kiểu ăn đóng góp riêng: ăn cỏ cho thịt; ăn thịt giữ đồng cỏ tốt (+5% cỏ mỗi con, tối đa +30%) và cho nanh vuốt thành tinh chất gene; ăn xác bón phân (+3 cỏ); uống nước giữ ẩm (+2 cỏ); ăn khoáng đào ra đá; quang hợp toả linh khí thành tín ngưỡng.</li><li>Đàn cho vật liệu theo gene mỗi năm. Thả một con nhận ngay 2 đơn vị mỗi loại do gene của nó tạo ra. Mở Kho đồ → Lò rèn để chế tạo trang bị.</li><li>Sinh vật lên cấp mỗi năm (no đủ, con non có cha mẹ và trưởng lão dạy, làm lao động, tổ cấp cao thì học nhanh hơn) và qua chiến đấu. Gene con được di truyền và có thể đột biến. Mỗi người tối đa 20.000 con.</li><li>Vượt ải lấy thêm ô. Đội đi đánh có thể chết; dùng đội hình ít con trước để thử sức.</li><li>Dùng tín ngưỡng mua thức ăn, tăng tốc, đồ hồi sinh hoặc quay bản thiết kế.</li><li>Nhịp game dài 5 phút. Khi quay lại, máy chủ bù tối đa 7 ngày, mỗi lượt xử lý 36 nhịp để giao diện vẫn phản hồi.</li></ol><h3>Bảo vệ đàn giống</h3><p>Mỗi loài còn tối đa bốn con trên một ô được tạm bảo vệ khỏi săn mồi. Cờ bảo vệ không ngăn già, đói hay tác động môi trường.</p><h3>Công trình</h3>${(buildingsJson as {name:string;effect:string;risk?:string}[]).map((b)=>`<h4>${esc(b.name)}</h4><p>${esc(b.effect)} ${esc(b.risk)}</p>`).join("")}`;
+  else content.innerHTML=`<div class="eyebrow">SỔ TAY SINH TỒN</div><h2>Bắt đầu từ một đàn nhỏ</h2><ol><li>Chọn ô để xem tài nguyên, sức chứa và công trình. Loài ăn cỏ hợp đồng cỏ; loài ăn đá hợp núi đá.</li><li>Mở Sinh vật, chọn con để đặt tên, đeo đồ, xem gene và bảo vệ những cá thể quan trọng.</li><li>Mỗi ô cho một lượng thức ăn mỗi năm: đồng cỏ 100 cỏ nuôi 10 con ăn cỏ; 10 con ăn cỏ cho 50 thịt nuôi 5 con ăn thịt (săn được cả sang ô kề). Thức ăn không để dành sang năm sau. Còn dư thì đàn đẻ thêm đến khi vừa đủ; thiếu thì không đẻ, không hồi máu. Ăn không hết thì cộng dồn vào kho của ô (tối đa 5 năm cung), năm thiếu lấy kho ra bù. Muốn có con mới khi ô đã đầy, hãy thả bớt một con.</li><li>Mỗi kiểu ăn đóng góp riêng: ăn cỏ cho thịt; ăn thịt giữ đồng cỏ tốt (+5% cỏ mỗi con, tối đa +30%) và cho nanh vuốt thành tinh chất gene; ăn xác bón phân (+3 cỏ); uống nước giữ ẩm (+2 cỏ); ăn khoáng đào ra đá; quang hợp toả linh khí thành tín ngưỡng.</li><li>Đàn cho vật liệu theo gene mỗi năm. Thả một con nhận ngay 2 đơn vị mỗi loại do gene của nó tạo ra. Mở Kho đồ → Lò rèn để chế tạo trang bị.</li><li>Sinh vật lên cấp mỗi năm (no đủ, con non có cha mẹ và trưởng lão dạy, làm lao động, tổ cấp cao thì học nhanh hơn) và qua chiến đấu. Gene con được di truyền và có thể đột biến. Mỗi người tối đa 20.000 con.</li><li>Vượt ải lấy thêm ô. Đội đi đánh có thể chết; dùng đội hình ít con trước để thử sức.</li><li>Dùng tín ngưỡng mua thức ăn, tăng tốc, đồ hồi sinh hoặc quay bản thiết kế.</li><li>Nhịp game dài 5 phút. Khi quay lại, máy chủ bù tối đa 7 ngày, mỗi lượt xử lý 36 nhịp để giao diện vẫn phản hồi.</li></ol><h3>Độ hợp ô</h3><p>Hợp nghĩa là có gene thích nghi, giảm 10% thức ăn và một nửa thiệt hại do nhiệt. Chịu được là an toàn trong mùa này. Nguy hiểm nghĩa là vẫn mất máu mỗi nhịp, kể cả khi có gene thích nghi. Xem từng con trước khi chuyển ô.</p><h3>Bảo vệ đàn giống</h3><p>Mỗi loài còn tối đa bốn con trên một ô được tạm bảo vệ khỏi săn mồi. Cờ bảo vệ không ngăn già, đói hay tác động môi trường.</p><h3>Công trình</h3>${(buildingsJson as {name:string;effect:string;risk?:string}[]).map((b)=>`<h4>${esc(b.name)}</h4><p>${esc(b.effect)} ${esc(b.risk)}</p>`).join("")}`;
   }
 function renderSociety(){societyPanel(content,current(),(c)=>void run(()=>change(c)));}
 function click(selector:string,action:()=>Promise<void>){content.querySelector(selector)?.addEventListener("click",()=>void run(action));}
@@ -154,7 +172,7 @@ function dialog(title:string,body:string):HTMLDialogElement{
 async function unitDialog(id:number){
   const u=await api<any>(`/units/${id}`),s=current(),preview=s.units.find((x)=>x.id===id)!;
   const sources = (u.materials as string[]).map(code => esc(materialName(code)));
-  const d=dialog(`${u.name??s.species.find((sp)=>sp.id===u.speciesId)?.name} #${id}`,`<div class="unit-portrait">${art(preview.codes,`unit-${id}`,250,u.equip)}</div><p>Cấp ${u.level} · tuổi ${num(u.age/TICKS_PER_YEAR)} năm · ${num(u.hp/100)} HP<br>${u.lockedGene?`Gene phong ấn: ${esc(gene(cfg,u.lockedGene).name)}`:""}</p><p>Cho vật liệu: ${sources.join(", ") || "Chưa có gene cho vật liệu"}</p><form id="rename"><label>Tên riêng<input name="name" value="${esc(u.name??"")}" maxlength="40" required></label><button>Đặt tên</button></form><h3>Trang bị</h3>${u.equip.map((code:string)=>`<button data-unequip="${code}">Tháo ${esc(cfg.equipment.get(code)?.name??code)}</button>`).join("")}<form id="equip"><select name="code" aria-label="Trang bị trong kho">${s.inventory.filter((x)=>x.code.startsWith("TB")).map((x)=>`<option value="${x.code}">${esc(x.name)} ×${x.qty}</option>`).join("")}</select><button>Đeo</button></form><h3>Tiêm mẫu gene</h3><form id="inject"><select name="code" aria-label="Mẫu gene trong kho">${s.inventory.filter((x)=>x.code.startsWith("GENE:")).map((x)=>`<option value="${esc(x.code)}">${esc(x.name)} ×${x.qty}</option>`).join("")}</select><button>Tiêm</button></form><button id="hero">Dùng dấu ấn anh hùng · 60%</button><button id="release" class="danger">Thả khỏi đàn</button><small>Nhận: ${sources.map(name => `${u.materialOnRelease} ${name}`).join(", ") || "Không có vật liệu"}</small><h3>Chỉ số</h3><dl class="stat-list">${Object.entries(u.stats).map(([k,n])=>`<div><dt>${esc((statsJson as StatDef[]).find((x)=>x.key===k)?.name??k)}</dt><dd>${num(Number(n))}</dd></div>`).join("")}</dl><h3>Gene</h3>${u.genes.map((g:any)=>`<article class="gene ${g.active?"":"inactive"}"><b>${esc(g.name)}</b><small>${esc(g.code)} · ${esc(g.rarity)} · ${g.hidden?"Ẩn":g.active?"Biểu hiện":"Chưa hiệu lực"}</small><p>${esc(g.description)}</p></article>`).join("")}`);
+  const d=dialog(`${u.name??s.species.find((sp)=>sp.id===u.speciesId)?.name} #${id}`,`<div class="unit-portrait">${art(preview.codes,`unit-${id}`,250,u.equip)}</div><p>Cấp ${u.level} · tuổi ${num(u.age/TICKS_PER_YEAR)} năm · ${num(u.hp/100)} HP<br>${u.lockedGene?`Gene phong ấn: ${esc(gene(cfg,u.lockedGene).name)}`:""}</p>${u.environmentLoss ? `<p>Mất máu do môi trường: ${(u.environmentLoss/100).toLocaleString("vi-VN")}/nhịp</p>` : ""}<p>Cho vật liệu: ${sources.join(", ") || "Chưa có gene cho vật liệu"}</p><form id="rename"><label>Tên riêng<input name="name" value="${esc(u.name??"")}" maxlength="40" required></label><button>Đặt tên</button></form><h3>Trang bị</h3>${u.equip.map((code:string)=>`<button data-unequip="${code}">Tháo ${esc(cfg.equipment.get(code)?.name??code)}</button>`).join("")}<form id="equip"><select name="code" aria-label="Trang bị trong kho">${s.inventory.filter((x)=>x.code.startsWith("TB")).map((x)=>`<option value="${x.code}">${esc(x.name)} ×${x.qty}</option>`).join("")}</select><button>Đeo</button></form><h3>Tiêm mẫu gene</h3><form id="inject"><select name="code" aria-label="Mẫu gene trong kho">${s.inventory.filter((x)=>x.code.startsWith("GENE:")).map((x)=>`<option value="${esc(x.code)}">${esc(x.name)} ×${x.qty}</option>`).join("")}</select><button>Tiêm</button></form><button id="hero">Dùng dấu ấn anh hùng · 60%</button><button id="release" class="danger">Thả khỏi đàn</button><small>Nhận: ${sources.map(name => `${u.materialOnRelease} ${name}`).join(", ") || "Không có vật liệu"}</small><h3>Chỉ số</h3><dl class="stat-list">${Object.entries(u.stats).map(([k,n])=>`<div><dt>${esc((statsJson as StatDef[]).find((x)=>x.key===k)?.name??k)}</dt><dd>${num(Number(n))}</dd></div>`).join("")}</dl><h3>Gene</h3>${u.genes.map((g:any)=>`<article class="gene ${g.active?"":"inactive"}"><b>${esc(g.name)}</b><small>${esc(g.code)} · ${esc(g.rarity)} · ${g.hidden?"Ẩn":g.active?"Biểu hiện":"Chưa hiệu lực"}</small><p>${esc(g.description)}</p></article>`).join("")}`);
   const mutate=async(c:GameCommand)=>{await change(c);d.close();await unitDialog(id);};
   const bind=(selector:string,fn:(f:FormData)=>GameCommand)=>d.querySelector<HTMLFormElement>(selector)!.addEventListener("submit",(e)=>{e.preventDefault();const f=new FormData(e.currentTarget as HTMLFormElement);void run(()=>mutate(fn(f)));});
   bind("#rename",(f)=>({type:"rename",id,name:String(f.get("name"))}));bind("#equip",(f)=>({type:"equip",id,code:String(f.get("code"))}));bind("#inject",(f)=>({type:"use",id,code:String(f.get("code"))}));
@@ -174,7 +192,7 @@ async function buildingDialog(tileId:number,code:string){
 async function renderPvp(){
   content.innerHTML=`<div class="eyebrow">THÁCH ĐẤU</div><h2>Lãnh thổ bên kia đồi</h2><p>Chỉ giao chiến khi đối thủ đồng ý. Một vé thách đấu, tranh chấp một ô; ô cuối cùng được bảo vệ.</p><div id="pvp-loading">Đang tìm các lãnh thổ…</div>`;
   try{const [players,challenges]=await Promise.all([api<any[]>("/leaderboard"),api<any[]>("/challenges")]);if(tab!=="pvp")return;const box=content.querySelector("#pvp-loading")!;
-    box.innerHTML=`<h3>Lời mời</h3>${challenges.map((c)=>`<article class="challenge"><b>${esc(c.challenger_name)} → ${esc(c.defender_name)}</b><small>Ô ${c.tile_id} · ${esc(c.status)}</small>${c.status==="pending"&&c.defender===current().player.id?`<button data-answer="${c.id}" data-decision="accept">Nhận chiến</button><button data-answer="${c.id}" data-decision="decline">Từ chối</button>`:""}${c.battle_id?`<button data-replay="${c.battle_id}">Xem trận</button>`:""}</article>`).join("")||"<p>Chưa có lời mời.</p>"}<h3>Bảng lãnh thổ</h3>${players.map((p,n)=>`<article class="challenge"><b>${n+1}. ${esc(p.name)}</b><small>Cấp ${p.level} · ải ${p.pve_level} · ${p.population} con · ${p.tiles} ô</small>${p.id!==current().player.id?`<button data-challenge="${p.id}">Mời thách đấu · 1 vé</button>`:""}</article>`).join("")}`;
+    box.innerHTML=`<h3>Lời mời</h3>${challenges.map((c)=>`<article class="challenge"><b>${esc(c.challenger_name)} → ${esc(c.defender_name)}</b><small>${c.status==="pending"?"Thắng sẽ lấy một ô ngẫu nhiên":c.status==="done"&&c.tile_id!=null?"Ô "+c.tile_id:"Không chuyển ô"} · ${esc(c.status)}</small>${c.status==="pending"&&c.defender===current().player.id?`<button data-answer="${c.id}" data-decision="accept">Nhận chiến</button><button data-answer="${c.id}" data-decision="decline">Từ chối</button>`:""}${c.battle_id?`<button data-replay="${c.battle_id}">Xem trận</button>`:""}</article>`).join("")||"<p>Chưa có lời mời.</p>"}<h3>Bảng lãnh thổ</h3>${players.map((p,n)=>`<article class="challenge"><b>${n+1}. ${esc(p.name)}</b><small>Cấp ${p.level} · ải ${p.pve_level} · ${p.population} con · ${p.tiles} ô</small>${p.id!==current().player.id?`<button data-challenge="${p.id}">Mời thách đấu · 1 vé</button>`:""}</article>`).join("")}`;
     for(const b of box.querySelectorAll<HTMLButtonElement>("[data-challenge]"))b.addEventListener("click",()=>void run(async()=>{const r=await api("/challenges",{requestId:crypto.randomUUID(),defender:b.dataset.challenge});notify(r.message);update(await api("/state"));await renderPvp();}));
     for(const b of box.querySelectorAll<HTMLButtonElement>("[data-answer]"))b.addEventListener("click",()=>void run(async()=>{const r=await api(`/challenges/${b.dataset.answer}`,{decision:b.dataset.decision});notify(r.message);update(await api("/state"));await renderPvp();if(r.battleId)await replay(r.battleId);}));
     for(const b of box.querySelectorAll<HTMLButtonElement>("[data-replay]"))b.addEventListener("click",()=>void run(()=>replay(b.dataset.replay!)));
@@ -189,25 +207,67 @@ async function replay(id:string){
   if(!replayApp){replayApp=new Application();await replayApp.init({width:host.clientWidth||600,height:host.clientHeight||360,background:"#e9e2ff",antialias:true,resolution:Math.min(devicePixelRatio,2),autoDensity:true});}
   const app=replayApp;app.resizeTo=host;host.append(app.canvas);app.start();
   const renderer=new PopulationRenderer(app,cfg,visuals);app.stage.addChild(renderer.stage);renderer.setAction("fight");
-  const positions=new Map<number,{x:number;y:number}>();
-  const cols=Math.max(1,Math.ceil(Math.sqrt(summary.appearances.length/2)));
-  const units=summary.appearances.map((a:any,n:number)=>{const local=Number(a.fighterId.split(":")[1]),id=a.side*100000000+local,pos={x:a.side*cols*50+(n%cols)*42,y:Math.floor(n/cols)*36};positions.set(id,pos);return{id,...pos,genes:a.codes.map((code:string)=>({code,tier:1,hidden:false})),look:Int16Array.from(a.look),equip:a.equip};});
-  renderer.setPopulation(units);const width=cols*100+150,height=Math.ceil(units.length/cols)*36+150,zoom=Math.min(1.4,app.screen.width/width,app.screen.height/height);renderer.setView({x:-60,y:-100,width:app.screen.width/zoom,height:app.screen.height/zoom},zoom);
   const fighters:Fighter[]=summary.fighters.map((f:any)=>({...f,stats:Int32Array.from(f.stats)}));
+  const tactical=summary.tactical===true;
+  const cols=Math.max(1,Math.ceil(Math.sqrt(fighters.length/2)));
+  const field=Math.max(350,cols*94);
+  const offsets:number[]=[], ranks=[0,0];
+  const units=summary.appearances.map((a:any,n:number)=>{
+    const f=fighters[n]!,rank=ranks[f.side]!++;
+    // Dàn hàng theo từng phe, chừa độ sâu để các con cùng tọa độ không che nhau.
+    offsets.push((rank%cols-(cols-1)/2)*22);
+    const x=tactical ? startingX(f)*field/FIELD_WIDTH+offsets[n]! : f.side*cols*50+(n%cols)*42;
+    const y=Math.floor((tactical?rank:n)/cols)*44+(tactical?(rank%cols)*10:0);
+    return{id:n,x,y,faceLeft:f.side===1,genes:a.codes.map((code:string)=>({code,tier:1,hidden:false})),look:Int16Array.from(a.look),equip:a.equip};
+  });
+  const dead=new Set<number>();
+  const width=field+cols*22+100,height=Math.ceil((tactical?Math.max(...ranks):units.length)/cols)*44+cols*10+105;
+  const zoom=Math.min(1.4,app.screen.width/width,app.screen.height/height);
+  renderer.setPopulation(units);
+  renderer.setView({x:field/2-app.screen.width/(2*zoom),y:-80,width:app.screen.width/zoom,height:app.screen.height/zoom},zoom);
   const worker=new Worker(new URL("./battle/worker.ts",import.meta.url),{type:"module"});
   let pending:ReturnType<typeof setTimeout>|undefined;
-  const idMap=new Map(fighters.map((f)=>[f.id,Number(f.id.split(":")[0])*100000000+Number(f.id.split(":")[1])]));
+  let impact:ReturnType<typeof setTimeout>|undefined;
+  let motion:{index:number;from:number;to:number}[]=[], elapsed=0;
+  const redraw=()=>renderer.setPopulation(units.filter((_:unknown,n:number)=>!dead.has(n)));
+  function advance(ms:number){
+    if(!motion.length)return;
+    elapsed=Math.min(180,elapsed+ms);
+    for(const m of motion)units[m.index].x=m.from+(m.to-m.from)*elapsed/180;
+    redraw();
+    if(elapsed===180)motion=[];
+  }
   worker.onmessage=({data}:MessageEvent<BattleReply>)=>{
     const out=d.querySelector(".replay-status")!;if(data.type==="error"){out.textContent=data.message;return;}
-    const p=data.packet,dead:number[]=[];
-    for(let i=0;i<p.changes.length;i+=2)if(p.changes[i+1]===0)dead.push(units[p.changes[i]!]!.id);
-    renderer.remove(dead);
-    const flashes:{id:number;x:number;y:number}[]=[];for(let i=0;i<p.effects.length;i+=3){const pos=units[p.effects[i+1]!]!;if(pos)flashes.push(pos);}renderer.flash(flashes);
+    const p=data.packet;
+    advance(180);
+    const animate=tactical && units.length<=200;
+    elapsed=0;
+    for(let i=0;i<p.positions.length;i++){
+      if(dead.has(i))continue;
+      const from=units[i].x,to=p.positions[i]!*field/FIELD_WIDTH+offsets[i]!;
+      if(to!==from)motion.push({index:i,from,to});
+    }
+    // Với đại quân chỉ cập nhật chỉ mục không gian một lần mỗi lượt.
+    function settle(){
+      advance(180);
+      const fallen:number[]=[];
+      for(let i=0;i<p.changes.length;i+=2)if(p.changes[i+1]===0)fallen.push(p.changes[i]!);
+      for(const id of fallen)dead.add(id);
+      if(fallen.length)renderer.remove(fallen);
+      const flashes:{id:number;x:number;y:number}[]=[];
+      for(let i=0;i<p.effects.length;i+=3)flashes.push(units[p.effects[i+1]!]!);
+      renderer.flash(flashes);
+    }
+    if(animate && !p.done)impact=setTimeout(settle,190);
+    else settle();
     out.textContent=`Lượt ${p.turn} · còn ${p.remaining[0]} / ${p.remaining[1]}${p.done?" · Kết thúc":""}`;
-    if(!p.done)pending=setTimeout(()=>worker.postMessage({type:"next"}),120);
+    if(!p.done)pending=setTimeout(()=>worker.postMessage({type:"next"}),tactical?320:120);
   };
-  const tick=(t:{deltaMS:number})=>{renderer.animate(t.deltaMS);renderer.render();};app.ticker.add(tick);worker.postMessage({type:"start",seed:Number(b.seed),fighters});
-  d.addEventListener("close",()=>{clearTimeout(pending);worker.terminate();app.ticker.remove(tick);app.stop();app.stage.removeChild(renderer.stage);renderer.destroy();app.canvas.remove();},{once:true});
+  const tick=(t:{deltaMS:number})=>{advance(t.deltaMS);renderer.animate(t.deltaMS);renderer.render();};app.ticker.add(tick);
+  // Cho đội hình xuất hiện trước đòn đầu, kể cả trận chỉ kéo dài một lượt.
+  pending=setTimeout(()=>worker.postMessage({type:"start",seed:Number(b.seed),fighters,tactical}),tactical?450:0);
+  d.addEventListener("close",()=>{clearTimeout(pending);clearTimeout(impact);worker.terminate();app.ticker.remove(tick);app.stop();app.stage.removeChild(renderer.stage);renderer.destroy();app.canvas.remove();},{once:true});
 }
 
 loginScreen();

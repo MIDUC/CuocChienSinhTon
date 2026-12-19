@@ -2272,7 +2272,9 @@
   "line": "CB042",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -5390,7 +5392,9 @@
   "line": "TC039",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -7234,7 +7238,9 @@
   "line": "VK030",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -7352,7 +7358,9 @@
   "line": "TA001",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -8314,7 +8322,9 @@
   "line": "SS002",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -8336,7 +8346,9 @@
   "line": "SS003",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -8358,7 +8370,9 @@
   "line": "SS004",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -8383,7 +8397,9 @@
   "line": "SS005",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -8408,7 +8424,9 @@
   "line": "SS005",
   "tier": 2,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -8432,7 +8450,9 @@
   "line": "SS007",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -8479,7 +8499,8 @@
   "tier": 1,
   "requires": [],
   "conflicts": [
-   "SS010"
+   "SS010",
+   "SS027"
   ],
   "milestone": null
  },
@@ -8549,7 +8570,9 @@
   "line": "SS012",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -8572,7 +8595,9 @@
   "line": "SS013",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -8595,7 +8620,9 @@
   "line": "SS014",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -8618,7 +8645,9 @@
   "line": "SS014",
   "tier": 2,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -8689,7 +8718,9 @@
   "line": "SS018",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -8821,7 +8852,9 @@
   "line": "SS024",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -8848,7 +8881,9 @@
     "SS009"
    ]
   ],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -8870,7 +8905,9 @@
   "line": "SS026",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -8894,7 +8931,53 @@
   "line": "SS027",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "BD020",
+   "CB042",
+   "GL022",
+   "GQ046",
+   "HY022",
+   "HY028",
+   "HY050",
+   "MD009",
+   "SS002",
+   "SS003",
+   "SS004",
+   "SS005",
+   "SS006",
+   "SS007",
+   "SS009",
+   "SS012",
+   "SS013",
+   "SS014",
+   "SS015",
+   "SS018",
+   "SS024",
+   "SS025",
+   "SS026",
+   "SS029",
+   "SS030",
+   "SS038",
+   "SS039",
+   "SS040",
+   "SS041",
+   "SS044",
+   "SS045",
+   "SS046",
+   "SS047",
+   "SS048",
+   "SS050",
+   "TA001",
+   "TC039",
+   "TK031",
+   "TN028",
+   "VK030",
+   "XH008",
+   "XH013",
+   "XH040",
+   "XH043",
+   "XH046"
+  ],
   "milestone": null
  },
  {
@@ -8939,7 +9022,9 @@
   "line": "SS029",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -8961,7 +9046,9 @@
   "line": "SS030",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -9144,7 +9231,9 @@
     "CB033"
    ]
   ],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -9167,7 +9256,9 @@
   "line": "SS039",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -9193,7 +9284,9 @@
     "SS001"
    ]
   ],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -9220,7 +9313,9 @@
     "SS009"
    ]
   ],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -9288,7 +9383,9 @@
   "line": "SS044",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -9503,7 +9600,9 @@
   "line": "MD009",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -10923,7 +11022,9 @@
   "line": "TN028",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -12544,7 +12645,9 @@
   "line": "XH008",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -12662,7 +12765,9 @@
   "line": "XH013",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -13282,7 +13387,9 @@
   "line": "XH040",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -14031,7 +14138,9 @@
   "line": "TK031",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -14375,7 +14484,9 @@
   "line": "PP001",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14401,7 +14512,9 @@
   "line": "PP002",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14427,7 +14540,9 @@
   "line": "PP002",
   "tier": 2,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14453,7 +14568,9 @@
   "line": "PP002",
   "tier": 3,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14481,7 +14598,9 @@
     "PP002"
    ]
   ],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14509,7 +14628,9 @@
     "PP002"
    ]
   ],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14538,7 +14659,9 @@
     "PP002"
    ]
   ],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14565,7 +14688,9 @@
     "PP002"
    ]
   ],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14592,7 +14717,9 @@
     "PP002"
    ]
   ],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14614,7 +14741,9 @@
   "line": "PP010",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14639,7 +14768,9 @@
   "line": "PP011",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14665,7 +14796,9 @@
   "line": "PP012",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14691,7 +14824,9 @@
   "line": "PP012",
   "tier": 2,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14716,7 +14851,9 @@
   "line": "PP014",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14739,7 +14876,9 @@
   "line": "PP015",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14763,7 +14902,9 @@
   "line": "PP016",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14791,7 +14932,9 @@
     "PP002"
    ]
   ],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14814,7 +14957,9 @@
   "line": "PP018",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14839,7 +14984,9 @@
   "line": "PP019",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14862,7 +15009,9 @@
   "line": "PP020",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14887,7 +15036,9 @@
   "line": "PP021",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14910,7 +15061,9 @@
   "line": "PP022",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14935,7 +15088,9 @@
   "line": "PP023",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14960,7 +15115,9 @@
   "line": "PP024",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -14984,7 +15141,9 @@
   "line": "PP025",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -15007,7 +15166,9 @@
   "line": "PP026",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -15030,7 +15191,9 @@
   "line": "PP027",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -15053,7 +15216,9 @@
   "line": "PP028",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -15076,7 +15241,9 @@
   "line": "PP029",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -15100,7 +15267,9 @@
   "line": "PP030",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -15125,7 +15294,9 @@
   "line": "PP031",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -15149,7 +15320,9 @@
   "line": "PP032",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -15172,7 +15345,9 @@
   "line": "PP033",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -15194,7 +15369,9 @@
   "line": "PP034",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -15216,7 +15393,9 @@
   "line": "PP035",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -15239,7 +15418,9 @@
   "line": "PP036",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -15262,7 +15443,9 @@
   "line": "PP037",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -15287,7 +15470,9 @@
   "line": "PP038",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -15312,7 +15497,9 @@
   "line": "PP039",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -15337,7 +15524,9 @@
   "line": "PP040",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -15362,7 +15551,9 @@
   "line": "PP041",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -15385,7 +15576,57 @@
   "line": "PP042",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP001",
+   "PP002",
+   "PP003",
+   "PP004",
+   "PP005",
+   "PP006",
+   "PP007",
+   "PP008",
+   "PP009",
+   "PP010",
+   "PP011",
+   "PP012",
+   "PP013",
+   "PP014",
+   "PP015",
+   "PP016",
+   "PP017",
+   "PP018",
+   "PP019",
+   "PP020",
+   "PP021",
+   "PP022",
+   "PP023",
+   "PP024",
+   "PP025",
+   "PP026",
+   "PP027",
+   "PP028",
+   "PP029",
+   "PP030",
+   "PP031",
+   "PP032",
+   "PP033",
+   "PP034",
+   "PP035",
+   "PP036",
+   "PP037",
+   "PP038",
+   "PP039",
+   "PP040",
+   "PP041",
+   "PP043",
+   "PP044",
+   "PP045",
+   "PP046",
+   "PP047",
+   "PP048",
+   "PP049",
+   "PP050"
+  ],
   "milestone": null
  },
  {
@@ -15408,7 +15649,9 @@
   "line": "PP043",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -17950,7 +18193,9 @@
   "line": "BD020",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -18944,7 +19189,9 @@
   "line": "GL022",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -20144,7 +20391,9 @@
   "line": "HY022",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -20302,7 +20551,9 @@
   "line": "HY028",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": {
    "counter": "offspring",
    "at": 30
@@ -20848,7 +21099,9 @@
   "line": "HY050",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -21755,7 +22008,9 @@
   "line": "GQ046",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -22885,7 +23140,9 @@
     "SS009"
    ]
   ],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -22908,7 +23165,9 @@
   "line": "SS046",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -22935,7 +23194,9 @@
     "SS009"
    ]
   ],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -22957,7 +23218,9 @@
   "line": "SS048",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -23001,7 +23264,9 @@
   "line": "SS050",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -23578,7 +23843,9 @@
     "SS002"
    ]
   ],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -23651,7 +23918,9 @@
   "line": "XH046",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "SS027"
+  ],
   "milestone": null
  },
  {
@@ -23879,7 +24148,9 @@
   "line": "PP044",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -23901,7 +24172,9 @@
   "line": "PP045",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -23926,7 +24199,9 @@
   "line": "PP046",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -23950,7 +24225,9 @@
   "line": "PP047",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -23973,7 +24250,9 @@
   "line": "PP048",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -23996,7 +24275,9 @@
   "line": "PP049",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {
@@ -24021,7 +24302,9 @@
   "line": "PP050",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "PP042"
+  ],
   "milestone": null
  },
  {

@@ -53,12 +53,32 @@ DIETS={"TA001":[("CO",100)],"TA002":[("DA",100)],"TA003":[("DA",100)],"TA004":[(
 "TA043":[("CO",60)],"TA044":[("THIT",70)],"TA045":[("DA",80)],"TA046":[("NUOC",70)]}
 # Loại ô: tên, sức chứa (Σ SIZ), {tài nguyên: (tối đa, hồi mỗi nhịp)}
 TERRAINS=[
-("DONG_CO","Đồng cỏ",20,{"CO":(400,30),"NUOC":(100,10),"SANG":(200,200)}),
-("RUNG","Rừng",16,{"CO":(600,40),"NUOC":(100,10),"SANG":(100,100)}),
-("NUI_DA","Núi đá",12,{"DA":(500,25),"SANG":(200,200)}),
-("HO","Hồ nước",10,{"NUOC":(600,50),"CO":(100,10),"SANG":(200,200)}),
-("SA_MAC","Sa mạc",10,{"DA":(200,10),"SANG":(400,400)}),
+("DONG_CO","Đồng cỏ",20,{"CO":(400,30),"NUOC":(100,10),"SANG":(200,200)}, 0, "thuong", "thuong", ""),
+("RUNG","Rừng",16,{"CO":(600,40),"NUOC":(100,10),"SANG":(100,100)}, 0, "uot", "thuong", "rung"),
+("NUI_DA","Núi đá",12,{"DA":(500,25),"SANG":(200,200)}, -1, "kho", "sang", "da"),
+("HO","Hồ nước",10,{"NUOC":(600,50),"CO":(100,10),"SANG":(200,200)}, 0, "nuoc", "thuong", "nuoc"),
+("SA_MAC","Sa mạc",10,{"DA":(200,10),"SANG":(400,400)}, 2, "kho", "sang", "nong"),
+("DAM_LAY","Đầm lầy",12,{"NUOC":(400,30),"CO":(300,25)},1,"uot","thuong","bun"),
+("RUNG_NAM","Rừng Nấm",14,{"CO":(400,30),"SANG":(30,30)},0,"uot","toi","nam"),
+("HANG_TOI","Hang tối",8,{"DA":(400,20),"SANG":(0,0)},0,"thuong","toi","toi"),
+("HANG_PHA_LE","Hang Pha Lê",8,{"DA":(300,15),"SANG":(100,100)},0,"kho","thuong","pha_le"),
+("NUI_CAO","Núi cao",8,{"DA":(300,15),"SANG":(300,300)},-2,"kho","sang","thieu_khi"),
+("BANG_GIA","Băng giá",8,{"NUOC":(300,10),"DA":(100,5)},-3,"kho","thuong","bang"),
+("NUI_LUA","Núi lửa",8,{"DA":(600,40),"SANG":(300,300)},3,"kho","sang","lua"),
+("BIEN_SAU","Biển sâu",14,{"NUOC":(1000,60)},-1,"nuoc","toi","ap_suat"),
+("BAI_BIEN","Bãi biển",14,{"NUOC":(300,30),"DA":(150,10)},1,"uot","sang","ven_bien"),
+("DAT_DOC","Đất Độc",8,{"CO":(300,20)},1,"uot","thuong","doc"),
+("TU_DIA","Tử Địa",6,{},0,"thuong","toi","tu_dia"),
+("DAT_THIENG","Đất Thiêng",12,{"CO":(300,30),"NUOC":(200,20),"SANG":(300,300)},0,"thuong","sang","thieng"),
 ]
+# Mỗi ô liệt kê các gene thích nghi, chỉ áp dụng ưu đãi một lần.
+TERRAIN_ADAPT = {
+    "DONG_CO":"TN012", "RUNG":"TN011 TN044", "NUI_DA":"TN042",
+    "HO":"TN007 TN008", "BAI_BIEN":"TN007 TN008 TN046 TN047", "BIEN_SAU":"TN007 TN008 TN027",
+    "SA_MAC":"TN043 TN002 TN014", "DAM_LAY":"TN013 TN016", "RUNG_NAM":"TN049",
+    "HANG_TOI":"TN009 TN018", "HANG_PHA_LE":"TN009 TN018", "NUI_CAO":"TN042 TN010 TN039",
+    "BANG_GIA":"TN005 TN023 TN041 TN048", "NUI_LUA":"TN022", "DAT_DOC":"TN017",
+}
 # Khe gene nền: tên khe, các mã được phép (chọn đúng 1)
 SLOTS=[("Hình thể",["HT001"]),("Dáng cơ thể",["HT039","HT038","HT052","HT051","CB014","HT053","HT054","HT055"]),("Tay",["CB001"]),("Chân",["CB002"]),("Mắt",["CB003"]),
 ("Di chuyển",["DC001"]),("Tấn công",["TC001"]),("Phòng thủ",["PT001"]),("Chế độ ăn",list(DIETS)),

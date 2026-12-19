@@ -80,3 +80,5 @@ export const MATERIAL_ON_RELEASE = 2;
 export const MINER_ORE = 50;
 // T30: vật liệu rơi khi thắng ải = (gốc + ải/bước) mỗi loại theo gene của địch, trùm nhân thêm.
 export const PVE_LOOT_BASE = 1, PVE_LOOT_STEP = 3, PVE_LOOT_BOSS = 3;
+
+export const SACRED_FAITH_PCT = 20; // Thưởng tín ngưỡng thụ động của Đất Thiêng

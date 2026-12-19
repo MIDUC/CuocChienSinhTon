@@ -145,7 +145,10 @@ ws=wb.create_sheet("Chế độ ăn")
 sheet(ws,["Mã gene","Tên","Nguồn ăn (hiệu suất %)"],[[c,next(r[1] for r in rows if r[0]==c),", ".join(f"{s} {e}%" for s,e in v)] for c,v in DIETS.items()],[10,24,40])
 ws.append([]); ws.append(["","Nguồn: "+", ".join(f"{k} = {n}" for k,n in RESOURCES)+", THIT = săn con khác."])
 ws=wb.create_sheet("Loại ô")
-sheet(ws,["Mã","Tên","Sức chứa (Σ SIZ)","Tài nguyên (tối đa / hồi mỗi nhịp)"],[[c,n,cap,", ".join(f"{k} {m}/{r}" for k,(m,r) in res.items())] for c,n,cap,res in TERRAINS],[12,16,16,60])
+from extra import TERRAIN_ADAPT
+sheet(ws,["Mã","Tên","Sức chứa (Σ SIZ)","Tài nguyên (tối đa / hồi mỗi nhịp)","Nhiệt","Ẩm","Sáng","Đặc biệt","Gene thích nghi"],
+      [[c,n,cap,", ".join(f"{k} {m}/{r}" for k,(m,r) in res.items()),h,u,l,x,TERRAIN_ADAPT.get(c,"")]
+       for c,n,cap,res,h,u,l,x in TERRAINS],[18,18,16,60,9,12,12,16,32])
 ws=wb.create_sheet("Mốc hành động")
 sheet(ws,["Mã gene","Tên","Bộ đếm","Mốc"],[[c,next(r[1] for r in rows if r[0]==c),k,v] for c,(k,v) in MILESTONES.items()],[10,24,20,10])
 ws.append(["","","age = tuổi tính bằng nhịp (576 nhịp = 8 năm game)",""])

@@ -10,3 +10,4 @@ export * from "./visual.js";
 export * from "./plots.js";
 export * from "./landform.js";
 export * from "./life.js";
+export * from "./climate.js";

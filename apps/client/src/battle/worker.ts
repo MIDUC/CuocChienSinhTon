@@ -17,7 +17,7 @@ const scope = globalThis as unknown as {
 let stream: BattleStream | undefined;
 scope.onmessage = ({ data }) => {
   try {
-    if (data.type === "start") stream = new BattleStream(data.seed, data.fighters);
+    if (data.type === "start") stream = new BattleStream(data.seed, data.fighters, data.tactical);
     if (data.type === "demo") {
       const base = emptyStats();
       base[S.HP] = 1600; base[S.ATK] = 300; base[S.DEF] = 150; base[S.SPD] = 400;
@@ -31,7 +31,7 @@ scope.onmessage = ({ data }) => {
     }
     if (!stream) return;
     const packet = stream.next();
-    scope.postMessage({ type: "frame", packet }, [packet.changes.buffer as ArrayBuffer, packet.effects.buffer as ArrayBuffer]);
+    scope.postMessage({ type: "frame", packet }, [packet.positions.buffer as ArrayBuffer, packet.changes.buffer as ArrayBuffer, packet.effects.buffer as ArrayBuffer]);
   } catch (error) {
     scope.postMessage({ type: "error", message: error instanceof Error ? error.message : String(error) });
   }

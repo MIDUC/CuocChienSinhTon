@@ -1,3 +1,4 @@
+import { fitOf } from "./climate.js";
 /**
  * T29 — Nguồn thức ăn theo năm (thay cho săn mồi từng nhịp).
  * Mỗi ô có lượng thức ăn mỗi năm theo loại ô (cỏ, khoáng, nước, ánh sáng); đàn ăn cỏ (không ăn thịt) cung cấp thịt,
@@ -97,6 +98,7 @@ function rawShares(cfg: GameConfig, ind: Individual, need: number): [FoodSource,
 }
 
 export interface FoodState {
+  needPct: Map<Individual, number>;
   supply: Supply;
   /** Kho đầu nhịp (×100) theo nguồn. */
   stock: Supply;
@@ -113,9 +115,11 @@ export function foodState(cfg: GameConfig, tile: Tile, members: readonly Individ
   const stock = zero(); STOCK_KEYS.forEach((r, k) => { stock[r] = Math.max(0, tile.stock?.[k] ?? 0); });
   // Còn kho thì nhịp này coi như đủ ăn theo nhịp năm: cung + kho × số nhịp một năm.
   const avail = (r: FoodSource) => supply[r] + stock[r] * TICKS_PER_YEAR;
-  const shares = members.map((i) => rawShares(cfg, i, needPerYear(i)));
+  // Ưu đãi khẩu phần chỉ phụ thuộc gene và loại ô, không đổi theo mùa.
+  const needPct = new Map(members.map(i => [i, fitOf(cfg, i, tile, 0).needPct]));
+  const shares = members.map(i => rawShares(cfg, i, Math.floor(needPerYear(i) * needPct.get(i)! / 100)));
   for (const list of shares) for (const [r, raw] of list) demand[r] += raw;
-  for (const i of members) for (const [r, raw] of rawShares(cfg, i, adultNeed(i))) planned[r] += raw;
+  for (const i of members) for (const [r, raw] of rawShares(cfg, i, Math.floor(adultNeed(i) * needPct.get(i)! / 100))) planned[r] += raw;
   members.forEach((i, k) => {
     const list = shares[k]!;
     if (!list.length) { fed.set(i, 100); return; }
@@ -123,12 +127,12 @@ export function foodState(cfg: GameConfig, tile: Tile, members: readonly Individ
     for (const [r, raw] of list) pct += demand[r] <= avail(r) || raw === 0 ? 100 : Math.floor((100 * avail(r)) / demand[r]);
     fed.set(i, Math.min(100, Math.floor(pct / list.length)));
   });
-  return { supply, stock, demand, planned, fed };
+  return { supply, stock, demand, planned, fed, needPct };
 }
 
 /** Còn chỗ cho một con mới cùng chế độ ăn không (cung còn dư ≥ suất của con trưởng thành). Có thì ghi luôn phần cầu của nó. */
 export function reserveChild(cfg: GameConfig, state: FoodState, parent: Individual): boolean {
-  const list = rawShares(cfg, parent, adultNeed(parent));
+  const list = rawShares(cfg, parent, Math.floor(adultNeed(parent) * (state.needPct.get(parent) ?? 100) / 100));
   if (!list.length) return true;
   // Nhiều nguồn (ăn tạp): đủ nếu tổng phần dư quy ra thức ăn ≥ suất.
   let room = 0, need = 0;

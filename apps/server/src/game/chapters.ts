@@ -7,8 +7,9 @@ export const STAGES_PER_CHAPTER = 6;
 
 export interface Chapter { name: string; region: string; faction: string; boss: string; body: string[]; terrain: string[]; lore: string[] }
 
+// Mỗi phần tử là một vé đồng xác suất. Hố Sao có một vé Đất Thiêng trên 20.
 export const CHAPTERS: Chapter[] = [
-  { name: "Đồng Cỏ Khởi Nguyên", region: "Đồng cỏ, Rừng", faction: "Bầy Gặm", boss: "Vua Bầy Gặm", body: ["HT039", "HT038"], terrain: ["DONG_CO", "RUNG"],
+  { name: "Đồng Cỏ Khởi Nguyên", region: "Đồng cỏ, Rừng", faction: "Bầy Gặm", boss: "Vua Bầy Gặm", body: ["HT039", "HT038"], terrain: ["DONG_CO", "DONG_CO", "DONG_CO", "DONG_CO", "DONG_CO", "DONG_CO", "RUNG", "RUNG", "RUNG", "HO"],
     lore: [
       "Bia 1: Ta từng có một thế giới. Đồng cỏ của ta xanh đến tận chân trời.",
       "Bia 2: Muông thú của ta sinh sôi, và tín ngưỡng dâng lên như sương sớm.",
@@ -17,7 +18,7 @@ export const CHAPTERS: Chapter[] = [
       "Bia 5: Bầy Gặm là những gì còn lại: đói, đông, và không còn nhớ mình là ai.",
       "Bia 6: Nếu ngươi đọc được dòng này, hãy nhớ: thần sống nhờ muông thú, không phải ngược lại.",
     ] },
-  { name: "Đầm Sương", region: "Hồ, Đầm lầy", faction: "Bóng Sương", boss: "Mẹ Nhớt", body: ["HT038", "HT055"], terrain: ["HO"],
+  { name: "Đầm Sương", region: "Hồ, Đầm lầy", faction: "Bóng Sương", boss: "Mẹ Nhớt", body: ["HT038", "HT055"], terrain: ["HO", "HO", "HO", "DAM_LAY", "DAM_LAY", "DAM_LAY", "DAM_LAY", "RUNG_NAM", "RUNG_NAM", "BAI_BIEN"],
     lore: [
       "Bia 7: Vị thần thứ hai yêu sương mù. Thế giới của nàng là những mặt hồ phẳng lặng.",
       "Bia 8: Nàng giấu đàn con trong sương để không thần nào cướp được.",
@@ -26,7 +27,7 @@ export const CHAPTERS: Chapter[] = [
       "Bia 11: Khi tín ngưỡng cạn, hồ đặc lại thành nhớt.",
       "Bia 12: Mẹ Nhớt vẫn ấp những quả trứng không bao giờ nở.",
     ] },
-  { name: "Núi Xám", region: "Núi đá, Hang tối", faction: "Khổng Thạch", boss: "Rùa Núi Cổ", body: ["HT055", "CB014"], terrain: ["NUI_DA"],
+  { name: "Núi Xám", region: "Núi đá, Hang tối", faction: "Khổng Thạch", boss: "Rùa Núi Cổ", body: ["HT055", "CB014"], terrain: ["NUI_DA", "NUI_DA", "NUI_DA", "NUI_DA", "NUI_DA", "HANG_TOI", "HANG_TOI", "HANG_TOI", "HANG_PHA_LE", "NUI_CAO"],
     lore: [
       "Bia 13: Thần Đá không tin vào thay đổi. Muông thú của ngài không bao giờ tiến hóa.",
       "Bia 14: Mai đá mỗi đời một dày, nhưng chân mỗi đời một chậm.",
@@ -35,7 +36,7 @@ export const CHAPTERS: Chapter[] = [
       "Bia 17: Thần Đá ngồi giữa đàn tượng của mình và gọi đó là vĩnh cửu.",
       "Bia 18: Rùa Núi Cổ là con cuối cùng còn thở. Nó chậm, nhưng chưa từng ngừng đi.",
     ] },
-  { name: "Sa Mạc Lửa", region: "Sa mạc, Núi lửa", faction: "Nhớt Độc", boss: "Bọ Cạp Than", body: ["CB014", "HT039"], terrain: ["SA_MAC"],
+  { name: "Sa Mạc Lửa", region: "Sa mạc, Núi lửa", faction: "Nhớt Độc", boss: "Bọ Cạp Than", body: ["CB014", "HT039"], terrain: ["SA_MAC", "SA_MAC", "SA_MAC", "SA_MAC", "SA_MAC", "NUI_LUA", "NUI_LUA", "NUI_LUA", "DAT_DOC", "DAT_DOC"],
     lore: [
       "Bia 19: Thần Lửa muốn đàn con mạnh nhất, nên chỉ giữ lại những con sống sót qua lửa.",
       "Bia 20: Mỗi mùa ngài đốt cháy một nửa thế giới để thử thách chúng.",
@@ -44,7 +45,7 @@ export const CHAPTERS: Chapter[] = [
       "Bia 23: Ngài cầu tín ngưỡng, nhưng không còn ai đủ sống để cầu nguyện.",
       "Bia 24: Bọ Cạp Than giữ cát nóng như giữ một lời hứa đã nguội.",
     ] },
-  { name: "Băng Nguyên", region: "Băng giá, Núi cao", faction: "Hồng Huyết", boss: "Đại Bàng Tuyết", body: ["HT038", "HT055"], terrain: ["NUI_DA", "HO"],
+  { name: "Băng Nguyên", region: "Băng giá, Núi cao", faction: "Hồng Huyết", boss: "Đại Bàng Tuyết", body: ["HT038", "HT055"], terrain: ["BANG_GIA", "BANG_GIA", "BANG_GIA", "BANG_GIA", "BANG_GIA", "NUI_CAO", "NUI_CAO", "NUI_CAO", "BIEN_SAU", "BIEN_SAU"],
     lore: [
       "Bia 25: Thần Gió cho muông thú đôi cánh, để chúng bay khỏi mọi hiểm nguy.",
       "Bia 26: Chúng bay xa đến mức quên đường về tổ.",
@@ -53,7 +54,7 @@ export const CHAPTERS: Chapter[] = [
       "Bia 29: Hồng Huyết là những kẻ săn ở lại, ăn cả những gì còn sót.",
       "Bia 30: Đại Bàng Tuyết vẫn lượn vòng, tìm một tổ đã tan từ lâu.",
     ] },
-  { name: "Hố Sao", region: "Tử Địa", faction: "Thú Tử Địa", boss: "Sứ Giả Bị Lãng Quên", body: ["HT039", "CB014", "HT055"], terrain: ["DONG_CO", "RUNG", "NUI_DA"],
+  { name: "Hố Sao", region: "Tử Địa", faction: "Thú Tử Địa", boss: "Sứ Giả Bị Lãng Quên", body: ["HT039", "CB014", "HT055"], terrain: ["DONG_CO", "RUNG", "HO", "DAM_LAY", "RUNG_NAM", "BAI_BIEN", "NUI_DA", "HANG_TOI", "HANG_PHA_LE", "NUI_CAO", "SA_MAC", "NUI_LUA", "DAT_DOC", "BANG_GIA", "BIEN_SAU", "DONG_CO", "RUNG", "HO", "NUI_DA", "DAT_THIENG"],
     lore: [
       "Bia 31: Ở đáy Hố Sao là nơi các thế giới bị lãng quên rơi xuống.",
       "Bia 32: Vị thần đầu tiên không để thế giới chết. Ngài chỉ ngừng nhìn nó.",

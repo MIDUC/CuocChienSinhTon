@@ -65,4 +65,15 @@ tileFit(input: { heat: number; cold: number; tox: number; adapt: Set<string>; sw
 - Chơi thử web: mở một ô mới từ ải, nhìn thấy nhãn hợp/không hợp đúng.
 - Ghi mục "Kết quả" cuối file: làm gì, số test, bảng sim:quet, chỗ lệch spec và lý do.
 
-## Kết quả (ChatGPT ghi sau khi làm)
+## Kết quả
+
+Đã xuất dữ liệu 17 địa hình qua Excel, tính tác động mùa và gene lên máu, khẩu phần, dự trữ và tín ngưỡng. Thưởng đất theo chương. Giao diện dùng chung cách tính mức thích nghi với máy chủ.
+
+| Quét 20 seed × 14 năm | Đủ loài | Còn loài |
+|---|---|---|
+| Trước | 15/20 | 20/20 |
+| Sau | 17/20 | 20/20 |
+
+Đạt 189 test (57 dùng chung, 19 giao diện, 113 máy chủ) và kiểm tra kiểu. Chơi web với tài khoản thử tăng sức chiến đấu, thắng ải 5-1, nhận Biển sâu. Lộc Rừng đi từ ô 2 qua 3 đến 10 và hiện “Nguy hiểm ×1”. Ô đầu hiển thị cả Hợp và Chịu được.
+
+Quy ước khi thiếu số liệu riêng cho ánh sáng là suy theo địa hình. Không cấp thêm xác ở đầm lầy, bãi biển vì chưa có định lượng, giữ nguồn xác của T29. Đất thiêng có một suất trong 20 ở chương 6. Đàn hỗn hợp hiển thị số lượng theo từng mức, ưu tiên cảnh báo nguy hiểm.

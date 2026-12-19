@@ -73,6 +73,14 @@ for g in genes:
             conf |= {x["code"] for x in genes if x["line"] == line}
         elif m in by_name:
             conf.add(by_name[m]["code"])
+        elif m == "mọi gene tăng sinh sản":
+            conf.update(x["code"] for x in genes if x["base"].get("FER", 0) > 0
+                        or x["perLevel"].get("FER", 0) > 0)
+        elif m == "mọi gene phép":
+            conf.update(x["code"] for x in genes if x["group"] == "Tâm linh - phép thuật")
+        else:
+            raise ValueError(f"{g['code']}: không hiểu xung đột {m!r}")
+    conf.discard(g["code"])
     g["conflicts"] = sorted(conf)
 for g in genes:  # xung đột là hai chiều
     for c in g["conflicts"]:
@@ -89,8 +97,12 @@ for code, (counter, at) in extra.MILESTONES.items():
 sim = {
     "resources": [k for k, _ in extra.RESOURCES],
     "diets": {c: [{"source": s, "eff": e} for s, e in v] for c, v in extra.DIETS.items()},
-    "terrains": [{"code": c, "name": n, "capacity": cap, "resources": {k: {"max": m, "regen": r} for k, (m, r) in res.items()}}
-                 for c, n, cap, res in extra.TERRAINS],
+    "terrains": [{"code": r["Mã"], "name": r["Tên"], "capacity": r["Sức chứa (Σ SIZ)"],
+                  "heat": r["Nhiệt"], "humid": r["Ẩm"], "light": r["Sáng"], "special": r["Đặc biệt"] or "",
+                  "adapt": (r["Gene thích nghi"] or "").split(),
+                  "resources": {k: {"max": int(m), "regen": int(v)} for k, m, v in
+                                re.findall(r"([A-Z]+) (\d+)/(\d+)", r["Tài nguyên (tối đa / hồi mỗi nhịp)"] or "")}}
+                 for r in rows(wb["Loại ô"])],
     "slots": [{"name": n, "codes": codes} for n, codes in extra.SLOTS],
     "flight": extra.FLIGHT,
     "attacks": [{"id": i, "name": n, "genes": g.split(), "mode": m, "reach": r, "power": pw, "dmg": d, "hands": h, "targets": t,

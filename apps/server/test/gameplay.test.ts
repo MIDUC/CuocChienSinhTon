@@ -148,6 +148,7 @@ describe("vòng chơi lưu thật",()=>{
     const result=await app.service.answer(bid,challenge.id!,"accept",now);expect(result.battleId).toBeTruthy();
     const x=await db.transaction((tx)=>loadGame(tx,aid)),y=await db.transaction((tx)=>loadGame(tx,bid));
     const battle=await app.service.battle(aid,result.battleId!);
+    expect(battle.summary.tactical).toBe(true);
     const lost=new Rng(Number(battle.seed)).pick([...beforeB.world.tiles].sort((a,b)=>a.id-b.id));
     expect(await tile()).toBe(lost.id);
     expect(y.world.tiles.some(t=>t.id===lost.id)).toBe(false);

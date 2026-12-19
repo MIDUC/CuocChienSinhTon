@@ -4,7 +4,7 @@ import { PopulationView, clusterPopulation } from "../src/render/populationView.
 import { BattleStream } from "../src/battle/stream.js";
 import { battleFixture } from "../../../tools/battle-fixture.js";
 import { config } from "../../server/src/config.js";
-import { simulateBattle, STAT_INDEX as S } from "@gameque/shared";
+import { battleTurns, startingX, simulateBattle, STAT_INDEX as S } from "@gameque/shared";
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
@@ -71,6 +71,26 @@ describe("ngân sách dựng hình", () => {
 });
 
 describe("phát lại trận đánh", () => {
+  it("nhật ký máy chủ khớp từng lượt và tọa độ phát lại sau khi truyền JSON",()=>{
+    const fighters=battleFixture(config,80);
+    const saved=JSON.stringify(fighters,(_,v)=>v instanceof Int32Array?[...v]:v);
+    const replay=JSON.parse(saved,(key,v)=>key==="stats"?Int32Array.from(v):v);
+    const log=[...battleTurns(92,fighters)];
+    expect([...battleTurns(92,replay)]).toEqual(log);
+    const client=new BattleStream(92,replay);
+    const pos=Int16Array.from(fighters,startingX);
+    const ids=new Map(fighters.map((f,i)=>[f.id,i]));
+    let moves=0;
+    for(const turn of log){
+      for(const e of turn.events)if(e.kind==="move"){pos[ids.get(e.target)!]=e.x!;moves++;}
+      const packet=client.next();
+      expect(packet.positions).toEqual(pos);
+      expect(packet.remaining).toEqual(turn.remaining);
+    }
+    expect(moves).toBeGreaterThan(0);
+    expect(client.next().done).toBe(true);
+    expect(new BattleStream(92,replay,false).next().positions.length).toBe(0);
+  });
   it("gói trạng thái gọn khớp máu cuối trận và giới hạn hiệu ứng", () => {
     const fighters = battleFixture(config, 1000);
     const result = simulateBattle(42, fighters);

@@ -12,14 +12,17 @@ import { coverHead, coverSegment, coversFor, hrand, type Region } from "./cover.
 import { anatomicalWing } from "./wings.js";
 import { anatomicalWidths, bodyContour, bodyDetails, materialFacets, materialHead, anatomicalTail } from "./anatomy.js";
 
+import { illustratedSvg } from "./illustrated.js";
 import { animeSvg, type Detail, type Mood } from "./anime.js";
-export type ArtStyle = "anime" | "muc" | "day" | "neon" | "phac";
+export type ArtStyle = "minhhoa" | "anime" | "muc" | "day" | "neon" | "phac";
 
 export interface SvgOptions {
   palette: { line: string };
   size?: number;
   label?: string;
   style?: ArtStyle;
+  speciesId?: number;
+  seed?: number;
   detail?: Detail;
   mood?: Mood;
   ground?: boolean;
@@ -48,6 +51,7 @@ function taper(a: P, b: P, wa: number, wb: number): string {
 interface Limb { pts: P[]; w: number[]; far?: boolean; region?: Region; salt?: number }
 
 export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
+  if(opt.style==="minhhoa")return illustratedSvg(v,opt);
   if(opt.style==="anime")return animeSvg(v,opt);
   const style = opt.style ?? "muc"; // kiểu A là mặc định
   const id = opt.id ?? "s";

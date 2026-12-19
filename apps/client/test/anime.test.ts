@@ -50,6 +50,16 @@ describe("hình anime",()=>{
       check(render(genes,equip?[code]:[])("high","happy"),"high");
     }
   });
+  it("áo giáp, mũ và vũ khí làm thay đổi hình ở cả ba mức",()=>{
+    for(const level of ["low","mid","high"] as const){
+      const plain=render(["HT039"])(level,"happy");
+      for(const code of ["TB020","TB021","TB022","TB023","TB024","TB025","TB040","TB003"]){
+        const svg=render(["HT039"],[code])(level,"happy");
+        expect(svg,code).not.toBe(plain);
+        check(svg,level);
+      }
+    }
+  });
   it("đói hoặc thương tích thì buồn, hồi phục thì vui",()=>{
     expect(unitMood({hp:90,maxHp:100,hunger:0})).toBe("sad");
     expect(unitMood({hp:100,maxHp:100,hunger:1})).toBe("sad");

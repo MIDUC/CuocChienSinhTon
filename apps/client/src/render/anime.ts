@@ -96,7 +96,7 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions){
   const {j,colors:c,scale:k}=r, plan=v.bodyPlan, bug=!!r.legs.length;
   const torso=!!r.upper||plan.stance==="upright"||plan.stance==="centaur";
   const head=v.headKind, beast=head==="beast",dragon=head==="dragon"||head==="reptile",bird=head==="bird";
-  const ink=shadeHex(c.line,-52),base=shadeHex(c.fill==="none"?c.line:c.fill,32);
+  const ink=shadeHex(c.line,-63),base=shadeHex(c.fill==="none"?c.line:c.fill,32);
   const dark=shadeHex(base,-18),light=shadeHex(base,58),cream="#fff2d4";
   const iris=c.eye==="#1b1b1b"?shadeHex(c.line,6):c.eye;
   const size=opt.size??200;
@@ -124,8 +124,8 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions){
   const add=(s:string)=>layers.push(s);
   const thick=low?1.8:1.15;
   const covers=coversFor(v.covers,"body");
-  const back=covers[0]?.kind;
-  const mane=coversFor(v.covers,"head").some(c=>c.kind==="mane");
+  const back=covers.at(-1)?.kind;
+  const mane=v.covers.some(c=>c.kind==="mane");
   const fur=mane||back==="shaggy"||back==="fur";
   const id=(opt.id??"a").replace(/[^a-zA-Z0-9_-]/g,"");
   const defs=high?`<defs><linearGradient id="${id}-iris" x2="0" y2="1"><stop stop-color="${shadeHex(iris,-28)}"/><stop offset="1" stop-color="${shadeHex(iris,37)}"/></linearGradient></defs>`:"";
@@ -170,6 +170,16 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions){
       }
       const w=f(Math.max(.7,1.75*(p.width??100)/100));
       let art=solid?path(solid,fill,ink,f(thick/s)):"";
+      if(!low&&solid&&fill!=="none"&&!far){
+        // Tô một mặt tối theo cạnh của mỗi mảng giáp, tai hoặc sừng.
+        for(const sh of p.shapes){
+          if(sh.t==="poly"&&sh.closed&&sh.p.length>=6){
+            const a=sh.p;
+            const x=(a[0]!+a[2]!+a[4]!)/3,y=(a[1]!+a[3]!+a[5]!)/3;
+            art+=tint("M"+a.slice(0,4).join(" ")+"L"+pt([x,y])+"Z",shadeHex(fill,-18));
+          }
+        }
+      }
       if(open){
         if(!low&&w>1)art+=line(open,ink,w+1);
         art+=line(open,color(p.stroke,ink),w);
@@ -266,7 +276,24 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions){
     if(!bug||torso)add(path(contour([j.chest,j.neck,j.head],[14,13,12]),base));
     const [x,y]=j.pelvis;
     const at:P=torso?j.chest:[x+3,y];
+    // Giáp theo lớp phủ cuối cùng cùng vị trí. Dáng bốn chân mang giáp dọc lưng.
+    const guard=torso ? [j.chest[0],j.chest[1]+10] as P : [x+7,y] as P;
+    const armor={metal:"#99b1c8",rock:"#a79992",hide:"#c99064",leaves:"#8cc584",plates:dark,scales:base};
+    if(back && back in armor && covers.at(-1)?.where==="body"){
+      const color=armor[back as keyof typeof armor];
+      const shield=path("M-10 -7L-6 -10L0 -7L6 -10L10 -7L8 7L0 11L-8 7Z",color);
+      const trim=tint("M0 -6L9 -6L7 6L0 10Z",shadeHex(color,-18))
+        +line("M-8 -5L0 -2L8 -5M-7 2L0 5L7 2",shadeHex(color,60),1.3)
+        +path("M-3 -1L0 -4L3 -1L0 3Z",cream,ink,.65);
+      add(group(guard,torso?1:.82,shield+(low?"":trim),torso?0:-90));
+    }
     if(!low){
+      if(back==="bark")add(group(guard,1,line("M-4 -6L-2 -1L-4 5M3 -5L1 1L3 6",dark,1.4)));
+      if(back==="fur"||back==="shaggy"||back==="feathers")
+        add(group(guard,1,path("M-8 -6L-10 -1L-7 -2L-8 3L-4 1L0 6L3 1L7 3L6 -3L9 -2L7 -7Q0 -2 -8 -6",light,ink,.7)));
+      if(back==="wisps"||back==="flame")add(group(j.back,1,path("M2 4Q-14 11 -16 -5L-12 -2Q-17 -10 -11 -17Q-11 -7 -5 -9Q-5 -2 2 4",c.accent)));
+      if(back==="leaves"&&covers.at(-1)?.where!=="body")add(group(j.back,1,path("M-2 0Q-14 -4 -9 -16Q2 -10 -2 0Z","#83bd72")));
+      if(v.style.pattern==="stripes")add(group(at,1,tint("M-5 -7L-3 3L-1 -7M1 -7L4 2L6 -7",dark)));
       if(v.style.pattern==="spots")add(group(at,1,tint(oval(-2,-5,2)+oval(5,1,2.3)+oval(11,-4,1.6)+oval(19,0,2.4),ink)));
       if(back==="scales"||v.style.pattern==="scales")add(group(at,1,line("M-6 -4q3 6 6 0q3 6 6 0q3 6 6 0M-3 1q3 6 6 0q3 6 6 0",dark,1.45)));
       if(back==="plates"||back==="spikes"||back==="quills")add(group(at,1,path("M-10 -6L-8 -16L-2 -10L2 -17L6 -10L13 -14L11 -4Q1 -8 -10 -6Z",dark)));
@@ -295,6 +322,8 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions){
     else if(v.materialKind==="wood")art+=path("M0 -12Q-13 -12 -12 -23Q0 -24 0 -12Q0 -23 13 -23Q11 -11 0 -12Z","#89c88a");
     const outline=form==="blob"?"M-18 8Q-20 3 -11 -8Q-4 -14 -4 -20Q10 -17 16 0Q24 15 4 15H-5Q-17 15 -18 8Z"
       :form==="octopus"?"M-14 6C-29 -25 15 -29 16 -6Q19 17 0 15Q-13 15 -14 6Z"
+      :v.face.headShape==="triangle"?"M-17 8L-3 -18Q0 -22 3 -18L17 8Q20 16 10 16H-10Q-20 16 -17 8Z"
+      :v.face.headShape==="star"?"M0 -20L7 -11L20 -8L14 4L15 17L0 14L-15 17L-14 4L-20 -8L-7 -11Z"
       :v.materialKind==="rock"||v.face.headShape==="square"?"M-16 -6L-9 -16H9L16 -8V8L9 15H-9L-16 8Z"
       :beast?"M-16 -1Q-15 -16 0 -16Q15 -16 16 -1L18 5L15 5L17 9Q2 21 -16 10L-14 7L-19 6Z"
       :dragon?"M-16 -1Q-17 -16 0 -16Q14 -16 15 -2Q24 4 16 10Q8 17 -4 15Q-17 13 -16 -1Z"
@@ -306,10 +335,13 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions){
       if(dragon||beast)art+=tint("M-6 -14L-3 -10L-2 -14L1 -9L4 -14Z",dark);
       if(v.materialKind==="rock"||v.materialKind==="crystal")art+=tint("M-14 -5L-9 -13L1 -15L-4 -8ZM2 -14L10 -10L6 -7Z",dark);
     }
+    if(!low&&showFace&&v.materialKind==="metal"){
+      art+=path("M-15 -4L-10 -12L0 -17L10 -12L15 -4L4 -7L0 -5L-4 -7Z","#a2bdcf",ink,.85);
+    }
     if(!low&&showFace&&head==="insect"){
       art+=tint(oval(-3,-9,1.4)+oval(1,-11,1.7)+oval(5,-9,1.4),light);
     }
-    if(!low&&showFace){
+    if(!low&&showFace&&(!v.face.headShape||v.face.headShape==="round")){
       if(!head&&!form&&!v.materialKind){
         art+=path("M-14 -7Q-16 -15 -9 -16L-11 -20Q-5 -19 -3 -16Q1 -20 7 -18L4 -15L10 -12Q7 -8 1 -8L3 -12Q-5 -7 -9 -8L-8 -11Z",base,ink,.9);
         art+=line("M-9 -14L-6 -15M-4 -14L-2 -15",light,1.4);

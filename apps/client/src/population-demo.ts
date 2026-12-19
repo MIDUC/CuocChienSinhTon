@@ -5,6 +5,7 @@ import genesJson from "../../../config/genes.json";
 import simJson from "../../../config/sim.json";
 import visualsJson from "../../../config/visuals.json";
 import { PopulationRenderer, type RenderIndividual } from "./render/population.js";
+import { FIELD_WIDTH } from "@gameque/shared";
 import type { BattlePacket } from "./battle/stream.js";
 import type { BattleReply, BattleRequest } from "./battle/protocol.js";
 import { createSpeciesGallery } from "./species-gallery.js";
@@ -33,6 +34,7 @@ const battleOutput = panel.querySelector<HTMLOutputElement>("#battle-state")!;
 const battleButton = panel.querySelector<HTMLButtonElement>("#battle")!;
 let units: RenderIndividual[] = [];
 let worker: Worker | undefined;
+const casualties=new Set<number>();
 let packet: BattlePacket | undefined;
 let displayAt = 0;
 const gallery = createSpeciesGallery(config, visuals, () => { gallery.hidden = true; });
@@ -87,6 +89,7 @@ function stopBattle(): void {
 battleButton.addEventListener("click", () => {
   if (worker) { stopBattle(); battleOutput.textContent = "Đã dừng trận thử."; return; }
   population.setPopulation(units);
+  casualties.clear();
   population.setAction("fight");
   const current = worker = new Worker(new URL("./battle/worker.ts", import.meta.url), { type: "module" });
   battleButton.textContent = "Dừng trận";
@@ -133,7 +136,16 @@ app.ticker.add((tick) => {
     packet = undefined;
     const dead: number[] = [];
     for (let i = 0; i < next.changes.length; i += 2) if (next.changes[i + 1] === 0) dead.push(units[next.changes[i]!]!.id);
-    if (dead.length) population.remove(dead);
+    for(const id of dead)casualties.add(id);
+    if(next.positions.length){
+      const rows=Math.ceil(Math.sqrt(units.length));
+      for(let i=0;i<units.length;i++){
+        units[i]!.faceLeft=i>=units.length/2;
+        units[i]!.x=worldWidth*(next.positions[i]!/FIELD_WIDTH*0.8+0.2*Math.floor(i/rows)/rows);
+        units[i]!.y=worldHeight*((i%rows)/rows);
+      }
+      population.setPopulation(units.filter(u=>!casualties.has(u.id)));
+    }
     const flashes: RenderIndividual[] = [];
     for (let i = 0; i < next.effects.length; i += 3) flashes.push(units[next.effects[i + 1]!]!);
     population.flash(flashes);

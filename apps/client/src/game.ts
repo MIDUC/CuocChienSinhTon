@@ -1,5 +1,5 @@
 import { inventory, forge, materialName } from "./forge.js";
-import { buildConfig, COLOR_PALETTE, composeVisual, effectiveGenes, gene, TICKS_PER_YEAR, TIER_MAX_LEVEL, TIER_SIZE, type EquipConfig, type GeneDef, type SimConfig, type StatDef, type VisualDef } from "@gameque/shared";
+import { FIELD_WIDTH, startingX, buildConfig, COLOR_PALETTE, composeVisual, effectiveGenes, gene, TICKS_PER_YEAR, TIER_MAX_LEVEL, TIER_SIZE, type EquipConfig, type GeneDef, type SimConfig, type StatDef, type VisualDef } from "@gameque/shared";
 import statsJson from "../../../config/stats.json";
 import genesJson from "../../../config/genes.json";
 import simJson from "../../../config/sim.json";
@@ -207,25 +207,67 @@ async function replay(id:string){
   if(!replayApp){replayApp=new Application();await replayApp.init({width:host.clientWidth||600,height:host.clientHeight||360,background:"#e9e2ff",antialias:true,resolution:Math.min(devicePixelRatio,2),autoDensity:true});}
   const app=replayApp;app.resizeTo=host;host.append(app.canvas);app.start();
   const renderer=new PopulationRenderer(app,cfg,visuals);app.stage.addChild(renderer.stage);renderer.setAction("fight");
-  const positions=new Map<number,{x:number;y:number}>();
-  const cols=Math.max(1,Math.ceil(Math.sqrt(summary.appearances.length/2)));
-  const units=summary.appearances.map((a:any,n:number)=>{const local=Number(a.fighterId.split(":")[1]),id=a.side*100000000+local,pos={x:a.side*cols*50+(n%cols)*42,y:Math.floor(n/cols)*36};positions.set(id,pos);return{id,...pos,genes:a.codes.map((code:string)=>({code,tier:1,hidden:false})),look:Int16Array.from(a.look),equip:a.equip};});
-  renderer.setPopulation(units);const width=cols*100+150,height=Math.ceil(units.length/cols)*36+150,zoom=Math.min(1.4,app.screen.width/width,app.screen.height/height);renderer.setView({x:-60,y:-100,width:app.screen.width/zoom,height:app.screen.height/zoom},zoom);
   const fighters:Fighter[]=summary.fighters.map((f:any)=>({...f,stats:Int32Array.from(f.stats)}));
+  const tactical=summary.tactical===true;
+  const cols=Math.max(1,Math.ceil(Math.sqrt(fighters.length/2)));
+  const field=Math.max(350,cols*94);
+  const offsets:number[]=[], ranks=[0,0];
+  const units=summary.appearances.map((a:any,n:number)=>{
+    const f=fighters[n]!,rank=ranks[f.side]!++;
+    // Dàn hàng theo từng phe, chừa độ sâu để các con cùng tọa độ không che nhau.
+    offsets.push((rank%cols-(cols-1)/2)*22);
+    const x=tactical ? startingX(f)*field/FIELD_WIDTH+offsets[n]! : f.side*cols*50+(n%cols)*42;
+    const y=Math.floor((tactical?rank:n)/cols)*44+(tactical?(rank%cols)*10:0);
+    return{id:n,x,y,faceLeft:f.side===1,genes:a.codes.map((code:string)=>({code,tier:1,hidden:false})),look:Int16Array.from(a.look),equip:a.equip};
+  });
+  const dead=new Set<number>();
+  const width=field+cols*22+100,height=Math.ceil((tactical?Math.max(...ranks):units.length)/cols)*44+cols*10+105;
+  const zoom=Math.min(1.4,app.screen.width/width,app.screen.height/height);
+  renderer.setPopulation(units);
+  renderer.setView({x:field/2-app.screen.width/(2*zoom),y:-80,width:app.screen.width/zoom,height:app.screen.height/zoom},zoom);
   const worker=new Worker(new URL("./battle/worker.ts",import.meta.url),{type:"module"});
   let pending:ReturnType<typeof setTimeout>|undefined;
-  const idMap=new Map(fighters.map((f)=>[f.id,Number(f.id.split(":")[0])*100000000+Number(f.id.split(":")[1])]));
+  let impact:ReturnType<typeof setTimeout>|undefined;
+  let motion:{index:number;from:number;to:number}[]=[], elapsed=0;
+  const redraw=()=>renderer.setPopulation(units.filter((_:unknown,n:number)=>!dead.has(n)));
+  function advance(ms:number){
+    if(!motion.length)return;
+    elapsed=Math.min(180,elapsed+ms);
+    for(const m of motion)units[m.index].x=m.from+(m.to-m.from)*elapsed/180;
+    redraw();
+    if(elapsed===180)motion=[];
+  }
   worker.onmessage=({data}:MessageEvent<BattleReply>)=>{
     const out=d.querySelector(".replay-status")!;if(data.type==="error"){out.textContent=data.message;return;}
-    const p=data.packet,dead:number[]=[];
-    for(let i=0;i<p.changes.length;i+=2)if(p.changes[i+1]===0)dead.push(units[p.changes[i]!]!.id);
-    renderer.remove(dead);
-    const flashes:{id:number;x:number;y:number}[]=[];for(let i=0;i<p.effects.length;i+=3){const pos=units[p.effects[i+1]!]!;if(pos)flashes.push(pos);}renderer.flash(flashes);
+    const p=data.packet;
+    advance(180);
+    const animate=tactical && units.length<=200;
+    elapsed=0;
+    for(let i=0;i<p.positions.length;i++){
+      if(dead.has(i))continue;
+      const from=units[i].x,to=p.positions[i]!*field/FIELD_WIDTH+offsets[i]!;
+      if(to!==from)motion.push({index:i,from,to});
+    }
+    // Với đại quân chỉ cập nhật chỉ mục không gian một lần mỗi lượt.
+    function settle(){
+      advance(180);
+      const fallen:number[]=[];
+      for(let i=0;i<p.changes.length;i+=2)if(p.changes[i+1]===0)fallen.push(p.changes[i]!);
+      for(const id of fallen)dead.add(id);
+      if(fallen.length)renderer.remove(fallen);
+      const flashes:{id:number;x:number;y:number}[]=[];
+      for(let i=0;i<p.effects.length;i+=3)flashes.push(units[p.effects[i+1]!]!);
+      renderer.flash(flashes);
+    }
+    if(animate && !p.done)impact=setTimeout(settle,190);
+    else settle();
     out.textContent=`Lượt ${p.turn} · còn ${p.remaining[0]} / ${p.remaining[1]}${p.done?" · Kết thúc":""}`;
-    if(!p.done)pending=setTimeout(()=>worker.postMessage({type:"next"}),120);
+    if(!p.done)pending=setTimeout(()=>worker.postMessage({type:"next"}),tactical?320:120);
   };
-  const tick=(t:{deltaMS:number})=>{renderer.animate(t.deltaMS);renderer.render();};app.ticker.add(tick);worker.postMessage({type:"start",seed:Number(b.seed),fighters});
-  d.addEventListener("close",()=>{clearTimeout(pending);worker.terminate();app.ticker.remove(tick);app.stop();app.stage.removeChild(renderer.stage);renderer.destroy();app.canvas.remove();},{once:true});
+  const tick=(t:{deltaMS:number})=>{advance(t.deltaMS);renderer.animate(t.deltaMS);renderer.render();};app.ticker.add(tick);
+  // Cho đội hình xuất hiện trước đòn đầu, kể cả trận chỉ kéo dài một lượt.
+  pending=setTimeout(()=>worker.postMessage({type:"start",seed:Number(b.seed),fighters,tactical}),tactical?450:0);
+  d.addEventListener("close",()=>{clearTimeout(pending);clearTimeout(impact);worker.terminate();app.ticker.remove(tick);app.stop();app.stage.removeChild(renderer.stage);renderer.destroy();app.canvas.remove();},{once:true});
 }
 
 loginScreen();

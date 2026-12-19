@@ -1,57 +1,81 @@
-# T33 — Đổi hình anime sang phong cách "ngầu"
+# T33 — Hình sinh vật pixel art ngầu (thay bản "anime ngầu" trước đó)
 
-**Yêu cầu của chủ game:** "nhân vật anime nhưng phải ngầu". Bản T32 đang là chibi dễ thương: đầu to gấp 1,6 lần, màu pastel, má hồng, mặt cười. T33 đổi sang phong cách anime hành động: dáng chiến binh, mắt sắc, bóng đổ gắt, màu đậm. Giữ nguyên mọi giới hạn nhẹ của T32.
+> Bản spec này **thay toàn bộ** bản T33 đầu tiên ("anime ngầu" dạng vector). Nếu đã bắt đầu làm theo bản cũ thì dùng lại được phần tỉ lệ, tư thế, biểu cảm và hào quang. Phần tô màu và cách xuất hình làm theo bản này.
 
-**Đọc trước:** `CLAUDE.md`, `docs/viec-can-lam/tasks/T32-hinh-sinh-vat-anime.md` (giới hạn KB, ms, FPS, LOD vẫn áp dụng), `apps/client/src/render/anime.ts`, `apps/client/src/render/appearance.ts`, `apps/client/test/anime.test.ts`.
+**Yêu cầu của chủ game:** nhân vật phải ngầu, theo kiểu **pixel art 2D nhìn ngang**:
+- Tỉ lệ người bình thường, cao khoảng 3–4 đầu, không chibi.
+- Viền tối 1 px, tô phẳng 3–4 tông mỗi màu, không gradient mịn.
+- Đứng thế chiến đấu, cầm vũ khí, nhìn ngang về phía đối thủ.
+- Ví dụ tinh thần: hiệp sĩ giáp, bộ xương, slime, cô gái có sừng đứng đối đầu trên bãi cỏ.
 
-## 1. Phong cách mới (thiết kế riêng của game, không mô phỏng nhân vật có sẵn nào)
+Thiết kế là của riêng game, sinh từ gene. Không chép nhân vật, sprite hay bảng màu của game có sẵn nào.
 
-1. **Tỉ lệ:** bỏ đầu chibi. Đầu khoảng 1,1–1,2 lần đầu que chuẩn (hiện `rad = r.headR/k*1.6`). Thân và chân dài lại như dáng chiến binh, vai rộng hơn hông. Tay chân là khối thuôn có góc cạnh, không tròn như bánh bao. Dáng thú (bò, nhện, rắn, nhớt, bạch tuộc) thì gầy và săn chắc hơn, lưng và vai nhô cơ.
-2. **Mắt sắc:** mắt hẹp, xếch, góc ngoài nhọn. Mống mắt nhỏ, một chấm sáng sắc. Mày đậm, xếch xuống phía trong. Bỏ mắt tròn to và hai chấm sáng.
-3. **Bỏ** má hồng, miệng cười chữ U và giọt mồ hôi dễ thương.
-4. **Biểu cảm (`mood`)** đổi nghĩa, giữ đúng 3 trạng thái để không tăng cache:
-   - `happy` thành **lạnh lùng**: miệng một nét thẳng, mắt nửa khép, nhìn thẳng.
-   - `fight` thành **gầm**: miệng mở nhe nanh hoặc răng, mày chau sâu, có thêm vệt khí gió sau lưng ở mức `mid` và `high`.
-   - `sad` thành **bị thương**: một mắt nheo, vết xước hoặc băng quấn trên mặt hoặc tay, nét thở dốc.
-5. **Màu và bóng:**
-   - Bỏ pastel. Màu nền là màu gene giữ độ bão hòa, tối đi khoảng 8%.
-   - Bóng cel một mảng gắt, cắt chéo, tối khoảng 30%.
-   - Có vệt sáng viền (rim light) mảnh, màu sáng lạnh, chỉ ở mức `mid` và `high`.
-   - Viền ngoài dày, nét trong mảnh hơn khoảng 50%, màu gần đen ngả theo màu gene.
-6. **Chi tiết ngầu theo gene:** dùng đúng bộ phận gene đang có, chỉ đổi cách vẽ.
-   - Sừng, gai, móng, nanh nhọn và dài hơn khoảng 15%.
-   - Cánh có mép răng cưa. Đuôi có đầu nhọn.
-   - Tóc hoặc lông đầu (khi có gene lông hoặc Đầu thú) vẽ thành chỏm nhọn dựng ngược.
-   - Không gene nào được trông dễ thương hơn bản `phac`.
-7. **Hào quang theo độ hiếm** (chỉ `mid` và `high`): cá thể có gene Sử thi thì thêm một nét viền ngoài thứ hai màu tím mảnh, có gene Huyền thoại thì màu vàng cam. Vẽ bằng stroke thường, **không** dùng `filter` hay blur. `composeVisual` đã nhận `rarity` của từng gene: thêm trường độ hiếm cao nhất vào `ComposedVisual` (thêm field, không đổi field cũ) rồi dùng nó.
-8. **Tư thế:** `rest` là thế thủ, người hơi nghiêng về trước, gối hơi chùng, tay sẵn sàng. `fight` lao người mạnh hơn. Chỉ đổi góc khớp qua `buildRig` hoặc tham số tư thế. Không đổi bộ xương chuẩn hay JSON gene.
+**Đọc trước:** `CLAUDE.md`, `docs/viec-can-lam/tasks/T32-hinh-sinh-vat-anime.md` (giới hạn nhẹ vẫn áp dụng), `apps/client/src/render/anime.ts`, `rig.ts`, `population.ts`, `appearance.ts`, `apps/client/test/anime.test.ts`.
 
-## 2. Giữ lựa chọn chibi
+## 1. Cách làm: vẽ vector rồi "pixel hóa"
 
-- Đổi kiểu `anime` hiện tại thành biến thể `chibi`. Kiểu mặc định mới là `anime` (ngầu).
-- Nút ở Sổ tay đổi thành vòng 3 lựa chọn: **Anime ngầu → Chibi → Nét phác**. Lưu `localStorage`, giá trị cũ `"anime"` hiểu là ngầu.
-- Nên dùng chung khung code: tham số `variant: "ngau" | "chibi"` trong `animeSvg`, tránh nhân đôi file.
+Không vẽ tay từng sprite: 295 gene ghép tự do nên phải sinh tự động. Quy trình cho mỗi tổ hợp gene:
 
-## 3. Giới hạn (giữ của T32, có test)
+1. **Dựng hình vector kiểu `pixel`.** Có thể viết thành biến thể mới trong `anime.ts`, dùng lại `buildRig` và bộ phận gene.
+   - Tỉ lệ 3–4 đầu: đầu khoảng 1,0–1,1 lần đầu que chuẩn, thân và chân dài như chiến binh, vai rộng.
+   - Mắt sắc: 1–2 pixel sáng trên nền mặt tối ở cỡ nhỏ. Mày xếch.
+   - Không má hồng, không miệng cười chữ U.
+   - Sừng, nanh, móng, gai nhọn và dài hơn khoảng 15%. Cánh có mép răng cưa.
+   - Tư thế: `rest` là thế thủ, người nghiêng trước, gối chùng, vũ khí giơ lên. `fight` lao người.
+2. **Raster nhỏ.** Vẽ SVG đó lên `OffscreenCanvas` (hoặc canvas ẩn) ở **lưới pixel thật**, chiều cao nhân vật theo mức chi tiết:
 
-- SVG ≤ 6 / 12 / 30 KB cho `low` / `mid` / `high`. `low` ≤ 40 phần tử, không hào quang, không vệt khí.
-- Không `filter`, không thẻ ảnh nhúng, không chữ trong SVG.
-- Texture 96 px, cache 192 hình, khóa cache vẫn chỉ có 3 mood.
-- Trung vị dựng texture ≤ 4 ms. FPS 500 con không thấp hơn bản T32 quá 10%. Đo lại bằng `tools/do-anime.cjs`.
+   | Mức | Dùng ở | Cao nhân vật | Canvas |
+   |---|---|---|---|
+   | `low` | Bản đồ | 16 px | 24 × 24 |
+   | `mid` | Xem trận | 32 px | 48 × 48 |
+   | `high` | Chân dung, Sổ loài | 48 px | 64 × 64 |
 
-## 4. Test
+3. **Lượng tử màu.** Mỗi pixel đưa về bảng màu riêng của con đó:
+   - 4 tông của màu gene: sáng, nền, bóng, bóng sâu.
+   - 4 tông cho màu phụ (`accent`) và màu mắt.
+   - Một màu viền gần đen ngả theo màu gene.
+   - Tổng tối đa 16 màu. Bỏ bán trong suốt: alpha < 50% thì là trong suốt, còn lại đặc.
+4. **Viền 1 px.** Pixel đặc nào giáp pixel trong suốt thì thành màu viền. Mức `mid` và `high` thêm một hàng pixel sáng ở mép trên làm vệt sáng viền.
+5. **Hào quang theo độ hiếm** (chỉ `mid` và `high`): có gene Sử thi thì thêm viền ngoài 1 px màu tím, có gene Huyền thoại thì màu vàng cam. `composeVisual` đã nhận `rarity` của từng gene: thêm trường độ hiếm cao nhất vào `ComposedVisual`, thêm field mới, không đổi field cũ.
+6. **Hiển thị sắc nét.**
+   - Pixi: texture `scaleMode = "nearest"`, phóng theo bội số nguyên khi có thể.
+   - Chân dung HTML: `<canvas>` hoặc data URL PNG với CSS `image-rendering: pixelated`.
+   - Không làm mờ khi zoom.
 
-- Sửa `anime.test.ts`: chạy cả hai biến thể × 24 mẫu × 3 mức × 3 mood, kiểm giới hạn KB và số phần tử.
-- Biến thể `ngau` không còn màu má hồng (`#ff9c9c`) và không có đường miệng cười.
-- Hào quang chỉ xuất hiện khi có gene Sử thi hoặc Huyền thoại, và không có ở mức `low`.
-- Cùng đầu vào cùng chuỗi SVG.
+Hàm lượng tử và viền nên tách thành hàm thuần (nhận `Uint8ClampedArray` + kích thước, trả mảng mới) để test được trong Node, không cần trình duyệt.
+
+## 2. Biểu cảm (`mood`), vẫn 3 trạng thái để không tăng cache
+
+- `happy` là **lạnh lùng**: miệng 1 nét thẳng.
+- `fight` là **gầm**: miệng mở, lộ 1–2 pixel nanh. Ở `mid` và `high` có thêm 2–3 vệt khí sau lưng.
+- `sad` là **bị thương**: 1 mắt nheo, vài pixel đỏ hoặc băng trắng trên mặt hoặc tay.
+
+## 3. Lựa chọn kiểu hình
+
+- Mặc định mới: `pixel`. Kiểu `anime` hiện tại (T32) đổi tên hiển thị thành **Chibi**. Giữ `phac`.
+- Nút trong Sổ tay xoay vòng: **Pixel → Chibi → Nét phác**. Lưu `localStorage`. Giá trị cũ `"anime"` hiểu là Chibi.
+- Bản đồ đất, cây, tổ vẫn vẽ vector như cũ. Không đổi trong task này.
+
+## 4. Giới hạn nhẹ (có test hoặc số đo)
+
+- Texture pixel nhỏ hơn bản cũ: tối đa 64 × 64. Bản đồ dùng 24 × 24. Giữ ngân sách cache 192 hình. Khóa cache gồm tổ hợp gene, nét dáng, trang bị, mức chi tiết và mood.
+- Trung vị thời gian sinh một texture (vector, raster, lượng tử, viền) ≤ 4 ms ở `mid` trên Chromium. Đo bằng `tools/do-anime.cjs`, sửa script cho kiểu mới.
+- FPS khi 500 con hiện trên màn hình không thấp hơn bản T32 quá 10%.
+- Không thêm thư viện. Không dùng ảnh có sẵn. Không `filter` SVG.
+
+## 5. Test
+
+- Hàm lượng tử: đầu ra tối đa 16 màu, không còn pixel bán trong suốt. Cùng đầu vào cùng đầu ra.
+- Hàm viền: mọi pixel đặc giáp ô trong suốt đều là màu viền. Hình 1 pixel đơn lẻ vẫn có viền.
+- Hào quang chỉ có khi có gene Sử thi hoặc Huyền thoại, và không có ở `low`.
+- SVG nguồn kiểu `pixel` cho 24 mẫu × 3 mức × 3 mood dựng không lỗi, không có màu má hồng `#ff9c9c`.
 - `pnpm hinh` vẫn đạt.
 
 ## Xong khi
 
 - `pnpm test`, `pnpm typecheck`, `pnpm hinh`, `pnpm --filter ./apps/client build` đạt.
-- Cập nhật `design/hinh-anh/so-sanh-anime.html` (tạo lại bằng `tools/so-sanh-anime.ts`): mỗi mẫu có cột Nét phác, Chibi, Ngầu thấp, Ngầu vừa, Ngầu cao.
-- Ảnh Playwright 2× ghi đè vào `docs/anh/T32/` (so sánh, bản đồ, chân dung, trận). Nén PNG (ví dụ giảm bảng màu) để mỗi ảnh ≤ 1 MB.
-- Ghi mục "Kết quả" cuối file: số đo KB, ms, FPS, chỗ lệch spec và lý do.
+- Cập nhật `design/hinh-anh/so-sanh-anime.html` (tạo lại bằng `tools/so-sanh-anime.ts`): mỗi mẫu có cột Nét phác, Chibi, Pixel thấp, Pixel vừa, Pixel cao. Ảnh pixel hiển thị phóng ×4 sắc nét.
+- Ảnh Playwright 2× ghi đè vào `docs/anh/T32/` (so sánh, bản đồ zoom gần, chân dung, trận). Nén mỗi ảnh ≤ 1 MB.
+- Ghi mục "Kết quả" cuối file: ms sinh texture, FPS trước/sau, số màu thực tế, chỗ lệch spec và lý do.
 
 ## Kết quả (ChatGPT ghi sau khi làm)

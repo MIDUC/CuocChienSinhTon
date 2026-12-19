@@ -8,7 +8,7 @@
 
 Ảnh mẫu là một **minh họa vector phẳng nét tay** (flat illustration, kiểu tranh sách truyện): hiệp sĩ cưỡi ngựa, tỉ lệ thật, nét viền mảnh màu nâu đen, tô phẳng tông trầm (kem, đỏ gạch, xanh lá), chỉ hơi có bóng. Ảnh đó là ảnh stock có bản quyền, **chỉ dùng làm tham khảo phong cách**. Không chép hình, bố cục hay nhân vật. Mọi thiết kế sinh từ gene của game.
 
-**Đọc trước:** `CLAUDE.md`, `docs/hinh-anh-gene.md`, `docs/viec-can-lam/tasks/T32-hinh-sinh-vat-anime.md` (giới hạn nhẹ vẫn áp dụng), `apps/client/src/render/anime.ts`, `svg.ts`, `cover.ts`, `anatomy.ts`, `rig.ts`, `population.ts`, `appearance.ts`, `packages/shared/src/visual.ts` (`COVER_KINDS`, `PATTERNS`, `materialKind`, `BODY_PLANS`).
+**Đọc trước:** `CLAUDE.md`, `docs/hinh-anh-gene.md`, `docs/viec-can-lam/tasks/T32-hinh-sinh-vat-anime.md` (giới hạn nhẹ vẫn áp dụng), `apps/client/src/render/anime.ts`, `svg.ts`, `cover.ts`, `anatomy.ts`, `rig.ts`, `population.ts`, `appearance.ts`, `packages/shared/src/visual.ts` (`COVERS`, `PATTERNS`, `materialKind`, `BODY_PLANS`).
 
 ## 1. Phong cách chung: kiểu hình `minhhoa`
 
@@ -49,7 +49,7 @@ Mặt phải khác nhau giữa các loài, và khác nhẹ giữa các con cùng
 
 ## 3. Loài nào ra loài đó: chất liệu theo gene
 
-Vẽ theo `COVER_KINDS`, `PATTERNS`, `materialKind` và dáng cơ thể sẵn có:
+Vẽ theo `COVERS`, `PATTERNS`, `materialKind` và dáng cơ thể sẵn có:
 
 | Gene / dữ liệu | Phải trông như | Cách vẽ |
 |---|---|---|

@@ -5,11 +5,13 @@ import {
 } from "@gameque/shared";
 import { BudgetCache } from "./budgetCache.js";
 import { PopulationView, clusterPopulation, type Cluster, type Positioned, type Viewport } from "./populationView.js";
+import { artStyle } from "./appearance.js";
 import { stickmanSvg } from "./svg.js";
 import { buildRig } from "./rig.js";
 
 export interface RenderIndividual extends Positioned {
   role?: string;
+  mood?: "happy"|"sad";
   faceLeft?: boolean;
   genes: GeneRef[];
   look: Int16Array;
@@ -32,6 +34,7 @@ export class PopulationRenderer {
   private readonly flashes = new Graphics();
   private readonly cache: BudgetCache<Baked>;
   private readonly dot: Texture;
+  private elapsed = 0;
   private dirty = true;
   private planDirty = true;
   private visible: RenderIndividual[] = [];
@@ -83,6 +86,14 @@ export class PopulationRenderer {
     this.stage.addChild(this.flashes);
   }
   animate(deltaMs: number): void {
+    // Giữ nguyên neo dưới chân và tỉ lệ gốc, không dựng lại texture theo khung hình.
+    this.elapsed=(this.elapsed+deltaMs)%2000;
+    if(this.detailed&&!this.planDirty){
+      for(let n=0;n<this.visible.length;n++){
+        const sprite=this.actors[n]!.sprite;
+        sprite.scale.y=Math.abs(sprite.scale.x)*(1.015+.015*Math.sin(this.elapsed*Math.PI/1000+this.visible[n]!.id*2.4));
+      }
+    }
     this.flashes.alpha = Math.max(0, this.flashes.alpha - deltaMs / 250);
   }
   remove(ids: readonly number[]): void {
@@ -139,10 +150,11 @@ export class PopulationRenderer {
     const detailed = this.detailed = this.zoom >= 0.9 && visible.length <= MAX_DETAILS;
     this.descriptions.clear();
     const keys = this.keys = [] as string[];
+    const style=artStyle();
     if (detailed) for (const ind of visible) {
       // Bỏ gene không ảnh hưởng hình khỏi khóa; giữ nguyên thứ tự ưu tiên gene.
       const codes = effectiveGenes(this.cfg, ind.genes).filter((g) => this.visuals.has(g.code) || BODY_PLANS[g.code] || COLOR_PALETTE[g.code] || g.code === HUMAN_UPPER);
-      const key = JSON.stringify([codes.map((g) => g.code), [...ind.look], ind.equip, this.action]);
+      const key = JSON.stringify([codes.map((g) => g.code), [...ind.look], ind.equip, style, this.action==="fight"?"fight":style==="anime"?ind.mood??"happy":"rest"]);
       this.descriptions.set(key, { ind, codes, action: this.action });
       keys.push(key);
     }
@@ -159,7 +171,7 @@ export class PopulationRenderer {
     const genes = codes.map((g) => ({ code: g.code, rarity: gene(this.cfg, g.code).rarity }));
     const composed = composeVisual(genes, this.visuals, ind.look, ind.equip);
     const color = codes.find((g) => COLOR_PALETTE[g.code]);
-    const svg = stickmanSvg(composed, { palette: { line: COLOR_PALETTE[color?.code ?? "NH001"]! }, size: TEXTURE_SIZE, id: "unit", action, style: "phac" });
+    const svg = stickmanSvg(composed, { palette: { line: COLOR_PALETTE[color?.code ?? "NH001"]! }, size: TEXTURE_SIZE, id: "unit", action, style: artStyle(), detail:action==="fight"?"mid":"low", mood:action==="fight"?"fight":ind.mood });
     const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
     try {
       const img = new Image();

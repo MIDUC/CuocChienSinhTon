@@ -80,4 +80,28 @@ Phần hiển thị được dùng `Math.sin`. Không đụng logic game.
   - một khung phát lại trận.
 - Ghi mục "Kết quả" cuối file: số đo KB, ms dựng texture, FPS trước/sau, ảnh chụp, chỗ lệch spec và lý do.
 
-## Kết quả (ChatGPT ghi sau khi làm)
+## Kết quả
+
+Anime mặc định cho bản đồ (low), trận (mid), chân dung và Sổ loài (high). Nút cuối Hướng dẫn đổi sang Nét phác, lưu trên máy. Tái sử dụng rig và khớp trang bị. Nhún thở trên sprite theo mã cá thể, giữ texture 96 px và cache 192 hình. Không đổi logic game hay dữ liệu gene.
+
+Đạt 198 test (60 dùng chung, 24 client, 114 máy chủ), pnpm typecheck, pnpm hinh (295/295 gene, 49/49 trang bị) và pnpm --filter ./apps/client build. Vite còn cảnh báo gói lớn hơn 500 kB.
+
+| Mức | Lớn nhất trong 24 mẫu | Mẫu ghép | Trần |
+|---|---:|---:|---:|
+| low | 3,556 KB | 3,101 KB | 6 KB |
+| mid | 5,493 KB | 5,608 KB | 12 KB |
+| high | 5,969 KB | 6,076 KB | 30 KB |
+
+Đo UTF-8, 1 KB = 1.000 byte, lấy lớn nhất qua happy, sad, fight. Mỗi SVG low tối đa 40 phần tử theo test. mau.json là 11 định nghĩa rời nên ghép cả 11 lên cùng một bộ xương để thử.
+
+| Chromium, cùng máy và cùng lượt đo | Nét phác | Anime |
+|---|---:|---:|
+| Trung vị dựng texture bản đồ | 3,6 ms | 2,1 ms |
+| Trung vị dựng texture trận | 3,8 ms | 2,4 ms |
+| FPS khi nhìn thấy 500 con | 37,79 | 37,86 |
+
+Chạy pnpm dev:client rồi node tools/do-anime.cjs với PWPATH trỏ tới playwright-core có sẵn. Chromium 1100 × 760, deviceScaleFactor 2. Mỗi chế độ làm nóng 24 mẫu rồi đo 72 lần dựng texture, gồm giải mã SVG và tạo texture Pixi. FPS là trung vị ba lần 1,1 giây sau làm nóng. 500 con trong khung được gộp thành 136 biểu tượng theo cơ chế sẵn có. Số đo chỉ áp dụng trên máy thử.
+
+Quy ước hiển thị khi đói hoặc HP dưới tối đa là buồn, bình thường là vui, đánh nhau ưu tiên chiến đấu. Có nét mắt ngủ nhưng chưa tự đổi theo đêm để giữ ba trạng thái trong cache. Ở mức thấp, ưu tiên khối chính và trang bị trước các chi tiết phụ. Cánh dùng đường bao rút gọn theo loại gene trên khớp vai thay cho mẫu có gradient của Nét phác.
+
+Chạy pnpm exec tsx tools/so-sanh-anime.ts để tạo lại [bảng so sánh](../../../design/hinh-anh/so-sanh-anime.html). Đã chuyển qua lại giữa hai kiểu hình trên web và chụp Playwright 2× bằng tài khoản thử cục bộ. Ảnh gồm [24 mẫu](../../anh/T32/so-sanh.png), [bản đồ](../../anh/T32/ban-do.png), [chân dung](../../anh/T32/ca-the.png) và [lượt đầu trận](../../anh/T32/tran.png).

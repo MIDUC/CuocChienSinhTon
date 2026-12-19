@@ -1,3 +1,4 @@
+import { unitMood } from "./render/appearance.js";
 import { Application, Container, Graphics, Rectangle, Sprite, Text, type Texture } from "pixi.js";
 import { drawTerrainGrid } from "./render/terrain.js";
 import { drawBuilding, nestGroup } from "./render/plots.js";
@@ -71,7 +72,7 @@ export class GameMap{
     const nests=new Map<string,[number,number]>();for(const t of s.tiles)for(const n of t.plots??[])if(n.kind===PLOT_NEST&&n.mark<0)nests.set(`${t.id}:${n.owner}`,[n.cx+.5,n.cy+.5]);
     this.population.setPopulation(s.units.map((u)=>{const p=positions.get(u.tileId!)??[0,0],h=Math.imul(u.id,2654435761)>>>0;const a=(h%1000)/1000-.5,b=((h>>>10)%1000)/1000-.5;const nest=nests.get(`${u.tileId}:${u.speciesId}`);
       const [ux,uy]=nest?cellPoint(p[0]!,p[1]!,Math.max(.5,Math.min(GRID-.5,nest[0]+a*6)),Math.max(.5,Math.min(GRID-.5,nest[1]+b*6))):[p[0]!+(a-b)*150,p[1]!+(a+b)*75];
-      return{id:u.id,x:ux,y:uy,role:leaders.has(u.id)?"Thủ lĩnh":undefined,genes:u.codes.map((code)=>({code,tier:1,hidden:false})),look:Int16Array.from(u.look),equip:u.equip};}));this.view();
+      return{id:u.id,mood:unitMood(u),x:ux,y:uy,role:leaders.has(u.id)?"Thủ lĩnh":undefined,genes:u.codes.map((code)=>({code,tier:1,hidden:false})),look:Int16Array.from(u.look),equip:u.equip};}));this.view();
   }
   focus(id:number){const t=this.state?.tiles.find((t)=>t.id===id);if(t){[this.x,this.y]=iso(t.x??0,t.y??0);this.view();}}
   zoomBy(factor:number){this.zoom=Math.max(.25,Math.min(4,this.zoom*factor));this.view();}

@@ -1,7 +1,9 @@
+import { SACRED_FAITH_PCT } from "../sim/rules.js";
+import { climateOf, environmentDamage } from "../sim/climate.js";
 import { yearlyMaterials } from "../sim/materials.js";
 import { neighborPreyCounts, yearlyProducts } from "../sim/food.js";
 import { buildingLevel, hasBuilding, levelScale } from "../sim/plots.js";
-import { NEST_SHELTER, nestOf, ownNest, updateNests } from "../sim/nests.js";
+import { nestOf, ownNest, updateNests } from "../sim/nests.js";
 import { seekMates } from "../sim/mates.js";
 import { STAGE, lifeStage, lifespanTicks } from "@gameque/shared";
 /** Phần nghìn mỗi nhịp: sơ sinh không ai chăm thì chết (T27 §1). */
@@ -12,7 +14,6 @@ import { FLAG, FAITH_PER_INDIVIDUAL_YEAR, addSpecies, emptyTerritory, founder, m
 import { GameError, MAX_PLAYER_LEVEL, promotePlayer, type PlayerGame } from "./model.js";
 import { prepareSocial, finishSocial } from "../sim/social.js";
 import { emptySocial } from "../sim/socialTypes.js";
-import { activeCodes } from "../sim/effectiveCache.js";
 
 export const WORLD_RULES = {
   maxPopulation: 20000, offlineBatch: 36, breedingRefuge: 4,
@@ -97,21 +98,6 @@ export function recordDeath(g: PlayerGame, ind: Individual, cause: "env"|"battle
   if (!counted) for (const code of dropEquipment(cfg,new Rng(g.world.seed^ind.seed^g.world.tick),ind.equip,cause==="battle").back) g.world.stash.set(code,(g.world.stash.get(code)??0)+1);
 }
 
-const envCode=(name:string)=>[...cfg.genes.values()].find((g)=>g.name===name)?.code??"";
-const ENV={gills:envCode("Mang cá"),amphibian:envCode("Lưỡng cư"),fire:envCode("Thân lửa sống"),eternal:envCode("Ngọn lửa vĩnh hằng"),ocean:envCode("Đại dương sâu thẳm")};
-function environmentDamage(ind: Individual,tile:Tile, season:number): number {
-  const codes=activeCodes(cfg,ind.genes);
-  const water=tile.terrain === "HO";
-  let damage=0;
-  const heat=tile.terrain === "SA_MAC" ? 400 : season===1 ? 150 : 0;
-  const cold=tile.terrain === "NUI_DA" && season===3 ? 300 : season===3 ? 100 : 0;
-  damage+=Math.max(0,heat-ind.stats[S.HEAT]!)+Math.max(0,cold-ind.stats[S.COLD]!);
-  if (codes.has(ENV.gills) && !water && !codes.has(ENV.amphibian)) damage+=100;
-  if ((codes.has(ENV.fire)||codes.has(ENV.eternal)) && (water||cold>0)) damage+=Math.max(100,Math.floor(ind.stats[S.HP]!/8));
-  if (codes.has(ENV.ocean)&&!water) damage+=200;
-  return damage;
-}
-
 /** Một nhịp chơi thật theo ô. Các bản mô phỏng terminal vẫn dùng runTick độc lập. */
 export function worldTick(g:PlayerGame,now:number):void {
   const t=g.world;
@@ -148,15 +134,14 @@ export function worldTick(g:PlayerGame,now:number):void {
     t.nextId=local.nextId;
     const liveIds=new Set(local.individuals.map((i)=>i.id));
     for(const [id,ind]of old)if(!liveIds.has(id)){ind.flags=(ind.flags&~(FLAG.PROTECTED|FLAG.BREED))|(originalFlags.get(id)!&(FLAG.PROTECTED|FLAG.BREED));recordDeath(g,ind,"starve",now,true);}
-    const climate=hasBuilding(tile,"CT016")?(tile.buildingState?.[0]??0):Math.floor(t.tick/288)%4;
+    const climate=climateOf(tile,t.tick);
     let work=0;const careRng=new Rng((t.seed^Math.imul(t.tick+1,0x85ebca6b)^Math.imul(tile.id,0xc2b2ae35))>>>0);
     for(const i of local.individuals){
       i.tileId=tile.id;
       if(originalFlags.has(i.id))i.flags=(i.flags&~(FLAG.PROTECTED|FLAG.BREED))|(originalFlags.get(i.id)!&(FLAG.PROTECTED|FLAG.BREED));
       const original=temporary.get(i);
       if(original&&i.stats===original.stats){i.stats[S.MUT]=original.mut;i.stats[S.FER]=original.fer;i.stats[S.FOOD]=original.food;}
-      let damage=environmentDamage(i,tile,climate);
-      if(climate===3&&damage>0){const nest=nestOf(tile,i.speciesId);if(nest)damage-=Math.floor(damage*Math.min(60,NEST_SHELTER[nest.level]!*(nest.code==="TO002"?2:1))/100);}
+      const damage=environmentDamage(cfg,i,tile,climate);
       i.hp=Math.max(0,i.hp-damage);
       if(hasBuilding(tile,"CT004"))i.hp=Math.min(i.stats[S.HP]!,i.hp+levelScale(buildingLevel(tile,"CT004")));
       if(hasBuilding(tile,"CT003")&&tile.res.XAC>0&&i.stats[S.RES]!<200)i.hp=Math.max(0,i.hp-20);
@@ -187,7 +172,10 @@ export function worldTick(g:PlayerGame,now:number):void {
   if(t.social?.migration!==false)seekMates(cfg,t);
   updateNests(cfg,t);
   t.tick++;
-  t.faithCarry+=survivors.length*FAITH_PER_INDIVIDUAL_YEAR;
+  const sacred = new Set(t.tiles.filter(tile => tile.terrain === "DAT_THIENG").map(tile => tile.id));
+  const blessed = sacred.size ? survivors.filter(i => sacred.has(i.tileId!)).length : 0;
+  t.faithCarry += survivors.length * FAITH_PER_INDIVIDUAL_YEAR
+    + Math.floor(blessed * FAITH_PER_INDIVIDUAL_YEAR * SACRED_FAITH_PCT / 100);
   t.faith+=Math.floor(t.faithCarry/TICKS_PER_YEAR);t.faithCarry%=TICKS_PER_YEAR;
   if(t.tick%TICKS_PER_YEAR===0){
     g.xp+=5;

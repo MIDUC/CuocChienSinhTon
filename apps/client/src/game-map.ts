@@ -1,13 +1,14 @@
 import { unitMood } from "./render/appearance.js";
 import { Application, Container, Graphics, Rectangle, Sprite, Text, type Texture } from "pixi.js";
-import { drawTerrainGrid } from "./render/terrain.js";
+import { patrol } from "./render/patrol.js";
+import { drawTerrainGrid, HALF_H, HALF_W, STEP } from "./render/terrain.js";
 import { drawBuilding, nestGroup } from "./render/plots.js";
-import { GRID, PLOT_NEST, blockedCells, fits, occupancy, terrainLinks, type Plot } from "@gameque/shared";
+import { GRID, landform, PLOT_NEST, blockedCells, fits, occupancy, terrainLinks, type Plot } from "@gameque/shared";
 import buildingsJson from "../../../config/buildings.json";
 
 const TIER:Record<string,string>=Object.fromEntries((buildingsJson as {code:string;tier:string}[]).map((b)=>[b.code,b.tier]));
 /** Toạ độ bản đồ của góc ô nhỏ (ci, cj) trên ô lớn có tâm (x, y); ci, cj chạy 0..GRID. */
-export const cellPoint=(x:number,y:number,ci:number,cj:number):[number,number]=>[x+(ci-cj)/GRID*98,y+((ci+cj)/GRID-1)*49];
+export const cellPoint=(x:number,y:number,ci:number,cj:number):[number,number]=>[x+(ci-cj)/GRID*HALF_W,y+((ci+cj)/GRID-1)*HALF_H];
 interface Placement{tileId:number;size:number;ignoreId:number;label:string;onPick:(cx:number,cy:number)=>void}
 import type { GameConfig, VisualDef } from "@gameque/shared";
 import type { Snapshot } from "./api.js";
@@ -67,12 +68,19 @@ export class GameMap{
   }
   setState(s:Snapshot,selected:number){
     if(!this.ready)return;const first=!this.state,changed=this.state?.version!==s.version||this.state?.player.id!==s.player.id;this.state=s;this.selected=selected;this.draw();if(first)this.fit();if(!changed){this.view();return;}
-    const positions=new Map(s.tiles.map((t)=>[t.id,iso(t.x??0,t.y??0)])),leaders=new Set(s.social.groups.map((g)=>g.leaderId));
+    const positions=new Map(s.tiles.map(t=>[t.id,{
+      center:iso(t.x??0,t.y??0),ground:landform(t.terrain,t.id,terrainLinks(s.tiles,t),t.edits),
+      occupied:occupancy(t.plots??[])
+    }])),leaders=new Set(s.social.groups.map((g)=>g.leaderId));
     // Đàn có tổ trên ô thì quanh quẩn gần tổ (bán kính ~3 ô nhỏ), không có tổ thì rải khắp ô.
     const nests=new Map<string,[number,number]>();for(const t of s.tiles)for(const n of t.plots??[])if(n.kind===PLOT_NEST&&n.mark<0)nests.set(`${t.id}:${n.owner}`,[n.cx+.5,n.cy+.5]);
-    this.population.setPopulation(s.units.map((u)=>{const p=positions.get(u.tileId!)??[0,0],h=Math.imul(u.id,2654435761)>>>0;const a=(h%1000)/1000-.5,b=((h>>>10)%1000)/1000-.5;const nest=nests.get(`${u.tileId}:${u.speciesId}`);
-      const [ux,uy]=nest?cellPoint(p[0]!,p[1]!,Math.max(.5,Math.min(GRID-.5,nest[0]+a*6)),Math.max(.5,Math.min(GRID-.5,nest[1]+b*6))):[p[0]!+(a-b)*150,p[1]!+(a+b)*75];
-      return{id:u.id,mood:unitMood(u),x:ux,y:uy,role:leaders.has(u.id)?"Thủ lĩnh":undefined,genes:u.codes.map((code)=>({code,tier:1,hidden:false})),look:Int16Array.from(u.look),equip:u.equip};}));this.view();
+    this.population.setPopulation(s.units.map(u=>{
+      const tile=positions.get(u.tileId!)??positions.values().next().value!;
+      const route=patrol(u.id,tile.ground,tile.occupied,nests.get(`${u.tileId}:${u.speciesId}`));
+      const [ux,y]=cellPoint(...tile.center,route.i,route.j);
+      const uy=y-route.level*STEP;
+      const motion={...route.motion,dx:route.motion.dx*HALF_W,dy:route.motion.dy*HALF_H};
+      return{id:u.id,motion,seed:u.seed,speciesId:u.speciesId,rarity:u.rarity,mood:unitMood(u),x:ux,y:uy,role:leaders.has(u.id)?"Thủ lĩnh":undefined,genes:u.codes.map((code)=>({code,tier:1,hidden:false})),look:Int16Array.from(u.look),equip:u.equip};}));this.view();
   }
   focus(id:number){const t=this.state?.tiles.find((t)=>t.id===id);if(t){[this.x,this.y]=iso(t.x??0,t.y??0);this.view();}}
   zoomBy(factor:number){this.zoom=Math.max(.25,Math.min(4,this.zoom*factor));this.view();}

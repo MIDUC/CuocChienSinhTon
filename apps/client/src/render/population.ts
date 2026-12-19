@@ -1,6 +1,9 @@
+import { patrolPose, type Patrol } from "./patrol.js";
+import { faceGroup } from "./illustratedFace.js";
+import { paintAnime } from "./animeTexture.js";
 import { Container, Graphics, Sprite, Text, Texture, type Application } from "pixi.js";
 import {
-  BODY_PLANS, COLOR_PALETTE, HUMAN_UPPER, composeVisual, effectiveGenes, gene,
+  highestRarity, BODY_PLANS, COLOR_PALETTE, HUMAN_UPPER, composeVisual, effectiveGenes, gene,
   type GameConfig, type GeneRef, type VisualDef,
 } from "@gameque/shared";
 import { BudgetCache } from "./budgetCache.js";
@@ -13,6 +16,10 @@ export interface RenderIndividual extends Positioned {
   role?: string;
   mood?: "happy"|"sad";
   faceLeft?: boolean;
+  seed?:number;
+  speciesId?:number;
+  rarity?:string;
+  motion?: Patrol;
   genes: GeneRef[];
   look: Int16Array;
   equip: string[];
@@ -29,7 +36,7 @@ export class PopulationRenderer {
   readonly stage = new Container();
   private index = new PopulationView<RenderIndividual>([]);
   private readonly actors: Actor[] = [];
-  private readonly descriptions = new Map<string, { ind: RenderIndividual; codes: GeneRef[]; action: "rest" | "fight" }>();
+  private readonly descriptions = new Map<string, { ind: RenderIndividual; codes: GeneRef[]; rarity:string|undefined; style:ReturnType<typeof artStyle>; action: "rest" | "fight" }>();
   private action: "rest" | "fight" = "rest";
   private readonly flashes = new Graphics();
   private readonly cache: BudgetCache<Baked>;
@@ -87,10 +94,24 @@ export class PopulationRenderer {
   }
   animate(deltaMs: number): void {
     // Giữ nguyên neo dưới chân và tỉ lệ gốc, không dựng lại texture theo khung hình.
-    this.elapsed=(this.elapsed+deltaMs)%2000;
+    this.elapsed+=deltaMs;
     if(this.detailed&&!this.planDirty){
       for(let n=0;n<this.visible.length;n++){
-        const sprite=this.actors[n]!.sprite;
+        const {sprite,label}=this.actors[n]!;
+        const unit=this.visible[n]!;
+        if(unit.motion){
+          const pose=patrolPose(unit.motion,this.elapsed);
+          sprite.position.set(unit.x+pose.x,unit.y+pose.y);
+          sprite.rotation=pose.turn;
+          const scale=Math.abs(sprite.scale.x);
+          sprite.scale.set(scale*pose.facing,scale*pose.stretch);
+          sprite.zIndex=sprite.y;
+          if(label.visible){
+            label.position.set(sprite.x,sprite.y+Math.min(9/this.zoom,this.unitSize*.15+4/this.zoom));
+            label.zIndex=sprite.y+.1;
+          }
+          continue;
+        }
         sprite.scale.y=Math.abs(sprite.scale.x)*(1.015+.015*Math.sin(this.elapsed*Math.PI/1000+this.visible[n]!.id*2.4));
       }
     }
@@ -124,6 +145,7 @@ export class PopulationRenderer {
       actor.sprite.texture = texture?.texture ?? this.dot;
       actor.sprite.anchor.set(0.5, texture ? 128 / 138 : 0.5);
       actor.sprite.position.set(point.x, point.y);
+      actor.sprite.rotation=0;
       actor.sprite.zIndex=point.y;actor.label.zIndex=point.y+.1;
       actor.sprite.scale.set(texture ? this.unitSize / TEXTURE_SIZE*texture.scale : 1 / this.zoom);
       if(detailed && visible[n]!.faceLeft)actor.sprite.scale.x*=-1;
@@ -139,6 +161,7 @@ export class PopulationRenderer {
       this.actors[n]!.label.visible = false;
       this.actors[n]!.sprite.texture = this.dot;
     }
+    if(detailed)this.animate(0);
     this.lastStats = `${this.total.toLocaleString("vi-VN")} con · đang thấy ${visible.length} · ${detailed ? "chi tiết" : "gộp đàn"}\n${count} biểu tượng · ${this.cache.size}/${MAX_DETAILS} hình đệm · đang dựng ${this.cache.loading}/2`;
   }
   private plan(): void {
@@ -153,9 +176,12 @@ export class PopulationRenderer {
     const style=artStyle();
     if (detailed) for (const ind of visible) {
       // Bỏ gene không ảnh hưởng hình khỏi khóa; giữ nguyên thứ tự ưu tiên gene.
-      const codes = effectiveGenes(this.cfg, ind.genes).filter((g) => this.visuals.has(g.code) || BODY_PLANS[g.code] || COLOR_PALETTE[g.code] || g.code === HUMAN_UPPER);
-      const key = JSON.stringify([codes.map((g) => g.code), [...ind.look], ind.equip, style, this.action==="fight"?"fight":style==="anime"?ind.mood??"happy":"rest"]);
-      this.descriptions.set(key, { ind, codes, action: this.action });
+      const active=effectiveGenes(this.cfg,ind.genes);
+      const rarity=style==="minhhoa"&&this.action==="fight"?ind.rarity??highestRarity(active.map(g=>gene(this.cfg,g.code))):undefined;
+      const codes = active.filter((g) => g.code==="PT026" || this.visuals.has(g.code) || BODY_PLANS[g.code] || COLOR_PALETTE[g.code] || g.code === HUMAN_UPPER);
+      const face=style==="minhhoa"?[ind.speciesId??0,faceGroup(ind.seed??ind.id)]:null;
+      const key = JSON.stringify([face,codes.map((g) => g.code), [...ind.look], ind.equip, style, rarity, this.action==="fight"?"fight":style!=="phac"?ind.mood??"happy":"rest"]);
+      this.descriptions.set(key, { ind, codes, rarity, style, action: this.action });
       keys.push(key);
     }
     this.cache.setWanted(keys);
@@ -170,21 +196,25 @@ export class PopulationRenderer {
     const { ind, codes, action } = desc;
     const genes = codes.map((g) => ({ code: g.code, rarity: gene(this.cfg, g.code).rarity }));
     const composed = composeVisual(genes, this.visuals, ind.look, ind.equip);
+    if(desc.rarity)composed.highestRarity=desc.rarity;
     const color = codes.find((g) => COLOR_PALETTE[g.code]);
-    const svg = stickmanSvg(composed, { palette: { line: COLOR_PALETTE[color?.code ?? "NH001"]! }, size: TEXTURE_SIZE, id: "unit", action, style: artStyle(), detail:action==="fight"?"mid":"low", mood:action==="fight"?"fight":ind.mood });
-    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-    try {
-      const img = new Image();
-      img.src = url;
-      await img.decode();
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.ceil(TEXTURE_SIZE * 0.86);
-      canvas.height = TEXTURE_SIZE;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("Không tạo được bề mặt vẽ");
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      return {texture:Texture.from(canvas, true),scale:Math.max(1,buildRig(composed,"#666666").scale)};
-    } finally { URL.revokeObjectURL(url); }
+    const svg = stickmanSvg(composed, { palette: { line: COLOR_PALETTE[color?.code ?? "NH001"]! }, seed:ind.seed??ind.id,speciesId:ind.speciesId,size: TEXTURE_SIZE, id: "unit", action, style: desc.style, detail:action==="fight"?"mid":"low", mood:action==="fight"?"fight":ind.mood });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.ceil(TEXTURE_SIZE * 0.86);
+    canvas.height = TEXTURE_SIZE;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Không tạo được bề mặt vẽ");
+    if(desc.style==="anime"||desc.style==="minhhoa")paintAnime(ctx,svg);
+    else {
+      const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      } finally { URL.revokeObjectURL(url); }
+    }
+    return {texture:Texture.from(canvas, true),scale:Math.max(1,buildRig(composed,"#666666").scale)};
   }
   destroy(): void {
     this.cache.destroy();

@@ -67,8 +67,8 @@ async function measure(browser, style) {
 (async () => {
   const browser = await chromium.launch({args:["--enable-unsafe-swiftshader"]});
   try {
-    const before = await measure(browser,"phac");
-    const after = await measure(browser,"anime");
+    const before = await measure(browser,"anime");
+    const after = await measure(browser,"minhhoa");
     assert.ok(Math.max(after.rest,after.fight)<=4,"Trung vị dựng texture vượt 4 ms");
     assert.ok(after.fps>=before.fps*.9,"FPS giảm quá 10%");
   } finally { await browser.close(); }

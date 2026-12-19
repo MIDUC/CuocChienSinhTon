@@ -1,6 +1,6 @@
 import { BATTLE_XP_KILL, BATTLE_XP_LOSE, BATTLE_XP_WIN } from "../sim/rules.js";
 import { buildingLevel, hasBuilding, levelScale } from "../sim/plots.js";
-import { BODY_PLANS, Rng, STAT_INDEX as S, COUNTER_KEYS, buildFighter, effectiveGenes, type Fighter } from "@gameque/shared";
+import { highestRarity, BODY_PLANS, Rng, STAT_INDEX as S, COUNTER_KEYS, buildFighter, effectiveGenes, type Fighter } from "@gameque/shared";
 import { config as cfg } from "../config.js";
 import { FLAG, addSpecies, emptyTerritory, founder, randomSpeciesTemplate, recalc, xpToNext } from "../sim/index.js";
 import { GameError, individual, type BattleSummary, type PlayerGame } from "./model.js";
@@ -36,7 +36,7 @@ export function army(g:PlayerGame,ids:number[]|undefined,side:0|1):{fighters:Fig
     if(hasBuilding(tile,"CT017")){stats[S.DEF]!+=300;stats[S.ATK]!+=100;}
     const fighterId=`${side}:${id}`;
     fighters.push(buildFighter(cfg,fighterId,side,codes,stats,codes.find((c)=>BODY_PLANS[c])??"HT039",ind.equip));
-    appearances.push({fighterId,id,side,name:ind.name??g.world.species.get(ind.speciesId)!.name,codes:codes.filter((c)=>cfg.genes.get(c)!.kind!=="Vô hình"),look:[...ind.look],equip:[...ind.equip]});
+    appearances.push({fighterId,id,side,seed:ind.seed,speciesId:ind.speciesId,rarity:highestRarity(codes.map(c=>cfg.genes.get(c)!)),name:ind.name??g.world.species.get(ind.speciesId)!.name,codes:codes.filter((c)=>c==="PT026"||cfg.genes.get(c)!.kind!=="Vô hình"),look:[...ind.look],equip:[...ind.equip]});
   }
   return{fighters,appearances};
 }

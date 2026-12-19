@@ -31,4 +31,3 @@ small,b{display:block;color:#198074;font-weight:700;letter-spacing:2px;margin-bo
 <header><strong>Mẫu gene</strong><span>Nét phác</span><span>Anime · Thấp</span><span>Anime · Vừa</span><span>Anime · Cao</span></header>
 ${rows.join("\n")}</html>`;
 writeFileSync(new URL("../design/hinh-anh/so-sanh-anime.html",import.meta.url),html);
-

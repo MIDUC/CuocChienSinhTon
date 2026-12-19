@@ -374,4 +374,3 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions){
   }
   return start+layers.join("")+"</svg>";
 }
-

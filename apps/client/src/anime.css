@@ -1,0 +1,135 @@
+/* Lớp giao diện phong cách anime nhẹ: chỉ CSS (gradient, bo tròn, viền đậm), không ảnh nền, không tải font ngoài. */
+:root{
+  --ink:#3b4466;--ink-soft:#6b7394;--sky1:#a9dcff;--sky2:#ffe9f3;--paper:#fffaf5;--glass:rgba(255,255,255,.78);
+  --pink:#ff8fb8;--violet:#8f7bff;--mint:#5fd6b4;--sun:#ffd36e;--line:rgba(59,68,102,.16);
+  --grad:linear-gradient(135deg,#ff8fb8 0%,#b18cff 55%,#7fb8ff 100%);
+  --round:"Nunito","Quicksand","M PLUS Rounded 1c","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+}
+html,body{background:var(--sky1)!important}
+.game-root{color:var(--ink);font-family:var(--round);background:
+  radial-gradient(ellipse 60% 40% at 15% 8%,#fff 0,transparent 60%),radial-gradient(ellipse 45% 30% at 85% 15%,#fff8 0,transparent 60%),
+  linear-gradient(180deg,var(--sky1) 0%,#d7ecff 45%,var(--sky2) 100%)}
+.game-root h1,.game-root h2,.game-dialog h2{font-weight:800;letter-spacing:-.3px;color:var(--ink)}
+.game-root p,.game-dialog p{color:var(--ink-soft)}
+.game-root .eyebrow{color:#9a7fd6;font-weight:800;letter-spacing:2px}
+.game-root button,.game-dialog button{font-family:inherit;font-weight:700;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:999px;padding:9px 15px;box-shadow:0 3px 0 rgba(59,68,102,.12);transition:transform .08s,box-shadow .08s,background .15s}
+.game-root button:hover,.game-dialog button:hover{background:#fff3f9;transform:translateY(-1px)}
+.game-root button:active,.game-dialog button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(59,68,102,.12)}
+.game-root button.primary,.game-dialog button.primary{color:#fff;background:var(--grad);border-color:transparent;text-shadow:0 1px 0 #0002;box-shadow:0 4px 0 #8a5fcf55,inset 0 2px 0 #fff6}
+.game-root input,.game-root select,.game-dialog input,.game-dialog select{border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font-family:inherit}
+.game-root label,.game-dialog label{color:var(--ink-soft);font-weight:700}
+
+/* Đăng nhập */
+.login-screen{background:radial-gradient(ellipse 50% 35% at 20% 20%,#fff 0,transparent 70%),radial-gradient(ellipse 40% 25% at 80% 70%,#fff9 0,transparent 70%),linear-gradient(180deg,#9ed6ff,#ffe3f0)!important}
+.welcome h1{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 3px 0 #fff) drop-shadow(0 6px 12px #8f7bff40)}
+.welcome-creatures svg{filter:drop-shadow(0 4px 0 #fff) drop-shadow(0 10px 14px #3b446630);animation:bob 3s ease-in-out infinite}
+.welcome-creatures svg:nth-child(2){animation-delay:-1s}.welcome-creatures svg:nth-child(3){animation-delay:-2s}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.login-card{background:var(--glass)!important;border:2px solid #fff!important;border-radius:28px!important;box-shadow:0 20px 50px #6b73a033,inset 0 0 0 1px var(--line)!important;backdrop-filter:blur(8px)}
+
+/* Khung chơi */
+.game-header{background:var(--glass)!important;border-bottom:2px solid #fff!important;backdrop-filter:blur(8px)}
+.game-header h1{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.metrics span{background:#fff;border:2px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink-soft)!important;font-weight:700}
+.metrics span:first-child{background:linear-gradient(135deg,#fff7d6,#ffe7f1);border-color:#ffd36e}
+.metrics span:first-child::before{content:"✦ ";color:#f0a800}
+.metrics b{color:var(--ink)!important}
+.game-nav{background:rgba(255,255,255,.55)!important;border-bottom:2px solid #fff!important;gap:8px!important}
+.game-nav button{position:relative;border-color:transparent!important;background:transparent!important;box-shadow:none!important}
+.game-nav button[aria-current=true]{background:var(--grad)!important;color:#fff!important;box-shadow:0 4px 0 #8a5fcf44!important}
+.game-nav button[data-badge]:not([data-badge=""])::after{content:attr(data-badge);position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#ff4f7a;color:#fff;font-size:11px;line-height:18px;text-align:center;box-shadow:0 0 0 2px #fff;animation:pop 1.6s ease-in-out infinite}
+@keyframes pop{50%{transform:scale(1.15)}}
+.game-content{background:rgba(255,250,245,.88)!important;border-left:2px solid #fff!important;backdrop-filter:blur(6px)}
+
+/* Bầu trời bản đồ theo ngày/đêm và mùa (canvas trong suốt) */
+.map-host{background:linear-gradient(180deg,#bfe5ff 0%,#e8f6ff 55%,#fff2f8 100%);transition:background 1.5s}
+.map-host[data-phase=dawn]{background:linear-gradient(180deg,#ffc9d6 0%,#ffe6cf 55%,#fff4e6 100%)}
+.map-host[data-phase=dusk]{background:linear-gradient(180deg,#8a7bd6 0%,#ff9fb0 50%,#ffd59a 100%)}
+.map-host[data-phase=night]{background:radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 32% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 62% 22%,#fff,transparent),radial-gradient(1px 1px at 78% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 90% 30%,#fff,transparent),radial-gradient(1px 1px at 45% 30%,#fff,transparent),linear-gradient(180deg,#1f2a5c 0%,#3e3f86 55%,#6a5aa8 100%)}
+.map-host::after{content:"";position:absolute;inset:0;pointer-events:none}
+.map-host[data-season="0"]::after{background:radial-gradient(4px 3px at 20% 30%,#ffc0d8cc,transparent),radial-gradient(3px 3px at 70% 20%,#ffc0d8aa,transparent),radial-gradient(4px 3px at 85% 60%,#ffc0d8bb,transparent),radial-gradient(3px 2px at 40% 75%,#ffc0d8aa,transparent);animation:drift 9s linear infinite}
+.map-host[data-season="3"]::after{background:radial-gradient(2.5px 2.5px at 15% 25%,#fff,transparent),radial-gradient(2px 2px at 55% 15%,#fff,transparent),radial-gradient(3px 3px at 80% 45%,#fff,transparent),radial-gradient(2px 2px at 35% 65%,#fff,transparent),radial-gradient(2.5px 2.5px at 65% 80%,#fff,transparent);animation:drift 7s linear infinite}
+@keyframes drift{from{background-position:0 -40px}to{background-position:30px 60px}}
+@media (prefers-reduced-motion:reduce){.map-host::after,.welcome-creatures svg,.game-nav button::after{animation:none!important}}
+.map-season{position:absolute;top:14px;left:14px;z-index:2;background:var(--glass);border:2px solid #fff;border-radius:999px;padding:6px 14px;font-weight:800;color:var(--ink);box-shadow:0 4px 12px #3b446622}
+.map-hint{background:var(--glass)!important;border:2px solid #fff;border-radius:999px!important;color:var(--ink-soft)!important}
+.map-zoom button{border-radius:50%!important;width:38px;height:38px;padding:0!important}
+
+/* Thẻ chung */
+.resource-grid span,.shop-item,.challenge,.society-card,.group-card,.game-content article{border-radius:18px!important;border:2px solid #fff!important;background:#fff!important;box-shadow:0 4px 14px #6b73a01a!important}
+.card-glow{position:relative;border-radius:22px;padding:16px 18px;margin:8px 0 16px;background:linear-gradient(160deg,#fff 0%,#fff4fa 100%);border:2px solid #fff;box-shadow:0 8px 24px #b18cff2e,inset 0 0 0 1px #ffd1e6}
+.card-glow h2,.card-glow h3{margin:4px 0 8px}
+.story-text{font-style:italic;color:#7a6aa8!important;border-left:3px solid var(--pink);padding-left:10px}
+
+/* Nhiệm vụ */
+.quest{display:flex;gap:12px;align-items:center;padding:12px 14px;margin:8px 0}
+.quest>div{flex:1;min-width:0}.quest b{display:block}.quest small{color:var(--ink-soft)}
+.quest.is-done{box-shadow:0 0 0 2px var(--sun),0 6px 18px #ffd36e55!important}
+.quest.is-claimed{opacity:.55}
+.quest.bonus{background:linear-gradient(135deg,#fffbe8,#ffeef6)!important}
+.qbar{display:block;height:9px;border-radius:9px;background:#eef0f8;margin:8px 0 4px;overflow:hidden;box-shadow:inset 0 1px 2px #3b446622}
+.qbar i{display:block;height:100%;border-radius:9px;background:var(--grad);transition:width .4s}
+.quest-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.quest-foot button{margin-left:auto}
+.chips{display:inline-flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:11px;font-weight:700;background:#f2efff;color:#5d4fa8;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.chip.faith{background:#fff3c4;color:#8a6200}.chip.rare{background:linear-gradient(135deg,#ffd6ec,#dcd2ff);color:#7a2f84}
+.checkin{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.checkin-day{border-radius:16px;background:#fff;border:2px solid var(--line);padding:8px;text-align:center;min-height:62px}
+.checkin-day small{display:block;font-weight:800;color:var(--ink-soft);margin-bottom:4px}
+.checkin-day.got{background:linear-gradient(135deg,#e9fff6,#f2efff);border-color:var(--mint)}
+.checkin-day.got small::after{content:" ✓";color:#1f9f7a}
+.checkin-day.now{border-color:var(--pink);box-shadow:0 0 0 3px #ff8fb840}
+.checkin-day.big{grid-column:span 2;background:linear-gradient(135deg,#fff7d6,#ffe7f6)}
+button.wide{display:block;width:100%}
+
+/* Viễn chinh */
+.chapter.is-boss{background:linear-gradient(160deg,#fff 0%,#ffe9ec 100%);box-shadow:0 8px 24px #ff4f6a33,inset 0 0 0 1px #ffb3c0}
+.boss-name{color:#d6335a}
+.stage-dots{display:flex;gap:8px;margin:6px 0}
+.stage-dots i{width:16px;height:16px;border-radius:50%;background:#e9ebf5;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.stage-dots i.won{background:var(--grad)}.stage-dots i.next{background:#fff;box-shadow:0 0 0 2px var(--pink);animation:pop 1.6s infinite}
+.stage-dots i.boss{border-radius:4px;transform:rotate(45deg) scale(.9)}
+.lore{margin:14px 0;border-radius:16px;background:#f7f4ff;padding:10px 14px;border:2px solid #fff}
+.lore summary{cursor:pointer;font-weight:800;color:#6b5bb8}
+.lore p{font-style:italic;margin:8px 0;font-size:13px}
+
+/* Hộp thoại */
+.game-dialog{border:2px solid #fff!important;border-radius:26px!important;background:var(--paper)!important;box-shadow:0 30px 80px #3b446650!important;font-family:var(--round);color:var(--ink)}
+.game-dialog::backdrop{background:radial-gradient(circle at 50% 30%,#b18cff55,#3b446680)!important;backdrop-filter:blur(3px)}
+.away-dialog header h2{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.away-time{font-weight:800;color:#7a6aa8!important}
+.away-stats{display:flex;gap:10px;margin:10px 0}
+.away-stats span{flex:1;text-align:center;background:#fff;border-radius:16px;padding:10px;border:2px solid var(--line);font-size:12px;color:var(--ink-soft)}
+.away-stats b{display:block;font-size:22px;color:var(--ink)}
+.away-table{width:100%;border-collapse:collapse;font-size:13px}
+.away-table th{text-align:left;color:var(--ink-soft);font-weight:800;padding:6px}
+.away-table td{padding:6px;border-top:1px solid var(--line)}
+.away-table .up{color:#1f9f7a;font-weight:800}.away-table .down{color:#d6335a}
+.game-toast{border-radius:999px!important;background:var(--ink)!important;color:#fff!important;font-family:var(--round);font-weight:700;box-shadow:0 10px 30px #3b446655!important}
+@media (max-width:800px){.checkin{grid-template-columns:repeat(3,1fr)}.checkin-day.big{grid-column:span 3}}
+/* Lưới ô nhỏ: thanh chế độ đặt và danh sách công trình/tổ */
+.place-bar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;display:flex;gap:10px;align-items:center;background:var(--glass);border:2px solid #fff;border-radius:999px;padding:6px 8px 6px 16px;font-weight:700;color:var(--ink);box-shadow:0 6px 18px #3b446633;max-width:calc(100% - 24px)}
+.place-bar span{font-size:13px}
+.place-bar button{margin:0;padding:6px 14px}
+.plot-list{display:grid;gap:8px;margin:8px 0}
+.plot-list article{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:8px 10px;box-shadow:0 2px 8px #3b446614}
+.plot-list small{display:block;opacity:.7}
+.plot-actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.plot-actions button{margin:0;padding:4px 10px;font-size:12px}
+/* T28: thanh công cụ vẽ địa hình */
+.sculpt-bar{flex-wrap:wrap;justify-content:center;border-radius:18px;padding:8px 10px}
+.sculpt-bar span{flex-basis:100%;text-align:center;font-size:12px;opacity:.8;order:2}
+.sculpt-bar [data-done]{order:3}
+.sculpt-tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.sculpt-tools button{display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:5px 10px;border-radius:12px;background:#fff;opacity:.75}
+.sculpt-tools button small{font-size:10px;font-weight:600;opacity:.75}
+.sculpt-tools button.active{opacity:1;background:linear-gradient(135deg,#9fe0ff,#c9b6ff);box-shadow:0 0 0 2px #fff,0 4px 10px #3b446633}
+.sculpt-entry .hint{font-size:13px;opacity:.8;margin:.2em 0 .5em}
+/* T29: thức ăn mỗi năm của ô */
+.food-grid span small{display:block;font-size:11px;font-weight:600;opacity:.75}
+.resource-grid.food-grid span.food-short{background:#ffe3e8;border-color:#ff9eb0}
+.resource-grid.food-grid span.food-full{background:#fff4d6;border-color:#ffd27a}
+.resource-grid.food-grid span.food-ok{background:#e4f8e8;border-color:#9fe0b0}
+.food-note{font-size:13px;margin:.3em 0 .6em}.food-note.short{color:#c0304f}.food-note.ok{color:#2f8a4f}
+button.danger{color:#c0304f}

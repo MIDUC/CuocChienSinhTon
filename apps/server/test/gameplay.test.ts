@@ -9,6 +9,7 @@ import { TaskPool } from "../src/tasks/pool.js";
 import { gameServer } from "../src/http.js";
 import { newGame, worldTick, catchUpGame } from "../src/game/world.js";
 import { applyCommand, roll } from "../src/game/economy.js";
+import { captureTile } from "../src/game/combat.js";
 import { loadGame, saveGame } from "../src/game/repository.js";
 import { config } from "../src/config.js";
 import { breed, FLAG } from "../src/sim/index.js";
@@ -30,6 +31,21 @@ describe("vòng chơi lưu thật",()=>{
   afterAll(async()=>{if(app)await new Promise<void>((r)=>app.server.close(()=>r()));await pool?.close();await db?.close();});
   it("đăng ký qua HTTP tạo lãnh thổ và typed arrays qua worker thật",()=>{
     expect(a.error).toBeUndefined();expect(b.error).toBeUndefined();expect(a.state.units).toHaveLength(16);expect(a.state.tiles).toHaveLength(9);expect(a.state.player.name).toBe("Mầm A");
+  });
+  it("thắng chương 5 mở ô Băng Nguyên và giữ mã khi nạp lại", async () => {
+    const session = await app.service.register({username:"climate",password:"local-password",name:"Băng"},now);
+    const g = newGame(session.id,"climate","Băng",7919,now);
+    g.pveLevel = 24;
+    for (const i of g.world.individuals) {
+      i.stats[S.ATK] = i.hp = i.stats[S.HP] = 1000000;
+    }
+    await db.transaction(tx => saveGame(tx,g));
+    const result = await app.service.pve(g.id, randomUUID(), undefined, now);
+    expect(result.state.tiles).toHaveLength(10);
+    const code = result.state.tiles.at(-1)!.terrain;
+    expect(["BANG_GIA","NUI_CAO","BIEN_SAU"]).toContain(code);
+    const back = await db.transaction(tx => loadGame(tx,g.id));
+    expect(back.world.tiles.at(-1)!.terrain).toBe(code);
   });
   it("phiên sai, nguồn lạ và mật khẩu sai không truy cập được",async()=>{
     expect((await request("/api/state")).status).toBe(401);
@@ -90,19 +106,52 @@ describe("vòng chơi lưu thật",()=>{
   },30000);
   it("PvP từ chối và hết hạn hoàn đúng một vé",async()=>{
     const g=await db.transaction((tx)=>loadGame(tx,a.state.player.id)),initial=g.world.stash.get("CHALLENGE")!;
-    const c=await app.service.challenge(a.state.player.id,b.state.player.id,undefined,randomUUID(),now);
+    const c=await app.service.challenge(a.state.player.id,b.state.player.id,randomUUID(),now);
     await app.service.answer(b.state.player.id,c.id!,"decline",now);await app.service.answer(b.state.player.id,c.id!,"decline",now);
     expect((await db.transaction((tx)=>loadGame(tx,g.id))).world.stash.get("CHALLENGE")).toBe(initial);
-    await app.service.challenge(g.id,b.state.player.id,undefined,randomUUID(),now);await app.service.expire(now+86400001);await app.service.expire(now+86400001);
+    await app.service.challenge(g.id,b.state.player.id,randomUUID(),now);await app.service.expire(now+86400001);await app.service.expire(now+86400001);
     expect((await db.transaction((tx)=>loadGame(tx,g.id))).world.stash.get("CHALLENGE")).toBe(initial);
+  });
+  it("mất ô loại con yếu toàn lãnh thổ, hòa loại mã nhỏ trước và lưu lại đội thủ",async()=>{
+    const id=b.state.player.id;
+    await db.transaction(async tx=>{
+      const g=await loadGame(tx,id);
+      const backup=structuredClone(g);
+      g.world.tiles=g.world.tiles.slice(0,2);
+      for(const t of g.world.tiles)t.capacity=200;
+      g.world.individuals=g.world.individuals.slice(0,4).sort((a,b)=>a.id-b.id);
+      const ids=g.world.individuals.map(i=>i.id);
+      g.defense=ids;
+      g.world.individuals.forEach((i,n)=>{
+        i.tileId=g.world.tiles[n<2?0:1]!.id;
+        i.stats[S.SIZ]=100;i.stats[S.HP]=100;i.stats[S.ATK]=n===3?500:100;
+      });
+      captureTile(newGame("a","a","A",42,now),g,g.world.tiles[1]!.id,now);
+      await saveGame(tx,g);
+      const saved=await loadGame(tx,id);
+      expect(saved.world.individuals.map(i=>i.id).sort((a,b)=>a-b)).toEqual(ids.slice(2));
+      expect(saved.defense).toEqual(ids.slice(2));
+      expect(saved.world.individuals.every(i=>i.tileId===g.world.tiles[0]!.id)).toBe(true);
+      backup.version=saved.version;
+      await saveGame(tx,backup);
+    });
   });
   it("PvP đồng ý chỉ xử lý một lần, chuyển đất và giữ cá thể trong ô thuộc chủ",async()=>{
     const aid=a.state.player.id,bid=b.state.player.id;
     await db.transaction(async(tx)=>{const x=await loadGame(tx,aid),y=await loadGame(tx,bid);for(const i of x.world.individuals){i.stats[S.ATK]=100000;i.hp=i.stats[S.HP]=100000;}for(const i of y.world.individuals){i.stats[S.HP]=i.hp=100;i.stats[S.DEF]=i.stats[S.EVA]=0;}await saveGame(tx,x);await saveGame(tx,y);});
     const beforeA=await db.transaction((tx)=>loadGame(tx,aid)),beforeB=await db.transaction((tx)=>loadGame(tx,bid));
-    const challenge=await app.service.challenge(aid,bid,undefined,randomUUID(),now);
+    const challenge=await app.service.challenge(aid,bid,randomUUID(),now);
+    const tile=async()=> (await db.query("SELECT tile_id FROM game_challenges WHERE id=$1",[challenge.id])).rows[0].tile_id;
+    expect(await tile()).toBeNull();
+    // Giả lập lời mời trước migration có ô đã biến mất.
+    await db.query("UPDATE game_challenges SET tile_id=999 WHERE id=$1",[challenge.id]);
     const result=await app.service.answer(bid,challenge.id!,"accept",now);expect(result.battleId).toBeTruthy();
     const x=await db.transaction((tx)=>loadGame(tx,aid)),y=await db.transaction((tx)=>loadGame(tx,bid));
+    const battle=await app.service.battle(aid,result.battleId!);
+    expect(battle.summary.tactical).toBe(true);
+    const lost=new Rng(Number(battle.seed)).pick([...beforeB.world.tiles].sort((a,b)=>a.id-b.id));
+    expect(await tile()).toBe(lost.id);
+    expect(y.world.tiles.some(t=>t.id===lost.id)).toBe(false);
     expect(x.world.tiles.length).toBe(beforeA.world.tiles.length+1);expect(y.world.tiles.length).toBe(beforeB.world.tiles.length-1);
     expect(y.world.individuals.every((i)=>y.world.tiles.some((t)=>t.id===i.tileId))).toBe(true);
     const again=await app.service.answer(bid,challenge.id!,"accept",now);expect(again.battleId).toBe(result.battleId);expect((await db.transaction((tx)=>loadGame(tx,aid))).world.faith).toBe(x.world.faith);

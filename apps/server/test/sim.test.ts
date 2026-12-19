@@ -126,16 +126,18 @@ describe("nhịp", () => {
     });
   });
 
-  it("không có thức ăn thì chết đói", () => {
+  it("không có thức ăn thì không đẻ, không hồi máu nhưng không chết đói (T29)", () => {
     const t = emptyTerritory(1);
     t.tiles.push(makeTile(cfg, 1, "SA_MAC")); // không có cỏ
     const rng = new Rng(1);
     const tpl = randomSpeciesTemplate(cfg, rng, { diet: "TA001" });
     const sp = addSpecies(t, "x", tpl);
     for (let i = 0; i < 5; i++) t.individuals.push(founder(cfg, t, sp, tpl, rng));
+    for (const i of t.individuals) i.hp = 1;
     advance(cfg, t, 30);
-    expect(t.individuals.length).toBe(0);
-    expect(sp.deaths.starve).toBe(5);
+    expect(sp.born).toBe(0);
+    expect(sp.deaths.starve).toBe(0);
+    expect(t.individuals.every((i) => i.hp === 1 && i.hunger > 0)).toBe(true);
   });
 
   it("già thì chết", () => {

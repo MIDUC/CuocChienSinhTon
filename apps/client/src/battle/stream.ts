@@ -1,9 +1,10 @@
-import { battleTurns, STAT_INDEX as S, type BattleSummary, type BattleTurn, type Fighter } from "@gameque/shared";
+import { battleTurns, startingX, STAT_INDEX as S, type BattleSummary, type BattleTurn, type Fighter } from "@gameque/shared";
 
 export interface BattlePacket {
   done: boolean;
   turn: number;
   remaining: [number, number];
+  positions: Int16Array; // tọa độ ×100 theo thứ tự quân, rỗng với trận cũ
   changes: Int32Array; // các cặp [chỉ mục quân, máu còn lại]
   effects: Int32Array; // các bộ [kẻ đánh, mục tiêu, sát thương], giới hạn 96 hiệu ứng/lượt
   winner?: 0 | 1 | null;
@@ -18,8 +19,10 @@ export class BattleStream {
   private turn = 0;
   private summary: BattleSummary | undefined;
   private remaining: [number, number];
-  constructor(seed: number, fighters: Fighter[]) {
-    this.turns = battleTurns(seed, fighters);
+  private readonly positions: Int16Array;
+  constructor(seed: number, fighters: Fighter[], tactical = true) {
+    this.positions = tactical ? Int16Array.from(fighters,startingX) : new Int16Array();
+    this.turns = battleTurns(seed, fighters, tactical);
     this.indices = new Map(fighters.map((f, i) => [f.id, i]));
     this.hp = Int32Array.from(fighters.map((f) => f.stats[S.HP]!));
     this.marked = new Uint8Array(fighters.length);
@@ -27,7 +30,7 @@ export class BattleStream {
   }
   next(): BattlePacket {
     if (this.summary) return { done: true, turn: this.turn, remaining: this.remaining,
-      winner: this.summary.winner, changes: new Int32Array(), effects: new Int32Array() };
+      winner: this.summary.winner, positions: new Int16Array(), changes: new Int32Array(), effects: new Int32Array() };
     const next = this.turns.next();
     if (next.done) { this.summary = next.value; return this.next(); }
     const frame = next.value;
@@ -37,6 +40,7 @@ export class BattleStream {
     const changed: number[] = [];
     for (const event of frame.events) {
       const at = this.indices.get(event.target)!;
+      if (event.kind === "move") { this.positions[at] = event.x!; continue; }
       if (this.hp[at] === event.targetHp) continue;
       this.hp[at] = event.targetHp;
       if (!this.marked[at]) { this.marked[at] = 1; changed.push(at); }
@@ -50,6 +54,6 @@ export class BattleStream {
       if (e.damage <= 0) continue;
       effects.push(this.indices.get(e.attacker)!, this.indices.get(e.target)!, e.damage);
     }
-    return { done: false, turn: frame.turn, remaining: frame.remaining, changes, effects: Int32Array.from(effects) };
+    return { done: false, turn: frame.turn, remaining: frame.remaining, positions: this.positions.slice(), changes, effects: Int32Array.from(effects) };
   }
 }

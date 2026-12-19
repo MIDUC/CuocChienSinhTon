@@ -4,13 +4,25 @@ import genes from "../../../config/genes.json";
 import sim from "../../../config/sim.json";
 import equipment from "../../../config/equipment.json";
 import {
-  Rng, STAT_KEYS, buildConfig, calcStats, emptyStats, formatGeneList, getStat, parseGeneList,
+  Rng, STAT_KEYS, STAT_INDEX as S, startingX, buildConfig, calcStats, emptyStats, formatGeneList, getStat, parseGeneList,
   simulateBattle, buildFighter, effectiveGenes, canEquip, dropEquipment, type Fighter, type GeneDef, type SimConfig, type StatDef, type EquipConfig,
 } from "../src/index.js";
 
 const cfg = buildConfig(stats as StatDef[], genes as unknown as GeneDef[], sim as SimConfig, equipment as unknown as EquipConfig);
 
 describe("cấu hình", () => {
+  it("xuất xung đột hai chiều cho mọi gene tăng sinh sản và mọi gene phép",()=>{
+    for(const code of ["SS027","PP042"]){
+      const source=genes.find(g=>g.code===code)!;
+      expect(source.conflicts).not.toContain(code);
+      for(const g of genes){
+        const boosts=(stats:Record<string,number|undefined>)=>(stats.FER??0)>0;
+        if(g.code===code || !(code==="PP042" ? g.group===source.group : boosts(g.base)||boosts(g.perLevel)))continue;
+        expect(source.conflicts).toContain(g.code);
+        expect(g.conflicts).toContain(code);
+      }
+    }
+  });
   it("thứ tự chỉ số trong JSON khớp STAT_KEYS", () => {
     expect(cfg.stats.map((s) => s.key)).toEqual([...STAT_KEYS]);
   });
@@ -86,6 +98,25 @@ describe("đánh nhau", () => {
     expect(mine[0]!.attack).toBe("NEMLAO");
     expect(mine[0]!.gap).toBeGreaterThan(1);
     expect(mine.some((e) => e.attack === "DANH" && e.gap === 1)).toBe(true);
+  });
+  it("đánh xa đứng sau, thắng cận chiến chậm thường xuyên hơn với cùng 100 seed",()=>{
+    const team=Array.from({length:3},(_,i)=>[
+      fx("a"+i,0,"HT039","TC013:1"),fx("b"+i,1,"HT039","CB036:1"),
+    ]).flat();
+    for(const f of team)if(f.side)f.stats[S.SPD]=100;
+    expect(startingX(team[0]!)).toBeLessThan(startingX(fx("c",0,"HT039","CB036:1")));
+    const wins=(tactical:boolean)=>Array.from({length:100},(_,seed)=>
+      simulateBattle(seed,team,tactical).winner).filter(w=>w===0).length;
+    expect(wins(true)).toBeGreaterThan(wins(false));
+  });
+  it("ưu tiên địch lộ diện và rút lui khi máu xuống một phần tư",()=>{
+    const archer=fx("a",0,"HT039","TC013:1"),hidden=fx("h",1,"HT039","CB036:1"),front=fx("b",1,"HT039","CB036:1");
+    hidden.stats[S.STL]=1000;
+    front.stats[S.HP]=480;
+    front.stats[S.SPD]=100;
+    const log=simulateBattle(3,[archer,hidden,front]).events;
+    expect(log.find(e=>e.attacker==="a" && e.damage>0)?.target).toBe("b");
+    expect(log.some(e=>e.attacker==="b" && e.turn===1 && e.x!>startingX(front))).toBe(true);
   });
   it("nọc độc gây mất máu theo lượt; cưỡi thú", () => {
     const r = simulateBattle(1, [fx("a", 0, "HT051", "CB045:1,VK001:1"), fx("b", 1, "HT039", "")]);

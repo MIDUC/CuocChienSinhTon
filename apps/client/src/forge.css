@@ -1,0 +1,35 @@
+.forge-controls, .recipe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.forge-controls select { width: 100%; }
+.recipe {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 14px;
+  margin-block: 10px;
+}
+.forge-help { grid-column: 1 / -1; font-size: .85rem; }
+.forge-help summary { cursor: pointer; }
+.forge-help b { display: block; margin-top: 6px; }
+.recipe strong { font-size: .8rem; }
+.recipe small, .item-list details { display: block; font-size: .85rem; margin-top: 4px; }
+.item-list summary { cursor: pointer; }
+.recipe .rank-0 { color: #50546b; }
+.recipe .rank-1 { color: #146244; }
+.recipe .rank-2 { color: #2057af; }
+.recipe .rank-3 { color: #7131a5; }
+.recipe .rank-4 { color: #a14305; }
+.forge-cost { display: flex; grid-column: 1 / -1; flex-wrap: wrap; gap: 5px; }
+.forge-cost span {
+  font-size: .83rem;
+  background: #e1f6ed;
+  color: #185341;
+  padding: 4px 7px;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.forge-cost .missing { color: #a41c37; background: #ffe5eb; font-weight: 700; }

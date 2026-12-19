@@ -5,7 +5,8 @@
   "effect": "Sinh thức ăn đa năng, ăn được với mọi chế độ ăn.",
   "risk": "Chiếm 1 ô; sản lượng có hạn mỗi nhịp.",
   "source": "Quay vé 1000đ / sự kiện / ải",
-  "status": "Đề xuất"
+  "status": "Đề xuất",
+  "tier": "Huyền thoại"
  },
  {
   "code": "CT002",
@@ -13,7 +14,8 @@
   "effect": "Hiến 1 con: một con khác nhận 1 gene ngẫu nhiên của con bị hiến.",
   "risk": "Có tỉ lệ ra gene lỗi; con hiến mất vĩnh viễn.",
   "source": "Quay vé 1000đ / sự kiện / ải",
-  "status": "Đề xuất"
+  "status": "Đề xuất",
+  "tier": "Đặc biệt"
  },
  {
   "code": "CT003",
@@ -21,7 +23,8 @@
   "effect": "Giữ xác lâu hơn 1 nhịp cho loài ăn xác.",
   "risk": "Tăng nguy cơ dịch bệnh trên ô.",
   "source": "Quay vé 1000đ / sự kiện / ải",
-  "status": "Đề xuất"
+  "status": "Đề xuất",
+  "tier": "Đặc biệt"
  },
  {
   "code": "CT004",
@@ -29,7 +32,8 @@
   "effect": "Tăng hồi máu (REG) cho mọi con trên ô.",
   "risk": null,
   "source": "Quay vé 1000đ / sự kiện / ải",
-  "status": "Đề xuất"
+  "status": "Đề xuất",
+  "tier": "Đặc biệt"
  },
  {
   "code": "CT005",
@@ -37,7 +41,8 @@
   "effect": "Ghép cặp hai con khác loài.",
   "risk": "Con lai tỉ lệ vô sinh cao.",
   "source": "Quay vé 1000đ / sự kiện / ải",
-  "status": "Đề xuất"
+  "status": "Đề xuất",
+  "tier": "Đặc biệt"
  },
  {
   "code": "CT006",
@@ -45,7 +50,8 @@
   "effect": "Lưu mẫu gene của một con để tiêm lại sau.",
   "risk": "Số khe giới hạn.",
   "source": "Quay vé 1000đ / sự kiện / ải",
-  "status": "Đề xuất"
+  "status": "Đề xuất",
+  "tier": "Đặc biệt"
  },
  {
   "code": "CT007",
@@ -53,7 +59,8 @@
   "effect": "Tăng tỉ lệ đột biến trên ô.",
   "risk": "Tăng gene lỗi.",
   "source": "Quay vé 1000đ / sự kiện / ải",
-  "status": "Đề xuất"
+  "status": "Đề xuất",
+  "tier": "Đặc biệt"
  },
  {
   "code": "CT008",
@@ -61,7 +68,8 @@
   "effect": "Khóa 1 gene, không mất khi sinh sản/đột biến.",
   "risk": "Gene bị khóa không nâng bậc được.",
   "source": "Quay vé 1000đ / sự kiện / ải",
-  "status": "Đề xuất"
+  "status": "Đề xuất",
+  "tier": "Đặc biệt"
  },
  {
   "code": "CT009",
@@ -69,7 +77,8 @@
   "effect": "Cho các con trong lãnh thổ đánh tập lấy kinh nghiệm.",
   "risk": "Có thể chết khi tập.",
   "source": "Quay vé 1000đ / sự kiện / ải",
-  "status": "Đề xuất"
+  "status": "Đề xuất",
+  "tier": "Đặc biệt"
  },
  {
   "code": "CT010",
@@ -77,7 +86,8 @@
   "effect": "Linh hồn anh hùng không hết hạn khi nằm ở đây.",
   "risk": "Số chỗ giới hạn.",
   "source": "Quay vé 1000đ / sự kiện / ải",
-  "status": "Đề xuất"
+  "status": "Đề xuất",
+  "tier": "Huyền thoại"
  },
  {
   "code": "CT011",
@@ -85,7 +95,8 @@
   "effect": "Tăng sĩ khí (SOC) cho loài trên ô.",
   "risk": null,
   "source": "Quay vé 1000đ / sự kiện / ải",
-  "status": "Đề xuất"
+  "status": "Đề xuất",
+  "tier": "Đặc biệt"
  },
  {
   "code": "CT012",
@@ -93,7 +104,8 @@
   "effect": "Tăng tỉ lệ sinh trên ô.",
   "risk": "Ăn nhiều hơn.",
   "source": "Quay vé 1000đ / sự kiện / ải",
-  "status": "Đề xuất"
+  "status": "Đề xuất",
+  "tier": "Đặc biệt"
  },
  {
   "code": "CT013",
@@ -101,7 +113,8 @@
   "effect": "Con trong hầm không già, không đói.",
   "risk": "Không sinh, không lên cấp.",
   "source": "Quay vé 1000đ / sự kiện / ải",
-  "status": "Đề xuất"
+  "status": "Đề xuất",
+  "tier": "Đặc biệt"
  },
  {
   "code": "CT014",
@@ -109,7 +122,8 @@
   "effect": "Chuyển con giữa các ô không liền kề.",
   "risk": null,
   "source": "Quay vé 1000đ / sự kiện / ải",
-  "status": "Đề xuất"
+  "status": "Đề xuất",
+  "tier": "Huyền thoại"
  },
  {
   "code": "CT015",
@@ -117,7 +131,8 @@
   "effect": "Gây bệnh cho địch tấn công lãnh thổ.",
   "risk": "Có thể lây sang loài mình.",
   "source": "Quay vé 1000đ / sự kiện / ải",
-  "status": "Đề xuất"
+  "status": "Đề xuất",
+  "tier": "Đặc biệt"
  },
  {
   "code": "CT016",
@@ -125,7 +140,8 @@
   "effect": "Cố định mùa trên ô.",
   "risk": null,
   "source": "Quay vé 1000đ / sự kiện / ải",
-  "status": "Đề xuất"
+  "status": "Đề xuất",
+  "tier": "Đặc biệt"
  },
  {
   "code": "CT017",
@@ -133,6 +149,7 @@
   "effect": "Dụ loài săn mồi của địch vào bẫy khi chiến tranh.",
   "risk": "Dùng 1 lần.",
   "source": "Quay vé 1000đ / sự kiện / ải",
-  "status": "Đề xuất"
+  "status": "Đề xuất",
+  "tier": "Đặc biệt"
  }
 ]

@@ -1,3 +1,4 @@
+import { hasBuilding } from "../sim/plots.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { Rng, STAT_INDEX as S, type Fighter } from "@gameque/shared";
 import type { Database, Sql } from "../db.js";
@@ -7,8 +8,10 @@ import type { BattleOutcome } from "../tasks/execute.js";
 import { GameError, type PlayerGame, type BattleSummary, type GameCommand } from "./model.js";
 import { json, loadGame, saveGame } from "./repository.js";
 import { addTile, newGame } from "./world.js";
-import { army, captureTile, encounter, settleArmy } from "./combat.js";
-import { grant, spend } from "./economy.js";
+import { army, captureTile, encounter, pveLoot, settleArmy } from "./combat.js";
+import { grant, itemName, spend } from "./economy.js";
+import { CHAPTERS, stageInfo, unlockedLore } from "./chapters.js";
+import { bump, syncQuestDay } from "./quests.js";
 import type { Snapshot } from "./view.js";
 
 export class GameService{
@@ -24,7 +27,7 @@ export class GameService{
   }
   private async advance(g:PlayerGame,now:number):Promise<{game:PlayerGame;ticks:number}>{return this.executor.run({type:"advance",game:g,now});}
   async state(id:string,now:number):Promise<Snapshot>{
-    const g=await this.db.transaction(async(tx)=>{let g=await loadGame(tx,id);const result=await this.advance(g,now);g=result.game;if(result.ticks)await saveGame(tx,g);return g;});
+    const g=await this.db.transaction(async(tx)=>{let g=await loadGame(tx,id);const result=await this.advance(g,now);g=result.game;const newDay=syncQuestDay(g,now);if(result.ticks||newDay)await saveGame(tx,g);return g;});
     return this.executor.run({type:"view",game:g,now});
   }
   async transact(id:string,key:string,c:GameCommand,now:number){
@@ -48,22 +51,27 @@ export class GameService{
       const fighters=[...a.fighters,...b.fighters];
       const outcome=await this.executor.run<BattleOutcome>({type:"battle",seed,fighters});
       const losses=settleArmy(g,outcome,0,now);
-      const reward={faith:outcome.winner===0?(50+g.pveLevel*20)*100:0,tile:undefined as string|undefined};
+      const info=stageInfo(g.pveLevel+1),chapter=CHAPTERS[Math.min(info.chapter,CHAPTERS.length)-1]!;
+      const reward={faith:outcome.winner===0?(50+g.pveLevel*20)*100*(info.boss?3:1):0,tile:undefined as string|undefined,lore:undefined as string|undefined,boss:info.boss,loot:[] as [string,number][]};
+      bump(g,"pveFight");
       if(outcome.winner===0){
-        g.world.faith+=reward.faith;g.xp+=40+g.pveLevel*5;g.pveLevel++;
-        if(g.world.tiles.length<256){const rng=new Rng(seed^0xabcd);reward.tile=rng.pick(["DONG_CO","RUNG","NUI_DA","HO","SA_MAC"]);addTile(g,reward.tile);}
+        g.world.faith+=reward.faith;g.xp+=(40+g.pveLevel*5)*(info.boss?2:1);g.pveLevel++;bump(g,"pveWin");
+        if(g.world.tiles.length<256){const rng=new Rng(seed^0xabcd);reward.tile=rng.pick(chapter.terrain);const tile=addTile(g,reward.tile);if(info.boss){tile.level=3;tile.capacity*=2;}}
         if(g.pveLevel%3===0)grant(g,"CHALLENGE");
+        if(info.boss){grant(g,"DNA",5);grant(g,"SPEED72");}
+        reward.loot=pveLoot(b.materials,info.stage,info.boss,new Rng(seed^0x10071));for(const[code,n]of reward.loot)grant(g,code,n);
+        reward.lore=unlockedLore(g.pveLevel).length===g.pveLevel?unlockedLore(g.pveLevel).at(-1):undefined;
       }
       const battleId=randomUUID();
       const summary:BattleSummary={winner:outcome.winner,fighters,casualties:[losses,new Map(outcome.hp).size?outcome.hp.filter(([fid,hp])=>fid.startsWith("1:")&&hp===0).length:0],rewards:reward,eventCount:outcome.events,appearances:[...a.appearances,...b.appearances]};
       await this.storeBattle(tx,battleId,id,undefined,"pve",seed,summary,now);
       await saveGame(tx,g);
-      return{g,battleId,message:outcome.winner===0?`Thắng ải ${g.pveLevel}, nhận ${reward.faith/100} điểm tín ngưỡng và ô đất mới.`:outcome.winner===null?"Trận đấu kết thúc hòa.":"Đội hình đã thua. Cá thể sống sót trở về lãnh thổ.",duplicate:false};
+      return{g,battleId,message:outcome.winner===0?`${info.boss?`Đã hạ ${info.enemy}! `:""}Thắng ải ${info.chapter}-${info.inChapter}, nhận ${reward.faith/100} điểm tín ngưỡng và ô đất mới.${reward.loot.length?` Thu được ${reward.loot.map(([c,n])=>`${n} ${itemName(c)}`).join(", ")}.`:""}${reward.lore?` Mở được ${reward.lore.split(":")[0]}.`:""}`:outcome.winner===null?"Trận đấu kết thúc hòa.":"Đội hình đã thua. Cá thể sống sót trở về lãnh thổ.",duplicate:false};
     });
     return{message:result.message,battleId:result.battleId,duplicate:result.duplicate,state:await this.executor.run<Snapshot>({type:"view",game:result.g,now})};
   }
   private async storeBattle(tx:Sql,id:string,owner:string,opponent:string|undefined,kind:string,seed:number,summary:BattleSummary,now:number):Promise<void>{
-    await tx.query("INSERT INTO game_battles(id,account_id,opponent_id,kind,seed,summary,created_at) VALUES($1,$2,$3,$4,$5,$6,$7)",[id,owner,opponent??null,kind,seed,json(summary),now]);
+    await tx.query("INSERT INTO game_battles(id,account_id,opponent_id,kind,seed,summary,created_at) VALUES($1,$2,$3,$4,$5,$6,$7)",[id,owner,opponent??null,kind,seed,json({...summary,tactical:true}),now]);
   }
   async battle(id:string,battleId:string){const{rows}=await this.db.query("SELECT id,kind,seed,summary,created_at FROM game_battles WHERE id=$1 AND (account_id=$2 OR opponent_id=$2)",[battleId,id]);if(!rows[0])throw new GameError("Không tìm thấy trận thuộc tài khoản này.",404);return rows[0];}
   async history(id:string){return(await this.db.query("SELECT id,kind,seed,summary->'winner' AS winner,summary->'casualties' AS casualties,created_at FROM game_battles WHERE account_id=$1 OR opponent_id=$1 ORDER BY created_at DESC LIMIT 20",[id])).rows;}
@@ -74,7 +82,7 @@ export class GameService{
   async challenges(id:string){return(await this.db.query(`SELECT c.*,a.display_name AS challenger_name,b.display_name AS defender_name FROM game_challenges c
     JOIN game_accounts a ON a.id=c.challenger JOIN game_accounts b ON b.id=c.defender
     WHERE c.challenger=$1 OR c.defender=$1 ORDER BY c.created_at DESC LIMIT 30`,[id])).rows;}
-  async challenge(id:string,defender:string,tileId:number|undefined,key:string,now:number){
+  async challenge(id:string,defender:string,key:string,now:number){
     if(id===defender)throw new GameError("Không thể thách đấu chính mình.");
     return this.db.transaction(async(tx)=>{
       const g=await loadGame(tx,id);
@@ -84,10 +92,8 @@ export class GameService{
       if(pending.rows.length)throw new GameError("Đã có lời thách đấu đang chờ với người chơi này.",409);
       const target=await loadGame(tx,defender,false);
       if(target.world.tiles.length<=1)throw new GameError("Ô cuối cùng của đối thủ được bảo vệ.");
-      const tile=tileId===undefined?target.world.tiles.at(-1):target.world.tiles.find((t)=>t.id===tileId);
-      if(!tile)throw new GameError("Ô tranh chấp không tồn tại.");
       spend(g,"CHALLENGE");const challengeId=randomUUID();
-      await tx.query("INSERT INTO game_challenges(id,challenger,defender,tile_id,created_at,expires_at) VALUES($1,$2,$3,$4,$5,$6)",[challengeId,id,defender,tile.id,now,now+86400000]);
+      await tx.query("INSERT INTO game_challenges(id,challenger,defender,created_at,expires_at) VALUES($1,$2,$3,$4,$5)",[challengeId,id,defender,now,now+86400000]);
       await saveGame(tx,g);return{message:"Đã gửi lời thách đấu. Vé được hoàn nếu đối thủ từ chối hoặc hết 24 giờ.",id:challengeId};
     });
   }
@@ -99,22 +105,24 @@ export class GameService{
       const players=new Map<string,PlayerGame>();
       for(const playerId of [c.challenger,c.defender].sort())players.set(playerId,await loadGame(tx,playerId));
       let a=players.get(c.challenger)!,b=players.get(c.defender)!;
-      if(decision==="decline"||Number(c.expires_at)<=now||b.world.tiles.length<=1||!b.world.tiles.some((t)=>t.id===c.tile_id)){
+      if(decision==="decline"||Number(c.expires_at)<=now||b.world.tiles.length<=1){
         grant(a,"CHALLENGE");await saveGame(tx,a);await tx.query("UPDATE game_challenges SET status=$2 WHERE id=$1",[challengeId,Number(c.expires_at)<=now?"expired":"declined"]);
         return{message:"Đã đóng lời thách đấu và hoàn vé cho người gửi."};
       }
       a=(await this.advance(a,now)).game;b=(await this.advance(b,now)).game;
       const aa=army(a,undefined,0),bb=army(b,undefined,1),fighters=[...aa.fighters,...bb.fighters],seed=(a.world.seed^b.world.seed^Math.imul(a.version+b.version+1,0x9e3779b1))>>>0;
-      if(b.world.tiles.some((t)=>t.building==="CT015"))for(const f of aa.fighters)f.stats[S.HP]=Math.max(100,f.stats[S.HP]!-Math.max(0,200-f.stats[S.RES]!));
+      if(b.world.tiles.some((t)=>hasBuilding(t,"CT015")))for(const f of aa.fighters)f.stats[S.HP]=Math.max(100,f.stats[S.HP]!-Math.max(0,200-f.stats[S.RES]!));
       const outcome=await this.executor.run<BattleOutcome>({type:"battle",seed,fighters});
       const casualties:[number,number]=[settleArmy(a,outcome,0,now),settleArmy(b,outcome,1,now)];
       const reward=outcome.winner===0?10000:outcome.winner===1?5000:0;
-      if(outcome.winner===0){captureTile(a,b,c.tile_id,now);a.world.faith+=reward;a.xp+=50;}else if(outcome.winner===1){b.world.faith+=reward;b.xp+=30;}
-      for(const tile of b.world.tiles)if(tile.building==="CT017"){tile.building=undefined;tile.buildingState=[];}
+      // Lấy danh sách hiện tại, bỏ qua ô đặt trước của lời mời cũ.
+      const lost=outcome.winner===0 ? new Rng(seed).pick([...b.world.tiles].sort((x,y)=>x.id-y.id)).id : null;
+      if(lost!==null){captureTile(a,b,lost,now);a.world.faith+=reward;a.xp+=50;bump(a,"pvpWin");}else if(outcome.winner===1){b.world.faith+=reward;b.xp+=30;bump(b,"pvpWin");}
+      for(const tile of b.world.tiles)if(hasBuilding(tile,"CT017"))tile.plots=tile.plots?.filter((p)=>p.code!=="CT017");
       const battleId=randomUUID();
       await this.storeBattle(tx,battleId,a.id,b.id,"pvp",seed,{winner:outcome.winner,fighters,casualties,rewards:{faith:reward},eventCount:outcome.events,appearances:[...aa.appearances,...bb.appearances]},now);
       await saveGame(tx,a);await saveGame(tx,b);
-      await tx.query("UPDATE game_challenges SET status='done',battle_id=$2 WHERE id=$1",[challengeId,battleId]);
+      await tx.query("UPDATE game_challenges SET status='done',battle_id=$2,tile_id=$3 WHERE id=$1",[challengeId,battleId,lost]);
       return{message:"Trận thách đấu đã hoàn tất. Kết quả và lãnh thổ được lưu đồng thời.",battleId};
     });
   }

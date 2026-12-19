@@ -41,10 +41,22 @@ export interface GeneDef {
 export type ResourceKey = "CO" | "DA" | "NUOC" | "SANG" | "XAC";
 export type FoodSource = ResourceKey | "THIT";
 
+export interface TerrainDef {
+  code: string;
+  name: string;
+  capacity: number;
+  resources: Partial<Record<ResourceKey, { max: number; regen: number }>>;
+  heat: number;
+  humid: string;
+  light: string;
+  special: string;
+  adapt: string[];
+}
+
 export interface SimConfig {
   resources: ResourceKey[];
   diets: Record<string, { source: FoodSource; eff: number }[]>;
-  terrains: { code: string; name: string; capacity: number; resources: Partial<Record<ResourceKey, { max: number; regen: number }>> }[];
+  terrains: TerrainDef[];
   slots: { name: string; codes: string[] }[];
   /** Gene → mức bay khi đánh nhau (1 lượn: có cánh, 2 bay cao: gene Bay). */
   flight?: Record<string, number>;

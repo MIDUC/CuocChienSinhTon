@@ -1,3 +1,4 @@
+import type { Plot } from "@gameque/shared";
 /** Mô hình dữ liệu trong RAM của mô phỏng. Khớp với các bảng trong sql/001_init.sql. */
 import type { GeneRef, ResourceKey, StatArray } from "@gameque/shared";
 import type { HuntSocialContext, SocialState } from "./socialTypes.js";
@@ -14,6 +15,10 @@ export interface Individual {
   tileId?: number;
   lockedGene?: string;
   lastMigrationTick?: number;
+  /** Cha và mẹ (con vô tính/lưỡng tính tự sinh: cả hai là id mẹ). */
+  parents?: number[];
+  /** Nhịp sớm nhất được sinh lứa tiếp theo. */
+  nextBreedTick?: number;
   speciesId: number;
   /** Seed riêng: quyết định biến động ±10% chỉ số gene. */
   seed: number;
@@ -48,14 +53,29 @@ export interface Tile {
   x?: number;
   y?: number;
   level?: number;
+  /** Cũ: một công trình mỗi ô. Chỉ còn để nạp dữ liệu cũ, xem `plots`. */
   building?: string;
   buildingState?: number[];
+  /** Công trình và tổ trên lưới 10×10 ô nhỏ. */
+  plots?: Plot[];
+  /** T28: địa hình ô nhỏ người chơi tự vẽ, 100 số (EDIT_NONE = giữ gốc), xem landform.ts. */
+  edits?: number[];
+  /** T29: kho thức ăn của ô (×100) theo STOCK_KEYS; ăn không hết thì cộng dồn. */
+  stock?: number[];
   terrain: string;
   capacity: number; // Σ SIZ ×100
   res: Record<ResourceKey, number>; // ×100
 }
 
+/** Số đo sinh thái cho công cụ quét (T27 §7); chỉ có khi được bật, không lưu DB. */
+export interface EcoMetrics {
+  hunts: number; huntsOk: number; huntedByStage: number[]; birthsBySeason: number[]; inbred: number;
+  deathAgePct: Record<string, number[]>; // nguyên nhân → [tổng % tuổi thọ lúc chết, số con]
+}
 export interface Territory {
+  /** T29: số con không ăn thịt ở ô kề (mô phỏng từng ô của game thật), không lưu DB. */
+  neighborPrey?: number;
+  metrics?: EcoMetrics;
   social?: SocialState;
   socialContext?: HuntSocialContext;
   /** Ngân sách cục bộ khi mô phỏng từng ô của game thật. */

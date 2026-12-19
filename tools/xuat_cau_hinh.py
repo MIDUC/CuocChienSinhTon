@@ -73,6 +73,14 @@ for g in genes:
             conf |= {x["code"] for x in genes if x["line"] == line}
         elif m in by_name:
             conf.add(by_name[m]["code"])
+        elif m == "mọi gene tăng sinh sản":
+            conf.update(x["code"] for x in genes if x["base"].get("FER", 0) > 0
+                        or x["perLevel"].get("FER", 0) > 0)
+        elif m == "mọi gene phép":
+            conf.update(x["code"] for x in genes if x["group"] == "Tâm linh - phép thuật")
+        else:
+            raise ValueError(f"{g['code']}: không hiểu xung đột {m!r}")
+    conf.discard(g["code"])
     g["conflicts"] = sorted(conf)
 for g in genes:  # xung đột là hai chiều
     for c in g["conflicts"]:
@@ -89,8 +97,12 @@ for code, (counter, at) in extra.MILESTONES.items():
 sim = {
     "resources": [k for k, _ in extra.RESOURCES],
     "diets": {c: [{"source": s, "eff": e} for s, e in v] for c, v in extra.DIETS.items()},
-    "terrains": [{"code": c, "name": n, "capacity": cap, "resources": {k: {"max": m, "regen": r} for k, (m, r) in res.items()}}
-                 for c, n, cap, res in extra.TERRAINS],
+    "terrains": [{"code": r["Mã"], "name": r["Tên"], "capacity": r["Sức chứa (Σ SIZ)"],
+                  "heat": r["Nhiệt"], "humid": r["Ẩm"], "light": r["Sáng"], "special": r["Đặc biệt"] or "",
+                  "adapt": (r["Gene thích nghi"] or "").split(),
+                  "resources": {k: {"max": int(m), "regen": int(v)} for k, m, v in
+                                re.findall(r"([A-Z]+) (\d+)/(\d+)", r["Tài nguyên (tối đa / hồi mỗi nhịp)"] or "")}}
+                 for r in rows(wb["Loại ô"])],
     "slots": [{"name": n, "codes": codes} for n, codes in extra.SLOTS],
     "flight": extra.FLIGHT,
     "attacks": [{"id": i, "name": n, "genes": g.split(), "mode": m, "reach": r, "power": pw, "dmg": d, "hands": h, "targets": t,
@@ -113,12 +125,56 @@ equipment = {
               for c, n, sl, r, f, p, a, d, nd in extra.EQUIPMENT],
 }
 buildings = [{"code": r["Mã"], "name": r["Tên"], "effect": r["Tác dụng (đề xuất)"], "risk": none_if_dash(r["Rủi ro / cái giá"]),
-              "source": r["Nguồn"], "status": r["Trạng thái"]} for r in rows(wb["Công trình"])]
+              "source": r["Nguồn"], "status": r["Trạng thái"], "tier": r["Hạng"]} for r in rows(wb["Công trình"])]
 gacha = [{"ticket": r["Vé"], "price": r["Giá (Điểm Tín Ngưỡng)"], "item": r["Vật phẩm"], "category": r["Nhóm"],
           "rate": float(str(r["Tỉ lệ đề xuất"]).rstrip("%")) / 100, "note": none_if_dash(r["Ghi chú"])}
          for r in rows(wb["Bể quay"])]
 
 OUT.mkdir(exist_ok=True)
-for name, data in [("stats", stats), ("genes", genes), ("buildings", buildings), ("gacha", gacha), ("sim", sim), ("equipment", equipment)]:
+gene_codes = {g["code"] for g in genes}
+materials = []
+material_codes = set()
+for row in rows(wb["Vật liệu"]):
+    code = row["Mã"]
+    if not re.fullmatch(r"VL[0-9]{3}", code) or code in material_codes:
+        raise ValueError(f"Mã vật liệu sai hoặc trùng: {code}")
+    sources = ([g["code"] for g in genes if g["code"].startswith("HY") and g["rarity"] == "Huyền thoại"]
+               if row["Gene"] == "HY*" else row["Gene"].split())
+    if not sources or not gene_codes.issuperset(sources):
+        raise ValueError(f"Gene không hợp lệ cho {code}: {set(sources) - gene_codes}")
+    material_codes.add(code)
+    materials.append(dict(code=code, name=row["Tên"], desc=row["Mô tả ngắn"], genes=sources))
+
+def parse_recipes(records, items, allowed):
+    recipes = {}
+    for row in records:
+        item = row["Mã trang bị"]
+        if item not in items:
+            raise ValueError(f"Trang bị không tồn tại: {item}")
+        if item in recipes:
+            raise ValueError(f"Trùng công thức: {item}")
+        parts = (row["Nguyên liệu"] or "").split()
+        if not parts or len(parts) % 2:
+            raise ValueError(f"Thiếu số lượng nguyên liệu cho {item}")
+        cost = {}
+        for code, qty in zip(parts[::2], parts[1::2]):
+            if code not in allowed or code in cost:
+                raise ValueError(f"Nguyên liệu sai hoặc trùng cho {item}: {code}")
+            if not qty.isdecimal() or int(qty) <= 0:
+                raise ValueError(f"Số lượng không hợp lệ cho {item}: {qty}")
+            cost[code] = int(qty)
+        faith = row["Tín ngưỡng"]
+        if faith != extra.CRAFT_FAITH[items[item]]:
+            raise ValueError(f"Sai tín ngưỡng cho {item}")
+        recipes[item] = dict(item=item, cost=cost, faith=faith)
+    if items.keys() - recipes.keys():
+        raise ValueError(f"Trang bị thiếu công thức: {items.keys() - recipes.keys()}")
+    return list(recipes.values())
+
+
+recipes = parse_recipes(rows(wb["Công thức rèn"]), {e[0]: e[3] for e in extra.EQUIPMENT},
+                        material_codes | {"WOOD", "STONE"})
+crafting = {"materials": materials, "recipes": recipes}
+for name, data in [("crafting", crafting), ("stats", stats), ("genes", genes), ("buildings", buildings), ("gacha", gacha), ("sim", sim), ("equipment", equipment)]:
     (OUT / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf8")
     print(f"config/{name}.json: {len(data)}")

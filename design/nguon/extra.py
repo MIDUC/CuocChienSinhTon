@@ -18,7 +18,9 @@ _B=[
 ("Đá Thời Tiết","Cố định mùa trên ô.","—"),
 ("Mồi Nhử","Dụ loài săn mồi của địch vào bẫy khi chiến tranh.","Dùng 1 lần."),
 ]
-BUILDINGS=[[f"CT{i+1:03d}",n,t,r,"Quay vé 1000đ / sự kiện / ải","Đề xuất"] for i,(n,t,r) in enumerate(_B)]
+# Hạng quyết định cỡ trên lưới 10×10 ô nhỏ của một ô đất: Thường 3×3, Đặc biệt 4×4, Huyền thoại 5×5.
+_LEGEND={"Cây Thần","Lăng Mộ Anh Hùng","Cổng Di Cư"}
+BUILDINGS=[[f"CT{i+1:03d}",n,t,r,"Quay vé 1000đ / sự kiện / ải","Đề xuất","Huyền thoại" if n in _LEGEND else "Đặc biệt"] for i,(n,t,r) in enumerate(_B)]
 POOLS=[
 ["10đ",10,"Tăng tốc ngắn (tua 6–12 nhịp)","Tăng tốc","35%","EV điểm thụ động phải < 10đ"],
 ["10đ",10,"Thức ăn","Tiêu hao","25%",""],
@@ -51,12 +53,32 @@ DIETS={"TA001":[("CO",100)],"TA002":[("DA",100)],"TA003":[("DA",100)],"TA004":[(
 "TA043":[("CO",60)],"TA044":[("THIT",70)],"TA045":[("DA",80)],"TA046":[("NUOC",70)]}
 # Loại ô: tên, sức chứa (Σ SIZ), {tài nguyên: (tối đa, hồi mỗi nhịp)}
 TERRAINS=[
-("DONG_CO","Đồng cỏ",20,{"CO":(400,30),"NUOC":(100,10),"SANG":(200,200)}),
-("RUNG","Rừng",16,{"CO":(600,40),"NUOC":(100,10),"SANG":(100,100)}),
-("NUI_DA","Núi đá",12,{"DA":(500,25),"SANG":(200,200)}),
-("HO","Hồ nước",10,{"NUOC":(600,50),"CO":(100,10),"SANG":(200,200)}),
-("SA_MAC","Sa mạc",10,{"DA":(200,10),"SANG":(400,400)}),
+("DONG_CO","Đồng cỏ",20,{"CO":(400,30),"NUOC":(100,10),"SANG":(200,200)}, 0, "thuong", "thuong", ""),
+("RUNG","Rừng",16,{"CO":(600,40),"NUOC":(100,10),"SANG":(100,100)}, 0, "uot", "thuong", "rung"),
+("NUI_DA","Núi đá",12,{"DA":(500,25),"SANG":(200,200)}, -1, "kho", "sang", "da"),
+("HO","Hồ nước",10,{"NUOC":(600,50),"CO":(100,10),"SANG":(200,200)}, 0, "nuoc", "thuong", "nuoc"),
+("SA_MAC","Sa mạc",10,{"DA":(200,10),"SANG":(400,400)}, 2, "kho", "sang", "nong"),
+("DAM_LAY","Đầm lầy",12,{"NUOC":(400,30),"CO":(300,25)},1,"uot","thuong","bun"),
+("RUNG_NAM","Rừng Nấm",14,{"CO":(400,30),"SANG":(30,30)},0,"uot","toi","nam"),
+("HANG_TOI","Hang tối",8,{"DA":(400,20),"SANG":(0,0)},0,"thuong","toi","toi"),
+("HANG_PHA_LE","Hang Pha Lê",8,{"DA":(300,15),"SANG":(100,100)},0,"kho","thuong","pha_le"),
+("NUI_CAO","Núi cao",8,{"DA":(300,15),"SANG":(300,300)},-2,"kho","sang","thieu_khi"),
+("BANG_GIA","Băng giá",8,{"NUOC":(300,10),"DA":(100,5)},-3,"kho","thuong","bang"),
+("NUI_LUA","Núi lửa",8,{"DA":(600,40),"SANG":(300,300)},3,"kho","sang","lua"),
+("BIEN_SAU","Biển sâu",14,{"NUOC":(1000,60)},-1,"nuoc","toi","ap_suat"),
+("BAI_BIEN","Bãi biển",14,{"NUOC":(300,30),"DA":(150,10)},1,"uot","sang","ven_bien"),
+("DAT_DOC","Đất Độc",8,{"CO":(300,20)},1,"uot","thuong","doc"),
+("TU_DIA","Tử Địa",6,{},0,"thuong","toi","tu_dia"),
+("DAT_THIENG","Đất Thiêng",12,{"CO":(300,30),"NUOC":(200,20),"SANG":(300,300)},0,"thuong","sang","thieng"),
 ]
+# Mỗi ô liệt kê các gene thích nghi, chỉ áp dụng ưu đãi một lần.
+TERRAIN_ADAPT = {
+    "DONG_CO":"TN012", "RUNG":"TN011 TN044", "NUI_DA":"TN042",
+    "HO":"TN007 TN008", "BAI_BIEN":"TN007 TN008 TN046 TN047", "BIEN_SAU":"TN007 TN008 TN027",
+    "SA_MAC":"TN043 TN002 TN014", "DAM_LAY":"TN013 TN016", "RUNG_NAM":"TN049",
+    "HANG_TOI":"TN009 TN018", "HANG_PHA_LE":"TN009 TN018", "NUI_CAO":"TN042 TN010 TN039",
+    "BANG_GIA":"TN005 TN023 TN041 TN048", "NUI_LUA":"TN022", "DAT_DOC":"TN017",
+}
 # Khe gene nền: tên khe, các mã được phép (chọn đúng 1)
 SLOTS=[("Hình thể",["HT001"]),("Dáng cơ thể",["HT039","HT038","HT052","HT051","CB014","HT053","HT054","HT055"]),("Tay",["CB001"]),("Chân",["CB002"]),("Mắt",["CB003"]),
 ("Di chuyển",["DC001"]),("Tấn công",["TC001"]),("Phòng thủ",["PT001"]),("Chế độ ăn",list(DIETS)),
@@ -200,3 +222,83 @@ assert set(WEAPON_KIND)=={e[0] for e in EQUIPMENT if e[2]=="vu_khi"}, "mỗi vũ
 for _i,_a in enumerate(ATTACKS):
     _codes=_a[2].split()+[e[0] for e in EQUIPMENT if e[6]==_a[0] and e[0] not in _a[2].split()]
     ATTACKS[_i]=(_a[0],_a[1]," ".join(_codes))+_a[3:]
+
+# Mã đã phát hành chỉ được thêm vào cuối. HY* = gene nhóm HY có độ hiếm Huyền thoại, lấy từ danh mục gene khi xuất
+# (bỏ 11 gene Sử thi như Kẻ chịu đói vì chúng lan rộng trong đàn, làm tinh hoa quá dễ kiếm).
+MATERIALS = [
+    ("VL001", "Lông thú", "Lớp lông giữ ấm", "PT007 PT008 PT043 NH037"),
+    ("VL002", "Lông vũ", "Lông nhẹ từ cánh chim", "CB005"),
+    ("VL003", "Da thú", "Da bền để may giáp và yên", "PT001 PT002 PT003 PT004"),
+    ("VL004", "Vảy", "Vảy cứng bảo vệ cơ thể", "PT005 PT006 NH018"),
+    ("VL005", "Xương", "Xương cứng làm lõi vũ khí", "PT009 VK034 CB019"),
+    ("VL006", "Sừng", "Sừng chắc để gia cố trang bị", "CB020 CB021 CB022 PT003"),
+    ("VL007", "Nanh vuốt", "Răng và móng sắc nhọn", "CB023 CB024 CB025 CB036 CB037 CB038 VK024"),
+    ("VL008", "Độc tố", "Dịch độc dùng tẩm vũ khí", "VK001 VK002 VK003 VK004 VK014 VK019 VK035 VK036 VK037 VK041 CB045"),
+    ("VL009", "Tơ", "Sợi bền để bện dây và khâu da", "VK011 VK012 VK039 VK047 CB046"),
+    ("VL010", "Axit", "Dịch ăn mòn", "VK005 VK020 VK029 VK031"),
+    ("VL011", "Vỏ mai", "Mảnh vỏ cứng làm giáp", "PT027 PT028 PT046"),
+    ("VL012", "Quặng sinh học", "Khoáng chất tích tụ trong cơ thể", "PT010 PT011 PT042 VK046"),
+    ("VL013", "Tinh thể sáng", "Tinh thể giữ ánh sáng", "CB049 NH038 NH039 VK021"),
+    ("VL014", "Pin sinh học", "Mô tích điện", "CB050 VK009 VK010 VK045"),
+    ("VL015", "Hỏa tuyến", "Tuyến sinh nhiệt", "VK006 VK007 VK033 VK042 PT050"),
+    ("VL016", "Băng tinh", "Tinh thể lạnh", "VK008"),
+    ("VL017", "Gai", "Gai nhọn làm đầu vũ khí", "CB043 CB044 PT029"),
+    ("VL018", "Bào tử", "Hạt nhỏ mang hoạt chất", "VK015 VK022 VK023 VK027"),
+    ("VL019", "Keo nhớt", "Chất kết dính tự nhiên", "VK013 VK026 VK040 PT026 PT039"),
+    ("VL020", "Màng cánh", "Màng mỏng và nhẹ", "CB004 CB007 VK043"),
+    ("VL021", "Tinh hoa huyền thoại", "Tinh chất từ gene huyền thoại", "HY*")  # chỉ gene HY độ hiếm Huyền thoại,
+]
+
+CRAFT_FAITH = {"Thường": 0, "Ít gặp": 5, "Hiếm": 20, "Sử thi": 60, "Huyền thoại": 200}
+# Lưu theo dòng để bộ xuất phát hiện được mã trang bị trùng.
+RECIPES = [
+    ("TB001", "WOOD 3"),
+    ("TB002", "WOOD 2 STONE 2 VL003 1"),
+    ("TB003", "WOOD 4 VL009 1"),
+    ("TB004", "WOOD 4 VL009 2"),
+    ("TB005", "STONE 6 VL012 3 VL003 1"),
+    ("TB006", "WOOD 5 VL009 3 VL005 2 VL019 1"),
+    ("TB007", "STONE 6 VL012 3 VL005 2"),
+    ("TB008", "WOOD 6 VL013 4 VL005 3 VL016 2 VL021 1"),
+    ("TB009", "VL004 10 VL007 8 VL015 6 VL012 6 VL021 3"),
+    ("TB010", "STONE 3 VL012 1"),
+    ("TB011", "STONE 3 VL012 2 VL006 2"),
+    ("TB012", "VL007 3 VL013 1"),
+    ("TB013", "VL012 3 VL017 3 VL005 2"),
+    ("TB014", "VL012 6 VL007 6 VL010 3"),
+    ("TB015", "VL012 3 VL008 4 VL017 1"),
+    ("TB016", "VL007 10 VL004 8 VL015 6 VL021 3"),
+    ("TB020", "WOOD 2 VL009 1"),
+    ("TB021", "VL003 3 VL009 1"),
+    ("TB022", "STONE 6 VL003 2"),
+    ("TB023", "VL012 6 VL003 2 VL019 2"),
+    ("TB024", "VL004 12 VL003 4 VL015 3"),
+    ("TB025", "VL011 10 VL004 6 VL013 6 VL014 4 VL021 4"),
+    ("TB040", "WOOD 2 VL009 1"),
+    ("TB041", "VL006 3 VL003 1"),
+    ("TB042", "VL012 4 VL003 1"),
+    ("TB043", "VL013 5 VL012 4 VL002 3"),
+    ("TB044", "VL006 8 VL013 6 VL014 4 VL021 3"),
+    ("TB060", "VL007 2 VL009 1"),
+    ("TB061", "VL002 3 VL020 2"),
+    ("TB062", "VL008 3 VL010 2 VL005 2"),
+    ("TB063", "VL013 6 VL018 3 VL016 2 VL021 1"),
+    ("TB064", "VL002 10 VL015 8 VL013 6 VL021 4"),
+    ("TB080", "VL003 4 VL001 2"),
+    ("TB081", "VL003 8 VL001 4 VL012 4 VL006 3"),
+    ("TB100", "VL012 5 VL005 2 STONE 3"),
+    ("TB101", "VL012 6 STONE 4"),
+    ("TB102", "VL012 8 VL007 6 VL017 4"),
+    ("TB103", "VL012 6 WOOD 4 STONE 3"),
+    ("TB104", "VL012 4 WOOD 5"),
+    ("TB105", "VL012 5 VL011 2 WOOD 3"),
+    ("TB106", "VL012 8 WOOD 6 VL007 4 VL006 3"),
+    ("TB107", "WOOD 8 VL009 4"),
+    ("TB108", "VL006 8 VL009 5 VL005 4"),
+    ("TB109", "VL017 5 STONE 4 WOOD 3"),
+    ("TB110", "VL014 10 VL012 8 VL013 4 VL021 4"),
+    ("TB111", "WOOD 4 VL017 2"),
+    ("TB112", "VL005 6 VL013 2 VL018 2"),
+    ("TB113", "WOOD 8 VL009 6 VL012 6 VL005 4 VL019 2"),
+    ("TB114", "VL007 4 VL001 2"),
+]

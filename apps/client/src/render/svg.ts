@@ -12,13 +12,16 @@ import { coverHead, coverSegment, coversFor, hrand, type Region } from "./cover.
 import { anatomicalWing } from "./wings.js";
 import { anatomicalWidths, bodyContour, bodyDetails, materialFacets, materialHead, anatomicalTail } from "./anatomy.js";
 
-export type ArtStyle = "muc" | "day" | "neon" | "phac";
+import { animeSvg, type Detail, type Mood } from "./anime.js";
+export type ArtStyle = "anime" | "muc" | "day" | "neon" | "phac";
 
 export interface SvgOptions {
   palette: { line: string };
   size?: number;
   label?: string;
   style?: ArtStyle;
+  detail?: Detail;
+  mood?: Mood;
   ground?: boolean;
   id?: string; // tiền tố id cho defs (nhiều SVG trên một trang)
   /** rest (mặc định) = đứng nghỉ, fight = thế đánh. */
@@ -45,6 +48,7 @@ function taper(a: P, b: P, wa: number, wb: number): string {
 interface Limb { pts: P[]; w: number[]; far?: boolean; region?: Region; salt?: number }
 
 export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
+  if(opt.style==="anime")return animeSvg(v,opt);
   const style = opt.style ?? "muc"; // kiểu A là mặc định
   const id = opt.id ?? "s";
   const r = buildRig(v, opt.palette.line, opt.action ?? "rest");
@@ -535,7 +539,8 @@ function face(v: ComposedVisual, h: P, R: number, r: Rig, neon: boolean, id: str
     const er = R * 0.2 * s * (eyes === "big" ? 1.45 : 1);
     if (eyes === "none") continue;
     if(eyes==="cross"){o.push(`<path d="M${f1(x-er)},${f1(y-er)} l${f1(er*2)},${f1(er*2)} M${f1(x+er)},${f1(y-er)} l${f1(-er*2)},${f1(er*2)}" stroke="${ink}" stroke-width="${f1(R*.07)}" stroke-linecap="round"/>`);continue;}
-    if (eyes === "dot") { o.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(er * 0.5)}" fill="${ink}"/>`); continue; }
+    // Mắt chấm kiểu anime: hạt đen hơi dài + một đốm sáng.
+    if (eyes === "dot") { o.push(`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(er * 0.48)}" ry="${f1(er * 0.66)}" fill="${ink}"/><circle cx="${f1(x - er * 0.14)}" cy="${f1(y - er * 0.26)}" r="${f1(er * 0.2)}" fill="#fff"/>`); continue; }
     if (eyes === "squint" || (eyes === "wink" && s === 1) || mood === "sleepy") {
       o.push(`<path d="M${f1(x - er)},${f1(y)} q${f1(er)},${f1(mood === "sleepy" ? er * 0.6 : -er * 0.6)} ${f1(er * 2)},0" stroke="${ink}" stroke-width="${f1(R * 0.07)}" fill="none" stroke-linecap="round"/>`);
       continue;
@@ -550,8 +555,14 @@ function face(v: ComposedVisual, h: P, R: number, r: Rig, neon: boolean, id: str
     else if (eyes !== "glow") {
       const pr = er * (mood === "fear" ? 0.32 : mood === "crazy" && s < 1 ? 0.25 : 0.5);
       const off = mood === "crazy" && s < 1 ? -er * 0.3 : er * 0.3;
-      o.push(`<circle cx="${f1(x + off)}" cy="${f1(y + (mood === "sad" ? er * 0.2 : 0))}" r="${f1(pr)}" fill="${eyes === "round" || eyes === "big" ? r.colors.eye : ink}"/>`);
-      o.push(`<circle cx="${f1(x + off + pr * 0.35)}" cy="${f1(y - pr * 0.4)}" r="${f1(pr * 0.35)}" fill="#fff"/>`);
+      const iy = y + (mood === "sad" ? er * 0.2 : 0), iris = eyes === "round" || eyes === "big" ? r.colors.eye : ink;
+      // Mống mắt dài kiểu anime: hai tông (nửa trên đậm), con ngươi, hai đốm sáng.
+      o.push(`<ellipse cx="${f1(x + off)}" cy="${f1(iy)}" rx="${f1(pr * 0.9)}" ry="${f1(pr * 1.3)}" fill="${iris}"/>`);
+      o.push(`<ellipse cx="${f1(x + off)}" cy="${f1(iy - pr * 0.45)}" rx="${f1(pr * 0.86)}" ry="${f1(pr * 0.8)}" fill="${shadeHex(iris, -35)}" opacity=".55"/>`);
+      o.push(`<ellipse cx="${f1(x + off)}" cy="${f1(iy + pr * 0.1)}" rx="${f1(pr * 0.38)}" ry="${f1(pr * 0.6)}" fill="${ink}" opacity=".85"/>`);
+      o.push(`<circle cx="${f1(x + off - pr * 0.3)}" cy="${f1(iy - pr * 0.55)}" r="${f1(pr * 0.34)}" fill="#fff"/>`);
+      o.push(`<circle cx="${f1(x + off + pr * 0.32)}" cy="${f1(iy + pr * 0.55)}" r="${f1(pr * 0.16)}" fill="#fff" opacity=".9"/>`);
+      if (mood !== "angry" && mood !== "crazy" && s === 1) o.push(`<ellipse cx="${f1(x - er * 0.2)}" cy="${f1(y + er * 1.45)}" rx="${f1(er * 0.7)}" ry="${f1(er * 0.32)}" fill="#ff8fa8" opacity=".38"/>`);
     }
     // lông mày
     const bw = er * 1.1, by = y - er * 1.35;

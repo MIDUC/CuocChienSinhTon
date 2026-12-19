@@ -5,18 +5,21 @@ import {
 } from "@gameque/shared";
 import { BudgetCache } from "./budgetCache.js";
 import { PopulationView, clusterPopulation, type Cluster, type Positioned, type Viewport } from "./populationView.js";
+import { artStyle } from "./appearance.js";
 import { stickmanSvg } from "./svg.js";
 import { buildRig } from "./rig.js";
 
 export interface RenderIndividual extends Positioned {
   role?: string;
+  mood?: "happy"|"sad";
+  faceLeft?: boolean;
   genes: GeneRef[];
   look: Int16Array;
   equip: string[];
 }
 
 const MAX_DETAILS = 192;
-const TEXTURE_SIZE = 160;
+const TEXTURE_SIZE = 96;
 const MAX_MARKERS = 512;
 interface Actor { sprite: Sprite; label: Text }
 interface Baked {texture:Texture;scale:number}
@@ -31,12 +34,15 @@ export class PopulationRenderer {
   private readonly flashes = new Graphics();
   private readonly cache: BudgetCache<Baked>;
   private readonly dot: Texture;
+  private elapsed = 0;
   private dirty = true;
   private planDirty = true;
   private visible: RenderIndividual[] = [];
   private keys: string[] = [];
   private groups: Cluster[] = [];
   private detailed = false;
+  /** Chiều cao hình một con (đơn vị thế giới). Bản đồ dùng nhỏ để con vật nhỏ so với ô đất; xem trận dùng mặc định. */
+  unitSize = 64;
   private total = 0;
   private view: Viewport = { x: 0, y: 0, width: 1000, height: 700 };
   private zoom = 1;
@@ -80,6 +86,14 @@ export class PopulationRenderer {
     this.stage.addChild(this.flashes);
   }
   animate(deltaMs: number): void {
+    // Giữ nguyên neo dưới chân và tỉ lệ gốc, không dựng lại texture theo khung hình.
+    this.elapsed=(this.elapsed+deltaMs)%2000;
+    if(this.detailed&&!this.planDirty){
+      for(let n=0;n<this.visible.length;n++){
+        const sprite=this.actors[n]!.sprite;
+        sprite.scale.y=Math.abs(sprite.scale.x)*(1.015+.015*Math.sin(this.elapsed*Math.PI/1000+this.visible[n]!.id*2.4));
+      }
+    }
     this.flashes.alpha = Math.max(0, this.flashes.alpha - deltaMs / 250);
   }
   remove(ids: readonly number[]): void {
@@ -111,12 +125,13 @@ export class PopulationRenderer {
       actor.sprite.anchor.set(0.5, texture ? 128 / 138 : 0.5);
       actor.sprite.position.set(point.x, point.y);
       actor.sprite.zIndex=point.y;actor.label.zIndex=point.y+.1;
-      actor.sprite.scale.set(texture ? 64 / TEXTURE_SIZE*texture.scale : 1 / this.zoom);
+      actor.sprite.scale.set(texture ? this.unitSize / TEXTURE_SIZE*texture.scale : 1 / this.zoom);
+      if(detailed && visible[n]!.faceLeft)actor.sprite.scale.x*=-1;
       actor.sprite.visible = true;
       const label = detailed ? (this.zoom>=1.5?(point as RenderIndividual).role??"":"") : String(groups[n]!.count);
       if (actor.label.text !== label) actor.label.text = label;
       actor.label.visible = !!label;
-      actor.label.position.set(point.x, point.y + 9 / this.zoom);
+      actor.label.position.set(point.x, point.y + Math.min(9 / this.zoom, this.unitSize * 0.15 + 4 / this.zoom));
       actor.label.scale.set(1 / this.zoom);
     }
     for (let n = count; n < this.actors.length; n++) {
@@ -135,10 +150,11 @@ export class PopulationRenderer {
     const detailed = this.detailed = this.zoom >= 0.9 && visible.length <= MAX_DETAILS;
     this.descriptions.clear();
     const keys = this.keys = [] as string[];
+    const style=artStyle();
     if (detailed) for (const ind of visible) {
       // Bỏ gene không ảnh hưởng hình khỏi khóa; giữ nguyên thứ tự ưu tiên gene.
       const codes = effectiveGenes(this.cfg, ind.genes).filter((g) => this.visuals.has(g.code) || BODY_PLANS[g.code] || COLOR_PALETTE[g.code] || g.code === HUMAN_UPPER);
-      const key = JSON.stringify([codes.map((g) => g.code), [...ind.look], ind.equip, this.action]);
+      const key = JSON.stringify([codes.map((g) => g.code), [...ind.look], ind.equip, style, this.action==="fight"?"fight":style==="anime"?ind.mood??"happy":"rest"]);
       this.descriptions.set(key, { ind, codes, action: this.action });
       keys.push(key);
     }
@@ -155,7 +171,7 @@ export class PopulationRenderer {
     const genes = codes.map((g) => ({ code: g.code, rarity: gene(this.cfg, g.code).rarity }));
     const composed = composeVisual(genes, this.visuals, ind.look, ind.equip);
     const color = codes.find((g) => COLOR_PALETTE[g.code]);
-    const svg = stickmanSvg(composed, { palette: { line: COLOR_PALETTE[color?.code ?? "NH001"]! }, size: TEXTURE_SIZE, id: "unit", action, style: "phac" });
+    const svg = stickmanSvg(composed, { palette: { line: COLOR_PALETTE[color?.code ?? "NH001"]! }, size: TEXTURE_SIZE, id: "unit", action, style: artStyle(), detail:action==="fight"?"mid":"low", mood:action==="fight"?"fight":ind.mood });
     const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
     try {
       const img = new Image();

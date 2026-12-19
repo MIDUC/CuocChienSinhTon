@@ -79,7 +79,7 @@ export function gameServer(db:Database,executor:Executor,opt:Options={}){
       if(path==="/api/auth/logout"){await db.query("DELETE FROM game_sessions WHERE token_hash=$1",[tokenHash(token(req)!)]);res.setHeader("set-cookie",cookie("",0));send(200,{ok:true});return;}
       if(path==="/api/command"){send(200,await service.transact(id,uuid(input.requestId),command(input.command),now));return;}
       if(path==="/api/pve"){send(200,await service.pve(id,uuid(input.requestId),input.ids===undefined?undefined:ids(input.ids),now));return;}
-      if(path==="/api/challenges"){send(200,await service.challenge(id,uuid(input.defender),input.tileId===undefined?undefined:integer(input.tileId),uuid(input.requestId),now));return;}
+      if(path==="/api/challenges"){send(200,await service.challenge(id,uuid(input.defender),uuid(input.requestId),now));return;}
       if(path.startsWith("/api/challenges/")){if(input.decision!=="accept"&&input.decision!=="decline")throw new GameError("Chọn đồng ý hoặc từ chối.");send(200,await service.answer(id,uuid(path.slice(16)),input.decision,now));return;}
       throw new GameError("Không tìm thấy địa chỉ.",404);
     }catch(error){if(error instanceof GameError){send(error.status,{error:error.message});return;}const e=error as Error&{code?:string};if(limit.allow(`error:${e.code??e.name}`,1,clock()))console.error("Lỗi xử lý game:",{code:e.code,message:e.message});send(500,{error:"Không xử lý được yêu cầu. Tiến trình đã lưu được giữ nguyên."});}

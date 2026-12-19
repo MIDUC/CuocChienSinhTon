@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
@@ -34,6 +34,7 @@ export async function openDatabase(url = process.env.DATABASE_URL, dir = process
     };
   } else {
     const dataDir = dir === ":memory:" ? undefined : resolve(dir ?? fileURLToPath(new URL("../../../data/game-db", import.meta.url)));
+    if (dataDir) await mkdir(dataDir, { recursive: true });
     const embedded = new PGlite(dataDir);
     await embedded.waitReady;
     db = {
@@ -44,7 +45,7 @@ export async function openDatabase(url = process.env.DATABASE_URL, dir = process
     };
   }
   // Migration idempotent; PostgreSQL máy chủ và bản nhúng dùng cùng lược đồ.
-  for(const file of ["003_gameplay.sql","004_gene_seal.sql","005_social_ecosystem.sql","006_migration_cooldown.sql"]){
+  for(const file of ["003_gameplay.sql","004_gene_seal.sql","005_social_ecosystem.sql","006_migration_cooldown.sql","007_quests.sql","008_plots.sql","009_life.sql","010_landform.sql","011_food_stock.sql","012_challenge_tile.sql"]){
     const schema=await readFile(new URL("../sql/"+file,import.meta.url),"utf8");
     await db.transaction(async(tx)=>{for(const statement of schema.replace(/--[^\r\n]*/g,"").split(";").map((s)=>s.trim()).filter(Boolean))await tx.query(statement);});
   }

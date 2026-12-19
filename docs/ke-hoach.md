@@ -34,3 +34,6 @@ Hình gene có đủ 295/295 mẫu cần định nghĩa, cộng ba bộ phận t
 Web và APK Android debug đã build. Có dự án iOS và CI simulator, chưa build/ký trên macOS và chưa kiểm thử điện thoại vật lý. Danh sách xác nhận và phần còn lại ở [hoan-thien.md](hoan-thien.md); hướng dẫn chạy/build ở [van-hanh.md](van-hanh.md).
 
 Mã nguồn đã lưu lên GitHub ở nhánh `chatgpt/T01-luu-code` (17/12/2026); chưa đưa lên máy chủ Internet. Việc còn lại xếp theo task trong [viec-can-lam/README.md](viec-can-lam/README.md). Chưa coi cân bằng toàn bộ gene, hoạt ảnh di chuyển chiến thuật và tải nhiều người chơi là hoàn tất chỉ vì kiểm thử đơn vị đã chạy qua.
+
+
+Cập nhật 17/12 (Claude): thêm nhiệm vụ ngày, điểm danh 7 ngày, 23 nhiệm vụ cốt truyện, 6 chương PvE có trùm và 36 Bia Đá Cổ, báo cáo lúc vắng, giao diện phong cách anime (ngày/đêm theo giờ máy, mùa trên bản đồ, 17 loại ô có màu sẵn), cân bằng sinh thái và kinh tế. Kết quả đo: [can-bang.md](can-bang.md). Phân công tiếp: [viec-can-lam/phan-cong.md](viec-can-lam/phan-cong.md).

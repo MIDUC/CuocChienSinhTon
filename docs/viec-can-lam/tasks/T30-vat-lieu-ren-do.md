@@ -277,3 +277,10 @@ Tại nhịp 0 cả ba seed chỉ có nguồn VL003 và VL012 (dự kiến 16 da
 - Dùng gene có hiệu lực theo luật chung, kể cả điều kiện và xung đột. Chỉ tính một lần mỗi loại cho một con. Phần ăn khoáng cộng riêng 0,5 quặng/năm kể cả khi đói, không cộng khi thả. Dự báo giữ phần lẻ, nhập kho lấy phần nguyên theo từng loại trên toàn lãnh thổ.
 - Đặc tả không ấn định chu kỳ và giá trị thưởng khi rèn 5 món. Chọn nhiệm vụ thưởng riêng mỗi ngày, 50 tín ngưỡng, độc lập với Quà Thiên Giới. Mục Lò rèn đỏ lửa nằm trong bể nhiệm vụ ngày và thưởng 20 tín ngưỡng. Giữ nguyên các chỉ mục cũ và nhiệm vụ đã chọn trong ngày của tài khoản trước T30.
 - Nạp danh mục vật liệu ở mục 2 để mô phỏng dùng ngay, nạp công thức ở mục 4. Không thêm bảng DB. Ba kiểm thử lưu/nạp cũ có lúc mất hơn 5 giây khi khởi động PostgreSQL nhúng nên đặt giới hạn riêng 30 giây cho ba ca này, giữ nguyên các phép kiểm tra.
+
+### Claude kiểm tra (sau khi gộp)
+
+- Đạt: test 182/182, typecheck sạch, `config/*.json` sinh lại từ Excel trùng khớp, `sim:quet 20 14` vẫn 15/20 đủ loài, 20/20 còn loài.
+- Sửa lỗi spec: VL021 từng lấy mọi gene HY, gồm 11 gene Sử thi. Gene Kẻ chịu đói (HY031) lan khắp đàn nên 5 năm ra 56 tinh hoa. Nay chỉ lấy 39 gene HY độ hiếm Huyền thoại, 5 năm còn 0–3.
+- VL016 Băng tinh và VL019 Keo nhớt chưa có công thức nào dùng. Đã thêm vào TB006, TB008, TB023, TB063, TB113.
+- 13 vật liệu không có ở đàn gốc. Thêm nguồn: thắng ải rơi vật liệu theo gene loài địch, (1 + ải/3) mỗi loại, trùm ×3, tinh hoa ×1/4. Địch không có gene vật liệu thì rơi 1 loại ngẫu nhiên.

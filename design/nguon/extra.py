@@ -203,7 +203,8 @@ for _i,_a in enumerate(ATTACKS):
     _codes=_a[2].split()+[e[0] for e in EQUIPMENT if e[6]==_a[0] and e[0] not in _a[2].split()]
     ATTACKS[_i]=(_a[0],_a[1]," ".join(_codes))+_a[3:]
 
-# Mã đã phát hành chỉ được thêm vào cuối. HY* lấy từ danh mục gene khi xuất.
+# Mã đã phát hành chỉ được thêm vào cuối. HY* = gene nhóm HY có độ hiếm Huyền thoại, lấy từ danh mục gene khi xuất
+# (bỏ 11 gene Sử thi như Kẻ chịu đói vì chúng lan rộng trong đàn, làm tinh hoa quá dễ kiếm).
 MATERIALS = [
     ("VL001", "Lông thú", "Lớp lông giữ ấm", "PT007 PT008 PT043 NH037"),
     ("VL002", "Lông vũ", "Lông nhẹ từ cánh chim", "CB005"),
@@ -225,7 +226,7 @@ MATERIALS = [
     ("VL018", "Bào tử", "Hạt nhỏ mang hoạt chất", "VK015 VK022 VK023 VK027"),
     ("VL019", "Keo nhớt", "Chất kết dính tự nhiên", "VK013 VK026 VK040 PT026 PT039"),
     ("VL020", "Màng cánh", "Màng mỏng và nhẹ", "CB004 CB007 VK043"),
-    ("VL021", "Tinh hoa huyền thoại", "Tinh chất từ gene huyền thoại", "HY*"),
+    ("VL021", "Tinh hoa huyền thoại", "Tinh chất từ gene huyền thoại", "HY*")  # chỉ gene HY độ hiếm Huyền thoại,
 ]
 
 CRAFT_FAITH = {"Thường": 0, "Ít gặp": 5, "Hiếm": 20, "Sử thi": 60, "Huyền thoại": 200}
@@ -236,9 +237,9 @@ RECIPES = [
     ("TB003", "WOOD 4 VL009 1"),
     ("TB004", "WOOD 4 VL009 2"),
     ("TB005", "STONE 6 VL012 3 VL003 1"),
-    ("TB006", "WOOD 5 VL009 3 VL005 2"),
+    ("TB006", "WOOD 5 VL009 3 VL005 2 VL019 1"),
     ("TB007", "STONE 6 VL012 3 VL005 2"),
-    ("TB008", "WOOD 6 VL013 4 VL005 3 VL021 1"),
+    ("TB008", "WOOD 6 VL013 4 VL005 3 VL016 2 VL021 1"),
     ("TB009", "VL004 10 VL007 8 VL015 6 VL012 6 VL021 3"),
     ("TB010", "STONE 3 VL012 1"),
     ("TB011", "STONE 3 VL012 2 VL006 2"),
@@ -250,7 +251,7 @@ RECIPES = [
     ("TB020", "WOOD 2 VL009 1"),
     ("TB021", "VL003 3 VL009 1"),
     ("TB022", "STONE 6 VL003 2"),
-    ("TB023", "VL012 6 VL003 2"),
+    ("TB023", "VL012 6 VL003 2 VL019 2"),
     ("TB024", "VL004 12 VL003 4 VL015 3"),
     ("TB025", "VL011 10 VL004 6 VL013 6 VL014 4 VL021 4"),
     ("TB040", "WOOD 2 VL009 1"),
@@ -261,7 +262,7 @@ RECIPES = [
     ("TB060", "VL007 2 VL009 1"),
     ("TB061", "VL002 3 VL020 2"),
     ("TB062", "VL008 3 VL010 2 VL005 2"),
-    ("TB063", "VL013 6 VL018 3 VL021 1"),
+    ("TB063", "VL013 6 VL018 3 VL016 2 VL021 1"),
     ("TB064", "VL002 10 VL015 8 VL013 6 VL021 4"),
     ("TB080", "VL003 4 VL001 2"),
     ("TB081", "VL003 8 VL001 4 VL012 4 VL006 3"),
@@ -278,6 +279,6 @@ RECIPES = [
     ("TB110", "VL014 10 VL012 8 VL013 4 VL021 4"),
     ("TB111", "WOOD 4 VL017 2"),
     ("TB112", "VL005 6 VL013 2 VL018 2"),
-    ("TB113", "WOOD 8 VL009 6 VL012 6 VL005 4"),
+    ("TB113", "WOOD 8 VL009 6 VL012 6 VL005 4 VL019 2"),
     ("TB114", "VL007 4 VL001 2"),
 ]

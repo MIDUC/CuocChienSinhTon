@@ -8,8 +8,8 @@ import type { BattleOutcome } from "../tasks/execute.js";
 import { GameError, type PlayerGame, type BattleSummary, type GameCommand } from "./model.js";
 import { json, loadGame, saveGame } from "./repository.js";
 import { addTile, newGame } from "./world.js";
-import { army, captureTile, encounter, settleArmy } from "./combat.js";
-import { grant, spend } from "./economy.js";
+import { army, captureTile, encounter, pveLoot, settleArmy } from "./combat.js";
+import { grant, itemName, spend } from "./economy.js";
 import { CHAPTERS, stageInfo, unlockedLore } from "./chapters.js";
 import { bump, syncQuestDay } from "./quests.js";
 import type { Snapshot } from "./view.js";
@@ -52,20 +52,21 @@ export class GameService{
       const outcome=await this.executor.run<BattleOutcome>({type:"battle",seed,fighters});
       const losses=settleArmy(g,outcome,0,now);
       const info=stageInfo(g.pveLevel+1),chapter=CHAPTERS[Math.min(info.chapter,CHAPTERS.length)-1]!;
-      const reward={faith:outcome.winner===0?(50+g.pveLevel*20)*100*(info.boss?3:1):0,tile:undefined as string|undefined,lore:undefined as string|undefined,boss:info.boss};
+      const reward={faith:outcome.winner===0?(50+g.pveLevel*20)*100*(info.boss?3:1):0,tile:undefined as string|undefined,lore:undefined as string|undefined,boss:info.boss,loot:[] as [string,number][]};
       bump(g,"pveFight");
       if(outcome.winner===0){
         g.world.faith+=reward.faith;g.xp+=(40+g.pveLevel*5)*(info.boss?2:1);g.pveLevel++;bump(g,"pveWin");
         if(g.world.tiles.length<256){const rng=new Rng(seed^0xabcd);reward.tile=rng.pick(chapter.terrain);const tile=addTile(g,reward.tile);if(info.boss){tile.level=3;tile.capacity*=2;}}
         if(g.pveLevel%3===0)grant(g,"CHALLENGE");
         if(info.boss){grant(g,"DNA",5);grant(g,"SPEED72");}
+        reward.loot=pveLoot(b.materials,info.stage,info.boss,new Rng(seed^0x10071));for(const[code,n]of reward.loot)grant(g,code,n);
         reward.lore=unlockedLore(g.pveLevel).length===g.pveLevel?unlockedLore(g.pveLevel).at(-1):undefined;
       }
       const battleId=randomUUID();
       const summary:BattleSummary={winner:outcome.winner,fighters,casualties:[losses,new Map(outcome.hp).size?outcome.hp.filter(([fid,hp])=>fid.startsWith("1:")&&hp===0).length:0],rewards:reward,eventCount:outcome.events,appearances:[...a.appearances,...b.appearances]};
       await this.storeBattle(tx,battleId,id,undefined,"pve",seed,summary,now);
       await saveGame(tx,g);
-      return{g,battleId,message:outcome.winner===0?`${info.boss?`Đã hạ ${info.enemy}! `:""}Thắng ải ${info.chapter}-${info.inChapter}, nhận ${reward.faith/100} điểm tín ngưỡng và ô đất mới.${reward.lore?` Mở được ${reward.lore.split(":")[0]}.`:""}`:outcome.winner===null?"Trận đấu kết thúc hòa.":"Đội hình đã thua. Cá thể sống sót trở về lãnh thổ.",duplicate:false};
+      return{g,battleId,message:outcome.winner===0?`${info.boss?`Đã hạ ${info.enemy}! `:""}Thắng ải ${info.chapter}-${info.inChapter}, nhận ${reward.faith/100} điểm tín ngưỡng và ô đất mới.${reward.loot.length?` Thu được ${reward.loot.map(([c,n])=>`${n} ${itemName(c)}`).join(", ")}.`:""}${reward.lore?` Mở được ${reward.lore.split(":")[0]}.`:""}`:outcome.winner===null?"Trận đấu kết thúc hòa.":"Đội hình đã thua. Cá thể sống sót trở về lãnh thổ.",duplicate:false};
     });
     return{message:result.message,battleId:result.battleId,duplicate:result.duplicate,state:await this.executor.run<Snapshot>({type:"view",game:result.g,now})};
   }

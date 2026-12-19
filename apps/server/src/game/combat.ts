@@ -8,6 +8,9 @@ import { addTile, recordDeath } from "./world.js";
 import type { BattleOutcome } from "../tasks/execute.js";
 import { activeCodes } from "../sim/effectiveCache.js";
 import { CHAPTERS, stageInfo } from "./chapters.js";
+import { materialsOf } from "../sim/materials.js";
+import { MATERIALS } from "../config.js";
+import { PVE_LOOT_BASE, PVE_LOOT_BOSS, PVE_LOOT_STEP } from "../sim/rules.js";
 
 export const MAX_ARMY=10000;
 export function army(g:PlayerGame,ids:number[]|undefined,side:0|1):{fighters:Fighter[];appearances:BattleSummary["appearances"]}{
@@ -38,7 +41,7 @@ export function army(g:PlayerGame,ids:number[]|undefined,side:0|1):{fighters:Fig
   return{fighters,appearances};
 }
 
-export function encounter(g:PlayerGame):{fighters:Fighter[];appearances:BattleSummary["appearances"]}{
+export function encounter(g:PlayerGame):{fighters:Fighter[];appearances:BattleSummary["appearances"];materials:string[]}{
   const stage=g.pveLevel+1,info=stageInfo(stage),chapter=CHAPTERS[Math.min(info.chapter,CHAPTERS.length)-1]!;
   const rng=new Rng(g.world.seed^Math.imul(stage,0x27d4eb2d));
   const t=emptyTerritory(rng.nextU32());
@@ -56,7 +59,17 @@ export function encounter(g:PlayerGame):{fighters:Fighter[];appearances:BattleSu
     i.hp=i.stats[S.HP]!;t.individuals.push(i);
   }
   const enemy={...g,world:t,defense:[]} as PlayerGame;
-  return army(enemy,t.individuals.map((i)=>i.id),1);
+  // Cả bầy cùng một khuôn gene nên lấy vật liệu theo con đầu tiên.
+  return{...army(enemy,t.individuals.map((i)=>i.id),1),materials:materialsOf(cfg,t.individuals[0]!)};
+}
+
+const LOOT_FALLBACK=[...MATERIALS.keys()].filter((code)=>code!=="VL021");
+/** T30: vật liệu rơi khi thắng ải, theo gene của loài địch. Địch không có gene vật liệu thì rơi một loại ngẫu nhiên
+ *  (trừ tinh hoa huyền thoại). Số lượng tăng theo ải, trùm gấp ba; tinh hoa huyền thoại chỉ bằng một phần tư. */
+export function pveLoot(materials:readonly string[],stage:number,boss:boolean,rng:Rng):[string,number][]{
+  const pool=materials.length?[...materials]:[rng.pick(LOOT_FALLBACK)];
+  const n=(PVE_LOOT_BASE+Math.floor(stage/PVE_LOOT_STEP))*(boss?PVE_LOOT_BOSS:1);
+  return pool.map((code)=>[code,code==="VL021"?Math.max(1,Math.floor(n/4)):n]);
 }
 
 /** Áp kết quả chính thức vào quân thật; client chỉ phát lại, không được gửi sát thương. */

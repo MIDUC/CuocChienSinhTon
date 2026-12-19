@@ -5,6 +5,9 @@ import { newGame, worldTick } from "../src/game/world.js";
 import { applyCommand } from "../src/game/economy.js";
 import { inspectIndividual, snapshot } from "../src/game/view.js";
 import { materialsOf, yearlyMaterials } from "../src/sim/materials.js";
+import { RECIPES } from "../src/config.js";
+import { pveLoot } from "../src/game/combat.js";
+import { Rng } from "@gameque/shared";
 
 const fresh = () => newGame("vl", "vl", "Đàn thử", 7919, 0);
 function sample(...codes: string[]) {
@@ -15,7 +18,9 @@ function sample(...codes: string[]) {
 
 it("đủ 21 vật liệu và tự lấy toàn bộ gene huyền thoại", () => {
   expect(MATERIALS.size).toBe(21);
-  expect(MATERIALS.get("VL021")!.genes).toEqual([...config.genes.keys()].filter(c => c.startsWith("HY")));
+  // Chỉ gene HY độ hiếm Huyền thoại: gene Sử thi như Kẻ chịu đói lan khắp đàn làm tinh hoa quá dễ kiếm.
+  expect(MATERIALS.get("VL021")!.genes).toEqual([...config.genes.values()].filter(g => g.code.startsWith("HY") && g.rarity === "Huyền thoại").map(g => g.code));
+  expect(MATERIALS.get("VL021")!.genes).not.toContain("HY031");
 });
 
 it("lông dày và lông xù chỉ cho một lông thú, nhận ra gene ẩn đổi tại chỗ", () => {
@@ -66,4 +71,19 @@ it("cùng seed sau ba năm cho cùng kho và chỉ nhập phần nguyên cuối 
     return totals;
   }
   expect(harvest()).toEqual(harvest());
+});
+
+it("vật liệu nào cũng có công thức dùng tới", () => {
+  const used = new Set([...RECIPES.values()].flatMap(r => Object.keys(r.cost)));
+  for (const code of MATERIALS.keys()) expect(used, code).toContain(code);
+});
+
+it("thắng ải rơi vật liệu theo gene địch, cùng seed cùng kết quả", () => {
+  expect(pveLoot(["VL003", "VL021"], 1, false, new Rng(1))).toEqual([["VL003", 1], ["VL021", 1]]);
+  expect(pveLoot(["VL007"], 12, true, new Rng(1))).toEqual([["VL007", 15]]);
+  const a = pveLoot([], 5, false, new Rng(42)), b = pveLoot([], 5, false, new Rng(42));
+  expect(a).toEqual(b);
+  expect(a).toHaveLength(1);
+  expect(a[0]![0]).not.toBe("VL021");
+  expect(MATERIALS.has(a[0]![0])).toBe(true);
 });

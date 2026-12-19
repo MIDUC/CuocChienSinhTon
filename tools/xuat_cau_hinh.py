@@ -126,7 +126,7 @@ for row in rows(wb["Vật liệu"]):
     code = row["Mã"]
     if not re.fullmatch(r"VL[0-9]{3}", code) or code in material_codes:
         raise ValueError(f"Mã vật liệu sai hoặc trùng: {code}")
-    sources = ([g["code"] for g in genes if g["code"].startswith("HY")]
+    sources = ([g["code"] for g in genes if g["code"].startswith("HY") and g["rarity"] == "Huyền thoại"]
                if row["Gene"] == "HY*" else row["Gene"].split())
     if not sources or not gene_codes.issuperset(sources):
         raise ValueError(f"Gene không hợp lệ cho {code}: {set(sources) - gene_codes}")

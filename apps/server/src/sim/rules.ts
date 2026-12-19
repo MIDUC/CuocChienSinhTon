@@ -78,3 +78,5 @@ export const MATERIAL_PER_YEAR = 100;
 export const MATERIAL_HUNGRY = 50;
 export const MATERIAL_ON_RELEASE = 2;
 export const MINER_ORE = 50;
+// T30: vật liệu rơi khi thắng ải = (gốc + ải/bước) mỗi loại theo gene của địch, trùm nhân thêm.
+export const PVE_LOOT_BASE = 1, PVE_LOOT_STEP = 3, PVE_LOOT_BOSS = 3;

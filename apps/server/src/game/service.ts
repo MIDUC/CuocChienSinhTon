@@ -82,7 +82,7 @@ export class GameService{
   async challenges(id:string){return(await this.db.query(`SELECT c.*,a.display_name AS challenger_name,b.display_name AS defender_name FROM game_challenges c
     JOIN game_accounts a ON a.id=c.challenger JOIN game_accounts b ON b.id=c.defender
     WHERE c.challenger=$1 OR c.defender=$1 ORDER BY c.created_at DESC LIMIT 30`,[id])).rows;}
-  async challenge(id:string,defender:string,tileId:number|undefined,key:string,now:number){
+  async challenge(id:string,defender:string,key:string,now:number){
     if(id===defender)throw new GameError("Không thể thách đấu chính mình.");
     return this.db.transaction(async(tx)=>{
       const g=await loadGame(tx,id);
@@ -92,10 +92,8 @@ export class GameService{
       if(pending.rows.length)throw new GameError("Đã có lời thách đấu đang chờ với người chơi này.",409);
       const target=await loadGame(tx,defender,false);
       if(target.world.tiles.length<=1)throw new GameError("Ô cuối cùng của đối thủ được bảo vệ.");
-      const tile=tileId===undefined?target.world.tiles.at(-1):target.world.tiles.find((t)=>t.id===tileId);
-      if(!tile)throw new GameError("Ô tranh chấp không tồn tại.");
       spend(g,"CHALLENGE");const challengeId=randomUUID();
-      await tx.query("INSERT INTO game_challenges(id,challenger,defender,tile_id,created_at,expires_at) VALUES($1,$2,$3,$4,$5,$6)",[challengeId,id,defender,tile.id,now,now+86400000]);
+      await tx.query("INSERT INTO game_challenges(id,challenger,defender,created_at,expires_at) VALUES($1,$2,$3,$4,$5)",[challengeId,id,defender,now,now+86400000]);
       await saveGame(tx,g);return{message:"Đã gửi lời thách đấu. Vé được hoàn nếu đối thủ từ chối hoặc hết 24 giờ.",id:challengeId};
     });
   }
@@ -107,7 +105,7 @@ export class GameService{
       const players=new Map<string,PlayerGame>();
       for(const playerId of [c.challenger,c.defender].sort())players.set(playerId,await loadGame(tx,playerId));
       let a=players.get(c.challenger)!,b=players.get(c.defender)!;
-      if(decision==="decline"||Number(c.expires_at)<=now||b.world.tiles.length<=1||!b.world.tiles.some((t)=>t.id===c.tile_id)){
+      if(decision==="decline"||Number(c.expires_at)<=now||b.world.tiles.length<=1){
         grant(a,"CHALLENGE");await saveGame(tx,a);await tx.query("UPDATE game_challenges SET status=$2 WHERE id=$1",[challengeId,Number(c.expires_at)<=now?"expired":"declined"]);
         return{message:"Đã đóng lời thách đấu và hoàn vé cho người gửi."};
       }
@@ -117,12 +115,14 @@ export class GameService{
       const outcome=await this.executor.run<BattleOutcome>({type:"battle",seed,fighters});
       const casualties:[number,number]=[settleArmy(a,outcome,0,now),settleArmy(b,outcome,1,now)];
       const reward=outcome.winner===0?10000:outcome.winner===1?5000:0;
-      if(outcome.winner===0){captureTile(a,b,c.tile_id,now);a.world.faith+=reward;a.xp+=50;bump(a,"pvpWin");}else if(outcome.winner===1){b.world.faith+=reward;b.xp+=30;bump(b,"pvpWin");}
+      // Lấy danh sách hiện tại, bỏ qua ô đặt trước của lời mời cũ.
+      const lost=outcome.winner===0 ? new Rng(seed).pick([...b.world.tiles].sort((x,y)=>x.id-y.id)).id : null;
+      if(lost!==null){captureTile(a,b,lost,now);a.world.faith+=reward;a.xp+=50;bump(a,"pvpWin");}else if(outcome.winner===1){b.world.faith+=reward;b.xp+=30;bump(b,"pvpWin");}
       for(const tile of b.world.tiles)if(hasBuilding(tile,"CT017"))tile.plots=tile.plots?.filter((p)=>p.code!=="CT017");
       const battleId=randomUUID();
       await this.storeBattle(tx,battleId,a.id,b.id,"pvp",seed,{winner:outcome.winner,fighters,casualties,rewards:{faith:reward},eventCount:outcome.events,appearances:[...aa.appearances,...bb.appearances]},now);
       await saveGame(tx,a);await saveGame(tx,b);
-      await tx.query("UPDATE game_challenges SET status='done',battle_id=$2 WHERE id=$1",[challengeId,battleId]);
+      await tx.query("UPDATE game_challenges SET status='done',battle_id=$2,tile_id=$3 WHERE id=$1",[challengeId,battleId,lost]);
       return{message:"Trận thách đấu đã hoàn tất. Kết quả và lãnh thổ được lưu đồng thời.",battleId};
     });
   }

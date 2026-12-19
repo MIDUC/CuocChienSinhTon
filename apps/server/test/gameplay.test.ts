@@ -105,19 +105,27 @@ describe("vòng chơi lưu thật",()=>{
   },30000);
   it("PvP từ chối và hết hạn hoàn đúng một vé",async()=>{
     const g=await db.transaction((tx)=>loadGame(tx,a.state.player.id)),initial=g.world.stash.get("CHALLENGE")!;
-    const c=await app.service.challenge(a.state.player.id,b.state.player.id,undefined,randomUUID(),now);
+    const c=await app.service.challenge(a.state.player.id,b.state.player.id,randomUUID(),now);
     await app.service.answer(b.state.player.id,c.id!,"decline",now);await app.service.answer(b.state.player.id,c.id!,"decline",now);
     expect((await db.transaction((tx)=>loadGame(tx,g.id))).world.stash.get("CHALLENGE")).toBe(initial);
-    await app.service.challenge(g.id,b.state.player.id,undefined,randomUUID(),now);await app.service.expire(now+86400001);await app.service.expire(now+86400001);
+    await app.service.challenge(g.id,b.state.player.id,randomUUID(),now);await app.service.expire(now+86400001);await app.service.expire(now+86400001);
     expect((await db.transaction((tx)=>loadGame(tx,g.id))).world.stash.get("CHALLENGE")).toBe(initial);
   });
   it("PvP đồng ý chỉ xử lý một lần, chuyển đất và giữ cá thể trong ô thuộc chủ",async()=>{
     const aid=a.state.player.id,bid=b.state.player.id;
     await db.transaction(async(tx)=>{const x=await loadGame(tx,aid),y=await loadGame(tx,bid);for(const i of x.world.individuals){i.stats[S.ATK]=100000;i.hp=i.stats[S.HP]=100000;}for(const i of y.world.individuals){i.stats[S.HP]=i.hp=100;i.stats[S.DEF]=i.stats[S.EVA]=0;}await saveGame(tx,x);await saveGame(tx,y);});
     const beforeA=await db.transaction((tx)=>loadGame(tx,aid)),beforeB=await db.transaction((tx)=>loadGame(tx,bid));
-    const challenge=await app.service.challenge(aid,bid,undefined,randomUUID(),now);
+    const challenge=await app.service.challenge(aid,bid,randomUUID(),now);
+    const tile=async()=> (await db.query("SELECT tile_id FROM game_challenges WHERE id=$1",[challenge.id])).rows[0].tile_id;
+    expect(await tile()).toBeNull();
+    // Giả lập lời mời trước migration có ô đã biến mất.
+    await db.query("UPDATE game_challenges SET tile_id=999 WHERE id=$1",[challenge.id]);
     const result=await app.service.answer(bid,challenge.id!,"accept",now);expect(result.battleId).toBeTruthy();
     const x=await db.transaction((tx)=>loadGame(tx,aid)),y=await db.transaction((tx)=>loadGame(tx,bid));
+    const battle=await app.service.battle(aid,result.battleId!);
+    const lost=new Rng(Number(battle.seed)).pick([...beforeB.world.tiles].sort((a,b)=>a.id-b.id));
+    expect(await tile()).toBe(lost.id);
+    expect(y.world.tiles.some(t=>t.id===lost.id)).toBe(false);
     expect(x.world.tiles.length).toBe(beforeA.world.tiles.length+1);expect(y.world.tiles.length).toBe(beforeB.world.tiles.length-1);
     expect(y.world.individuals.every((i)=>y.world.tiles.some((t)=>t.id===i.tileId))).toBe(true);
     const again=await app.service.answer(bid,challenge.id!,"accept",now);expect(again.battleId).toBe(result.battleId);expect((await db.transaction((tx)=>loadGame(tx,aid))).world.faith).toBe(x.world.faith);

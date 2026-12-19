@@ -31,6 +31,21 @@ describe("vòng chơi lưu thật",()=>{
   it("đăng ký qua HTTP tạo lãnh thổ và typed arrays qua worker thật",()=>{
     expect(a.error).toBeUndefined();expect(b.error).toBeUndefined();expect(a.state.units).toHaveLength(16);expect(a.state.tiles).toHaveLength(9);expect(a.state.player.name).toBe("Mầm A");
   });
+  it("thắng chương 5 mở ô Băng Nguyên và giữ mã khi nạp lại", async () => {
+    const session = await app.service.register({username:"climate",password:"local-password",name:"Băng"},now);
+    const g = newGame(session.id,"climate","Băng",7919,now);
+    g.pveLevel = 24;
+    for (const i of g.world.individuals) {
+      i.stats[S.ATK] = i.hp = i.stats[S.HP] = 1000000;
+    }
+    await db.transaction(tx => saveGame(tx,g));
+    const result = await app.service.pve(g.id, randomUUID(), undefined, now);
+    expect(result.state.tiles).toHaveLength(10);
+    const code = result.state.tiles.at(-1)!.terrain;
+    expect(["BANG_GIA","NUI_CAO","BIEN_SAU"]).toContain(code);
+    const back = await db.transaction(tx => loadGame(tx,g.id));
+    expect(back.world.tiles.at(-1)!.terrain).toBe(code);
+  });
   it("phiên sai, nguồn lạ và mật khẩu sai không truy cập được",async()=>{
     expect((await request("/api/state")).status).toBe(401);
     expect((await request("/api/state",undefined,a.token,{Origin:"https://unknown.invalid"})).status).toBe(403);

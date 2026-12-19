@@ -73,6 +73,14 @@ for g in genes:
             conf |= {x["code"] for x in genes if x["line"] == line}
         elif m in by_name:
             conf.add(by_name[m]["code"])
+        elif m == "mọi gene tăng sinh sản":
+            conf.update(x["code"] for x in genes if x["base"].get("FER", 0) > 0
+                        or x["perLevel"].get("FER", 0) > 0)
+        elif m == "mọi gene phép":
+            conf.update(x["code"] for x in genes if x["group"] == "Tâm linh - phép thuật")
+        else:
+            raise ValueError(f"{g['code']}: không hiểu xung đột {m!r}")
+    conf.discard(g["code"])
     g["conflicts"] = sorted(conf)
 for g in genes:  # xung đột là hai chiều
     for c in g["conflicts"]:

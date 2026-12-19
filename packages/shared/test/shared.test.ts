@@ -11,6 +11,18 @@ import {
 const cfg = buildConfig(stats as StatDef[], genes as unknown as GeneDef[], sim as SimConfig, equipment as unknown as EquipConfig);
 
 describe("cấu hình", () => {
+  it("xuất xung đột hai chiều cho mọi gene tăng sinh sản và mọi gene phép",()=>{
+    for(const code of ["SS027","PP042"]){
+      const source=genes.find(g=>g.code===code)!;
+      expect(source.conflicts).not.toContain(code);
+      for(const g of genes){
+        const boosts=(stats:Record<string,number|undefined>)=>(stats.FER??0)>0;
+        if(g.code===code || !(code==="PP042" ? g.group===source.group : boosts(g.base)||boosts(g.perLevel)))continue;
+        expect(source.conflicts).toContain(g.code);
+        expect(g.conflicts).toContain(code);
+      }
+    }
+  });
   it("thứ tự chỉ số trong JSON khớp STAT_KEYS", () => {
     expect(cfg.stats.map((s) => s.key)).toEqual([...STAT_KEYS]);
   });

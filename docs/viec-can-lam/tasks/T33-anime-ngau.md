@@ -106,29 +106,25 @@ Vẽ theo `COVERS`, `PATTERNS`, `materialKind` và dáng cơ thể sẵn có:
 
 ## Kết quả (ChatGPT ghi sau khi làm)
 
-Đã thay hai hướng T33 cũ bằng Minh họa. Kiểu mặc định mới dùng bộ xương có sẵn, viền nâu pha màu gene, bóng đổ, chất liệu riêng và tư thế theo biểu cảm. Sổ tay chuyển Minh họa → Chibi → Nét phác. Giá trị lưu `anime` vẫn mở Chibi.
+Theo phản hồi mới nhất sau khi xem hai ảnh, đã bỏ kiểu Minh họa mặt người và khôi phục dáng Anime ngầu của ảnh 1. Riêng slime và bạch tuộc có đường viền mềm, mắt tròn và vệt sáng. Slime có đáy bè, thân trong và bóng khí. Bạch tuộc có túi thân tròn và tám xúc tu cong, các tua ngoài nhấc lên khi đánh.
 
-- Hash `speciesId` chọn dáng mắt, con ngươi, mũi và mày. Hash `seed` chia 8 nhóm cho độ rung, cỡ và khoảng cách mắt, độ cong miệng. Một nhóm có thêm dấu riêng. Mày giới hạn 8° để giữ nét điềm tĩnh khi tập trung.
-- Texture cao 96 px, tối đa 192 hình, ba biểu cảm. Vẽ đường SVG phẳng trực tiếp lên canvas cho Minh họa và Chibi ở bản đồ và trận. Chân dung vẫn là SVG. Viền tím hoặc vàng và sao chỉ xuất hiện từ mức vừa.
-- Bảng so sánh có 24 mẫu, hàng 5 cá thể cùng loài và hàng slime, lông mượt, lông xù, lông nhím, vảy. Ảnh Playwright 2× trong `docs/anh/T32/` đều dưới 1 MB.
+- Mặc định Anime ngầu → Chibi → Nét phác. Giữ khóa lưu nội bộ `minhhoa` cho lựa chọn đầu và `anime` cho Chibi để người chơi không phải đặt lại.
+- Yêu cầu ảnh 1 thay thế tỉ lệ, màu trầm và giới hạn góc mày của bản 3. Loài điều chỉnh cỡ cụm mắt, seed chia tám nhóm để đổi nhẹ vị trí nét mặt hoặc khoảng cách mắt. Giữ tư thế và viền theo độ hiếm. Không còn bộ vẽ mặt người của ảnh 2.
+- Giữ chuyển động đi, dừng, cúi kiếm ăn và ngẩng đầu trên ô cùng độ cao. Máy chủ chỉ bổ sung dữ liệu hiển thị cho chân dung và bản xem lại. Giữ nguyên luật chơi, DB và JSON hình gene.
+- Texture 96 px, cache 192 hình, ba trạng thái. Các đường SVG phẳng ở mức thấp và vừa được vẽ trực tiếp lên canvas cho cả Anime ngầu và Chibi.
 
-| Mức | SVG lớn nhất trong 24 mẫu × 3 biểu cảm (1 KB = 1.000 byte) | Giới hạn |
+| Mức | SVG lớn nhất trong 24 mẫu × 3 biểu cảm | Giới hạn |
 | --- | ---: | ---: |
-| Thấp | 5,947 KB, 32 phần tử | 7 KB, 50 phần tử |
-| Vừa | 9,106 KB | 14 KB |
-| Cao | 9,108 KB | 32 KB |
+| Thấp | 3,066 KB, 31 phần tử | 7 KB, 50 phần tử |
+| Vừa | 5,516 KB | 14 KB |
+| Cao | 6,115 KB | 32 KB |
 
-| Đo bằng `tools/do-anime.cjs` | Chibi T32 | Minh họa |
+| Đo bằng `tools/do-anime.cjs` | Chibi T32 | Anime ngầu |
 | --- | ---: | ---: |
-| Trung vị nghỉ, 72 lần | 1,6 ms | 1,8 ms |
-| Trung vị đánh, 72 lần | 2,2 ms | 2,8 ms |
-| FPS với 500 con | 13,26 | 12,42 |
+| Trung vị nghỉ, 72 lần | 1,8 ms | 1,6 ms |
+| Trung vị đánh, 72 lần | 2,2 ms | 2,1 ms |
+| FPS với 500 con | 12,25 | 13,53 |
 
-Chromium headless với SwiftShader, hệ số điểm ảnh 2. Cả hai kiểu dùng chung đường dựng texture mới. Ở zoom 0,65, 500 con được gộp thành 136 biểu tượng. FPS giảm 6,3%. Kết quả này chỉ phản ánh cảnh gộp đàn trong công cụ T32.
+Bảng ghi lượt chạy lại đạt sau khi đóng máy chủ thử. Lượt đầu giảm từ 13,41 xuống 12,03 FPS (−10,3%), vượt nhẹ ngưỡng 10%. Lượt sau tăng 10,4%. Chromium headless với SwiftShader ở zoom 0,65 gộp 500 con thành 136 biểu tượng, nên kết quả dao động này chưa chứng minh được tốc độ khi hiển thị riêng từng con.
 
-Điểm bổ sung và tương thích
-
-- Máy chủ chuyển thêm thông tin hiển thị về độ hiếm, PT026 và danh tính trong bản xem lại để hình khớp với chân dung. PT026 chưa có hình riêng trong JSON. Bản xem lại cũ dùng mã cá thể và phe khi thiếu seed và mã loài. Giữ nguyên luật chơi, DB và JSON hình gene.
-- Theo yêu cầu về sinh vật ra ngoài bản đồ, sửa tọa độ và thêm chuyển động đi, dừng, cúi kiếm ăn, ngẩng đầu trên ô cùng độ cao. Chỉ thay hiển thị, giữ nguyên hình đất, cây, tổ và vị trí lưu.
-
-`pnpm test` đạt 206/206 (62 shared, 30 client, 114 server). Hai bài cân bằng vượt 5 giây khi chạy đồng thời với Playwright đã đạt khi chạy lại toàn bộ riêng, giữ nguyên timeout. `pnpm typecheck`, `pnpm hinh` (295/295 gene, 0 lỗi) và `pnpm --filter ./apps/client build` đều đạt. Vite cảnh báo có gói sau nén mã lớn hơn 500 kB.
+`pnpm test` đạt 206/206 (62 shared, 30 client, 114 server). `pnpm typecheck`, `pnpm hinh` (295/295 gene, 0 lỗi) và `pnpm --filter ./apps/client build` đạt. Vite cảnh báo gói trên 500 kB. Đã thử chuyển ba kiểu hình và chụp lại năm ảnh Playwright 2× trong `docs/anh/T32/`, mỗi ảnh dưới 1 MB.

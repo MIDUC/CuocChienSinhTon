@@ -34,9 +34,9 @@ article{margin:9px 0;background:#fffefa;border-radius:15px;border:1px solid #e8e
 article>div+div{background:#edf6f3}article>div:last-child{border-radius:0 15px 15px 0;background:#e2f1ed}
 h1{font-size:38px;letter-spacing:-1px;margin:8px 0 24px}h2{text-align:left;padding-left:23px;font-size:18px}
 small,b{display:block;color:#198074;font-weight:700;letter-spacing:2px;margin-bottom:6px}svg{width:96%;height:182px;margin:8px auto;display:block}
-</style><b>GAMEQUE　 /　 SỔ HÌNH　 33</b><h1>24 sinh vật · Từ nét phác đến Minh họa</h1>
+</style><b>GAMEQUE　 /　 SỔ HÌNH　 33</b><h1>24 sinh vật · Từ nét phác đến Anime ngầu</h1>
 <article><h2>5 con cùng loài</h2>${faces.join("")}</article>
 <article><h2>Chất liệu</h2>${coats.join("")}</article>
-<header><strong>Mẫu gene</strong><span>Nét phác</span><span>Chibi</span><span>Minh họa · Thấp</span><span>Minh họa · Vừa</span><span>Minh họa · Cao</span></header>
+<header><strong>Mẫu gene</strong><span>Nét phác</span><span>Chibi</span><span>Anime ngầu · Thấp</span><span>Anime ngầu · Vừa</span><span>Anime ngầu · Cao</span></header>
 ${rows.join("\n")}</html>`;
 writeFileSync(new URL("../design/hinh-anh/so-sanh-anime.html",import.meta.url),html);

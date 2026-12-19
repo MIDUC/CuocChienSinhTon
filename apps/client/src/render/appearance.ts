@@ -1,10 +1,13 @@
-/** Chỉ lưu cách hiển thị trên máy, độc lập với tài khoản và mô phỏng. */
-export function artStyle(): "anime"|"phac" {
-  return typeof localStorage!=="undefined" && localStorage.getItem("game-art")==="phac"?"phac":"anime";
+/** Giá trị anime cũ vẫn mở đúng kiểu Chibi của bản T32. */
+export const artNames={minhhoa:"Minh họa",anime:"Chibi",phac:"Nét phác"};
+export function artStyle():keyof typeof artNames {
+  const value=typeof localStorage!=="undefined"&&localStorage.getItem("game-art");
+  return value==="phac"||value==="anime"?value:"minhhoa";
 }
 
 export function toggleArt(){
-  localStorage.setItem("game-art",artStyle()==="anime"?"phac":"anime");
+  const next={minhhoa:"anime",anime:"phac",phac:"minhhoa"};
+  localStorage.setItem("game-art",next[artStyle()]);
 }
 
 export function unitMood(u:{hp:number;maxHp?:number;hunger:number}){

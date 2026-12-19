@@ -29,7 +29,7 @@ export function createSpeciesGallery(cfg: GameConfig, visuals: Map<string, Visua
     card.className = "specimen";
     card.dataset.group = group;
     card.innerHTML = `<div class="specimen-number">${String(n + 1).padStart(2, "0")}</div>` +
-      stickmanSvg(composed, { palette: { line: COLOR_PALETTE[color?.code ?? "NH001"]! }, size: 280, portrait: true, style: artStyle(), detail:"high", mood:"happy", id: `specimen-${n}` });
+      stickmanSvg(composed, { palette: { line: COLOR_PALETTE[color?.code ?? "NH001"]! }, seed:n+17,speciesId:n+1,size: 280, portrait: true, style: artStyle(), detail:"high", mood:"happy", id: `specimen-${n}` });
     card.querySelector("svg")!.setAttribute("aria-label", name);
     const title = document.createElement("h2"); title.textContent = name;
     const note = document.createElement("p"); note.textContent = added.filter((c) => !COLOR_PALETTE[c]).map((c) => gene(cfg, c).name.replace("Dáng ", "")).join(" · ");

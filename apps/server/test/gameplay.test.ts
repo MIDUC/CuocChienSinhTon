@@ -9,6 +9,7 @@ import { TaskPool } from "../src/tasks/pool.js";
 import { gameServer } from "../src/http.js";
 import { newGame, worldTick, catchUpGame } from "../src/game/world.js";
 import { applyCommand, roll } from "../src/game/economy.js";
+import { captureTile } from "../src/game/combat.js";
 import { loadGame, saveGame } from "../src/game/repository.js";
 import { config } from "../src/config.js";
 import { breed, FLAG } from "../src/sim/index.js";
@@ -110,6 +111,30 @@ describe("vòng chơi lưu thật",()=>{
     expect((await db.transaction((tx)=>loadGame(tx,g.id))).world.stash.get("CHALLENGE")).toBe(initial);
     await app.service.challenge(g.id,b.state.player.id,randomUUID(),now);await app.service.expire(now+86400001);await app.service.expire(now+86400001);
     expect((await db.transaction((tx)=>loadGame(tx,g.id))).world.stash.get("CHALLENGE")).toBe(initial);
+  });
+  it("mất ô loại con yếu toàn lãnh thổ, hòa loại mã nhỏ trước và lưu lại đội thủ",async()=>{
+    const id=b.state.player.id;
+    await db.transaction(async tx=>{
+      const g=await loadGame(tx,id);
+      const backup=structuredClone(g);
+      g.world.tiles=g.world.tiles.slice(0,2);
+      for(const t of g.world.tiles)t.capacity=200;
+      g.world.individuals=g.world.individuals.slice(0,4).sort((a,b)=>a.id-b.id);
+      const ids=g.world.individuals.map(i=>i.id);
+      g.defense=ids;
+      g.world.individuals.forEach((i,n)=>{
+        i.tileId=g.world.tiles[n<2?0:1]!.id;
+        i.stats[S.SIZ]=100;i.stats[S.HP]=100;i.stats[S.ATK]=n===3?500:100;
+      });
+      captureTile(newGame("a","a","A",42,now),g,g.world.tiles[1]!.id,now);
+      await saveGame(tx,g);
+      const saved=await loadGame(tx,id);
+      expect(saved.world.individuals.map(i=>i.id).sort((a,b)=>a-b)).toEqual(ids.slice(2));
+      expect(saved.defense).toEqual(ids.slice(2));
+      expect(saved.world.individuals.every(i=>i.tileId===g.world.tiles[0]!.id)).toBe(true);
+      backup.version=saved.version;
+      await saveGame(tx,backup);
+    });
   });
   it("PvP đồng ý chỉ xử lý một lần, chuyển đất và giữ cá thể trong ô thuộc chủ",async()=>{
     const aid=a.state.player.id,bid=b.state.player.id;

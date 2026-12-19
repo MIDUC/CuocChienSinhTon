@@ -1,81 +1,107 @@
-# T33 — Hình sinh vật pixel art ngầu (thay bản "anime ngầu" trước đó)
+# T33 — Hình sinh vật kiểu minh họa vector nét tay, đúng chất từng loài
 
-> Bản spec này **thay toàn bộ** bản T33 đầu tiên ("anime ngầu" dạng vector). Nếu đã bắt đầu làm theo bản cũ thì dùng lại được phần tỉ lệ, tư thế, biểu cảm và hào quang. Phần tô màu và cách xuất hình làm theo bản này.
+> **Bản thứ 3, thay toàn bộ hai bản T33 trước** ("anime ngầu" vector và "pixel art"). Bỏ hết hướng cũ. Nếu đã viết code theo bản cũ, chỉ giữ phần dùng lại được (tư thế, hào quang theo độ hiếm, nút chuyển kiểu hình), phần còn lại làm theo bản này.
 
-**Yêu cầu của chủ game:** nhân vật phải ngầu, theo kiểu **pixel art 2D nhìn ngang**:
-- Tỉ lệ người bình thường, cao khoảng 3–4 đầu, không chibi.
-- Viền tối 1 px, tô phẳng 3–4 tông mỗi màu, không gradient mịn.
-- Đứng thế chiến đấu, cầm vũ khí, nhìn ngang về phía đối thủ.
-- Ví dụ tinh thần: hiệp sĩ giáp, bộ xương, slime, cô gái có sừng đứng đối đầu trên bãi cỏ.
+## Chủ game muốn gì (nguyên văn)
 
-Thiết kế là của riêng game, sinh từ gene. Không chép nhân vật, sprite hay bảng màu của game có sẵn nào.
+> "Cái t muốn là art như này, nhưng có bóng hơn chút. Và thêm nữa các nhân vật có mặt khác nhau. Không phải ngầu là mặt -_- . Và loài nào ra loài đó, vd slame thì trông phải mềm, mấy con có lông thì nhìn lông phải mượt hoặc xù rõ chứ không phải như gai."
 
-**Đọc trước:** `CLAUDE.md`, `docs/viec-can-lam/tasks/T32-hinh-sinh-vat-anime.md` (giới hạn nhẹ vẫn áp dụng), `apps/client/src/render/anime.ts`, `rig.ts`, `population.ts`, `appearance.ts`, `apps/client/test/anime.test.ts`.
+Ảnh mẫu là một **minh họa vector phẳng nét tay** (flat illustration, kiểu tranh sách truyện): hiệp sĩ cưỡi ngựa, tỉ lệ thật, nét viền mảnh màu nâu đen, tô phẳng tông trầm (kem, đỏ gạch, xanh lá), chỉ hơi có bóng. Ảnh đó là ảnh stock có bản quyền, **chỉ dùng làm tham khảo phong cách**. Không chép hình, bố cục hay nhân vật. Mọi thiết kế sinh từ gene của game.
 
-## 1. Cách làm: vẽ vector rồi "pixel hóa"
+**Đọc trước:** `CLAUDE.md`, `docs/hinh-anh-gene.md`, `docs/viec-can-lam/tasks/T32-hinh-sinh-vat-anime.md` (giới hạn nhẹ vẫn áp dụng), `apps/client/src/render/anime.ts`, `svg.ts`, `cover.ts`, `anatomy.ts`, `rig.ts`, `population.ts`, `appearance.ts`, `packages/shared/src/visual.ts` (`COVER_KINDS`, `PATTERNS`, `materialKind`, `BODY_PLANS`).
 
-Không vẽ tay từng sprite: 295 gene ghép tự do nên phải sinh tự động. Quy trình cho mỗi tổ hợp gene:
+## 1. Phong cách chung: kiểu hình `minhhoa`
 
-1. **Dựng hình vector kiểu `pixel`.** Có thể viết thành biến thể mới trong `anime.ts`, dùng lại `buildRig` và bộ phận gene.
-   - Tỉ lệ 3–4 đầu: đầu khoảng 1,0–1,1 lần đầu que chuẩn, thân và chân dài như chiến binh, vai rộng.
-   - Mắt sắc: 1–2 pixel sáng trên nền mặt tối ở cỡ nhỏ. Mày xếch.
-   - Không má hồng, không miệng cười chữ U.
-   - Sừng, nanh, móng, gai nhọn và dài hơn khoảng 15%. Cánh có mép răng cưa.
-   - Tư thế: `rest` là thế thủ, người nghiêng trước, gối chùng, vũ khí giơ lên. `fight` lao người.
-2. **Raster nhỏ.** Vẽ SVG đó lên `OffscreenCanvas` (hoặc canvas ẩn) ở **lưới pixel thật**, chiều cao nhân vật theo mức chi tiết:
+Thêm biến thể mới, có thể viết thành file `apps/client/src/render/illustrated.ts` dùng lại `buildRig` và bộ phận gene.
 
-   | Mức | Dùng ở | Cao nhân vật | Canvas |
-   |---|---|---|---|
-   | `low` | Bản đồ | 16 px | 24 × 24 |
-   | `mid` | Xem trận | 32 px | 48 × 48 |
-   | `high` | Chân dung, Sổ loài | 48 px | 64 × 64 |
+1. **Tỉ lệ thật.** Dáng đứng thẳng cao khoảng 6–7 đầu. Đầu khoảng 0,9 lần đầu que chuẩn. Dáng thú theo giải phẫu tự nhiên: ngựa ra ngựa, nhện ra nhện. Không chibi, không phóng to đầu.
+2. **Nét viền:**
+   - Màu nâu đen ngả theo màu gene, không đen tuyền.
+   - Dày hơn ở viền ngoài, mảnh khoảng một nửa ở nét chi tiết bên trong. Đầu nét bo tròn.
+   - Có độ rung nhẹ kiểu vẽ tay: lệch vài phần trăm, tính theo seed cá thể để cùng con luôn ra cùng nét. Phần hiển thị nên được dùng sin/cos.
+3. **Màu:**
+   - Tông trầm, tự nhiên: màu gene giảm bão hòa khoảng 25% và pha về phía kem.
+   - Mỗi vùng có màu nền, **2 tông bóng** (bóng và bóng sâu ở nách, dưới cằm, chỗ giáp đất) và 1 vệt sáng nhỏ. Ánh sáng từ trên bên trái.
+   - Dưới chân có bóng đổ elip mờ.
+   - Đây là phần "có bóng hơn chút" so với ảnh mẫu.
+4. **Không** dùng `filter`, thẻ ảnh nhúng hay chữ trong SVG. Gradient chỉ dùng ở mức `high`, tối đa 2 cái.
 
-3. **Lượng tử màu.** Mỗi pixel đưa về bảng màu riêng của con đó:
-   - 4 tông của màu gene: sáng, nền, bóng, bóng sâu.
-   - 4 tông cho màu phụ (`accent`) và màu mắt.
-   - Một màu viền gần đen ngả theo màu gene.
-   - Tổng tối đa 16 màu. Bỏ bán trong suốt: alpha < 50% thì là trong suốt, còn lại đặc.
-4. **Viền 1 px.** Pixel đặc nào giáp pixel trong suốt thì thành màu viền. Mức `mid` và `high` thêm một hàng pixel sáng ở mép trên làm vệt sáng viền.
-5. **Hào quang theo độ hiếm** (chỉ `mid` và `high`): có gene Sử thi thì thêm viền ngoài 1 px màu tím, có gene Huyền thoại thì màu vàng cam. `composeVisual` đã nhận `rarity` của từng gene: thêm trường độ hiếm cao nhất vào `ComposedVisual`, thêm field mới, không đổi field cũ.
-6. **Hiển thị sắc nét.**
-   - Pixi: texture `scaleMode = "nearest"`, phóng theo bội số nguyên khi có thể.
-   - Chân dung HTML: `<canvas>` hoặc data URL PNG với CSS `image-rendering: pixelated`.
-   - Không làm mờ khi zoom.
+## 2. Mỗi con một khuôn mặt
 
-Hàm lượng tử và viền nên tách thành hàm thuần (nhận `Uint8ClampedArray` + kích thước, trả mảng mới) để test được trong Node, không cần trình duyệt.
+Mặt phải khác nhau giữa các loài, và khác nhẹ giữa các con cùng loài.
 
-## 2. Biểu cảm (`mood`), vẫn 3 trạng thái để không tăng cache
+- **Nét mặt của loài** lấy theo hash của `speciesId`, cả loài giống nhau:
+  - dáng mắt: tròn, hạnh nhân, dài hẹp, sụp mí, mắt to;
+  - kiểu con ngươi: tròn, dọc (bò sát, mèo), ngang (dê), mắt kép;
+  - mũi hoặc mõm;
+  - dáng mày.
+- **Nét mặt của cá thể** lấy theo hash của `seed` cá thể, chỉ lệch nhỏ:
+  - cỡ mắt ±10%;
+  - khoảng cách mắt;
+  - độ cong miệng;
+  - 1 dấu riêng có xác suất thấp: nốt ruồi, vết sẹo nhỏ, đốm màu quanh mắt, răng khểnh.
+- Không thêm cột DB. Snapshot đã có `seed` và `speciesId`, chỉ cần truyền vào `RenderIndividual`.
+- **Biểu cảm (`mood`), vẫn 3 trạng thái.** "Ngầu" nằm ở dáng đứng tự tin, **không phải mặt cau có**:
+  - `happy`: thư thái, miệng thẳng hoặc hơi cười, mắt mở bình thường.
+  - `fight`: tập trung, môi mím, mắt nhìn thẳng mục tiêu. Mày chỉ hạ nhẹ, không trợn trừng.
+  - `sad`: mệt, mí sụp, vai chùng.
+- Khóa cache thêm `speciesId` và nhóm biến thể mặt. Biến thể mặt cá thể chỉ dùng tối đa 8 nhóm (hash % 8) để cache không phình.
 
-- `happy` là **lạnh lùng**: miệng 1 nét thẳng.
-- `fight` là **gầm**: miệng mở, lộ 1–2 pixel nanh. Ở `mid` và `high` có thêm 2–3 vệt khí sau lưng.
-- `sad` là **bị thương**: 1 mắt nheo, vài pixel đỏ hoặc băng trắng trên mặt hoặc tay.
+## 3. Loài nào ra loài đó: chất liệu theo gene
 
-## 3. Lựa chọn kiểu hình
+Vẽ theo `COVER_KINDS`, `PATTERNS`, `materialKind` và dáng cơ thể sẵn có:
 
-- Mặc định mới: `pixel`. Kiểu `anime` hiện tại (T32) đổi tên hiển thị thành **Chibi**. Giữ `phac`.
-- Nút trong Sổ tay xoay vòng: **Pixel → Chibi → Nét phác**. Lưu `localStorage`. Giá trị cũ `"anime"` hiểu là Chibi.
-- Bản đồ đất, cây, tổ vẫn vẽ vector như cũ. Không đổi trong task này.
+| Gene / dữ liệu | Phải trông như | Cách vẽ |
+|---|---|---|
+| Dáng giọt nhớt HT053, Nhớt trơn PT026 | **Mềm, nhún, hơi trong** | Khối vòm đáy phình như bị đè; viền màu đậm hơn thân chứ không nâu đen; lõi sáng hơn; 2–3 bong bóng nhỏ bên trong; 1 vệt bóng cong; mép đáy có giọt chảy; tư thế nghỉ hơi bẹt ra |
+| Lông mượt (`fur`: Lông dày PT007, Lớp lông chống cắn PT043, Lông trắng tuyết TN041, Thân bọc lông tơ HT047) | **Mượt, chảy theo hướng thân** | Viền ngoài là các lọn cong chữ S nối mềm, xuôi từ đầu về đuôi; vài nét lông mảnh bên trong cùng hướng |
+| Lông xù (`shaggy`: Lông xù NH037) | **Xù, bông** | Viền ngoài là chuỗi gợn tròn như mây, các lọn to nhỏ xen kẽ, có lọn bật ra ngoài |
+| Bờm (`mane`: Lông bờm sư tử PT008) | Bờm dày quanh cổ | Lọn dài cong rủ xuống, xếp lớp 2 tầng màu |
+| Lông nhím PT029, Gai lưng CB043, Gai toàn thân CB044 | Gai nhọn | Chỉ những gene này được vẽ gai tam giác |
+| Vảy (PT005, PT006) | Vảy xếp lớp | Hàng cung nhỏ chồng nhau, mỗi vảy có vệt sáng |
+| Mai, da đá, pha lê, kim loại, gỗ (`plates`, `rock`, `crystal`, `materialKind`) | Cứng | Mảng phẳng có cạnh, mỗi mặt một tông |
+| Lông vũ (`feathers`, Cánh lông CB005) | Lông chim | Lông tròn đầu xếp lớp, có sống lông |
+| Côn trùng, nhện (HT051, HT055) | Vỏ bóng | Đốt có vệt sáng cong, khớp chân rõ |
 
-## 4. Giới hạn nhẹ (có test hoặc số đo)
+**Lỗi hiện tại cần sửa:** lông đang vẽ thành răng cưa nhọn trông như gai. Ở kiểu mới, mọi lông trừ nhóm gai phải là lọn cong.
 
-- Texture pixel nhỏ hơn bản cũ: tối đa 64 × 64. Bản đồ dùng 24 × 24. Giữ ngân sách cache 192 hình. Khóa cache gồm tổ hợp gene, nét dáng, trang bị, mức chi tiết và mood.
-- Trung vị thời gian sinh một texture (vector, raster, lượng tử, viền) ≤ 4 ms ở `mid` trên Chromium. Đo bằng `tools/do-anime.cjs`, sửa script cho kiểu mới.
-- FPS khi 500 con hiện trên màn hình không thấp hơn bản T32 quá 10%.
-- Không thêm thư viện. Không dùng ảnh có sẵn. Không `filter` SVG.
+## 4. Tư thế và hào quang
 
-## 5. Test
+- `rest`: đứng tự tin, trọng tâm vững, đầu ngẩng nhẹ, vũ khí (nếu có) cầm thả lỏng. `fight`: thế lao tới. Chỉ đổi góc khớp, không đổi bộ xương chuẩn hay JSON gene.
+- Hào quang độ hiếm (chỉ `mid` và `high`): có gene Sử thi thì thêm nét viền ngoài thứ hai màu tím nhạt, có gene Huyền thoại thì vàng nhạt, cộng 2–3 dấu lấp lánh hình sao 4 cánh nhỏ quanh người. `composeVisual` đã nhận `rarity` từng gene: thêm field độ hiếm cao nhất vào `ComposedVisual`, không đổi field cũ.
 
-- Hàm lượng tử: đầu ra tối đa 16 màu, không còn pixel bán trong suốt. Cùng đầu vào cùng đầu ra.
-- Hàm viền: mọi pixel đặc giáp ô trong suốt đều là màu viền. Hình 1 pixel đơn lẻ vẫn có viền.
-- Hào quang chỉ có khi có gene Sử thi hoặc Huyền thoại, và không có ở `low`.
-- SVG nguồn kiểu `pixel` cho 24 mẫu × 3 mức × 3 mood dựng không lỗi, không có màu má hồng `#ff9c9c`.
-- `pnpm hinh` vẫn đạt.
+## 5. Mức chi tiết (LOD) và giới hạn nhẹ
+
+| Mức | Dùng ở | Vẽ gì | SVG tối đa |
+|---|---|---|---|
+| `low` | Bản đồ (texture 96 px, con cao ~10 đơn vị) | Bóng dáng và chất liệu chính (slime vẫn tròn mềm, lông vẫn lọn), mặt chỉ mắt và mũi, 1 tông bóng, không lấp lánh, tối đa 50 phần tử | 7 KB |
+| `mid` | Xem trận | Đủ mặt, 2 tông bóng, hào quang | 14 KB |
+| `high` | Chân dung, Sổ loài | Đủ chi tiết, nét lông trong, tối đa 2 gradient | 32 KB |
+
+- Giữ `TEXTURE_SIZE = 96` và cache 192 hình.
+- Trung vị dựng texture ≤ 4 ms. FPS khi có 500 con không thấp hơn bản T32 quá 10%. Đo bằng `tools/do-anime.cjs`, sửa script cho kiểu mới.
+- Không thêm thư viện, không dùng ảnh có sẵn, không đụng logic game.
+
+## 6. Lựa chọn kiểu hình
+
+- Mặc định mới: **Minh họa**. Kiểu `anime` của T32 đổi tên hiển thị thành **Chibi**. Giữ **Nét phác**.
+- Nút trong Sổ tay xoay vòng: Minh họa → Chibi → Nét phác. Lưu `localStorage`. Giá trị cũ `"anime"` hiểu là Chibi. Giá trị lạ thì về Minh họa.
+- Bản đồ đất, cây, tổ giữ nguyên trong task này.
+
+## 7. Test
+
+- 24 mẫu Sổ loài × 3 mức × 3 mood dựng không lỗi, đúng giới hạn KB và số phần tử.
+- Cùng đầu vào (gene, look, seed, speciesId, mood, detail) thì cùng chuỗi SVG.
+- **Mặt khác nhau:** 2 loài khác `speciesId`, cùng gene, cho phần mặt khác nhau. 2 con cùng loài khác `seed` cũng khác nhau nhưng giữ cùng dáng mắt của loài.
+- **Không mặt cau có:** mood `happy` và `fight` không có cặp mày dốc quá ngưỡng góc đặt trong code (ghi hằng số và lý do).
+- **Chất liệu:** con có gene lông mượt hoặc lông xù không sinh đa giác viền tam giác nhọn. Con có Lông nhím thì có. Dáng giọt nhớt có bong bóng và vệt bóng, viền không dùng màu nâu đen chung.
+- Không có `filter`, thẻ ảnh nhúng, chữ trong SVG. `pnpm hinh` vẫn đạt.
 
 ## Xong khi
 
 - `pnpm test`, `pnpm typecheck`, `pnpm hinh`, `pnpm --filter ./apps/client build` đạt.
-- Cập nhật `design/hinh-anh/so-sanh-anime.html` (tạo lại bằng `tools/so-sanh-anime.ts`): mỗi mẫu có cột Nét phác, Chibi, Pixel thấp, Pixel vừa, Pixel cao. Ảnh pixel hiển thị phóng ×4 sắc nét.
-- Ảnh Playwright 2× ghi đè vào `docs/anh/T32/` (so sánh, bản đồ zoom gần, chân dung, trận). Nén mỗi ảnh ≤ 1 MB.
-- Ghi mục "Kết quả" cuối file: ms sinh texture, FPS trước/sau, số màu thực tế, chỗ lệch spec và lý do.
+- Tạo lại `design/hinh-anh/so-sanh-anime.html` bằng `tools/so-sanh-anime.ts`: cột Nét phác, Chibi, Minh họa thấp, Minh họa vừa, Minh họa cao. Thêm một hàng "5 con cùng loài" để thấy mặt khác nhau, và một hàng slime, lông mượt, lông xù, lông nhím đặt cạnh nhau.
+- Ảnh Playwright 2× ghi đè vào `docs/anh/T32/` (so sánh, bản đồ zoom gần, chân dung, trận). Nén mỗi ảnh ≤ 1 MB. Gắn vào mô tả PR.
+- Ghi mục "Kết quả" cuối file: KB, ms, FPS, cách sinh mặt, chỗ lệch spec và lý do.
 
 ## Kết quả (ChatGPT ghi sau khi làm)

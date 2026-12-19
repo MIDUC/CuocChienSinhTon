@@ -71,7 +71,7 @@ export class GameService{
     return{message:result.message,battleId:result.battleId,duplicate:result.duplicate,state:await this.executor.run<Snapshot>({type:"view",game:result.g,now})};
   }
   private async storeBattle(tx:Sql,id:string,owner:string,opponent:string|undefined,kind:string,seed:number,summary:BattleSummary,now:number):Promise<void>{
-    await tx.query("INSERT INTO game_battles(id,account_id,opponent_id,kind,seed,summary,created_at) VALUES($1,$2,$3,$4,$5,$6,$7)",[id,owner,opponent??null,kind,seed,json(summary),now]);
+    await tx.query("INSERT INTO game_battles(id,account_id,opponent_id,kind,seed,summary,created_at) VALUES($1,$2,$3,$4,$5,$6,$7)",[id,owner,opponent??null,kind,seed,json({...summary,tactical:true}),now]);
   }
   async battle(id:string,battleId:string){const{rows}=await this.db.query("SELECT id,kind,seed,summary,created_at FROM game_battles WHERE id=$1 AND (account_id=$2 OR opponent_id=$2)",[battleId,id]);if(!rows[0])throw new GameError("Không tìm thấy trận thuộc tài khoản này.",404);return rows[0];}
   async history(id:string){return(await this.db.query("SELECT id,kind,seed,summary->'winner' AS winner,summary->'casualties' AS casualties,created_at FROM game_battles WHERE account_id=$1 OR opponent_id=$1 ORDER BY created_at DESC LIMIT 20",[id])).rows;}

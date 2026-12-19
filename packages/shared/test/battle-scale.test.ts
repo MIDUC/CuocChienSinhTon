@@ -28,13 +28,13 @@ describe("tập mục tiêu có thứ tự", () => {
 
 describe("chiến đấu quy mô lớn", () => {
   it("1.000 quân hỗn hợp giữ nguyên mọi sự kiện của thuật toán trước tối ưu", () => {
-    const result = simulateBattle(42, battleFixture(config, 1000));
+    const result = simulateBattle(42, battleFixture(config, 1000), false);
     expect(result.events).toHaveLength(8383);
     expect(createHash("sha256").update(JSON.stringify(result)).digest("hex"))
       .toBe("f5b5cb4d1fe54c350084317280f0e77e8fe806ebb24683616a0d3e36ec586a78");
   });
   it("10.000 quân giữ nguyên kết quả và sự kiện, gồm bay, cưỡi, độc, phép, phản đòn", () => {
-    const result = simulateBattle(42, battleFixture(config, 10000));
+    const result = simulateBattle(42, battleFixture(config, 10000), false);
     expect(result.events).toHaveLength(84157);
     expect(createHash("sha256").update(JSON.stringify(result)).digest("hex"))
       .toBe("30355401498d177be8051fef2123bd649c6019351f09d68e5e8f8cc5df0e816b");

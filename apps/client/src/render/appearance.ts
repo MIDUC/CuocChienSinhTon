@@ -8,5 +8,6 @@ export function toggleArt(){
 }
 
 export function unitMood(u:{hp:number;maxHp?:number;hunger:number}){
-  return u.hunger>0 || u.hp<(u.maxHp??u.hp) ? "sad" : "happy";
+  // Chỉ buồn khi đói hoặc mất quá nửa máu; trầy xước nhẹ sau trận vẫn vui, để bản đồ không toàn mặt buồn.
+  return u.hunger>0 || u.hp*2<(u.maxHp??u.hp) ? "sad" : "happy";
 }

@@ -238,7 +238,7 @@ async function replay(id:string){
   const width=field+cols*22+100,height=Math.ceil((tactical?Math.max(...ranks):units.length)/cols)*44+cols*10+105;
   const zoom=Math.min(1.4,app.screen.width/width,app.screen.height/height);
   renderer.setPopulation(units);
-  renderer.setView({x:field/2-app.screen.width/(2*zoom),y:-80,width:app.screen.width/zoom,height:app.screen.height/zoom},zoom);
+  renderer.setView({x:field/2-app.screen.width/(2*zoom),y:Math.min(-80,(height-105)/2-app.screen.height/(2*zoom)),width:app.screen.width/zoom,height:app.screen.height/zoom},zoom);
   const worker=new Worker(new URL("./battle/worker.ts",import.meta.url),{type:"module"});
   let pending:ReturnType<typeof setTimeout>|undefined;
   let impact:ReturnType<typeof setTimeout>|undefined;

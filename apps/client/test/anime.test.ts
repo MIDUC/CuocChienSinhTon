@@ -61,7 +61,8 @@ describe("hình anime",()=>{
     }
   });
   it("đói hoặc thương tích thì buồn, hồi phục thì vui",()=>{
-    expect(unitMood({hp:90,maxHp:100,hunger:0})).toBe("sad");
+    expect(unitMood({hp:90,maxHp:100,hunger:0})).toBe("happy");
+    expect(unitMood({hp:40,maxHp:100,hunger:0})).toBe("sad");
     expect(unitMood({hp:100,maxHp:100,hunger:1})).toBe("sad");
     expect(unitMood({hp:100,maxHp:100,hunger:0})).toBe("happy");
     const draw=render(["HT039"]);

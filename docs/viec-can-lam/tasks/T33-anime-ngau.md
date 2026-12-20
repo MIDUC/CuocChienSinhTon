@@ -111,20 +111,22 @@ Theo phản hồi mới nhất sau khi xem hai ảnh, đã bỏ kiểu Minh họ
 - Mặc định Anime ngầu → Chibi → Nét phác. Giữ khóa lưu nội bộ `minhhoa` cho lựa chọn đầu và `anime` cho Chibi để người chơi không phải đặt lại.
 - Yêu cầu ảnh 1 thay thế tỉ lệ, màu trầm và giới hạn góc mày của bản 3. Loài điều chỉnh cỡ cụm mắt, seed chia tám nhóm để đổi nhẹ vị trí nét mặt hoặc khoảng cách mắt. Giữ tư thế và viền theo độ hiếm. Không còn bộ vẽ mặt người của ảnh 2.
 - Giữ chuyển động đi, dừng, cúi kiếm ăn và ngẩng đầu trên ô cùng độ cao. Máy chủ chỉ bổ sung dữ liệu hiển thị cho chân dung và bản xem lại. Giữ nguyên luật chơi, DB và JSON hình gene.
+- Dáng nghỉ đổi theo cấu trúc thân và chất liệu. Người cầm giáo có tay nắm cán, thú bốn chân có thêm khớp gót, nhện và kiến tách hai hàng chân. Khi đánh, thân nghiêng, chân trụ mở rộng và tay vươn về trước. Giữ chuyển động bản đồ và hình mềm của slime, bạch tuộc.
+- Bổ sung bờm sư tử, sừng hươu, đốm báo, đuôi theo loài, móng và bóng tiếp đất. [Đối chiếu dáng trước, sau và khi đánh](../../anh/T32/dang-dung.png).
 - Texture 96 px, cache 192 hình, ba trạng thái. Các đường SVG phẳng ở mức thấp và vừa được vẽ trực tiếp lên canvas cho cả Anime ngầu và Chibi.
 
 | Mức | SVG lớn nhất trong 24 mẫu × 3 biểu cảm | Giới hạn |
 | --- | ---: | ---: |
-| Thấp | 3,066 KB, 31 phần tử | 7 KB, 50 phần tử |
-| Vừa | 5,516 KB | 14 KB |
-| Cao | 6,115 KB | 32 KB |
+| Thấp | 3,497 KB, 35 phần tử | 7 KB, 50 phần tử |
+| Vừa | 6,882 KB | 14 KB |
+| Cao | 7,215 KB | 32 KB |
 
 | Đo bằng `tools/do-anime.cjs` | Chibi T32 | Anime ngầu |
 | --- | ---: | ---: |
-| Trung vị nghỉ, 72 lần | 1,8 ms | 1,6 ms |
-| Trung vị đánh, 72 lần | 2,2 ms | 2,1 ms |
-| FPS với 500 con | 12,25 | 13,53 |
+| Trung vị nghỉ, 72 lần | 1,6 ms | 1,6 ms |
+| Trung vị đánh, 72 lần | 2,0 ms | 2,4 ms |
+| FPS với 500 con | 14,45 | 15,04 |
 
-Bảng ghi lượt chạy lại đạt sau khi đóng máy chủ thử. Lượt đầu giảm từ 13,41 xuống 12,03 FPS (−10,3%), vượt nhẹ ngưỡng 10%. Lượt sau tăng 10,4%. Chromium headless với SwiftShader ở zoom 0,65 gộp 500 con thành 136 biểu tượng, nên kết quả dao động này chưa chứng minh được tốc độ khi hiển thị riêng từng con.
+Số đo sau khi chỉnh dáng, Chromium headless với SwiftShader ở zoom 0,65. FPS cao hơn khoảng 4,1% so với Chibi trong lượt này. Cảnh đo gộp 500 con thành 136 biểu tượng, chưa đo 500 hình chi tiết riêng lẻ.
 
-`pnpm test` đạt 206/206 (62 shared, 30 client, 114 server). `pnpm typecheck`, `pnpm hinh` (295/295 gene, 0 lỗi) và `pnpm --filter ./apps/client build` đạt. Vite cảnh báo gói trên 500 kB. Đã thử chuyển ba kiểu hình và chụp lại năm ảnh Playwright 2× trong `docs/anh/T32/`, mỗi ảnh dưới 1 MB.
+`pnpm test` đạt 209/209 (62 shared, 33 client, 114 server). `pnpm typecheck`, `pnpm hinh` (295/295 gene, 0 lỗi) và `pnpm --filter ./apps/client build` đạt. Vite cảnh báo gói trên 500 kB. Đã thử chuyển ba kiểu hình và chụp lại sáu ảnh Playwright 2× trong `docs/anh/T32/`, mỗi ảnh dưới 1 MB.

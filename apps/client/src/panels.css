@@ -128,3 +128,20 @@
 @media(max-width:760px){.bag-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:580px){.bag-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.bag-art{height:86px}.bag-art svg{width:54px;margin-bottom:10px}.panel-window button.bag-cell{font-size:12px}.bag-head h2{font-size:18px}.panel-window .bag-filters button{font-size:12px;padding:6px 9px}}
 @media(max-width:360px){.bag-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.game-dialog.gene-window{width:min(870px,96vw)}
+.sample-grid,.building-genes{width:100%;min-width:0}
+.gene-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;container-type:inline-size}
+.game-dialog .gene-grid .gene-cell{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:3px;min-width:0;min-height:0;align-self:start;aspect-ratio:1;width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;line-height:1.15;font-size:clamp(12px,2.1cqw,15px);padding:4px;background:linear-gradient(140deg,#f5f2ff,#e3e7ff);border:2px solid white;border-radius:16px;box-shadow:0 2px 4px #36345622;color:#282945;cursor:pointer}
+.game-dialog .gene-cell[data-state="active"]{background:linear-gradient(145deg,#f1fff4,#d8f2ea)}
+.game-dialog .gene-cell[data-state="off"]{background:linear-gradient(145deg,#fff7e9,#ffe5cf)}
+.game-dialog .gene-grid .gene-cell small{margin:0;line-height:1.1;font-size:clamp(11px,1.7cqw,13px)}
+.gene-art{min-height:0;height:52%;display:flex}
+.gene-art svg{height:100%;width:auto;aspect-ratio:1}
+.game-dialog .gene-grid .gene-cell:is(:hover,:focus-visible,:focus-within,:has(:checked)){border-color:#8454ec}
+.game-dialog .gene-grid .gene-cell:has(:checked){background:#e5d9ff;box-shadow:0 0 0 2px #8454ec}
+.game-dialog .gene-grid input[type=radio]{position:absolute;top:5px;right:5px;margin:0;padding:0;width:14px;min-width:0;height:14px;accent-color:#7232d6}
+.gene-hint:not(:empty){padding:12px;background:#edf0ff;border-radius:12px;margin-top:10px}
+@media(max-width:720px){.gene-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}}
+@media(max-width:560px){.gene-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:365px){.gene-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

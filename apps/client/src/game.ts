@@ -1,3 +1,4 @@
+import { explainChoice, geneInfo, geneList, genePicker, type UnitGene } from "./gene-grid.js";
 import { artNames, artStyle, toggleArt, unitMood } from "./render/appearance.js";
 import { inventory, bindInventory, forge, materialName } from "./forge.js";
 import { FIELD_WIDTH, startingX, buildConfig, COLOR_PALETTE, composeVisual, effectiveGenes, gene, TICKS_PER_YEAR, TIER_MAX_LEVEL, TIER_SIZE, type EquipConfig, type GeneDef, type SimConfig, type StatDef, type VisualDef } from "@gameque/shared";
@@ -374,11 +375,28 @@ async function unitDialog(id:number){
   const u=await api<any>(`/units/${id}`),s=current(),preview=s.units.find((x)=>x.id===id);
   if(!panel.open||tab!=="creatures"||!preview)return;
   const sources = (u.materials as string[]).map(code => esc(materialName(code)));
-  const d=dialog(`${u.name??s.species.find((sp)=>sp.id===u.speciesId)?.name} #${id}`,`<div class="unit-portrait">${art(preview.codes,`unit-${id}`,250,u.equip,unitMood(preview),preview.look,preview)}</div><p>Cấp ${u.level} · tuổi ${num(u.age/TICKS_PER_YEAR)} năm · ${num(u.hp/100)} HP<br>${u.lockedGene?`Gene phong ấn: ${esc(gene(cfg,u.lockedGene).name)}`:""}</p>${u.environmentLoss ? `<p>Mất máu do môi trường: ${(u.environmentLoss/100).toLocaleString("vi-VN")}/nhịp</p>` : ""}<p>Cho vật liệu: ${sources.join(", ") || "Chưa có gene cho vật liệu"}</p><form id="rename"><label>Tên riêng<input name="name" value="${esc(u.name??"")}" maxlength="40" required></label><button>Đặt tên</button></form><h3>Trang bị</h3>${u.equip.map((code:string)=>`<button data-unequip="${code}">Tháo ${esc(cfg.equipment.get(code)?.name??code)}</button>`).join("")}<form id="equip"><select name="code" aria-label="Trang bị trong kho">${s.inventory.filter((x)=>x.code.startsWith("TB")).map((x)=>`<option value="${x.code}">${esc(x.name)} ×${x.qty}</option>`).join("")}</select><button>Đeo</button></form><h3>Tiêm mẫu gene</h3><form id="inject"><select name="code" aria-label="Mẫu gene trong kho">${s.inventory.filter((x)=>x.code.startsWith("GENE:")).map((x)=>`<option value="${esc(x.code)}">${esc(x.name)} ×${x.qty}</option>`).join("")}</select><button>Tiêm</button></form><button id="hero">Dùng dấu ấn anh hùng · 60%</button><button id="release" class="danger">Thả khỏi đàn</button><small>Nhận: ${sources.map(name => `${u.materialOnRelease} ${name}`).join(", ") || "Không có vật liệu"}</small><h3>Chỉ số</h3><dl class="stat-list">${Object.entries(u.stats).map(([k,n])=>`<div><dt>${esc((statsJson as StatDef[]).find((x)=>x.key===k)?.name??k)}</dt><dd>${num(Number(n))}</dd></div>`).join("")}</dl><h3>Gene</h3>${u.genes.map((g:any)=>`<article class="gene ${g.active?"":"inactive"}"><b>${esc(g.name)}</b><small>${esc(g.code)} · ${esc(g.rarity)} · ${g.hidden?"Ẩn":g.active?"Biểu hiện":"Chưa hiệu lực"}</small><p>${esc(g.description)}</p></article>`).join("")}`);
+  const d=dialog(`${u.name??s.species.find((sp)=>sp.id===u.speciesId)?.name} #${id}`,`<div class="unit-portrait">${art(preview.codes,`unit-${id}`,250,u.equip,unitMood(preview),preview.look,preview)}</div><p>Cấp ${u.level} · tuổi ${num(u.age/TICKS_PER_YEAR)} năm · ${num(u.hp/100)} HP<br>${u.lockedGene?`Gene phong ấn: ${esc(gene(cfg,u.lockedGene).name)}`:""}</p>${u.environmentLoss ? `<p>Mất máu do môi trường: ${(u.environmentLoss/100).toLocaleString("vi-VN")}/nhịp</p>` : ""}<p>Cho vật liệu: ${sources.join(", ") || "Chưa có gene cho vật liệu"}</p><form id="rename"><label>Tên riêng<input name="name" value="${esc(u.name??"")}" maxlength="40" required></label><button>Đặt tên</button></form><h3>Trang bị</h3>${u.equip.map((code:string)=>`<button data-unequip="${code}">Tháo ${esc(cfg.equipment.get(code)?.name??code)}</button>`).join("")}<form id="equip"><select name="code" aria-label="Trang bị trong kho">${s.inventory.filter((x)=>x.code.startsWith("TB")).map((x)=>`<option value="${x.code}">${esc(x.name)} ×${x.qty}</option>`).join("")}</select><button>Đeo</button></form><h3>Tiêm mẫu gene</h3><form id="inject"><div class="sample-grid"></div><button>Tiêm</button></form><button id="hero">Dùng dấu ấn anh hùng · 60%</button><button id="release" class="danger">Thả khỏi đàn</button><small>Nhận: ${sources.map(name => `${u.materialOnRelease} ${name}`).join(", ") || "Không có vật liệu"}</small><h3>Chỉ số</h3><dl class="stat-list">${Object.entries(u.stats).map(([k,n])=>`<div><dt>${esc((statsJson as StatDef[]).find((x)=>x.key===k)?.name??k)}</dt><dd>${num(Number(n))}</dd></div>`).join("")}</dl>`);
+  const genes: UnitGene[] = u.genes;
+  const samples = s.inventory.filter(x => x.code.startsWith("GENE:") && x.code !== "GENE:HY038" &&
+    !genes.some(g => g.code === x.code.slice(5)) &&
+    (!u.lockedGene || cfg.genes.get(u.lockedGene)?.line !== cfg.genes.get(x.code.slice(5))?.line));
+  const inject = d.querySelector<HTMLFormElement>("#inject")!;
+  inject.querySelector(".sample-grid")!.innerHTML = samples.length ? genePicker("code",samples) : "<p>Chưa có mẫu gene mới trong kho.</p>";
+  inject.querySelector("button")!.disabled = !samples.length;
+  explainChoice(inject);
+  const showGenes = html("button", "Gene · "+genes.length);
+  showGenes.onclick = () => {
+    const list = dialog("Gene · #"+id, geneList(genes,u.lockedGene));
+    list.classList.add("gene-window");
+    for (const cell of list.querySelectorAll<HTMLButtonElement>("[data-gene]")) {
+      const g = genes[Number(cell.dataset.gene)]!;
+      cell.onclick = () => dialog(g.name, geneInfo(g.code,g));
+    }
+  };
   const showStats=html("button","Xem thông số","primary");
   const locate=html("button","Tìm trên bản đồ");
   const links=html("div","","portrait-links");
-  links.append(showStats,locate);
+  links.append(showStats,showGenes,locate);
   d.querySelector(".unit-portrait")!.after(links);
   locate.addEventListener("click",()=>{
     const tile=current().units.find(x=>x.id===id)?.tileId;
@@ -403,7 +421,35 @@ async function buildingDialog(tileId:number,code:string){
   const s=current(),tile=s.tiles.find((t)=>t.id===tileId)!,units=s.units.filter((u)=>u.tileId===tileId);
   const actions:Record<string,[string,string]>={CT002:["SACRIFICE","Hiến cá thể thứ nhất để truyền một gene cho con thứ hai. Cá thể hiến mất vĩnh viễn."],CT005:["HYBRID","Lai hai cá thể khác loài · 50 điểm."],CT006:["SAMPLE","Lưu mẫu gene · 1 tinh chất gene."],CT008:["SEAL","Phong ấn một gene · 1 tinh chất gene. Không đổi bậc sau khi khóa."],CT009:["TRAIN","Đánh tập hai cá thể · 10 điểm. Có thể chết."],CT016:["WEATHER","Chuyển mùa cố định sang mùa tiếp theo."]};
   const action=actions[code];if(!action){notify("Công trình này hoạt động tự động theo nhịp hoặc khi chiến đấu.");return;}
-  const d=dialog(BUILDING_INFO.get(code)?.name??code,`<p>${esc(action[1])}</p><form><label>Cá thể thứ nhất<select name="id">${options(units.map((u)=>({id:u.id,name:`${u.name??s.species.find((x)=>x.id===u.speciesId)?.name} #${u.id}`})))}</select></label><label>Cá thể thứ hai<select name="otherId">${options(units.map((u)=>({id:u.id,name:`#${u.id}`})))}</select></label><label>Mã gene (cho lưu mẫu/phong ấn)<input name="gene" placeholder="VD: CB004" pattern="[A-Z]{2}[0-9]{3}"></label><button type="submit">Thực hiện</button></form>`);
+  const d=dialog(BUILDING_INFO.get(code)?.name??code,`<p>${esc(action[1])}</p><form><label>Cá thể thứ nhất<select name="id">${options(units.map((u)=>({id:u.id,name:`${u.name??s.species.find((x)=>x.id===u.speciesId)?.name} #${u.id}`})))}</select></label>${code === "CT006" || code === "CT008" ? '<div class="building-genes"></div>' : `<label>Cá thể thứ hai<select name="otherId">${options(units.map((u)=>({id:u.id,name:`#${u.id}`})))}</select></label>`}<button type="submit">Thực hiện</button></form>`);
+  const picker = d.querySelector<HTMLElement>(".building-genes");
+  if (picker) {
+    const select = d.querySelector<HTMLSelectElement>('[name="id"]')!;
+    const submit = d.querySelector<HTMLButtonElement>('[type="submit"]')!;
+    explainChoice(picker);
+    const refreshGenes = async () => {
+      const id = select.value;
+      submit.disabled = true;
+      picker.textContent = id ? "Đang tải gene…" : "Chưa có cá thể trên ô này.";
+      if (!id) return;
+      try {
+        const unit = await api<{genes:UnitGene[]; lockedGene?:string}>(`/units/${id}`);
+        if (!d.open || select.value !== id) return;
+        const choices = unit.genes.filter(g => g.code !== "HY038" && (code !== "CT008" ||
+          (!/^SS00[1-4]$/.test(g.code) && gene(cfg,g.code).heritable !== "Không")));
+        if (code === "CT008" && unit.lockedGene) {
+          picker.textContent = "Cá thể này đã phong ấn một gene.";
+          return;
+        }
+        picker.innerHTML = genePicker("gene", choices);
+        submit.disabled = !choices.length;
+      } catch {
+        if (select.value === id) picker.textContent = "Chưa tải được gene. Hãy chọn lại cá thể hoặc mở lại công trình.";
+      }
+    };
+    select.addEventListener("change", refreshGenes);
+    void refreshGenes();
+  }
   d.querySelector("form")!.addEventListener("submit",(e)=>{e.preventDefault();const f=new FormData(e.currentTarget as HTMLFormElement);void run(async()=>{await change({type:"use",code:action[0],tileId,id:f.get("id")?Number(f.get("id")):undefined,otherId:f.get("otherId")?Number(f.get("otherId")):undefined,gene:f.get("gene")?String(f.get("gene")):undefined});d.close();});});
 }
 async function renderPvp(){

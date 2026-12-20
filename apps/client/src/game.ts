@@ -17,7 +17,7 @@ import { stickmanSvg } from "./render/svg.js";
 import { SPECIMENS } from "./specimens.js";
 import { GameMap, SEASON_NAMES, dayPhase, seasonOf } from "./game-map.js";
 import { groupCards, societyPanel } from "./social-panel.js";
-import { absentReport, chapterCard, claimable, loreList, questsPanel } from "./quests-panel.js";
+import { absentReport, chapterCard, claimable, pendingRewards, loreList, questsPanel } from "./quests-panel.js";
 import type { BattleReply } from "./battle/protocol.js";
 import type { Fighter } from "@gameque/shared";
 import { PopulationRenderer } from "./render/population.js";
@@ -25,6 +25,7 @@ import { Application } from "pixi.js";
 import "./style.css";
 import "./game.css";
 import "./anime.css";
+import "./panels.css";
 
 const cfg=buildConfig(statsJson as StatDef[],genesJson as unknown as GeneDef[],simJson as SimConfig,equipmentJson as unknown as EquipConfig);
 const visuals=new Map((visualsJson as VisualDef[]).map((v)=>[v.code,v]));
@@ -34,8 +35,46 @@ const html=(tag:string,content:string,className="")=>{const el=document.createEl
 const root=html("main","","game-root");document.body.append(root);
 const toast=html("div","","game-toast");toast.setAttribute("role","status");document.body.append(toast);
 let toastTimer:ReturnType<typeof setTimeout>;
-function notify(message:string){toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),6000);}
-let gallery=createSpeciesGallery(cfg,visuals,()=>{gallery.hidden=true;});document.body.append(gallery);
+function notify(message:string){toastHost().append(toast);toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),6000);}
+// Một cửa sổ chính cho các mục chơi. Hộp chi tiết vẫn mở được ở lớp trên.
+let panel:HTMLDialogElement;
+function wireDialog(d:HTMLDialogElement){
+  let outside=false;
+  d.addEventListener("pointerdown",e=>{outside=e.target===d;});
+  d.addEventListener("click",e=>{
+    const b=d.getBoundingClientRect();
+    if(outside&&e.target===d&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))d.close();
+  });
+  d.addEventListener("close",()=>{
+    if(d.contains(toast))toastHost().append(toast);
+  });
+}
+function toastHost(){
+  return Array.from(document.querySelectorAll("dialog[open]")).at(-1)??document.body;
+}
+function openGallery(){
+  const d=document.createElement("dialog");
+  d.className="panel-window album";
+  d.setAttribute("aria-label","Sổ loài");
+  const gallery=createSpeciesGallery(cfg,visuals,()=>d.close());
+  gallery.hidden=false;
+  d.append(gallery);
+  document.body.append(d);
+  wireDialog(d);
+  d.addEventListener("close",()=>d.remove(),{once:true});
+  d.showModal();
+}
+function openPanel(next:string){
+  if(map?.placing)map.stopPlacement();
+  tab=next;
+  panel.dataset.view=tab;
+  const title=root.querySelector<HTMLButtonElement>('[data-tab="'+tab+'"]')!.textContent!;
+  panel.querySelector("header strong")!.textContent=title;
+  renderPanel();
+  if(!panel.open)panel.showModal();
+  else panel.querySelector<HTMLButtonElement>(".dialog-close")!.focus();
+  content.scrollTop=0;
+}
 let state:Snapshot|undefined,map:GameMap|undefined,tab="territory",selectedTile=1,selected=new Set<number>(),page=0,speciesFilter=0,query="",busy=false,polling=false;
 let content:HTMLElement,metrics:HTMLElement;
 const current=()=>state!;
@@ -49,7 +88,7 @@ function loginScreen(){
   state=undefined;root.className="game-root login-screen";
   root.innerHTML=`<section class="welcome"><div class="eyebrow">GAMEQUE · CUỘC CHIẾN SINH TỒN</div><h1>Mỗi gene,<br>một hình hài.</h1><p>Gieo mầm sự sống. Nuôi những loài chưa từng có.<br>Xây một lãnh thổ đủ mạnh để tồn tại.</p><div class="welcome-creatures">${[0,8,18].map((n)=>art(SPECIMENS[n]!.codes,`welcome-${n}`,200)).join("")}</div><button id="open-gallery">Khám phá Sổ loài ↗</button><a href="?demo=1">Khu thử đàn 20.000 con</a></section>
     <section class="login-card"><div class="eyebrow">MẦM SỐNG ĐẦU TIÊN</div><h2>Vào lãnh thổ</h2><p>Tiến trình được lưu theo tài khoản.</p><form id="auth"><label>Tên đăng nhập<input name="username" autocomplete="username" pattern="[A-Za-z0-9_]{3,24}" minlength="3" maxlength="24" required></label><label>Mật khẩu<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required></label><label id="display-name" hidden>Tên lãnh thổ<input name="name" maxlength="40" autocomplete="nickname"></label>${native?`<label>Máy chủ game<input name="server" type="url" placeholder="https://game.example.com" value="${esc(apiBase())}" required></label>`:""}<p class="form-error" role="alert"></p><button class="primary" type="submit">Đăng nhập</button><button type="button" id="auth-mode">Tạo lãnh thổ mới</button></form></section>`;
-  root.querySelector("#open-gallery")!.addEventListener("click",()=>{gallery.hidden=false;});
+  root.querySelector("#open-gallery")!.addEventListener("click",openGallery);
   let register=false;
   root.querySelector("#auth-mode")!.addEventListener("click",()=>{register=!register;root.querySelector<HTMLElement>("#display-name")!.hidden=!register;root.querySelector("#auth button[type=submit]")!.textContent=register?"Tạo lãnh thổ":"Đăng nhập";root.querySelector("#auth-mode")!.textContent=register?"Đã có tài khoản":"Tạo lãnh thổ mới";root.querySelector<HTMLInputElement>('[name=password]')!.autocomplete=register?"new-password":"current-password";});
   root.querySelector<HTMLFormElement>("#auth")!.addEventListener("submit",async(e)=>{
@@ -61,12 +100,21 @@ function loginScreen(){
 }
 async function enterGame(s:Snapshot){
   state=s;root.className="game-root playing";
-  root.innerHTML=`<header class="game-header"><div><div class="eyebrow">GAMEQUE</div><h1>${esc(s.player.name)}</h1></div><div class="metrics"></div><button id="sign-out">Thoát</button></header><nav class="game-nav" aria-label="Mục chơi">${[["territory","Lãnh thổ"],["quests","Nhiệm vụ"],["creatures","Sinh vật"],["expedition","Viễn chinh"],["inventory","Kho đồ"],["shop","Chợ"],["pvp","Thách đấu"],["society","Xã hội & sinh thái"],["guide","Hướng dẫn"]].map(([id,name])=>`<button data-tab="${id}">${name}</button>`).join("")}<button id="show-gallery">Sổ loài</button></nav><section class="play-area"><div class="map-host"><div class="map-season"></div><div class="map-zoom"><button id="zoom-out" aria-label="Thu nhỏ bản đồ">−</button><button id="zoom-in" aria-label="Phóng to bản đồ">+</button></div><div class="map-hint">Kéo bản đồ · Cuộn để phóng to · Chạm ô để chọn</div></div><aside class="game-content"></aside></section>`;
+  root.innerHTML=`<header class="game-header"><div><div class="eyebrow">GAMEQUE</div><h1>${esc(s.player.name)}</h1></div><div class="metrics"></div><button id="sign-out">Thoát</button></header><nav class="game-nav" aria-label="Mục chơi">${[["territory","Lãnh thổ"],["stats","Thông số"],["quests","Nhiệm vụ"],["creatures","Sinh vật"],["expedition","Viễn chinh"],["inventory","Kho đồ"],["shop","Chợ"],["pvp","Thách đấu"],["society","Xã hội & sinh thái"],["guide","Hướng dẫn"]].map(([id,name])=>`<button data-tab="${id}">${name}</button>`).join("")}<button id="show-gallery">Sổ loài</button></nav><section class="play-area"><div class="map-host"><div class="map-season"></div><div class="map-zoom"><button id="zoom-out" aria-label="Thu nhỏ bản đồ">−</button><button id="zoom-in" aria-label="Phóng to bản đồ">+</button></div><div class="map-hint">Kéo bản đồ · Cuộn để phóng to · Chạm ô để chọn</div></div></section><dialog class="panel-window" aria-labelledby="panel-title"><header><strong id="panel-title"></strong><button type="button" class="dialog-close" aria-label="Đóng">×</button></header><section class="game-content"></section></dialog>`;
+  panel=root.querySelector("dialog")!;
+  wireDialog(panel);
+  panel.querySelector(".dialog-close")!.addEventListener("click",()=>panel.close());
+  panel.addEventListener("close",()=>{
+    if(panel.open)return;
+    content.replaceChildren();
+    tab="";
+    root.querySelectorAll("[data-tab]").forEach(b=>b.removeAttribute("aria-current"));
+  });
   content=root.querySelector(".game-content")!;metrics=root.querySelector(".metrics")!;
   root.querySelector("#sign-out")!.addEventListener("click",()=>void run(async()=>{await signOut();location.reload();}));
-  root.querySelector("#show-gallery")!.addEventListener("click",()=>{gallery.hidden=false;});
-  for(const button of root.querySelectorAll<HTMLButtonElement>("[data-tab]"))button.addEventListener("click",()=>{tab=button.dataset.tab!;content.scrollTop=0;renderPanel();});
-  map=new GameMap(root.querySelector(".map-host")!,cfg,visuals,(id)=>{selectedTile=id;tab="territory";renderPanel();map?.setState(current(),selectedTile);});await map.init();root.querySelector("#zoom-in")!.addEventListener("click",()=>map?.zoomBy(1.3));root.querySelector("#zoom-out")!.addEventListener("click",()=>map?.zoomBy(1/1.3));update(s,true);renderPanel();
+  root.querySelector("#show-gallery")!.addEventListener("click",openGallery);
+  for(const button of root.querySelectorAll<HTMLButtonElement>("[data-tab]"))button.addEventListener("click",()=>openPanel(button.dataset.tab!));
+  map=new GameMap(root.querySelector(".map-host")!,cfg,visuals,(id)=>{selectedTile=id;openPanel("territory");map?.setState(current(),selectedTile);});await map.init();root.querySelector("#zoom-in")!.addEventListener("click",()=>map?.zoomBy(1.3));root.querySelector("#zoom-out")!.addEventListener("click",()=>map?.zoomBy(1/1.3));update(s,true);tab="";
   const report=absentReport(s);if(report)dialog(report.title,report.body).classList.add("away-dialog");
 }
 function update(s:Snapshot,force=false){
@@ -101,25 +149,33 @@ function climatePanel(s: Snapshot, t: Snapshot["tiles"][number]) {
       ${g.danger ? `<span class="danger">Nguy hiểm ×${g.danger}</span>` : ""}</div>`).join("")}`;
 }
 function renderPanel(){
+  if(!tab)return;
   const s=current();for(const b of root.querySelectorAll<HTMLButtonElement>("[data-tab]"))b.setAttribute("aria-current",String(b.dataset.tab===tab));
   content.replaceChildren();
   if(tab==="territory"){
     const t=s.tiles.find((t)=>t.id===selectedTile)!;
     content.innerHTML=`<div class="eyebrow">LÃNH THỔ · ${s.tiles.length} Ô</div><h2>Chăm một vùng đất</h2><label>Ô đang chọn<select id="tile-select">${tileOptions()}</select></label><h3>${esc(cfg.sim.terrains.find((x)=>x.code===t.terrain)?.name??t.terrain)} · cấp ${t.level}</h3><p>Sức chứa ${num(t.used/100)} / ${num(t.capacity/100)}<br>${s.units.filter((u)=>u.tileId===t.id).length} cá thể · ${esc(t.buildingName??"Chưa có công trình")}</p>${climatePanel(s,t)}${foodCards(t)}<h3>Nhóm trên ô đang chọn</h3>${groupCards(s,s.social.groups.filter(g=>g.tileId===t.id))||"<p>Chưa có nhóm trên ô này.</p>"}<button id="upgrade">Nâng ô · ${10*(t.level??1)}đ, ${20*(t.level??1)} gỗ, ${15*(t.level??1)} đá</button><button id="feed">Dùng khẩu phần · +20 mỗi loại đến hết năm</button><h3>Công trình và tổ · ${plotCells(t)}/100 ô nhỏ</h3><div class="plot-list">${(t.plots??[]).map((p)=>{const b=p.kind===0,info=BUILDING_INFO.get(p.code);return`<article><div><b>${esc(b?info?.name??p.code:NEST_NAMES[p.code]??p.code)}</b><small>${b?`${esc(info?.tier??"")} · ${p.size}×${p.size} · cấp ${p.level}`:`${esc(s.species.find((x)=>x.id===p.owner)?.name??"Loài đã mất")} · cấp ${p.level}${p.mark>=0?" · bỏ hoang":""}`}</small></div><span class="plot-actions">${b?`<button data-plot-act="${p.code}">Thao tác</button>${p.level<(TIER_MAX_LEVEL[info?.tier??""]??4)?`<button data-plot-up="${p.id}">Nâng cấp</button>`:""}<button data-plot-move="${p.id}">Dời</button>`:""}<button data-plot-del="${p.id}">Phá</button></span></article>`;}).join("")||"<p>Chưa có công trình hay tổ. Đàn ở yên một năm game sẽ tự dựng tổ.</p>"}</div><div class="sculpt-entry"><h3>Địa hình</h3><p class="hint">Đào sông, đắp núi, đặt nguồn nước trên cao để nước chảy xuống thành thác. Ô nước làm thêm cho thêm nước, núi nâng cho thêm đá, thác tưới cỏ.</p><button type="button" id="sculpt-tile">Vẽ địa hình ô này</button></div><form id="building-form"><label>Bản thiết kế trong kho<select name="code">${s.inventory.filter((i)=>i.code.startsWith("CT")).map((i)=>`<option value="${i.code}">${esc(i.name)} ×${i.qty} · ${esc(BUILDING_INFO.get(i.code)?.tier??"")} ${BUILDING_SIZE(i.code)}×${BUILDING_SIZE(i.code)}</option>`).join("")}</select></label><p>Chi phí: 20 gỗ + 10 đá. Thường 3×3, Đặc biệt 4×4, Huyền thoại 5×5 ô nhỏ.</p><button type="submit">Chọn chỗ trên bản đồ</button><button type="button" id="auto-build">Tự đặt chỗ trống</button></form><h3>Loài mới · 20 điểm</h3><form id="species-form"><label>Tên loài<input name="name" placeholder="Tên loài của bạn" minlength="2" maxlength="40" required></label><label>Dáng cơ thể<select name="body">${cfg.sim.slots.find((x)=>x.name==="Dáng cơ thể")!.codes.map((c)=>`<option value="${c}"${c==="HT039"?" selected":""}>${esc(gene(cfg,c).name)}</option>`).join("")}</select></label><label>Chế độ ăn<select name="diet">${cfg.sim.slots.find((x)=>x.name==="Chế độ ăn")!.codes.map((c)=>`<option value="${c}">${esc(gene(cfg,c).name)}</option>`).join("")}</select></label><label>Tập tính khởi đầu<select name="social"><option value="cooperate">Hợp tác, chia sẻ</option><option value="herd">Bầy đàn che chở</option><option value="solitary">Đơn độc</option><option value="colony">Tổ có nữ hoàng</option><option value="hunter">Bầy hợp tác săn</option></select></label><button type="submit">Gieo một loài mới</button></form>${!s.units.length?'<button id="recover">Nhận đàn phục hồi miễn phí</button>':""}`;
     content.querySelector("#tile-select")!.addEventListener("change",(e)=>{selectedTile=Number((e.target as HTMLSelectElement).value);map?.focus(selectedTile);map?.setState(s,selectedTile);renderPanel();});
+    const browseTile=html("button","Xem đàn trên ô này");
+    content.querySelector("#tile-select")!.parentElement!.after(browseTile);
+    browseTile.addEventListener("click",()=>{
+      query="";speciesFilter=0;condition="tile";page=0;
+      openPanel("creatures");
+    });
     click("#upgrade",()=>change({type:"upgrade",tileId:t.id}));click("#feed",()=>change({type:"use",code:"FOOD",tileId:t.id}));click("#recover",()=>change({type:"recover"}));content.querySelectorAll<HTMLButtonElement>("[data-plot-act]").forEach((b)=>b.addEventListener("click",()=>void buildingDialog(t.id,b.dataset.plotAct!)));
     content.querySelectorAll<HTMLButtonElement>("[data-plot-up]").forEach((b)=>b.addEventListener("click",()=>{const p=t.plots!.find((x)=>x.id===Number(b.dataset.plotUp))!,info=BUILDING_INFO.get(p.code),max=TIER_MAX_LEVEL[info?.tier??""]??4;
       const d=dialog(`Nâng ${info?.name??p.code} lên cấp ${p.level+1}?`,`<p>Cần thêm 1 bản thiết kế ${esc(info?.name??p.code)} và ${(max>=5?300:100)*p.level} điểm tín ngưỡng. Mỗi cấp tăng tác dụng thêm 30%. Cấp tối đa: ${max}.</p><form><button type="submit">Nâng cấp</button></form>`);
       d.querySelector("form")!.addEventListener("submit",(e)=>{e.preventDefault();void run(async()=>{await change({type:"upgradeBuilding",tileId:t.id,plotId:p.id});d.close();});});}));
-    content.querySelectorAll<HTMLButtonElement>("[data-plot-move]").forEach((b)=>b.addEventListener("click",()=>{const p=t.plots!.find((x)=>x.id===Number(b.dataset.plotMove))!;map?.startPlacement({tileId:t.id,size:p.size,ignoreId:p.id,label:BUILDING_INFO.get(p.code)?.name??p.code,onPick:(cx,cy)=>void run(()=>change({type:"moveBuilding",tileId:t.id,plotId:p.id,cx,cy}))});}));
+    content.querySelectorAll<HTMLButtonElement>("[data-plot-move]").forEach((b)=>b.addEventListener("click",()=>{const p=t.plots!.find((x)=>x.id===Number(b.dataset.plotMove))!;panel.close();map?.startPlacement({tileId:t.id,size:p.size,ignoreId:p.id,label:BUILDING_INFO.get(p.code)?.name??p.code,onPick:(cx,cy)=>void run(()=>change({type:"moveBuilding",tileId:t.id,plotId:p.id,cx,cy}))});}));
     content.querySelectorAll<HTMLButtonElement>("[data-plot-del]").forEach((b)=>b.addEventListener("click",()=>{const p=t.plots!.find((x)=>x.id===Number(b.dataset.plotDel))!,name=p.kind===0?BUILDING_INFO.get(p.code)?.name??p.code:NEST_NAMES[p.code]??p.code;
       const d=dialog(`Phá ${name}?`,`<p>${p.kind===0?"Hoàn lại 10 gỗ và 5 đá. Bản thiết kế không được trả lại.":"Đàn sẽ mất tổ và phải dựng lại sau một năm game."}</p><form><button type="submit">Phá</button></form>`);
       d.querySelector("form")!.addEventListener("submit",(e)=>{e.preventDefault();void run(async()=>{await change({type:"demolish",tileId:t.id,plotId:p.id});d.close();});});}));
     click("#auto-build",()=>{const code=(content.querySelector<HTMLSelectElement>("#building-form select")!).value;return change({type:"build",tileId:t.id,code});});
     form("#species-form",(f)=>change({type:"species",name:String(f.get("name")),diet:String(f.get("diet")),body:String(f.get("body")),social:String(f.get("social")) as "cooperate"|"herd"|"solitary"|"colony"|"hunter"}));
-    content.querySelector("#sculpt-tile")?.addEventListener("click",()=>map?.startSculpt(t.id,(tool,cells)=>void run(()=>change({type:"sculpt",tileId:t.id,tool,cells}))));
-    form("#building-form",async(f)=>{const code=String(f.get("code"));if(!code)return;map?.startPlacement({tileId:t.id,size:BUILDING_SIZE(code),ignoreId:-1,label:BUILDING_INFO.get(code)?.name??code,onPick:(cx,cy)=>void run(()=>change({type:"build",tileId:t.id,code,cx,cy}))});});
-  }else if(tab==="creatures")renderCreatures();
+    content.querySelector("#sculpt-tile")?.addEventListener("click",()=>{panel.close();map?.startSculpt(t.id,(tool,cells)=>void run(()=>change({type:"sculpt",tileId:t.id,tool,cells})));});
+    form("#building-form",async(f)=>{const code=String(f.get("code"));if(!code)return;panel.close();map?.startPlacement({tileId:t.id,size:BUILDING_SIZE(code),ignoreId:-1,label:BUILDING_INFO.get(code)?.name??code,onPick:(cx,cy)=>void run(()=>change({type:"build",tileId:t.id,code,cx,cy}))});});
+  }else if(tab==="stats")renderStats();
+  else if(tab==="creatures")renderCreatures();
   else if(tab==="inventory"){
     content.innerHTML=`${inventory(s)}<h3>Linh hồn anh hùng</h3>${s.souls.map((x)=>`<article class="soul"><b>${esc(x.name)}</b><small>${x.expiresAt?`Còn đến ${new Date(x.expiresAt).toLocaleString("vi-VN")}`:"Được lưu giữ lâu dài"}</small><button data-revive="${x.id}">Hồi sinh · cần Hạt hồi sinh</button></article>`).join("")||"<p>Chưa có linh hồn lưu giữ.</p>"}`;
     const host = html("section", "", "forge");
@@ -134,9 +190,28 @@ function renderPanel(){
     for(const b of content.querySelectorAll<HTMLButtonElement>("[data-roll]"))b.addEventListener("click",()=>void run(()=>change({type:"roll",price:Number(b.dataset.roll) as 10|100|1000})));
   }else if(tab==="expedition"){
     content.innerHTML=`${chapterCard(s)}<p>Chiến thắng mở đất và thưởng tín ngưỡng. Quân mất trong trận không trở lại, anh hùng để lại linh hồn.</p><p>${selected.size?`${selected.size} cá thể đã chọn`:s.defense.length?`Dùng đội hình ${s.defense.length} con đã lưu`:"Tự chọn tối đa 10.000 cá thể không được bảo vệ."}</p><button class="primary" id="pve">${s.quests.pve.boss?"Khiêu chiến trùm":"Bắt đầu viễn chinh"}</button>${loreList(s)}<h3>Nhật ký trận</h3><div id="history">Đang tải…</div>`;
+    const editTeam=html("button","Chọn đội hình");
+    content.querySelector("#pve")!.before(editTeam);
+    editTeam.addEventListener("click",()=>openPanel("creatures"));
     click("#pve",async()=>{const r=await api("/pve",{requestId:crypto.randomUUID(),ids:selected.size?[...selected]:undefined});update(r.state);renderPanel();notify(r.message);if(r.battleId)await replay(r.battleId);});
     void api<any[]>("/battles").then((rows)=>{if(tab!=="expedition")return;const box=content.querySelector("#history")!;box.innerHTML=rows.map((r)=>`<button data-replay="${esc(r.id)}">${r.kind==="pve"?"Viễn chinh":"Thách đấu"} · ${new Date(Number(r.created_at)).toLocaleString("vi-VN")}</button>`).join("")||"Chưa có trận nào.";for(const b of box.querySelectorAll<HTMLButtonElement>("[data-replay]"))b.addEventListener("click",()=>void run(()=>replay(b.dataset.replay!)));}).catch((e)=>notify(e.message));
-  }else if(tab==="quests")questsPanel(content,s,(c)=>void run(()=>change(c)));
+  }else if(tab==="quests"){
+    questsPanel(content,s,(c)=>void run(()=>change(c)));
+    click("#claim-ready",async()=>{
+      let count=0;
+      try{
+        // Nhận tuần tự để quà đủ ba nhiệm vụ mở ngay trong cùng lượt.
+        for(let n=0;n<s.quests.storyTotal+8;n++){
+          const next=pendingRewards(current().quests)[0];
+          if(!next||current().quests.day!==s.quests.day)break;
+          const result=await issue(next);
+          update(result.state);
+          count++;
+        }
+        notify("Đã nhận "+count+" phần thưởng.");
+      }finally{renderPanel();}
+    });
+  }
   else if(tab==="pvp")void renderPvp();
   else if(tab==="society")renderSociety();
   else {
@@ -145,9 +220,6 @@ function renderPanel(){
     toggle.textContent="Kiểu hình: "+artNames[artStyle()];
     toggle.addEventListener("click",()=>{
       toggleArt();
-      gallery.remove();
-      gallery=createSpeciesGallery(cfg,visuals,()=>{gallery.hidden=true;});
-      document.body.append(gallery);
       map?.setState(s,selectedTile);
       renderPanel();
     });
@@ -157,17 +229,129 @@ function renderPanel(){
 function renderSociety(){societyPanel(content,current(),(c)=>void run(()=>change(c)));}
 function click(selector:string,action:()=>Promise<void>){content.querySelector(selector)?.addEventListener("click",()=>void run(action));}
 function form(selector:string,action:(data:FormData)=>Promise<void>){content.querySelector<HTMLFormElement>(selector)?.addEventListener("submit",(e)=>{e.preventDefault();const data=new FormData(e.currentTarget as HTMLFormElement);void run(()=>action(data));});}
+const PAGE_SIZE=20;
+let order="id",condition="all",statsPage=0;
+type Unit=Snapshot["units"][number];
+function avatar(u:Unit){
+  return art(u.codes,"portrait-"+u.id,144,u.equip,unitMood(u),u.look,u);
+}
+function renderStats(){
+  const s=current();
+  const representatives=new Map<number,Unit>();
+  for(const u of s.units){
+    const prev=representatives.get(u.speciesId);
+    if(!prev||prev.level<u.level)representatives.set(u.speciesId,u);
+  }
+  const pages=Math.max(1,Math.ceil(s.species.length/PAGE_SIZE));
+  statsPage=Math.min(statsPage,pages-1);
+  const hurt=s.units.filter(u=>u.hp<(u.maxHp??u.hp)).length;
+  content.innerHTML=`<div class="eyebrow">TỔNG QUAN LÃNH THỔ</div><h2>${esc(s.player.name)}</h2>
+    <div class="herd-numbers"><div><b>${num(s.units.length)}</b>Cá thể</div><div><b>${representatives.size}</b>Loài còn sống</div><div><b>${s.tiles.length}</b>Ô đất</div>
+    <button data-injured><b>${hurt}</b>Bị thương →</button></div>
+    <h3>Danh sách loài</h3><div class="portrait-grid">${s.species.slice(statsPage*PAGE_SIZE,(statsPage+1)*PAGE_SIZE).map(sp=>{
+      const rep=representatives.get(sp.id);
+      return `<button class="species-summary" data-species="${sp.id}" ${rep?"":"disabled"}>
+        <span class="portrait-art">${rep?avatar(rep):"Đã mất"}</span>
+        <b>${esc(sp.name)}</b><strong>${num(sp.population)} con</strong>
+        <small>Sinh ${num(sp.born)} · Mất ${num(Object.values(sp.deaths).reduce((a,b)=>a+b,0))}</small></button>`;
+    }).join("")}</div>${pagination(statsPage,pages)}`;
+  function browse(id:number,filter:string){
+    speciesFilter=id;condition=filter;query="";page=0;
+    openPanel("creatures");
+  }
+  content.querySelector("[data-injured]")!.addEventListener("click",()=>browse(0,"hurt"));
+  for(const b of content.querySelectorAll<HTMLButtonElement>("[data-species]"))b.addEventListener("click",()=>browse(Number(b.dataset.species),"all"));
+  click("#prev",async()=>{statsPage--;renderStats();content.scrollTop=0;});
+  click("#next",async()=>{statsPage++;renderStats();content.scrollTop=0;});
+}
+function pagination(index:number,pages:number){
+  return pages<=1?"":`<div class="pagination"><button id="prev" aria-label="Trang trước" ${index?"":"disabled"}>←</button><span>Trang ${index+1} / ${pages}</span><button id="next" aria-label="Trang sau" ${index+1>=pages?"disabled":""}>→</button></div>`;
+}
 function renderCreatures(){
-  const s=current(),filtered=s.units.filter((u)=>(!speciesFilter||u.speciesId===speciesFilter)&&(!query||`${u.name??s.species.find((x)=>x.id===u.speciesId)?.name} ${u.id}`.toLocaleLowerCase("vi").includes(query.toLocaleLowerCase("vi"))));
-  const pages=Math.max(1,Math.ceil(filtered.length/40));page=Math.min(page,pages-1);
-  content.innerHTML=`<div class="eyebrow">${s.species.length} LOÀI · ${num(s.units.length)} CÁ THỂ</div><h2>Sinh vật của bạn</h2><label>Loài<select id="species-filter"><option value="0">Tất cả</option>${options(s.species,speciesFilter)}</select></label><label>Tìm tên hoặc mã<input id="unit-search" value="${esc(query)}" type="search"></label><p>${selected.size} con được chọn · đội hình lưu ${s.defense.length}</p><div class="unit-actions"><button id="select-page">Chọn trang này</button><button id="clear-selection">Bỏ chọn</button><button id="save-defense">Lưu đội hình</button><button id="protect">Bảo vệ</button><button id="unprotect">Bỏ bảo vệ</button><button id="breed-on">Bật sinh sản</button><button id="breed-off">Tắt sinh sản</button></div><form id="move-form"><select name="tileId" aria-label="Ô chuyển đến">${tileOptions()}</select><button>Chuyển đàn đã chọn</button></form><div class="unit-list">${filtered.slice(page*40,page*40+40).map((u)=>`<article><input type="checkbox" data-select="${u.id}" aria-label="Chọn cá thể ${u.id}"${selected.has(u.id)?" checked":""}><button data-unit="${u.id}"><b>${esc(u.name??s.species.find((x)=>x.id===u.speciesId)?.name)} #${u.id}</b><small>Ô ${u.tileId} · cấp ${u.level} · ${num(u.hp/100)}/${num(u.maxHp!/100)} HP${u.flags&4?" · Anh hùng":""}${u.flags&2?" · Bảo vệ":""}</small></button></article>`).join("")||"<p>Chưa có cá thể phù hợp.</p>"}</div><div class="pagination"><button id="prev">←</button><span>${page+1}/${pages}</span><button id="next">→</button></div><h3>Thống kê loài</h3>${s.species.map((sp)=>`<p><b>${esc(sp.name)}</b> · ${sp.population} con · sinh ${sp.born} · mất ${Object.values(sp.deaths).reduce((a,b)=>a+b,0)}</p>`).join("")}`;
-  content.querySelector("#species-filter")!.addEventListener("change",(e)=>{speciesFilter=Number((e.target as HTMLSelectElement).value);page=0;renderCreatures();});
-  content.querySelector("#unit-search")!.addEventListener("change",(e)=>{query=(e.target as HTMLInputElement).value;page=0;renderCreatures();});
-  for(const input of content.querySelectorAll<HTMLInputElement>("[data-select]"))input.addEventListener("change",()=>{const id=Number(input.dataset.select);if(input.checked)selected.add(id);else selected.delete(id);});
-  for(const b of content.querySelectorAll<HTMLButtonElement>("[data-unit]"))b.addEventListener("click",()=>void run(()=>unitDialog(Number(b.dataset.unit))));
-  click("#select-page",async()=>{filtered.slice(page*40,page*40+40).forEach((u)=>selected.add(u.id));renderCreatures();});click("#clear-selection",async()=>{selected.clear();renderCreatures();});
+  const s=current(),names=new Map(s.species.map(sp=>[sp.id,sp.name]));
+  const title=(u:Unit)=>u.name??names.get(u.speciesId)??"Sinh vật";
+  const defense=new Set(s.defense);
+  const percentage=(u:Unit)=>Math.min(100,Math.max(0,100*u.hp/Math.max(1,u.maxHp??u.hp)));
+  const filters:Record<string,(u:Unit)=>boolean>={
+    all:()=>true,hurt:u=>percentage(u)<100,hungry:u=>u.hunger>0,hero:u=>!!(u.flags&4),protected:u=>!!(u.flags&2),
+    tile:u=>u.tileId===selectedTile,defense:u=>defense.has(u.id),chosen:u=>selected.has(u.id)
+  };
+  const dropdown=(items:Record<string,string>,value:string)=>Object.entries(items).map(([id,label])=>`<option value="${id}" ${value===id?"selected":""}>${label}</option>`).join("");
+  content.innerHTML=`<div class="roster-title"><div><div class="eyebrow">${s.species.length} LOÀI · ${num(s.units.length)} CÁ THỂ</div><h2>Sinh vật của bạn</h2></div>
+    <button id="list-species">Danh sách loài</button></div>
+    <div class="roster-filters">
+    <label>Tìm sinh vật<input id="unit-search" value="${esc(query)}" placeholder="Tên hoặc mã cá thể" type="search"></label>
+    <label>Loài<select id="species-filter"><option value="0">Tất cả</option>${options(s.species,speciesFilter)}</select></label>
+    <label>Trạng thái<select id="condition">${dropdown({all:"Tất cả",tile:"Ô "+selectedTile,hurt:"Bị thương",hungry:"Đang đói",hero:"Anh hùng",protected:"Được bảo vệ",defense:"Phòng thủ",chosen:"Đã chọn"},condition)}</select></label>
+    <label>Sắp xếp<select id="order">${dropdown({id:"Mã cá thể",level:"Cấp cao trước",hp:"Ít HP nhất (%)",health:"Nhiều HP nhất (%)"},order)}</select></label></div>
+    <div class="roster-bar"><strong id="selection" aria-live="polite"></strong>
+      <button id="select-page">Chọn trang này</button><button id="clear-selection">Bỏ chọn</button>
+      <button class="primary" id="to-battle">Viễn chinh →</button></div>
+    <details class="manage"><summary>Quản lý đàn · Đội phòng thủ ${s.defense.length} con</summary>
+      <div class="unit-actions"><button id="save-defense">Lưu đội hình</button><button id="protect">Bảo vệ</button><button id="unprotect">Bỏ bảo vệ</button><button id="breed-on">Bật sinh sản</button><button id="breed-off">Tắt sinh sản</button></div>
+      <form id="move-form"><select name="tileId" aria-label="Ô chuyển đến">${tileOptions()}</select><button>Chuyển đàn đã chọn</button></form>
+    </details>
+    <div id="roster-results"></div>`;
+  const results=content.querySelector<HTMLElement>("#roster-results")!;
+  // Ảnh chỉ sống trong trang đang xem, giữ lại khi đánh dấu hoặc bỏ chọn.
+  const portraits=new Map<number,string>();
+  const selection=content.querySelector<HTMLElement>("#selection")!;
+  const march=content.querySelector<HTMLButtonElement>("#to-battle")!;
+  const count=()=>{
+    selection.textContent=num(selected.size)+" đã chọn";
+    march.disabled=!selected.size;
+    for(const button of content.querySelectorAll<HTMLButtonElement>(".manage button:not(#save-defense),#clear-selection"))button.disabled=!selected.size;
+  };
+  let visible:Unit[]=[];
+  function draw(){
+    const term=query.trim().toLocaleLowerCase("vi");
+    const exact=/^#\d+$/.test(term)?Number(term.slice(1)):undefined;
+    const filtered=s.units.filter(u=>(!speciesFilter||u.speciesId===speciesFilter)&&filters[condition]!(u)
+      &&(exact!==undefined?u.id===exact:!term||`${title(u)} ${names.get(u.speciesId)} ${u.id}`.toLocaleLowerCase("vi").includes(term)));
+    if(order==="id")filtered.sort((a,b)=>a.id-b.id);
+    if(order==="level")filtered.sort((a,b)=>b.level-a.level);
+    if(order==="hp"||order==="health")filtered.sort((a,b)=>(percentage(a)-percentage(b))*(order==="hp"?1:-1));
+    const pages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
+    page=Math.min(page,pages-1);
+    visible=filtered.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE);
+    const ids=new Set(visible.map(u=>u.id));
+    for(const id of portraits.keys())if(!ids.has(id))portraits.delete(id);
+    for(const u of visible)if(!portraits.has(u.id))portraits.set(u.id,avatar(u));
+    count();
+    results.innerHTML=`<div class="portrait-grid unit-list">${visible.map(u=>{
+      const hp=percentage(u);
+      return `<article><input type="checkbox" data-select="${u.id}" aria-label="Chọn cá thể ${u.id}"${selected.has(u.id)?" checked":""}>
+        <button data-unit="${u.id}"><span class="rank-tag">Cấp ${u.level}</span><span class="portrait-art">${portraits.get(u.id)}</span>
+        <b>${esc(title(u))} #${u.id}</b>
+        <span class="life"><i style="width:${hp}%;background:${hp<35?"#e05675":hp<75?"#e7a33c":"#28af8c"}"></i></span>
+        <small>${num(u.hp/100)}/${num((u.maxHp??u.hp)/100)} HP · Ô ${u.tileId}</small>
+        ${u.flags&4||u.flags&2||u.hunger>0?`<small class="traits">${[u.flags&4?"Anh hùng":"",u.flags&2?"Bảo vệ":"",u.hunger>0?"Đói":""].filter(Boolean).join(" · ")}</small>`:""}</button></article>`;
+    }).join("")}</div>${visible.length?pagination(page,pages):'<p>Không tìm thấy cá thể phù hợp.</p><button id="reset">Xóa bộ lọc</button>'}`;
+    for(const input of results.querySelectorAll<HTMLInputElement>("[data-select]"))input.addEventListener("change",()=>{
+      const id=Number(input.dataset.select);
+      if(input.checked)selected.add(id);else selected.delete(id);
+      if(condition==="chosen")draw();else count();
+    });
+    for(const b of results.querySelectorAll<HTMLButtonElement>("[data-unit]"))b.addEventListener("click",()=>void run(()=>unitDialog(Number(b.dataset.unit))));
+    click("#prev",async()=>{page--;draw();content.scrollTop=0;});
+    click("#next",async()=>{page++;draw();content.scrollTop=0;});
+    click("#reset",async()=>{page=0;query="";condition="all";speciesFilter=0;renderCreatures();});
+  }
+  draw();
+  content.querySelector("#unit-search")!.addEventListener("input",e=>{query=(e.target as HTMLInputElement).value;page=0;draw();});
+  for(const id of ["species-filter","condition","order"])content.querySelector("#"+id)!.addEventListener("change",e=>{
+    const value=(e.target as HTMLSelectElement).value;
+    if(id==="species-filter")speciesFilter=Number(value);
+    else if(id==="condition")condition=value;
+    else order=value;
+    page=0;draw();
+  });
+  click("#list-species",async()=>openPanel("stats"));
+  click("#to-battle",async()=>openPanel("expedition"));
+  click("#select-page",async()=>{visible.forEach(u=>selected.add(u.id));draw();});
+  click("#clear-selection",async()=>{selected.clear();draw();});
   click("#save-defense",()=>change({type:"defense",ids:[...selected]}));click("#protect",()=>change({type:"flags",ids:[...selected],protected:true}));click("#unprotect",()=>change({type:"flags",ids:[...selected],protected:false}));click("#breed-on",()=>change({type:"flags",ids:[...selected],breed:true}));click("#breed-off",()=>change({type:"flags",ids:[...selected],breed:false}));
-  click("#prev",async()=>{page=Math.max(0,page-1);renderCreatures();});click("#next",async()=>{page=Math.min(pages-1,page+1);renderCreatures();});form("#move-form",(f)=>change({type:"move",ids:[...selected],tileId:Number(f.get("tileId"))}));
+  form("#move-form",(f)=>change({type:"move",ids:[...selected],tileId:Number(f.get("tileId"))}));
 }
 /** T29: thức ăn mỗi năm của ô: cung / cầu từng loại; thiếu thì đàn không đẻ, dư thì sinh thêm đến khi vừa đủ. */
 const FOOD_NAMES:Record<string,string>={CO:"Cỏ",DA:"Khoáng",NUOC:"Nước",SANG:"Ánh sáng",XAC:"Xác",THIT:"Thịt"};
@@ -182,13 +366,29 @@ function foodCards(t:any):string{
   return`<h3>Thức ăn mỗi năm</h3><div class="resource-grid food-grid">${cards}</div>${note}<p class="hint">Ăn không hết thì cộng dồn vào kho của ô (tối đa 5 năm), năm thiếu lấy kho ra bù.</p>${prod}`;
 }
 function dialog(title:string,body:string):HTMLDialogElement{
-  const d=html("dialog",`<header><h2>${esc(title)}</h2><button class="dialog-close" aria-label="Đóng">×</button></header>${body}`,"game-dialog") as HTMLDialogElement;document.body.append(d);d.querySelector(".dialog-close")!.addEventListener("click",()=>d.close());d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();return d;
+  const d=html("dialog",`<header><h2>${esc(title)}</h2><button class="dialog-close" aria-label="Đóng">×</button></header>${body}`,"game-dialog") as HTMLDialogElement;document.body.append(d);wireDialog(d);d.setAttribute("aria-label",title);d.querySelector(".dialog-close")!.addEventListener("click",()=>d.close());d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();return d;
 }
 async function unitDialog(id:number){
-  const u=await api<any>(`/units/${id}`),s=current(),preview=s.units.find((x)=>x.id===id)!;
+  const u=await api<any>(`/units/${id}`),s=current(),preview=s.units.find((x)=>x.id===id);
+  if(!panel.open||tab!=="creatures"||!preview)return;
   const sources = (u.materials as string[]).map(code => esc(materialName(code)));
   const d=dialog(`${u.name??s.species.find((sp)=>sp.id===u.speciesId)?.name} #${id}`,`<div class="unit-portrait">${art(preview.codes,`unit-${id}`,250,u.equip,unitMood(preview),preview.look,preview)}</div><p>Cấp ${u.level} · tuổi ${num(u.age/TICKS_PER_YEAR)} năm · ${num(u.hp/100)} HP<br>${u.lockedGene?`Gene phong ấn: ${esc(gene(cfg,u.lockedGene).name)}`:""}</p>${u.environmentLoss ? `<p>Mất máu do môi trường: ${(u.environmentLoss/100).toLocaleString("vi-VN")}/nhịp</p>` : ""}<p>Cho vật liệu: ${sources.join(", ") || "Chưa có gene cho vật liệu"}</p><form id="rename"><label>Tên riêng<input name="name" value="${esc(u.name??"")}" maxlength="40" required></label><button>Đặt tên</button></form><h3>Trang bị</h3>${u.equip.map((code:string)=>`<button data-unequip="${code}">Tháo ${esc(cfg.equipment.get(code)?.name??code)}</button>`).join("")}<form id="equip"><select name="code" aria-label="Trang bị trong kho">${s.inventory.filter((x)=>x.code.startsWith("TB")).map((x)=>`<option value="${x.code}">${esc(x.name)} ×${x.qty}</option>`).join("")}</select><button>Đeo</button></form><h3>Tiêm mẫu gene</h3><form id="inject"><select name="code" aria-label="Mẫu gene trong kho">${s.inventory.filter((x)=>x.code.startsWith("GENE:")).map((x)=>`<option value="${esc(x.code)}">${esc(x.name)} ×${x.qty}</option>`).join("")}</select><button>Tiêm</button></form><button id="hero">Dùng dấu ấn anh hùng · 60%</button><button id="release" class="danger">Thả khỏi đàn</button><small>Nhận: ${sources.map(name => `${u.materialOnRelease} ${name}`).join(", ") || "Không có vật liệu"}</small><h3>Chỉ số</h3><dl class="stat-list">${Object.entries(u.stats).map(([k,n])=>`<div><dt>${esc((statsJson as StatDef[]).find((x)=>x.key===k)?.name??k)}</dt><dd>${num(Number(n))}</dd></div>`).join("")}</dl><h3>Gene</h3>${u.genes.map((g:any)=>`<article class="gene ${g.active?"":"inactive"}"><b>${esc(g.name)}</b><small>${esc(g.code)} · ${esc(g.rarity)} · ${g.hidden?"Ẩn":g.active?"Biểu hiện":"Chưa hiệu lực"}</small><p>${esc(g.description)}</p></article>`).join("")}`);
-  const mutate=async(c:GameCommand)=>{await change(c);d.close();await unitDialog(id);};
+  const showStats=html("button","Xem thông số","primary");
+  const locate=html("button","Tìm trên bản đồ");
+  const links=html("div","","portrait-links");
+  links.append(showStats,locate);
+  d.querySelector(".unit-portrait")!.after(links);
+  locate.addEventListener("click",()=>{
+    const tile=current().units.find(x=>x.id===id)?.tileId;
+    if(tile==null){notify("Cá thể không còn trên bản đồ.");return;}
+    d.close();panel.close();
+    selectedTile=tile;map?.focus(tile);map?.setState(current(),tile);
+  });
+  const stats=d.querySelector(".stat-list")!;
+  stats.previousElementSibling?.remove();
+  stats.remove();
+  showStats.addEventListener("click",()=>dialog("Thông số · #"+id,stats.outerHTML));
+  const mutate=async(c:GameCommand)=>{await change(c);if(d.open){d.close();await unitDialog(id);}};
   const bind=(selector:string,fn:(f:FormData)=>GameCommand)=>d.querySelector<HTMLFormElement>(selector)!.addEventListener("submit",(e)=>{e.preventDefault();const f=new FormData(e.currentTarget as HTMLFormElement);void run(()=>mutate(fn(f)));});
   bind("#rename",(f)=>({type:"rename",id,name:String(f.get("name"))}));bind("#equip",(f)=>({type:"equip",id,code:String(f.get("code"))}));bind("#inject",(f)=>({type:"use",id,code:String(f.get("code"))}));
   for(const b of d.querySelectorAll<HTMLButtonElement>("[data-unequip]"))b.addEventListener("click",()=>void run(()=>mutate({type:"unequip",id,code:b.dataset.unequip!})));
@@ -208,8 +408,8 @@ async function renderPvp(){
   content.innerHTML=`<div class="eyebrow">THÁCH ĐẤU</div><h2>Lãnh thổ bên kia đồi</h2><p>Chỉ giao chiến khi đối thủ đồng ý. Một vé thách đấu, tranh chấp một ô; ô cuối cùng được bảo vệ.</p><div id="pvp-loading">Đang tìm các lãnh thổ…</div>`;
   try{const [players,challenges]=await Promise.all([api<any[]>("/leaderboard"),api<any[]>("/challenges")]);if(tab!=="pvp")return;const box=content.querySelector("#pvp-loading")!;
     box.innerHTML=`<h3>Lời mời</h3>${challenges.map((c)=>`<article class="challenge"><b>${esc(c.challenger_name)} → ${esc(c.defender_name)}</b><small>${c.status==="pending"?"Thắng sẽ lấy một ô ngẫu nhiên":c.status==="done"&&c.tile_id!=null?"Ô "+c.tile_id:"Không chuyển ô"} · ${esc(c.status)}</small>${c.status==="pending"&&c.defender===current().player.id?`<button data-answer="${c.id}" data-decision="accept">Nhận chiến</button><button data-answer="${c.id}" data-decision="decline">Từ chối</button>`:""}${c.battle_id?`<button data-replay="${c.battle_id}">Xem trận</button>`:""}</article>`).join("")||"<p>Chưa có lời mời.</p>"}<h3>Bảng lãnh thổ</h3>${players.map((p,n)=>`<article class="challenge"><b>${n+1}. ${esc(p.name)}</b><small>Cấp ${p.level} · ải ${p.pve_level} · ${p.population} con · ${p.tiles} ô</small>${p.id!==current().player.id?`<button data-challenge="${p.id}">Mời thách đấu · 1 vé</button>`:""}</article>`).join("")}`;
-    for(const b of box.querySelectorAll<HTMLButtonElement>("[data-challenge]"))b.addEventListener("click",()=>void run(async()=>{const r=await api("/challenges",{requestId:crypto.randomUUID(),defender:b.dataset.challenge});notify(r.message);update(await api("/state"));await renderPvp();}));
-    for(const b of box.querySelectorAll<HTMLButtonElement>("[data-answer]"))b.addEventListener("click",()=>void run(async()=>{const r=await api(`/challenges/${b.dataset.answer}`,{decision:b.dataset.decision});notify(r.message);update(await api("/state"));await renderPvp();if(r.battleId)await replay(r.battleId);}));
+    for(const b of box.querySelectorAll<HTMLButtonElement>("[data-challenge]"))b.addEventListener("click",()=>void run(async()=>{const r=await api("/challenges",{requestId:crypto.randomUUID(),defender:b.dataset.challenge});notify(r.message);update(await api("/state"));if(tab==="pvp")await renderPvp();}));
+    for(const b of box.querySelectorAll<HTMLButtonElement>("[data-answer]"))b.addEventListener("click",()=>void run(async()=>{const r=await api(`/challenges/${b.dataset.answer}`,{decision:b.dataset.decision});notify(r.message);update(await api("/state"));if(tab==="pvp")await renderPvp();if(r.battleId)await replay(r.battleId);}));
     for(const b of box.querySelectorAll<HTMLButtonElement>("[data-replay]"))b.addEventListener("click",()=>void run(()=>replay(b.dataset.replay!)));
   }catch(e){notify(e instanceof Error?e.message:String(e));}
 }
@@ -288,4 +488,4 @@ async function replay(id:string){
 loginScreen();
 try{await enterGame(await api<Snapshot>("/state"));}catch(error){if(!(error instanceof ApiError)||error.status!==401)notify("Máy chủ chưa kết nối. Bạn vẫn có thể mở Sổ loài.");}
 let pollNextAt=0;
-setInterval(()=>{if(!state||polling||busy||document.hidden||performance.now()<pollNextAt)return;polling=true;pollNextAt=performance.now()+10000;void api<Snapshot>("/state").then((s)=>{const changed=state?.version!==s.version;update(s);pollNextAt=performance.now()+(s.catchingUp?500:10000);if(changed&&!document.querySelector("dialog[open]")&&!content.querySelector(":focus-within"))renderPanel();}).catch((e)=>{if(e instanceof ApiError&&e.status===401)location.reload();}).finally(()=>{polling=false;});},1000);
+setInterval(()=>{if(!state||polling||busy||document.hidden||performance.now()<pollNextAt)return;polling=true;pollNextAt=performance.now()+10000;void api<Snapshot>("/state").then((s)=>{const changed=state?.version!==s.version;update(s);pollNextAt=performance.now()+(s.catchingUp?500:10000);if(changed&&panel.open&&!document.querySelector(".game-dialog[open]")&&!content.querySelector(":focus-within"))renderPanel();}).catch((e)=>{if(e instanceof ApiError&&e.status===401)location.reload();}).finally(()=>{polling=false;});},1000);

@@ -10,15 +10,24 @@ export function rewardChips(r:Reward):string{
 }
 const bar=(n:number,max:number)=>`<span class="qbar" role="progressbar" aria-valuenow="${n}" aria-valuemax="${max}"><i style="width:${Math.min(100,Math.round(n*100/Math.max(1,max)))}%"></i></span>`;
 
-/** Số phần thưởng đang chờ nhận, dùng làm chấm đỏ trên tab. */
-export function claimable(s:Snapshot):number{
-  const q=s.quests;return (q.forgeBonus.done&&!q.forgeBonus.claimed?1:0)+q.daily.filter((d)=>d.done&&!d.claimed).length+(q.bonus.done&&!q.bonus.claimed?1:0)+(q.checkin.today?0:1)+(q.story&&q.story.progress>=q.story.target?1:0);
+type QuestCommand=Extract<GameCommand,{type:"quest"}>;
+/** Tạo lệnh từ trạng thái đã được máy chủ xác nhận. Không nhận lại phần đã lĩnh. */
+export function pendingRewards(q:Snapshot["quests"]):QuestCommand[]{
+  const list:QuestCommand[]=[];
+  if(!q.checkin.today)list.push({type:"quest",action:"checkin"});
+  for(const d of q.daily)if(d.done&&!d.claimed)list.push({type:"quest",action:"daily",index:d.index});
+  if(q.bonus.done&&!q.bonus.claimed)list.push({type:"quest",action:"bonus"});
+  if(q.forgeBonus.done&&!q.forgeBonus.claimed)list.push({type:"quest",action:"forgeBonus"});
+  if(q.story&&q.story.progress>=q.story.target)list.push({type:"quest",action:"story"});
+  return list;
 }
+export const claimable=(s:Snapshot)=>pendingRewards(s.quests).length;
 
 export function questsPanel(host:HTMLElement,s:Snapshot,act:(c:GameCommand)=>void):void{
-  const q=s.quests,left=Math.max(0,q.resetsAt-Date.now()),h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000);
-  const story=q.story, forge=q.forgeBonus;
-  host.innerHTML=`<div class="eyebrow">NHIỆM VỤ · ĐỔI SAU ${h} GIỜ ${m} PHÚT</div><h2>Lời nguyện của muôn loài</h2>
+  const q=s.quests,left=Math.max(0,q.resetsAt-s.serverTime),h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000);
+  const story=q.story, forge=q.forgeBonus,ready=claimable(s);
+  host.innerHTML=`<div class="eyebrow">NHIỆM VỤ · ĐỔI SAU ${h} GIỜ ${m} PHÚT</div><div class="roster-title"><h2>Lời nguyện của muôn loài</h2>
+    <button class="primary" id="claim-ready" ${ready?"":"disabled"}>${ready?"Nhận tất cả · "+ready:"Đã nhận hết"}</button></div>
   ${story?`<section class="quest-story card-glow"><div class="eyebrow">CỐT TRUYỆN ${story.index+1}/${story.total}</div><h3>${esc(story.title)}</h3><p class="story-text">“${esc(story.text)}”</p><p>${esc(story.desc)}</p>${bar(story.progress,story.target)}<div class="quest-foot"><small>${story.progress}/${story.target}</small>${rewardChips(story.reward)}<button class="primary" data-quest="story" ${story.progress>=story.target?"":"disabled"}>${story.progress>=story.target?"Nhận thưởng":"Chưa xong"}</button></div></section>`:`<section class="quest-story card-glow"><h3>Đã đi hết cốt truyện hiện có</h3><p>Ngươi đã hạ Sứ Giả Bị Lãng Quên. Các ải ở Hố Sao sâu vẫn còn chờ.</p></section>`}
   <h3>Nhiệm vụ hôm nay</h3>${q.daily.map((d)=>`<article class="quest ${d.claimed?"is-claimed":d.done?"is-done":""}"><div><b>${esc(d.title)}</b><small>${esc(d.desc)}</small>${bar(d.progress,d.target)}<div class="quest-foot"><small>${d.progress}/${d.target}</small>${rewardChips(d.reward)}</div></div><button data-quest="daily" data-index="${d.index}" ${d.done&&!d.claimed?"":"disabled"}>${d.claimed?"Đã nhận":d.done?"Nhận":"…"}</button></article>`).join("")}
   <article class="quest bonus ${q.bonus.claimed?"is-claimed":q.bonus.done?"is-done":""}"><div><b>Quà Thiên Giới</b><small>Nhận đủ 3 nhiệm vụ ngày để mở.</small><div class="quest-foot">${rewardChips(q.bonus.reward)}</div></div><button data-quest="bonus" ${q.bonus.done&&!q.bonus.claimed?"":"disabled"}>${q.bonus.claimed?"Đã nhận":"Mở quà"}</button></article>

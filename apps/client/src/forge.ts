@@ -1,3 +1,4 @@
+import { geneArt, geneInfo } from "./gene-grid.js";
 import { itemArt } from "./item-art.js";
 import type { Snapshot } from "./api.js";
 import crafting from "../../../config/crafting.json";
@@ -35,6 +36,7 @@ function category(code: string) {
 }
 
 function picture(code: string) {
+  if (code.startsWith("GENE:")) return geneArt(code.slice(5));
   const item = items.get(code);
   return itemArt(code, item?.kind ?? (item?.slot === "bua" ? "charm" : item?.slot));
 }
@@ -73,8 +75,8 @@ export function bindInventory(content: HTMLElement, s: Snapshot, tile: number,
       code.startsWith("CT") ? "territory" : materials.has(code) ? "forge" : "";
     const action = usable.has(code) ? (code === "FOOD" ? `Dùng tại ô ${tile}` : "Dùng") :
       target === "creatures" ? "Chọn cá thể" : target === "territory" ? "Đến lãnh thổ" : target ? "Đến lò rèn" : "";
-    const d = show(name, `<div class="bag-detail">${picture(code)}
-      <b>${esc(code)} · Có ${num(qty)}</b>
+    const d = show(name, `<div class="bag-detail">${code.startsWith("GENE:") ? geneInfo(code.slice(5)) : picture(code)}
+      <b>${code.startsWith("GENE:") ? "" : esc(code)+" · "}Có ${num(qty)}</b>
       ${item ? `<strong>${item.rarity} · ${bonuses(item).join(", ")}</strong>` : ""}
       ${desc ? `<p>${esc(desc)}</p>` : ""}${origin(code)}
       ${action ? `<button class="primary" data-action>${action}</button>` : ""}</div>`);

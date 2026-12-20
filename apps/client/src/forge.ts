@@ -1,3 +1,4 @@
+import { itemArt } from "./item-art.js";
 import type { Snapshot } from "./api.js";
 import crafting from "../../../config/crafting.json";
 import equipment from "../../../config/equipment.json";
@@ -23,20 +24,71 @@ function origin(code: string) {
   return source.length > 100 ? `<details><summary>Nguồn gene</summary>${hint}</details>` : `<small>${hint}</small>`;
 }
 
+const usable = new Set(["FOOD","SPEED6","SPEED72","SPEED2","SPEED3","TILE","TILE_HIGH"]);
+const categories = ["Tất cả", "Dùng ngay", "Vật liệu", "Trang bị", "Bản thiết kế", "Mẫu gene", "Khác"];
+function category(code: string) {
+  if (usable.has(code)) return 1;
+  if (basics.has(code) || code.startsWith("VL")) return 2;
+  if (code.startsWith("TB")) return 3;
+  if (code.startsWith("CT")) return 4;
+  return code.startsWith("GENE:") ? 5 : 6;
+}
+
+function picture(code: string) {
+  const item = items.get(code);
+  return itemArt(code, item?.kind ?? (item?.slot === "bua" ? "charm" : item?.slot));
+}
+
 export function inventory(s: Snapshot) {
-  const groups = ["Vật liệu", "Trang bị", "Bản thiết kế", "Khác"].map(name => ({ name, rows: [] as string[] }));
-  const usable = new Set(["FOOD","SPEED6","SPEED72","SPEED2","SPEED3","TILE","TILE_HIGH"]);
-  for (const {code, name, qty} of s.inventory) {
-    const group = basics.has(code) || code.startsWith("VL") ? 0 : code.startsWith("TB") ? 1 : code.startsWith("CT") ? 2 : 3;
-    groups[group]!.rows.push(`<article><div><b>${esc(name)}</b><small>${esc(code)}</small>${origin(code)}</div>
-      <span>×${num(qty)}</span>${usable.has(code) ? `<button data-use="${esc(code)}">Dùng</button>` : ""}</article>`);
-  }
   const forecast = Object.entries(s.materialsPerYear).map(([code, qty]) => `${num(qty)} ${esc(materialName(code))}`);
-  return `<div class="eyebrow">KHO ĐỒ</div><h2>Sản vật của đàn</h2>
-    <p>Năm nay đàn sẽ cho: ${forecast.join(", ") || "chưa có vật liệu"}. Cuối năm kho nhận phần nguyên của từng loại.</p>
-    <button data-jump>Đến lò rèn ↓</button>
-    ${groups.map(g => `<h3>${g.name}</h3><div class="item-list">${g.rows.join("") || "<small>Chưa có</small>"}</div>`).join("")}
-    <p>Đeo trang bị và tiêm mẫu gene trong bảng cá thể.</p>`;
+  const filters = categories.map((name, i) => {
+    const count = s.inventory.filter(x => !i || category(x.code) === i).length;
+    return count || !i ? `<button data-group="${i}" aria-pressed="${!i}">${name} · ${count}</button>` : "";
+  });
+  const cells = s.inventory.map(({code, name, qty}, i) =>
+    `<button class="bag-cell" data-index="${i}" data-category="${category(code)}" aria-haspopup="dialog">
+      <span class="bag-art">${picture(code)}<span>×${num(qty)}</span></span><b>${esc(name)}</b>
+    </button>`);
+  return `<div class="bag-head"><h2>Sản vật của đàn</h2><button data-jump>Đến lò rèn ↓</button></div>
+    <div class="bag-filters" role="group" aria-label="Lọc túi đồ">${filters.join("")}</div>
+    <div class="bag-grid">${cells.join("") || "<p>Túi đồ đang trống.</p>"}</div>
+    <p>Năm nay đàn sẽ cho: ${forecast.join(", ") || "chưa có vật liệu"}. Cuối năm kho nhận phần nguyên của từng loại.</p>`;
+}
+
+export function bindInventory(content: HTMLElement, s: Snapshot, tile: number,
+  show: (title: string, body: string) => HTMLDialogElement, use: (code: string) => void,
+  go: (target: string) => void) {
+  const filters = content.querySelectorAll<HTMLButtonElement>("[data-group]");
+  const cells = content.querySelectorAll<HTMLButtonElement>(".bag-cell");
+  for (const filter of filters) filter.onclick = () => {
+    for (const other of filters) other.setAttribute("aria-pressed", String(filter === other));
+    for (const cell of cells) cell.hidden = filter.dataset.group !== "0" && cell.dataset.category !== filter.dataset.group;
+  };
+  for (const cell of cells) cell.onclick = () => {
+    const {code, name, qty} = s.inventory[Number(cell.dataset.index)]!;
+    const item = items.get(code);
+    const desc = s.shop.find(x => x.code === code)?.desc ?? item?.look ??
+      (code.startsWith("TILE") ? "Mở thêm một ô lãnh thổ." : "");
+    const target = item || code.startsWith("GENE:") || code === "HERO" ? "creatures" :
+      code.startsWith("CT") ? "territory" : materials.has(code) ? "forge" : "";
+    const action = usable.has(code) ? (code === "FOOD" ? `Dùng tại ô ${tile}` : "Dùng") :
+      target === "creatures" ? "Chọn cá thể" : target === "territory" ? "Đến lãnh thổ" : target ? "Đến lò rèn" : "";
+    const d = show(name, `<div class="bag-detail">${picture(code)}
+      <b>${esc(code)} · Có ${num(qty)}</b>
+      ${item ? `<strong>${item.rarity} · ${bonuses(item).join(", ")}</strong>` : ""}
+      ${desc ? `<p>${esc(desc)}</p>` : ""}${origin(code)}
+      ${action ? `<button class="primary" data-action>${action}</button>` : ""}</div>`);
+    d.querySelector("[data-action]")?.addEventListener("click", () => {
+      d.close();
+      if (usable.has(code)) use(code);
+      else go(target);
+    });
+  };
+}
+
+function bonuses(item: typeof equipment.items[number]) {
+  return [item.flat, item.pct].flatMap((values, k) => Object.entries(values).map(([key, value]) =>
+    `${esc(labels.get(key) ?? key)} ${value! > 0 ? "+" : ""}${value}${k ? "%" : ""}`));
 }
 
 // Giữ bộ lọc khi máy chủ trả kho mới sau mỗi lần rèn.
@@ -77,10 +129,8 @@ export function forge(host: HTMLElement, s: Snapshot, craft: (code: string, coun
       });
       if (recipe.faith) ingredients.push(cost("Tín ngưỡng", Math.floor(s.faith / 100), recipe.faith * count));
       if (onlyReady && !enough) continue;
-      const bonuses = [item.flat, item.pct].flatMap((values, k) => Object.entries(values).map(([key, value]) =>
-        `${esc(labels.get(key) ?? key)} ${value! > 0 ? "+" : ""}${value}${k ? "%" : ""}`));
       rows.push(`<article class="recipe"><div><b>${esc(item.name)}</b> <strong class="rank-${rarity.indexOf(item.rarity)}">${item.rarity}</strong>
-        <small>${bonuses.join(" · ")}</small></div>
+        <small>${bonuses(item).join(" · ")}</small></div>
         <button data-craft="${recipe.item}" aria-label="Rèn ${count} ${esc(item.name)}" ${enough ? "" : "disabled"}>Rèn</button>
         <div class="forge-cost">${ingredients.join("")}</div>
         ${missing.length ? `<details class="forge-help"><summary>Tìm vật liệu còn thiếu</summary>

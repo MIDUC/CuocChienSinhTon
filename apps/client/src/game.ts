@@ -1,5 +1,5 @@
 import { artNames, artStyle, toggleArt, unitMood } from "./render/appearance.js";
-import { inventory, forge, materialName } from "./forge.js";
+import { inventory, bindInventory, forge, materialName } from "./forge.js";
 import { FIELD_WIDTH, startingX, buildConfig, COLOR_PALETTE, composeVisual, effectiveGenes, gene, TICKS_PER_YEAR, TIER_MAX_LEVEL, TIER_SIZE, type EquipConfig, type GeneDef, type SimConfig, type StatDef, type VisualDef } from "@gameque/shared";
 import statsJson from "../../../config/stats.json";
 import genesJson from "../../../config/genes.json";
@@ -182,7 +182,9 @@ function renderPanel(){
     content.append(host);
     forge(host, s, (code, count) => void run(() => change({ type: "craft", code, count })));
     content.querySelector("[data-jump]")!.addEventListener("click", () => host.scrollIntoView({ block: "start" }));
-    for(const b of content.querySelectorAll<HTMLButtonElement>("[data-use]"))b.addEventListener("click",()=>void run(()=>change({type:"use",code:b.dataset.use!,tileId:selectedTile})));
+    bindInventory(content, s, selectedTile, dialog,
+      code => void run(() => change({ type: "use", code, tileId: selectedTile })),
+      target => target === "forge" ? host.scrollIntoView({ block: "start" }) : openPanel(target));
     for(const b of content.querySelectorAll<HTMLButtonElement>("[data-revive]"))b.addEventListener("click",()=>void run(()=>change({type:"use",code:"REVIVE",id:Number(b.dataset.revive),tileId:selectedTile})));
   }else if(tab==="shop"){
     content.innerHTML=`<div class="eyebrow">ĐIỂM TÍN NGƯỠNG</div><h2>Chợ của muôn loài</h2><p>Điểm sinh từ quần thể còn sống và phần thưởng viễn chinh.</p>${s.shop.map((i)=>`<article class="shop-item"><div><h3>${esc(i.name)}</h3><p>${esc(i.desc)}</p></div><button data-buy="${i.code}">${i.price}đ</button></article>`).join("")}<h3>Quay vật phẩm</h3><p>Mỗi bể có bảo hiểm riêng; không dùng tiền thật.</p>${[10,100,1000].map((price,n)=>`<button data-roll="${price}">Quay ${price}đ · bảo hiểm ${s.pity[n]}/${[10,20,30][n]}</button>`).join("")}`;

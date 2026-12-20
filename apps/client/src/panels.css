@@ -105,3 +105,26 @@
   .panel-window .quest button{max-width:110px;padding:8px 10px}
   .panel-window .quest .quest-foot{gap:4px}
 }
+
+.panel-window[data-view="inventory"]{width:min(940px,96vw)}
+.bag-head,.bag-filters{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.bag-head{justify-content:space-between}
+.bag-head h2,.bag-grid p{margin:0}
+.bag-grid p{grid-column:1/-1}
+.panel-window .bag-filters button{padding:7px 12px;font-size:13px;box-shadow:none}
+.panel-window .bag-filters [aria-pressed=true]{background:var(--grad);color:white}
+.bag-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.panel-window button.bag-cell{display:grid;grid-template-rows:auto 1fr;align-items:center;gap:6px;padding:5px 5px 9px;border:1px solid #dedff0;border-radius:17px;background:white;color:#282945;box-shadow:0 3px 0 #36345612;font-size:14px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.panel-window button.bag-cell[hidden]{display:none}
+.panel-window button.bag-cell:is(:hover,:focus-visible){border-color:#8454ec;box-shadow:0 3px 0 #8454ec55}
+.bag-art{display:grid;place-items:center;position:relative;height:96px;background:linear-gradient(140deg,#fbf5ff,#eae5fb);border-radius:12px}
+[data-category="1"] .bag-art{background:linear-gradient(140deg,#fff8e9,#ffe6cb)}
+[data-category="2"] .bag-art{background:linear-gradient(140deg,#f3fbef,#d7f1ea)}
+[data-category="3"] .bag-art{background:linear-gradient(140deg,#f0f6ff,#d9e7ff)}
+.bag-art span{position:absolute;bottom:4px;right:4px;background:#32304d;color:white;border-radius:9px;padding:2px 7px;font-size:12px}
+.bag-detail{display:grid;justify-items:center;text-align:center;gap:12px;padding:12px}
+.bag-detail svg{width:116px;height:116px;background:#f1effe;border-radius:25px}
+.bag-detail p{margin:0}
+@media(max-width:760px){.bag-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:580px){.bag-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.bag-art{height:86px}.bag-art svg{width:54px;margin-bottom:10px}.panel-window button.bag-cell{font-size:12px}.bag-head h2{font-size:18px}.panel-window .bag-filters button{font-size:12px;padding:6px 9px}}
+@media(max-width:360px){.bag-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

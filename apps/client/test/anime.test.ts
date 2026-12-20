@@ -7,6 +7,8 @@ import samples from "../../../design/hinh-anh/mau.json";
 import { SPECIMENS } from "../src/specimens.js";
 import { stickmanSvg } from "../src/render/svg.js";
 import { faceGroup } from "../src/render/illustratedFace.js";
+import { buildRig } from "../src/render/rig.js";
+import { stance, insectLeg } from "../src/render/stance.js";
 import { unitMood } from "../src/render/appearance.js";
 
 const visuals=new Map((data as VisualDef[]).map(v=>[v.code,v]));
@@ -109,6 +111,47 @@ describe("Anime ngầu",()=>{
       expect(svg).not.toContain("M-11 -3L0 0");
       if(code!=="HT054")expect(svg).toContain("data-bubbles");
       expect(svg).toContain("#eaffff");
+    }
+  });
+});
+
+describe("Điểm tựa khi đổi tư thế",()=>{
+  function pose(codes:string[],mood:"happy"|"fight"|"sad",length=100){
+    const v=composeVisual(codes.map(code=>({code,rarity:gene(config,code).rarity})),visuals,[4,length,100,0],[]);
+    const rig=buildRig(v,"#457755",mood==="fight"?"fight":"rest");
+    stance(v,rig,mood);
+    return rig;
+  }
+  it("thú, người và nhân mã có các bàn chân tách nhau trên hai hàng",()=>{
+    for(const mood of ["happy","fight","sad"] as const)for(const length of [85,100,115]){
+      for(const code of ["HT038","HT039","HT052"]){
+        const {j}=pose([code],mood,length);
+        expect(j.footL[1]).toBe(0);
+        expect(j.footR[1]).toBe(-2);
+        expect(Math.abs(j.footL[0]-j.footR[0])).toBeGreaterThan(8);
+        if(code==="HT038"){
+          expect(j.handL[1]).toBe(0);
+          expect(j.handR[1]).toBe(-2);
+          expect(j.wingBase[1]).toBeLessThan(j.chest[1]);
+        }
+      }
+    }
+  });
+  it("lúc nghỉ thả tay, lúc đánh vươn tới và mở rộng chân",()=>{
+    const a=pose(["HT039"],"happy").j,b=pose(["HT039"],"fight").j;
+    expect(a.handL[1]).toBeGreaterThan(a.elbowL[1]);
+    expect(b.handR[0]).toBeGreaterThan(a.handR[0]);
+    expect(b.footR[0]-b.footL[0]).toBeGreaterThan(a.footR[0]-a.footL[0]);
+    expect(pose(["HT038","HT057","NH017"],"happy").j.head[1])
+      .toBeGreaterThan(pose(["HT038","HT057","CB021"],"happy").j.head[1]);
+  });
+  it("nhện và kiến giữ gốc chân, tách hai hàng khi lao tới",()=>{
+    for(const code of ["HT051","HT055"])for(const leg of pose([code],"fight").legs){
+      const near=insectLeg(leg,false,true),far=insectLeg(leg,true,true);
+      expect(near[0]).toEqual(leg[0]);
+      expect(far[0]).toEqual(leg[0]);
+      expect(near.at(-1)![1]).toBe(0);
+      expect(far.at(-1)![1]).toBe(-2);
     }
   });
 });

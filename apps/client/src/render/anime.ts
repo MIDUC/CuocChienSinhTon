@@ -1,3 +1,4 @@
+import { stance, hindLeg, insectLeg } from "./stance.js";
 import type { ComposedVisual, Joint } from "@gameque/shared";
 import { buildRig, rot, shadeHex, type P } from "./rig.js";
 import { f, pt, path, tint, line, oval, group, contour, shape, frameSvg } from "./genePaths.js";
@@ -126,35 +127,13 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
   for(const name of Object.keys(j) as Joint[])j[name]=fit(j[name]);
   const [hx,hy]=j.head;
   const attack=mood==="fight";
-  if(fierce){
-    // Chỉ xoay bản sao khớp của rig. Tay cầm vũ khí đi theo cùng góc với vai.
-    if(torso){
-      const pivot=j.chest;
-      for(const key of ["head","neck","chest","back","wingBase","shoulderL","shoulderR","elbowL","elbowR","handL","handR"] as const){
-        j[key]=rot(j[key],pivot,attack?17:6);
-        j[key][0]+=attack?9:3;
-        j[key][1]+=attack?6:3;
-      }
-      j.shoulderL[0]-=6;j.shoulderR[0]+=6;
-      if(!r.weapon.code){
-        const [x,y]=j.chest;
-        j.elbowL=[x-12,y+15];j.handL=[x+3,y+12];
-        j.elbowR=[x+16,y+9];j.handR=attack?[x+34,y-5]:[x+21,y-5];
-      }
-    }else{
-      j.head=[hx+(attack?8:3),hy+(attack?6:1)];
-    }
-    if(!plan.noLegs&&!bug){
-      j.kneeL[0]+=attack?12:7;j.kneeL[1]-=3;
-      j.footL[0]+=attack?9:4;
-      j.footR[0]-=attack?14:7;
-    }
-  }else if(torso)j.head=[hx,hy-6];
+  if(fierce)stance(v,r,mood);
+  else if(torso)j.head=[hx,hy-6];
   if(r.weapon.plant){
     j.handL[0]=Math.max(j.handL[0],j.head[0]+r.headR/k*2.25);
     j.elbowL[0]=(j.shoulderL[0]+j.handL[0])*.5;
   }
-  if(torso){
+  if(!fierce&&torso){
     // Tách hai chân và hai bàn tay khi thu ngắn thân.
     j.hipL[0]+=3;j.hipR[0]-=3;
     j.footL[0]+=2;j.footR[0]-=2;
@@ -167,17 +146,21 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
   const points:P[]=[j.chest,j.pelvis,j.tailBase,[0,3]];
   const layers:string[]=[];
   const add=(s:string)=>layers.push(s);
-  const thick=fierce?(low?2:1.55):low?1.8:1.15;
+  const thick=fierce?(low?2:1.32):low?1.8:1.15;
   const aura=!fierce||low?undefined:v.highestRarity==="Huyền thoại"?"#ffac23":v.highestRarity==="Sử thi"?"#a461ff":undefined;
   const shell=(d:string,color:string,w=thick)=>
     (aura?line(d,aura,w+1.8):"")+path(d,color,ink,w);
   const covers=coversFor(v.covers,"body");
   const back=covers.at(-1)?.kind;
   const mane=v.covers.some(c=>c.kind==="mane");
+  const antler=fierce&&beast&&v.parts.some(p=>p.gene==="CB021");
   const fur=mane||back==="shaggy"||back==="fur";
   const id=(opt.id??"a").replace(/[^a-zA-Z0-9_-]/g,"");
   const defs=high&&!fierce?`<defs><linearGradient id="${id}-iris" x2="0" y2="1"><stop stop-color="${shadeHex(iris,-28)}"/><stop offset="1" stop-color="${shadeHex(iris,37)}"/></linearGradient></defs>`:"";
-  add(tint(oval(0,2,plan.noLegs||bug?23:16,2.7),"#48396326"));
+  const quadruped=plan.armsAreLegs||plan.stance==="centaur";
+  const span=fierce?(quadruped?29:bug?27:plan.noLegs?23:attack?26:19):plan.noLegs||bug?23:16;
+  add(tint(oval(0,1,span,3.3),"#30244330"));
+  if(fierce&&!low)add(tint(oval(0,1,span*.72,1.9),"#30244324"));
 
   if(fierce&&attack&&!low){
     const [x,y]=j.back;
@@ -193,7 +176,7 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
     return (anchor==="head"||anchor==="eye"||anchor==="mouth"?rad/10:1)*(sharp?1.15:1);
   };
   let bottom=-Infinity;
-  const parts=v.parts.filter(p=>!["HT057","HT058","HT059","HT060","CB016"].includes(p.gene)&&!(p.anchor==="wingBase"&&v.wingKind&&p.gene!=="GL034"));
+  const parts=v.parts.filter(p=>!(antler&&p.gene==="CB021")&&!["HT057","HT058","HT059","HT060","CB016"].includes(p.gene)&&!(p.anchor==="wingBase"&&v.wingKind&&p.gene!=="GL034"));
   for(const p of parts){
     const [x,y]=j[p.anchor],s=partSize(p.anchor,p.gene);
     for(const sh of p.shapes){
@@ -251,8 +234,17 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
   if(v.parts.some(p=>p.gene==="CB016")){
     const [x,y]=j.tailBase;
     points.push([x-34,y-17]);
-    if(fierce)add(group([x,y],1,shell("M4 -6Q-16 -2 -25 -10L-22 -15L-39 -22L-30 -6L-30 -11Q-19 6 3 4Z",base)
-      +(low?"":line("M-34 -18L-24 -10Q-10 -3 2 -5",light,.85))));
+    if(antler)add(group([x,y],1,shell("M2 4Q-12 3 -13 -9Q-4 -10 3 -3Z",cream)));
+    else if(fierce&&!dragon){
+      const fluffy=back==="fur"||back==="shaggy";
+      const sweep=fluffy?"M4 -5C-12 -3 -16 8 -34 -3L-30 4L-37 2Q-27 17 -9 8L-12 12L4 4Z"
+        :"M2 -4C-14 -6 -13 -18 -25 -19C-37 -20 -37 -8 -32 -10C-28 -18 -24 -16 -20 -10Q-12 4 1 3Z";
+      points.push([x-38,y+15]);
+      add(group([x,y],1,shell(sweep,base)
+        +(mane?shell("M-29 -11Q-31 -23 -40 -12L-39 -2L-34 -6L-33 -3Z","#a34d22"):"")
+        +(low?"":line(fluffy?"M-28 3Q-19 8 -8 1":"M-23 -16Q-13 -4 -7 -4",light,.9))));
+    }else if(fierce)add(group([x,y],1,shell("M3 -6C-18 -1 -29 3 -39 -15Q-34 10 -10 6L2 4Z",base)
+      +(low?"":line("M-31 -3Q-24 5 -5 1",light,.9))));
     else add(group([x,y],1,path("M3 -5C-22 -3 -21 -5 -34 -17Q-32 6 2 5Z",base)
       +(low?"":tint("M1 0Q-20 4 -30 -10Q-21 5 2 4Z",dark))));
   }
@@ -265,18 +257,28 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
   function limbs(far:boolean){
     if(soft&&!r.upper&&!r.weapon.code)return;
     const side=far?"R":"L";
-    let d="",shine="",shadow="";
-    const limb=(pts:P[],width:number)=>{
+    let d="",shine="",shadow="",feet="",toes="";
+    const limb=(pts:P[],width:number,ground=false)=>{
       width=Math.min(16,width);
       if(bug&&!torso)width*=.92;
       points.push(...pts);
       const tip=pts.at(-1)!;
       const end:P=[tip[0]+width*.1,tip[1]+width*.34];
       if(fierce){
-        const shape=muscle(pts,width*.79);
+        const shape=muscle(pts,width*(bug&&ground?.59:.79));
         d+=shape.d;
         shadow+=shape.shade;
-        if(!bug&&tip[1]>-6)d+="M"+pt([tip[0]-3,tip[1]-3])+"l5 -1 6 5h-12Z";
+        if(bug&&ground&&!low){
+          const [x,y]=pts[1]!;
+          toes+=oval(x,y,1.28);
+          shine+="M"+pt([x,y])+"L"+pt([(x+pts[0]![0])*.5,(y+pts[0]![1])*.5]);
+        }else if(ground&&!bug){
+          const [x,y]=tip;
+          const hoof=plan.stance==="centaur"||v.parts.some(p=>p.gene==="CB021");
+          const boot=!quadruped;
+          feet+="M"+pt([x,y])+(hoof?"m-3 1l1 -5h4l2 5Z":boot?"m-4 1l1 -6 5 1 5 3v2Z":"m-3 1v-4l4 -1 4 1 2 4Z");
+          if(!far&&!low)toes+="M"+pt([x,y])+(hoof?"m-2 -2h4":boot?"m-3 -1h8":"m1 0l1 -2m2 2l1 -2");
+        }
       }else d+=contour([...pts.slice(0,-1),end],pts.map((_,i)=>i===0?width:width*.86));
       if(!far&&(high||fierce&&!low)&&!bug){
         const [x,y]=pts[0]!, [a,b]=pts[1]!;
@@ -284,22 +286,23 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
       }
     };
     if(bug){
-      for(const leg of r.legs)limb(leg.map(q=>{const [x,y]=fit(q);return [x+(far?-4:0),y+(far?-2:0)];}),4.5);
+      for(const leg of r.legs)limb(fierce?insectLeg(leg.map(fit),far,attack):leg.map(q=>{const [x,y]=fit(q);return [x+(far?-4:0),y+(far?-2:0)];}),4.5,true);
     }else if(!plan.noLegs){
-      limb([j[`hip${side}`],j[`knee${side}`],j[`foot${side}`]],10*r.thick.legs);
+      const hip=j[`hip${side}`],knee=j[`knee${side}`],foot=j[`foot${side}`];
+      limb(fierce&&quadruped?hindLeg(hip,knee,foot,far):[hip,knee,foot],10*r.thick.legs,true);
       for(const hip of r.extraLegHips){
         const [x,y]=fit(hip),dx=far?-5:4;
-        limb([[x,y],[x+dx,y/2],[x+dx,0]],9);
+        limb([[x,y],[x+dx,y/2],[x+dx,fierce&&far?-2:0]],9,true);
       }
     }
     if(!plan.noArms&&(!bug||r.upper)&&(!plan.noLegs||torso||!!r.weapon.code)){
       for(let n=0;n<=r.extraArms;n++){
         const joints:P[]=[j[`shoulder${side}`],j[`elbow${side}`],j[`hand${side}`]];
-        limb(joints.map(([x,y])=>[x+n*6,y+n*5]),9*r.thick.arms);
+        limb(joints.map(([x,y])=>[x+n*6,y+n*5]),9*r.thick.arms,plan.armsAreLegs);
       }
     }
     if(d)add(shell(d,far?dark:base));
-    if(fierce&&torso&&!r.weapon.code){
+    if(fierce&&torso&&!plan.noArms&&(!r.weapon.code||(far&&r.weapon.plant))){
       const hand=j[far?"handR":"handL"];
       add(group(hand,1,path("M-4 -2L-2 -5L3 -5L5 -2L4 3L-2 4Z",far?dark:base,ink,1.25)
         +(high?line("M-2 -4L-1 -1L3 -2M1 -4L2 -2",ink,.7):"")));
@@ -311,7 +314,29 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
       if(plan.armsAreLegs)paws.push(j.handL);
       if(paws.length)add(tint(paws.map(([x,y])=>oval(x+.5,y-.7,2.65,1.45)).join(""),light));
     }
+    if(fierce&&!far&&quadruped&&!low){
+      // Bắp đùi che đường cắt ngang ở đầu chi, khuỷu và cổ chân thuôn dần.
+      add(group(j.hipL,1,path("M-6 1Q-8 -7 0 -7Q5 -7 7 2L3 4L-3 5Z",base,"none")
+        +line("M-6 1Q-8 -7 0 -7Q5 -7 7 2",ink,.85)
+        +line("M-4 -3Q-2 -6 2 -5",light,.88)));
+      if(plan.armsAreLegs)add(group(j.shoulderL,1,path("M-6 0Q-4 -6 1 -5Q7 -5 6 2L0 5L-5 3Z",base,"none")
+        +line("M-6 0Q-4 -6 1 -5Q7 -5 6 2",ink,.85)));
+    }
+    if(fierce&&torso&&!far&&!low&&!plan.noArms){
+      const [x,y]=j.shoulderL;
+      const rim=v.materialKind==="rock"?13:8;
+      add(group([x,y],rim/8,path("M-7 1L-4 -5L2 -6L7 -2L5 4L-3 5Z",dark,ink,1)
+        +tint("M-6 1L-3 -4L2 -5L6 -2L1 -1Z",shadeHex(base,27))
+        +line("M-5 -2L-3 -4L2 -5",light,.72)));
+      if(plan.stance==="upright"&&!r.upper){
+        const [u,w]=j.kneeL;
+        add(group([u,w],1,path("M-4 -2L1 -4L4 -2L2 3L-2 4Z",dark,ink,.85)
+          +tint("M-3 -2L1 -3L3 -2L-1 0Z",shadeHex(base,38))));
+      }
+    }
     if(shine)add(line(shine,light,fierce?.8:1.4));
+    if(feet)add(shell(feet,far?shadeHex(dark,-12):dark,1.2));
+    if(toes)add(bug?path(toes,far?dark:base,ink,.7):line(toes,cream,.85));
   }
   limbs(true);
   layer("farLimb");
@@ -332,19 +357,29 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
   }
   if(!plan.form&&!soft||r.upper){
     const spine=r.spine?.map(fit)??[j.pelvis,j.chest];
+    if(fierce&&plan.stance==="slither"&&!r.upper)spine[spine.length-1]=j.chest;
     const w=20*Math.min(1.65,r.thick.body);
     if(bug){
-      if(fierce)add(group(j.pelvis,1,shell("M-15 -3L-6 -10L5 -8L11 -2L20 -7L27 1L21 6L10 3L1 8L-11 4Z",base)));
+      if(fierce){
+        const [x,y]=j.pelvis;
+        points.push([x-18,y-14]);
+        add(group(j.pelvis,1,shell("M-16 -3Q-13 -15 0 -12L10 -7L14 -2L20 -8L28 -5L30 3L21 7L13 2Q-7 17 -16 -3Z",base)
+          +tint("M-15 -1Q-3 3 10 -5L14 -1Q-3 16 -15 -1Z",dark)
+          +(low?"":line("M-12 -5Q-9 -10 -2 -10M16 -3L21 -6",light,1.4)+line("M-3 -11Q4 -5 0 6M4 -9Q10 -4 6 4",ink,.8))));
+      }
       else add(path(oval(...j.pelvis,14,11)+oval(...spine.at(-1)!,10,8),base));
       if(!fierce)add(tint(oval(j.pelvis[0]-3,j.pelvis[1]-4,6,2.3),light));
     }else if(plan.stance==="slither"){
       add(shell(contour(spine,fierce?[.5,5,10,13,11]:[2,8,15,18,15]),base));
       if(!low)add(line("M-29 -2Q-2 4 9 -24",light,fierce?.9:3));
+      if(fierce&&!low)add(line("M1 -23L9 -21M0 -18L8 -16M-2 -13L5 -10",dark,1.05));
     }else if(plan.armsAreLegs||plan.stance==="centaur"){
       const [x,y]=j.pelvis;
       if(fierce)add(group([x,y],1,shell("M-8 -3L-3 -10L7 -8L18 -9L25 -14L36 -10L39 -2L30 10L19 3L3 6L-6 4Z",base)
         +tint("M-6 3L5 -3L13 0L33 -7L29 8L19 2L3 5Z",dark)
-        +(low?"":line("M-4 -8L7 -7L18 -8L25 -12",light,.8))));
+        +(low?"":line("M-4 -8L7 -7L18 -8L25 -12",light,.8)
+          +tint("M4 3Q19 -2 27 0L33 6L30 9L19 2L4 5Z",dragon||bird||beast?cream:shadeHex(base,38))
+          +(dragon?line("M7 -5l3 3 3 -3 3 3 3 -3 3 3 3 -3",dark,.9):""))));
       else add(group([x,y],1,path("M-8 0Q-9 -12 5 -11L26 -12C46 -15 40 14 21 10L4 9Q-6 10 -8 0Z",base)
         +(low?"":tint("M-6 3Q7 9 35 2Q31 12 19 9L4 8Q-3 8 -6 3",dark))));
     }
@@ -355,12 +390,25 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
         const [a,b]=anchor,[x,y]=j.chest,h=w*.37;
         const chest="M"+pt([a-h,b+3])+"L"+[[a-h*.87,b-8],[x-w*.61,y+2],[x-w*.46,y-6],[x+w*.41,y-6],[x+w*.65,y+1],[a+h*.82,b-8],[a+h,b+3]].map(q=>pt(q as P)).join("L")+"Z";
         add(shell(chest,base)+tint("M"+pt([a-h+1,b+2])+"L"+pt([x-w*.5,y+2])+"L"+pt([x+1,y+11])+"L"+pt([a+h-1,b+2])+"Z",dark));
-        if(high)add(group(mid,1,tint("M-7 4L6 2L6 7L-6 10Z",dark)+line("M-6 6L5 4",ink,.85)));
+        if(!low){
+          const trim=v.wingKind==="fallen"?"#ffd474":v.materialKind?"#94efff":"#e3b369";
+          add(group(anchor,1,path("M-8 -7L-2 -5L8 -8L8 -4L-2 -1L-8 -3Z",shadeHex(base,-54),ink,.95)
+            +path("M-2 -6L2 -8L5 -5L1 -2Z",trim,ink,.8)));
+          if(high)add(group(mid,1,line("M-6 -3L-1 1L5 -2M-6 1L-1 5L5 2",dark,1)));
+        }
         if(!low)add(group(j.chest,1,line("M-9 2L0 6L8 2M0 6L1 11",ink,.8)+line("M-9 -3L-6 -5H6",light,.8)));
       }else add(path(contour([[anchor[0],anchor[1]+5],mid,[j.chest[0],j.chest[1]-6]],[w,w*.94,w*1.2]),base));
       if(!low&&!fierce)add(group(mid,1,tint(oval(1,2,6.2,9),light)+line("M-6 -9Q0 -5 7 -9",dark,2)));
     }
-    if(!bug||torso)add(path(contour([j.chest,j.neck,j.head],fierce?[11,9,9]:[14,13,12]),base));
+    if(!bug||torso){
+      const widths=quadruped&&!torso?[19,antler?9:14,10]:[11,9,9];
+      const neck=contour([j.chest,j.neck,j.head],fierce?widths:[14,13,12]);
+      add(path(neck,base));
+      if(fierce&&!low&&!torso&&plan.stance!=="slither"){
+        const [x,y]=j.neck;
+        add(tint(contour([[j.chest[0]+3,j.chest[1]+1],[x+3,y+2],j.head],[7,6,4]),dragon||bird?cream:shadeHex(base,44)));
+      }
+    }
     if(fierce&&torso&&!low)add(group(j.chest,1,path("M-10 -6L-2 -2L9 -6L6 -1L0 2L-8 -1Z",dark,ink,.85)));
     const [x,y]=j.pelvis;
     const at:P=torso?j.chest:[x+3,y];
@@ -398,6 +446,14 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
     points.push([x-R*(mane?1.85:1.45),y-R*(dragon||beast||bird||head==="insect"?1.85:1.3)],[x+R*1.35,y+R]);
     const skin=fierce?base:beast||dragon||form||head==="insect"?base:shadeHex(base,37);
     let art="";
+    if(antler){
+      points.push([x-R*1.9,y-R*2.7],[x+R*1.65,y-R*2.3]);
+      art+=shell("M-9 -8L-22 -22L-29 -23L-20 -26L-22 -39L-16 -28L-11 -34L-14 -23L-4 -14L5 -11L15 -24L13 -36L19 -28L25 -37L21 -23L27 -22L19 -19L10 -6Z","#f5d598",1.35);
+    }
+    if(mane&&fierce){
+      art+=shell("M-14 -17L-26 -11L-23 -6L-31 3L-24 4L-27 16L-18 14L-14 25L-9 22L-2 30L3 22L9 24L13 9L19 4L13 -11Z","#a64c20")
+        +tint("M-18 -11L-25 -8L-18 -6L-25 1L-18 0L-22 11L-13 8L-10 18L-7 15L-3 23L1 17L7 18L10 7L-4 -9Z","#e48a29");
+    }
     if(fur&&!fierce)art+=group([0,0],mane?1.28:1,path("M-9 -13L-18 -13L-16 -6L-22 -2L-17 3L-21 11L-12 10L-9 18L-3 14L4 19L10 12L16 13L14 3Z",mane?"#cf763e":dark));
     if(dragon){
       if(fierce)art+=shell("M-7 -8L-26 -32L-9 -18L-15 -27L0 -15L12 -27L8 -11Z",cream)
@@ -432,12 +488,16 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
       }
       art+=tint("M-14 -4L-6 -10L-9 -4L-1 1L-5 4L3 13L-8 9L-13 3Z",dark);
       if(!low)art+=line("M-13 -5L-8 -13L3 -15",light,1);
-      if(fur||beast||(!head&&!form&&!v.materialKind)){
+      if(mane||back==="fur"||back==="shaggy"||(!head&&!form&&!v.materialKind)){
         art+=shell("M-12 4L-22 -6L-15 -6L-26 -18L-11 -15L-15 -25L-1 -18L3 -23L16 -12L11 -6L7 -11L3 -5L-3 -10L-9 -2L-10 -8Z",dark,1.5);
         if(!low)art+=tint("M-20 -15L-8 -12L-11 -19L1 -14L3 -19L12 -12L3 -14L0 -10L-6 -13L-9 -8Z",base)
           +line("M-20 -15L-9 -12L-12 -20",light,.85);
       }
-      if(dragon||beast)art+=path("M9 6L11 13L14 6Z",cream,ink,.9);
+      if(beast){
+        art+=tint("M-7 4L-1 2L5 4L12 2L18 5L14 10L5 13L-3 10Z",cream);
+        if(v.style.pattern==="spots")art+=tint(oval(-10,3,1.4)+oval(-7,-9,1.6)+oval(1,-10,1.5)+oval(7,-8,1),ink);
+      }
+      if(dragon||beast&&!antler)art+=path("M9 6L11 13L14 6Z",cream,ink,.9);
       if(high&&!form){
         art+=line("M-11 3L-7 5L-4 4M10 5L13 3",ink,.75);
         if(dragon)art+=tint("M17 5L21 4L19 6Z",ink);
@@ -475,6 +535,12 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
     drawHead(plan.formAt?fit(plan.formAt):blob?[0,-17]:[0,-29],fierce?(blob?16:17):blob?19:21,plan.form,!r.upper);
   }
   if(!plan.form&&!soft||r.upper)drawHead(j.head,rad);
-  layer("head");layer("front");layer("fx");
+  layer("head");layer("front");
+  if(fierce&&torso&&!plan.noArms&&r.weapon.code){
+    // Các ngón phủ lên cán, lòng bàn tay nằm ngay mốc cầm của trang bị.
+    add(group(j.handL,1,path("M-3 -2L0 -4L4 -2L3 3L-1 4L-4 2Z",base,ink,1.15)
+      +(low?"":line("M0 -2L3 -1M0 0L3 1",ink,.75))));
+  }
+  layer("fx");
   return frameSvg(opt,points,k,ink,thick,defs,layers,extras,fierce);
 }

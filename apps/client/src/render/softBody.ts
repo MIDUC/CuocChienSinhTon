@@ -36,6 +36,9 @@ export function softBody(blob:boolean,base:string,low:boolean,mood:Mood,shell:Sh
   art+=line(blob?"M-13 -24Q-10 -30 -4 -31":"M-14 -36Q-13 -44 -5 -46","#eaffff",2.6);
   if(!low){
     art+=tint(blob?oval(1,-31,1.6,1):oval(0,-46,1.8,1.1),"#fff");
+    if(blob)art+=tint("M-21 -13Q-13 -32 3 -33Q-10 -30 -9 -23Q-18 -21 -21 -13ZM-13 -6Q2 -4 15 -12Q7 -3 -13 -6",shine+"74");
+    else art+=tint("M-16 -33Q-11 -43 4 -48Q-4 -43 -2 -39Q-9 -38 -16 -33ZM-13 -22Q-4 -16 8 -21Q1 -17 -13 -22",shine+"70")
+      +tint(oval(-12,-31,1.4)+oval(-9,-34,1)+oval(11,-31,1.5)+oval(14,-34,1),shine+"bb");
     if(blob)art+='<g data-bubbles="">'+path(oval(-17,-11,2)+oval(11,-23,2.4)+oval(15,-19,1.1),shine+"85",shine,.8)+"</g>";
     else art+=tint(oval(9,-42,2.8,2)+oval(13,-38,1.6),shine+"ac");
   }

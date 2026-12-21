@@ -69,7 +69,7 @@ export function wolfBody(j:Rig["j"],c:Coat,low:boolean,shaggy:boolean) {
     +(low?"":line("M"+a(4,-3)+"l-3 4 6 -3 -1 3M"+b(-10,-2)+"l-4 4 5 -2",shade,.68));
 }
 
-export function wolfLegs(j:Rig["j"],c:Coat,low:boolean,far:boolean,claws:boolean) {
+export function wolfLegs(j:Rig["j"],c:Coat,low:boolean,far:boolean,claws:boolean,hoof:boolean,fur:boolean) {
   const side=far?"R":"L";
   const {mid,lit,shade,ink}=c;
   let legs="",shadow="",shine="",nails="",seams="";
@@ -85,12 +85,13 @@ export function wolfLegs(j:Rig["j"],c:Coat,low:boolean,far:boolean,claws:boolean
     seams+="M"+a(-5,8)+"L"+a(-7,0)+" "+a(-4,-6)+" "+a(2,-6)+" "+a(7,-2)+" "+a(4,7)+" "+a(2,2)+" "+a(0,7)+"Z";
     shadow+="M"+a(4,0)+"Q"+a(6,6)+" "+a(3,10)+"Q"+p(bend,-12)+" "+p(bend+1,-9)+"L"+p(1,-5)+" "+p(5,-4)+" "+p(-1,-2)+" "+p(bend-1,-10)+" "+a(-2,9)+" "+a(0,10)+"Z";
     shine+="M"+a(-5,7)+"Q"+a(-5,-3)+" "+a(2,-3)+"L"+a(-2,3)+" "+a(0,2)+" "+a(-4,9)+"ZM"+p(-2,-3)+"q4 -3 7 0Z";
-    if(!low||front&&claws)for(const dx of [0,3,6])nails+="M"+p(dx,-3)+(front&&claws?"q4 0 3 4l-3 -3Z":"l2 3 -2 -1Z");
+    if(hoof)nails+="M"+p(-2,-4)+"l5 -1 3 5h-8Z";
+    else if(!low||front&&claws)for(const dx of [0,3,6])nails+="M"+p(dx,-3)+(front&&claws?"q4 0 3 4l-3 -3Z":"l2 3 -2 -1Z");
   }
-  const tufts=low||far?"":frontTufts(j.shoulderL)+frontTufts(j.hipL);
+  const tufts=low||far||!fur?"":frontTufts(j.shoulderL)+frontTufts(j.hipL);
   function frontTufts(root:P){
     return "M"+pt(root)+"m-4 1q3 -5 7 -3l-3 1 2 1 -4 2 1 -3ZM"+pt(root)+"m-4 7l-1 3 5 -4 -2 4 4 -4 -1 5 -5 3 1 -3 -3 1Z";
   }
-  return path(legs,far?shade:mid,ink,1.2)+(!far?tint(seams,mid)+tint(shadow,shade)+tint(shine,lit)+(low?"":tint(tufts,shade)):"")
+  return path(legs,far?shade:mid,ink,1.2)+(!far?tint(seams,mid)+tint(shadow,shade)+tint(shine,lit)+(tufts?tint(tufts,shade):""):"")
     +(nails?path(nails,"#694833",ink,.65):"");
 }

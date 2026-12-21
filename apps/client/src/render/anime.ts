@@ -1,3 +1,6 @@
+import { seaArms, scaledMantle, tigerHead } from "./seaDragon.js";
+import { bonePlates, carapace, elemental, mantle } from "./surfaces.js";
+import { animalHead, flight, type Skull } from "./bestiary.js";
 import { glassWings, pelt, sting, wolfBody, wolfHead, wolfLegs } from "./wildlife.js";
 import { stance, hindLeg, insectLeg } from "./stance.js";
 import type { ComposedVisual, Joint } from "@gameque/shared";
@@ -12,6 +15,7 @@ export type Detail = "low" | "mid" | "high";
 export type Mood = "happy" | "fight" | "sad" | "sleep";
 
 function wing(kind:NonNullable<ComposedVisual["wingKind"]>,base:string,ink:string,low:boolean,far:boolean,fierce:boolean,aura?:string){
+  if(fierce&&kind!=="insect")return flight(kind,base,ink,low,far,aura);
   const feather=kind==="feather"||kind==="fallen",bug=kind==="insect";
   const color=({feather:"#fff6db",fallen:"#8978ab",bat:"#aa8cbe",dragon:base,insect:"#9ce3e0"})[kind];
   const fill=far?shadeHex(color,-24):color;
@@ -19,13 +23,7 @@ function wing(kind:NonNullable<ComposedVisual["wingKind"]>,base:string,ink:strin
     :bug?"M0 0C-62 -4 -63 -47 -39 -35Q-19 -28 0 0C-46 -34 -55 19 -19 8Z"
     :kind==="bat"?"M0 2Q-20 -16 -16 -42Q-44 -27 -53 4Q-35 -9 -31 6Q-21 -4 -16 8Q-8 1 0 6Z"
     :"M1 3Q-15 -13 -21 -36L-19 -48L-27 -39Q-48 -32 -57 -9Q-41 -18 -37 -4Q-22 -13 -20 5Q-12 0 1 6Z";
-  const edge=fierce?d.replace("-20 4","-27 8L-20 4")
-    .replace("-31 6","-34 10L-31 6").replace("-37 -4","-40 1L-37 -4").replace("-19 8Z","-25 12L-19 8Z"):d;
-  let art=(aura?line(edge,aura,3.3):"")+path(edge,fierce?shadeHex(fill,-10):fill);
-  if(fierce&&!low&&!far){
-    if(!feather&&!bug)art+=tint("M-18 -33L-30 -20L-24 -21L-38 -8L-26 -14L-19 0Z",shadeHex(fill,-30));
-    art+=line("M-2 1Q-13 -8 -19 -22","#cefbff",.8);
-  }
+  let art=path(d,fill);
   if(!low&&!far){
     const shadow=shadeHex(color,-18);
     if(feather){
@@ -104,8 +102,16 @@ function muscle(pts:P[],w:number){
     return [x-dy*scale,y+dx*scale];
   });
   const left=edge(1),right=edge(-1);
-  const d="M"+[...left,...right.slice().reverse()].map(pt).join("L")+"Z";
-  const shade="M"+pt(left[0]!)+"L"+left.slice(1).map(pt).join("L")+"L"+pt(right.at(-1)!)+"L"+pts.slice(1,-1).reverse().map(pt).join("L")+"Z";
+  // Bo sát khớp khuỷu và gối, bóng dùng đúng đường biên của chi.
+  const edgePath=(side:P[])=>{
+    if(side.length!==3||w<=4)return side.slice(1).map(q=>"L"+pt(q)).join("");
+    const [a,b,c]=side as [P,P,P];
+    const near=(q:P):P=>[b[0]*.75+q[0]*.25,b[1]*.75+q[1]*.25];
+    return "L"+pt(near(a))+"Q"+pt(b)+" "+pt(near(c))+"L"+pt(c);
+  };
+  const outer="M"+pt(left[0]!)+edgePath(left)+"L"+pt(right.at(-1)!);
+  const d=outer+edgePath(right.reverse())+"Z";
+  const shade=outer+pts.slice(1,-1).reverse().map(q=>"L"+pt(q)).join("")+"Z";
   return {d,shade};
 }
 
@@ -144,6 +150,11 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
   const rad=r.headR/k*(fierce?1.16:1.6);
   j.mouth=[j.head[0]+rad*.26,j.head[1]+rad*.5];
   j.eye=[j.head[0]-rad*.24,j.head[1]];
+  if(fierce&&head){
+    const reach=dragon?1.3:bird?1.12:beast?.93:.45;
+    j.mouth=[j.head[0]+rad*reach,j.head[1]+rad*.34];
+    j.eye=[j.head[0]+rad*.23,j.head[1]-rad*.18];
+  }
   const points:P[]=[j.chest,j.pelvis,j.tailBase,[0,3]];
   const layers:string[]=[];
   const add=(s:string)=>layers.push(s);
@@ -161,13 +172,29 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
   const claws=has("CB036")||has("CB037")||has("CB038");
   const lupine=fierce&&beast&&!antler&&!mane&&v.covers.some(c=>c.kind==="fur"||c.kind==="shaggy");
   const wolf=lupine&&plan.armsAreLegs&&!r.upper;
+  const tiger=fierce&&beast&&v.style.pattern==="stripes"&&!mane&&!antler;
+  // Vảy rồng PT006 dùng màu nhấn, vảy cá PT005 dùng màu da.
+  const seaDragon=fierce&&plan.form==="octopus"&&!r.upper&&v.covers.some(c=>c.kind==="scales"&&c.color==="accent");
+  const softHybrid=soft&&head&&!r.upper&&!seaDragon;
+  if(softHybrid)j.head=plan.form==="octopus"?[10,-45]:[9,-30];
+  if(seaDragon){
+    j.head=attack?[29,-48]:mood==="sad"?[18,-49]:[15,-56];
+    j.neck=[4,-42];
+    j.wingBase=[-11,-41];
+    j.eye=[j.head[0]+1,j.head[1]-4];
+    j.mouth=[j.head[0]+12,j.head[1]+5];
+  }
   const coat=pelt(base);
+  const skull:Skull|undefined=!fierce?undefined:dragon?"dragon":bird?"bird":
+    head==="insect"?(r.legs.length===4?"spider":"ant"):
+    !beast?undefined:antler?"deer":mane?"lion":has("CB032")?"bat":v.style.pattern==="spots"?"cat":undefined;
+  const animal=wolf||(tiger||!!skull)&&plan.armsAreLegs&&!r.upper&&!bug;
   const id=(opt.id??"a").replace(/[^a-zA-Z0-9_-]/g,"");
   const defs=high&&!fierce?`<defs><linearGradient id="${id}-iris" x2="0" y2="1"><stop stop-color="${shadeHex(iris,-28)}"/><stop offset="1" stop-color="${shadeHex(iris,37)}"/></linearGradient></defs>`:"";
   const quadruped=plan.armsAreLegs||plan.stance==="centaur";
   const span=fierce?(quadruped?29:bug?27:plan.noLegs?23:attack?26:19):plan.noLegs||bug?23:16;
-  if(!wolf)add(tint(oval(0,1,span,3.3),"#30244330"));
-  if(!wolf&&fierce&&!low)add(tint(oval(0,1,span*.72,1.9),"#30244324"));
+  if(!fierce)add(tint(oval(0,1,span,3.3),"#30244330"));
+
 
   if(fierce&&attack&&!low){
     const [x,y]=j.back;
@@ -183,7 +210,7 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
     return (anchor==="head"||anchor==="eye"||anchor==="mouth"?rad/10:1)*(sharp?1.15:1);
   };
   let bottom=-Infinity;
-  const parts=v.parts.filter(p=>!(venom&&p.gene==="CB045")&&!(wolf&&/^CB03[678]$/.test(p.gene))&&!(antler&&p.gene==="CB021")&&!["HT057","HT058","HT059","HT060","CB016"].includes(p.gene)&&!(p.anchor==="wingBase"&&v.wingKind&&p.gene!=="GL034"));
+  const parts=v.parts.filter(p=>!(bird&&p.gene==="CB028")&&!(skull==="bat"&&p.gene==="CB032")&&!(venom&&p.gene==="CB045")&&!(wolf&&/^CB03[678]$/.test(p.gene))&&!(antler&&p.gene==="CB021")&&!["HT057","HT058","HT059","HT060","CB016"].includes(p.gene)&&!(p.anchor==="wingBase"&&v.wingKind&&p.gene!=="GL034"));
   for(const p of parts){
     const [x,y]=j[p.anchor],s=partSize(p.anchor,p.gene);
     for(const sh of p.shapes){
@@ -270,10 +297,10 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
     }
   }
   function limbs(far:boolean){
-    if(wolf){
+    if(animal){
       const side=far?"R":"L";
       points.push(j[`foot${side}`],j[`hand${side}`]);
-      add(wolfLegs(j,coat,low,far,claws));
+      add(wolfLegs(j,coat,low,far,claws||dragon||bird,antler,wolf||mane));
       return;
     }
     if(soft&&!r.upper&&!r.weapon.code)return;
@@ -286,7 +313,7 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
       const tip=pts.at(-1)!;
       const end:P=[tip[0]+width*.1,tip[1]+width*.34];
       if(fierce){
-        const shape=muscle(pts,width*(bug&&ground?.59:.79));
+        const shape=muscle(pts,width*(bug&&ground?.59:v.materialKind==="rock"?1.04:.83));
         d+=shape.d;
         shadow+=shape.shade;
         if(bug&&ground&&!low){
@@ -361,12 +388,19 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
   }
   limbs(true);
   layer("farLimb");
-  if(soft){
+  if(seaDragon){
+    points.push([-51,-69],[52,4]);
+    const jade=c.line==="#3fa34d"?"#219880":base;
+    add(seaArms(jade,low,attack,false));
+    add(group([0,-3],1.1,scaledMantle(jade,low)));
+    add(seaArms(jade,low,attack,true));
+    if(!head)add(group(j.head,1,softFace(ink,low,mood,variantId)));
+  }else if(soft){
     const blob=plan.form!=="octopus";
     if(!blob)add(tentacles(base,low,attack,shell));
     points.push(blob?[-28,-41]:[-41,-54],blob?[28,3]:[41,3]);
     add(softBody(blob,base,low,mood,shell));
-    if(!r.upper)add(group([1,blob?-14:-24],.93+species*.035,softFace(ink,low,mood,variantId)));
+    if(!r.upper&&!softHybrid)add(group([1,blob?-14:-24],.93+species*.035,softFace(ink,low,mood,variantId)));
   }else if(plan.form==="octopus"){
     let tentacles="";
     for(let i=0;i<8;i++){
@@ -386,23 +420,27 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
       if(fierce){
         const [x,y]=j.pelvis;
         points.push([x-18,y-14]);
-        add(group(j.pelvis,1,shell("M-16 -3Q-13 -15 0 -12L10 -7L14 -2L20 -8L28 -5L30 3L21 7L13 2Q-7 17 -16 -3Z",base)
-          +tint("M-15 -1Q-3 3 10 -5L14 -1Q-3 16 -15 -1Z",dark)
-          +(low?"":line("M-12 -5Q-9 -10 -2 -10M16 -3L21 -6",light,1.4)+line("M-3 -11Q4 -5 0 6M4 -9Q10 -4 6 4",ink,.8))));
+        add(group(j.pelvis,1,carapace(coat,low,plan.stance==="spider")));
       }
       else add(path(oval(...j.pelvis,14,11)+oval(...spine.at(-1)!,10,8),base));
       if(!fierce)add(tint(oval(j.pelvis[0]-3,j.pelvis[1]-4,6,2.3),light));
     }else if(plan.stance==="slither"){
       add(shell(contour(spine,fierce?[.5,5,10,13,11]:[2,8,15,18,15]),base));
       if(!low)add(line("M-29 -2Q-2 4 9 -24",light,fierce?.9:3));
-      if(fierce&&!low)add(line("M1 -23L9 -21M0 -18L8 -16M-2 -13L5 -10",dark,1.05));
+      if(fierce){
+        add(tint("M-27 -1Q2 -4 4 -23L9 -22Q4 -2 -11 -1Z",coat.lit));
+        if(!low)add(line("M3 -20L8 -18M1 -16L6 -14M-1 -12L4 -10M-5 -8L0 -6M-10 -5L-7 -3",ink,.8));
+      }
     }else if(plan.armsAreLegs||plan.stance==="centaur"){
       const [x,y]=j.pelvis;
-      if(fierce)add(group([x,y],1,shell("M-8 -3L-3 -10L7 -8L18 -9L25 -14L36 -10L39 -2L30 10L19 3L3 6L-6 4Z",base)
-        +tint("M-6 3L5 -3L13 0L33 -7L29 8L19 2L3 5Z",dark)
-        +(low?"":line("M-4 -8L7 -7L18 -8L25 -12",light,.8)
-          +tint("M4 3Q19 -2 27 0L33 6L30 9L19 2L4 5Z",dragon||bird||beast?cream:shadeHex(base,38))
-          +(dragon?line("M7 -5l3 3 3 -3 3 3 3 -3 3 3 3 -3",dark,.9):""))));
+      if(fierce){
+        const trunk="M-9 0Q-10 -12 4 -10Q13 -8 24 -13C43 -19 44 9 30 10Q18 3 7 6Q-9 13 -9 0Z";
+        add(group([x,y],1,shell(trunk,coat.mid)
+          +tint("M-7 4Q4 -2 18 1Q34 4 38 -6Q41 9 29 9Q17 3 7 5Z",coat.shade)
+          +tint("M-7 -3Q-5 -11 5 -9Q13 -7 24 -12L19 -8L2 -5Z",coat.lit)
+          +(low?"":tint("M4 4Q19 -2 27 0L34 6L30 9L19 3Z",dragon||bird||beast?cream:coat.lit)
+            +(dragon?line("M7 -5q3 5 6 0q3 5 6 0q3 5 6 0M10 -2q3 5 6 0q3 5 6 0",dark,.9):""))));
+      }
       else add(group([x,y],1,path("M-8 0Q-9 -12 5 -11L26 -12C46 -15 40 14 21 10L4 9Q-6 10 -8 0Z",base)
         +(low?"":tint("M-6 3Q7 9 35 2Q31 12 19 9L4 8Q-3 8 -6 3",dark))));
     }
@@ -419,7 +457,9 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
             +path("M-2 -6L2 -8L5 -5L1 -2Z",trim,ink,.8)));
           if(high)add(group(mid,1,line("M-6 -3L-1 1L5 -2M-6 1L-1 5L5 2",dark,1)));
         }
-        if(!low)add(group(j.chest,1,line("M-9 2L0 6L8 2M0 6L1 11",ink,.8)+line("M-9 -3L-6 -5H6",light,.8)));
+        if(!low)add(group(j.chest,1,path("M-10 2L1 8L11 2L7 12L2 17L-6 13Z",coat.mid,ink,.85)
+          +tint("M-8 5L0 10L2 16L-5 12Z",coat.shade)
+          +line("M-6 7L1 11L9 6M-4 12L2 15L6 12",coat.lit,.9)));
       }else add(path(contour([[anchor[0],anchor[1]+5],mid,[j.chest[0],j.chest[1]-6]],[w,w*.94,w*1.2]),base));
       if(!low&&!fierce)add(group(mid,1,tint(oval(1,2,6.2,9),light)+line("M-6 -9Q0 -5 7 -9",dark,2)));
     }
@@ -427,17 +467,22 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
       const widths=quadruped&&!torso?[19,antler?9:14,10]:[11,9,9];
       const neck=contour([j.chest,j.neck,j.head],fierce?widths:[14,13,12]);
       add(path(neck,base));
-      if(fierce&&!low&&!torso&&plan.stance!=="slither"){
+      if(fierce&&!low&&!torso){
         const [x,y]=j.neck;
-        add(tint(contour([[j.chest[0]+3,j.chest[1]+1],[x+3,y+2],j.head],[7,6,4]),dragon||bird?cream:shadeHex(base,44)));
+        const thin=plan.stance==="slither"||antler;
+        add(tint(contour([[j.chest[0]+2,j.chest[1]],[x+2,y+1],j.head],thin?[3,3,2]:[7,6,4]),dragon||bird?cream:shadeHex(base,44)));
       }
     }
-    if(fierce&&torso&&!low)add(group(j.chest,1,path("M-10 -6L-2 -2L9 -6L6 -1L0 2L-8 -1Z",dark,ink,.85)));
+    if(fierce&&torso){
+      add(group(j.chest,1,v.materialKind?elemental(v.materialKind,coat,low,false):mantle(coat,v.wingKind==="fallen",fur,low)));
+    }
     const [x,y]=j.pelvis;
     const at:P=torso?j.chest:[x+3,y];
     // Giáp theo lớp phủ cuối cùng cùng vị trí. Dáng bốn chân mang giáp dọc lưng.
     const guard=torso ? [j.chest[0],j.chest[1]+10] as P : [x+7,y] as P;
     const armor={metal:"#99b1c8",rock:"#a79992",hide:"#c99064",leaves:"#8cc584",plates:dark,scales:base};
+    const plated=fierce&&covers.some(c=>c.kind==="plates"&&c.where==="back");
+    if(plated)add(group(bug?j.pelvis:at,torso?.75:1,bonePlates(low,ink,bug)));
     if(back && back in armor && covers.at(-1)?.where==="body"){
       const color=armor[back as keyof typeof armor];
       const shield=path("M-10 -7L-6 -10L0 -7L6 -10L10 -7L8 7L0 11L-8 7Z",color);
@@ -448,15 +493,15 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
     }
     if(!low){
       if(back==="bark")add(group(guard,1,line("M-4 -6L-2 -1L-4 5M3 -5L1 1L3 6",dark,1.4)));
-      if(!wolf&&(back==="fur"||back==="shaggy"||back==="feathers"))
+      if(!wolf&&!(fierce&&torso)&&(back==="fur"||back==="shaggy"||back==="feathers"))
         add(group(guard,1,path("M-8 -6L-10 -1L-7 -2L-8 3L-4 1L0 6L3 1L7 3L6 -3L9 -2L7 -7Q0 -2 -8 -6",light,ink,.7)));
       if(back==="wisps"||back==="flame")add(group(j.back,1,path("M2 4Q-14 11 -16 -5L-12 -2Q-17 -10 -11 -17Q-11 -7 -5 -9Q-5 -2 2 4",c.accent)));
       if(back==="leaves"&&covers.at(-1)?.where!=="body")add(group(j.back,1,path("M-2 0Q-14 -4 -9 -16Q2 -10 -2 0Z","#83bd72")));
       if(v.style.pattern==="stripes")add(group(at,1,tint("M-5 -7L-3 3L-1 -7M1 -7L4 2L6 -7",dark)));
-      if(v.style.pattern==="spots")add(group(at,1,tint(oval(-2,-5,2)+oval(5,1,2.3)+oval(11,-4,1.6)+oval(19,0,2.4),ink)));
+      if(v.style.pattern==="spots")add(group(at,1,tint(oval(-2,-5,1.6)+oval(5,1,1.7)+oval(11,-4,1.6)+oval(19,0,1.8)+oval(7,-5,1.1)+oval(16,-7,1.7)+oval(12,1,1.1)+oval(20,-5,1.2),ink)));
       if(back==="scales"||v.style.pattern==="scales")add(group(at,1,line("M-6 -4q3 6 6 0q3 6 6 0q3 6 6 0M-3 1q3 6 6 0q3 6 6 0",dark,1.45)));
-      if(back==="plates"||back==="spikes"||back==="quills")add(group(at,1,path("M-10 -6L-8 -16L-2 -10L2 -17L6 -10L13 -14L11 -4Q1 -8 -10 -6Z",dark)));
-      if(v.materialKind)add(group(j.chest,1,path("M-10 -4L-6 -11L6 -9L11 1L5 9L-6 7Z",dark)+tint("M-8 -3L-4 -9L5 -8L0 0Z",light)));
+      if((back==="plates"&&!plated)||back==="spikes"||back==="quills")add(group(at,1,path("M-10 -6L-8 -16L-2 -10L2 -17L6 -10L13 -14L11 -4Q1 -8 -10 -6Z",dark)));
+      if(v.materialKind&&!fierce)add(group(j.chest,1,path("M-10 -4L-6 -11L6 -9L11 1L5 9L-6 7Z",dark)+tint("M-8 -3L-4 -9L5 -8L0 0Z",light)));
     }
   }
   layer("body");
@@ -465,6 +510,22 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
 
   function drawHead(at:P,R:number,form?:string,showFace=true){
     const [x,y]=at;
+    if(tiger&&!form){
+      points.push([x-R*2,y-R*1.6],[x+R*1.7,y+R*1.5]);
+      add(group(at,R/11.6,tigerHead(mood,low,variantId),attack?-6:mood==="sad"?10:0));
+      return;
+    }
+    if(fierce&&v.materialKind&&!head&&!form){
+      points.push([x-2*R,y-2.1*R],[x+2*R,y+R]);
+      add(group(at,R/11,elemental(v.materialKind,coat,low,true),mood==="sad"?12:attack?-6:0));
+      return;
+    }
+    if(skull&&!form){
+      points.push([x-R*1.9,y-R*(antler?2.65:2)],[x+R*1.8,y+R*(mane?2:1.3)]);
+      const turn=mood==="sad"?13:attack?-5:0;
+      add(group(at,R/(bug?13:11.6),animalHead(skull,coat,mood,low,c.eye,species+variantId),turn));
+      return;
+    }
     if(lupine&&!form){
       points.push([x+R*1.7,y-R*1.5],[x-R*1.7,y+R]);
       add(group(at,R/11.6,wolfHead(coat,mood,low,c.eye==="#1b1b1b"?"#ffba32":iris,species+variantId),mood==="sad"?12:0));
@@ -515,8 +576,19 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
         art+=tint("M-8 6L-3 5L-6 8L4 14L-5 10Z",dark);
       }
       art+=tint("M-14 -4L-6 -10L-9 -4L-1 1L-5 4L3 13L-8 9L-13 3Z",dark);
-      if(!low)art+=line("M-13 -5L-8 -13L3 -15",light,1);
-      if(mane||back==="fur"||back==="shaggy"||(!head&&!form&&!v.materialKind)){
+      if(!low)art+=line("M-13 -5L-8 -13L3 -15",coat.lit,1);
+      if(!head&&!form&&!v.materialKind&&torso){
+        const fallen=v.wingKind==="fallen";
+        const rim=fallen?"#e9a03e":v.wingKind==="feather"?"#ebca81":coat.lit;
+        art+=path("M-14 5L-20 -4L-16 -3Q-19 -8 -21 -16L-11 -13L-14 -20L-3 -16L1 -23L7 -17Q17 -16 18 -8L11 -5L7 -9L1 -5L-6 -8L-10 1Z",coat.shade,ink,1.35)
+          +tint("M-15 -13L-6 -10L-10 -16L-1 -12L1 -20L6 -14L13 -12L8 -11L2 -8L-6 -11L-11 -6Z",coat.lit);
+        if(!low){
+          art+=path("M-15 4L-7 11L5 15L13 8L9 14L4 17L-11 12Z",coat.shade,ink,.9)
+            +line("M-15 -6L-5 -9L3 -6L11 -10L15 -8",rim,1.45)
+            +path("M-2 -8L2 -13L6 -8L2 -4Z",rim,ink,.8);
+          if(v.wingKind&&v.wingKind!=="insect")art+=path(fallen||v.wingKind==="bat"?"M-11 -8Q-22 -12 -19 -24Q-15 -17 -7 -14L-3 -10Z":"M-8 -11Q-19 -21 -25 -19L-20 -13L-24 -14L-16 -7L-18 -5L-10 -2Z",rim,ink,1);
+        }
+      }else if(mane||back==="fur"||back==="shaggy"||(!head&&!form&&!v.materialKind)){
         art+=shell("M-12 4L-22 -6L-15 -6L-26 -18L-11 -15L-15 -25L-1 -18L3 -23L16 -12L11 -6L7 -11L3 -5L-3 -10L-9 -2L-10 -8Z",dark,1.5);
         if(!low)art+=tint("M-20 -15L-8 -12L-11 -19L1 -14L3 -19L12 -12L3 -14L0 -10L-6 -13L-9 -8Z",base)
           +line("M-20 -15L-9 -12L-12 -20",light,.85);
@@ -562,7 +634,8 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
     const blob=plan.form==="blob";
     drawHead(plan.formAt?fit(plan.formAt):blob?[0,-17]:[0,-29],fierce?(blob?16:17):blob?19:21,plan.form,!r.upper);
   }
-  if(!plan.form&&!soft||r.upper)drawHead(j.head,rad);
+  if(softHybrid||seaDragon&&head)drawHead(j.head,13.6);
+  else if(!plan.form&&!soft||r.upper)drawHead(j.head,rad);
   layer("head");layer("front");
   if(fierce&&torso&&!plan.noArms&&r.weapon.code){
     // Các ngón phủ lên cán, lòng bàn tay nằm ngay mốc cầm của trang bị.

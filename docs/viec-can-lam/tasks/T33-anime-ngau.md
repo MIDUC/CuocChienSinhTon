@@ -130,3 +130,10 @@ Theo phản hồi mới nhất sau khi xem hai ảnh, đã bỏ kiểu Minh họ
 Số đo sau khi chỉnh dáng, Chromium headless với SwiftShader ở zoom 0,65. FPS cao hơn khoảng 4,1% so với Chibi trong lượt này. Cảnh đo gộp 500 con thành 136 biểu tượng, chưa đo 500 hình chi tiết riêng lẻ.
 
 `pnpm test` đạt 209/209 (62 shared, 33 client, 114 server). `pnpm typecheck`, `pnpm hinh` (295/295 gene, 0 lỗi) và `pnpm --filter ./apps/client build` đạt. Vite cảnh báo gói trên 500 kB. Đã thử chuyển ba kiểu hình và chụp lại sáu ảnh Playwright 2× trong `docs/anh/T32/`, mỗi ảnh dưới 1 MB.
+
+## Thử loài và Hổ Long Bát Xúc
+
+- Mở màn Thử loài từ Sổ loài hoặc trang đăng nhập. Đường dẫn ?thu-loai chạy trên dữ liệu tĩnh, không ghi vào đàn. Mặc định xem Hổ Long Bát Xúc. Có 26 mẫu, đổi đầu, lớp phủ, chân, cánh, đuôi, màu và tư thế. Các mẫu có trang bị vẫn giữ trang bị khi thử.
+- Hổ Long Bát Xúc dùng HT054, HT057, NH016, PT006 và NH003. Đầu thú có sọc vằn thành đầu hổ. Vảy rồng trên thân bạch tuộc tạo cổ uốn, bụng chia đốt và mào lưng. Đây là quy ước hiển thị, không thêm luật chiến đấu.
+- Đã rà 234 trường hợp từ 26 mẫu × 3 mức chi tiết × 3 trạng thái trong Chromium. Không phát hiện đường vẽ vượt khung khi lấy mẫu trên đường bao. Chưa kiểm hết các tổ hợp tùy ý.
+- 218 bài kiểm thử đạt. Typecheck, sinh hình và build web đạt. SVG thấp tối đa 5.109 byte, 40 phần tử trong bộ kiểm thử. Đo ở 2× với 500 cá thể gộp đàn, Chibi 37,88 FPS và kiểu mặc định 37,32 FPS. Trung vị dựng texture mặc định 0,6 ms lúc nghỉ và 0,8 ms khi đánh.

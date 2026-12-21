@@ -1,0 +1,225 @@
+{
+ "elements": [
+  {
+   "code": "fire",
+   "name": "Lửa",
+   "base": "#d9482b",
+   "accent": "#f5b83d",
+   "glow": "#ffd27a",
+   "fx": "tàn lửa bay lên, mép cháy"
+  },
+  {
+   "code": "water",
+   "name": "Nước",
+   "base": "#2f7fc4",
+   "accent": "#5fd0d8",
+   "glow": "#b8f2ff",
+   "fx": "giọt rơi, bề mặt bóng"
+  },
+  {
+   "code": "ice",
+   "name": "Băng",
+   "base": "#a9d8ee",
+   "accent": "#f2fbff",
+   "glow": "#e0f7ff",
+   "fx": "hơi lạnh, gai băng ở mép"
+  },
+  {
+   "code": "lightning",
+   "name": "Sét",
+   "base": "#e8c832",
+   "accent": "#9d8cff",
+   "glow": "#fffbe0",
+   "fx": "tia điện nhảy giữa các điểm nhọn"
+  },
+  {
+   "code": "poison",
+   "name": "Độc",
+   "base": "#7b3fa0",
+   "accent": "#8bd43a",
+   "glow": "#c6ff6b",
+   "fx": "bong bóng, giọt nhỏ"
+  },
+  {
+   "code": "acid",
+   "name": "Axit",
+   "base": "#a8b82a",
+   "accent": "#d88a2a",
+   "glow": "#e8ff6b",
+   "fx": "khói bốc, vệt ăn mòn"
+  },
+  {
+   "code": "sound",
+   "name": "Âm",
+   "base": "#8a93a6",
+   "accent": "#5b6fd1",
+   "glow": "#c9d3ff",
+   "fx": "vòng sóng lan ra"
+  },
+  {
+   "code": "light",
+   "name": "Sáng",
+   "base": "#e9c86a",
+   "accent": "#fffaf0",
+   "glow": "#ffffff",
+   "fx": "hào quang, tia sáng"
+  },
+  {
+   "code": "dark",
+   "name": "Bóng tối",
+   "base": "#3a2a4a",
+   "accent": "#14101c",
+   "glow": "#d23b4a",
+   "fx": "khói đen, mắt đỏ"
+  }
+ ],
+ "genes": {
+  "CB050": {
+   "element": "lightning",
+   "home": "backShell"
+  },
+  "DC011": {
+   "element": "sound",
+   "home": "backWing"
+  },
+  "VK001": {
+   "element": "poison",
+   "home": "tail"
+  },
+  "VK002": {
+   "element": "poison",
+   "home": "tail"
+  },
+  "VK003": {
+   "element": "poison",
+   "home": "head"
+  },
+  "VK004": {
+   "element": "poison",
+   "home": "head"
+  },
+  "VK005": {
+   "element": "acid",
+   "home": "head"
+  },
+  "VK006": {
+   "element": "fire",
+   "home": "head"
+  },
+  "VK007": {
+   "element": "fire",
+   "home": "head"
+  },
+  "VK008": {
+   "element": "ice",
+   "home": "head"
+  },
+  "VK009": {
+   "element": "lightning",
+   "home": "tail"
+  },
+  "VK010": {
+   "element": "lightning",
+   "home": "tail"
+  },
+  "VK013": {
+   "element": "dark",
+   "home": "head"
+  },
+  "VK014": {
+   "element": "poison",
+   "home": "torso"
+  },
+  "VK018": {
+   "element": "sound",
+   "home": "head"
+  },
+  "VK019": {
+   "element": "poison",
+   "home": "backShell"
+  },
+  "VK020": {
+   "element": "acid",
+   "home": "torso"
+  },
+  "VK021": {
+   "element": "light",
+   "home": "head"
+  },
+  "VK025": {
+   "element": "water",
+   "home": "head"
+  },
+  "VK033": {
+   "element": "fire",
+   "home": "fore"
+  },
+  "TN006": {
+   "element": "ice",
+   "home": "torso"
+  },
+  "TN023": {
+   "element": "ice",
+   "home": "torso"
+  },
+  "PP005": {
+   "element": "fire",
+   "home": "backWing"
+  },
+  "PP006": {
+   "element": "ice",
+   "home": "backWing"
+  },
+  "PP007": {
+   "element": "lightning",
+   "home": "backWing"
+  },
+  "BD014": {
+   "element": "fire",
+   "home": "torso"
+  },
+  "BD015": {
+   "element": "light",
+   "home": "torso"
+  },
+  "BD036": {
+   "element": "dark",
+   "home": "torso"
+  }
+ },
+ "fallback": {
+  "backShell": [
+   "torso"
+  ],
+  "backWing": [
+   "backShell",
+   "torso"
+  ],
+  "fore": [
+   "torso"
+  ],
+  "tail": [
+   "backShell",
+   "torso"
+  ],
+  "hind": [
+   "torso"
+  ]
+ },
+ "wholeBody": [
+  "BD014",
+  "TN006",
+  "BD036"
+ ],
+ "clash": [
+  [
+   "fire",
+   "water"
+  ],
+  [
+   "fire",
+   "ice"
+  ]
+ ],
+ "maxPerCreature": 3
+}

@@ -175,6 +175,31 @@ def parse_recipes(records, items, allowed):
 recipes = parse_recipes(rows(wb["Công thức rèn"]), {e[0]: e[3] for e in extra.EQUIPMENT},
                         material_codes | {"WOOD", "STONE"})
 crafting = {"materials": materials, "recipes": recipes}
-for name, data in [("crafting", crafting), ("stats", stats), ("genes", genes), ("buildings", buildings), ("gacha", gacha), ("sim", sim), ("equipment", equipment)]:
+# ---- T34: nguyên tố theo bộ phận + khung thân cho bộ chọn hình (resolveParts) ----
+home_code = {n: c for c, n in extra.ELEMENT_HOMES}
+el_rows = list(rows(wb["Nguyên tố"]))
+el_code = {r["Tên"]: r["Mã"] for r in el_rows}
+gene_el = {}
+for r in rows(wb["Gene"]):
+    if r.get("Nguyên tố") not in (None, "", "—"):
+        gene_el[r["Mã"]] = {"element": el_code[r["Nguyên tố"]], "home": home_code[r["Bộ phận nhà"]]}
+elements = {
+    "elements": [{"code": r["Mã"], "name": r["Tên"], "base": r["Màu nền"], "accent": r["Màu nhấn"], "glow": r["Phát sáng"], "fx": r["fx trên bộ phận"]}
+                 for r in el_rows if r["Màu nền"]],
+    "genes": gene_el,
+    "fallback": extra.ELEMENT_FALLBACK,
+    "wholeBody": [by_name[n]["code"] for n in extra.WHOLE_BODY_ELEMENT],
+    "clash": [["fire", "water"], ["fire", "ice"]],
+    "maxPerCreature": 3,
+}
+chassis = {
+    "plans": [{"plan": c, "chassis": k, "name": n, "fore": f or None, "hind": h or None, "variant": v or None, "maxHeads": m, "neck": nk}
+              for c, k, n, f, h, v, m, nk in extra.CHASSIS],
+    "bans": [{"part": p, "chassis": k, "variant": v or None} for p, k, v in extra.PART_BANS],
+    "neckFan": [{"heads": n, "segments": sg, "subHeadPct": c, "spread": a, "rows": r} for n, sg, c, a, r in extra.NECK_FAN],
+    "headCount": {by_name[n]["code"]: v for n, v in extra.HEAD_COUNT.items()},
+    "colorMutation": {by_name[n]["code"]: v for n, v in extra.COLOR_MUTATION.items()},
+}
+for name, data in [("elements", elements), ("chassis", chassis), ("crafting", crafting), ("stats", stats), ("genes", genes), ("buildings", buildings), ("gacha", gacha), ("sim", sim), ("equipment", equipment)]:
     (OUT / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf8")
     print(f"config/{name}.json: {len(data)}")

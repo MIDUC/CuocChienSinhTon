@@ -15,6 +15,9 @@ Thân trên người|B|2|WRK+2 INT+1 SOC+1 DEF-1|WRK+0.1|Tay que|Thân trên d�
 Đầu côn trùng|B|1|DEF+1 PER+1 SOC-1|||Xã hội kém|Đầu có đôi râu dài và hàm kìm như kiến, bọ.|N|Xung đột Đầu thú; Xung đột Đầu chim; Xung đột Đầu bò sát
 Đầu chim|B|1|PER+2 DEF-1|||Đầu mỏng|Đầu có mỏ nhọn và chỏm lông.|N|Xung đột Đầu thú; Xung đột Đầu côn trùng; Xung đột Đầu bò sát
 Đầu bò sát|B|1|DEF+1 HEAT+1 SOC-1|||Xã hội kém|Đầu có mõm dẹt dài, gờ mày và gai sau gáy như thằn lằn, cá sấu.|N|Xung đột Đầu thú; Xung đột Đầu côn trùng; Xung đột Đầu chim
+Ba đầu|B|3|PER+6 INT+1 FOOD+0.6 SOC-4|PER+0.3||Ăn nhiều, các đầu cãi nhau (xã hội giảm mạnh)|Ba cái đầu trên một thân, mỗi đầu một cổ, cổ giữa cao hơn. Mỗi đầu có thể mang một nguyên tố riêng.|D|
+Năm đầu|B|4|PER+10 INT+2 FOOD+1.2 SOC-8|PER+0.5||Ăn rất nhiều, các đầu cãi nhau liên miên|Năm cổ dài xòe quạt kiểu hydra. Chỉ có qua mốc hành động hoặc vật phẩm Thiên Giới, không tự đột biến lên.|T|
+Chín đầu|B|4|PER+16 INT+3 HP+20 FOOD+2.4 SOC-16|PER+0.8||Chỉ boss; ăn cực nhiều|Chín cổ dài xếp hai hàng (5 sau, 4 trước). Chỉ boss và Thú Tử Địa cấp cao có, người chơi không sở hữu được.|B|Xung đột nhóm Thân hai đầu
 # Di chuyển
 Đứng một chân|H|0|EVA+1|||—|Hay nghỉ bằng một chân.|D|
 Chạy bốn chân khi vội|V|1|SPD+2||Dáng đứng thẳng|—|Hạ người chạy bằng cả tay khi cần.|D|
@@ -76,6 +79,7 @@ Tơ thép|V|3|DEF+2 ATK+2||Tuyến tơ và Ăn sắt|—|Tơ cứng như thép.|
 Mùi dụ mồi|V|1|STL+1 ATK+1|||—|Tỏa mùi dụ con mồi lại gần.|D|
 Nước bọt tiêu hóa|V|1|ATK+1 FOOD-0.05|||—|Nước bọt làm tan mồi.|D|
 Tiếng rít chói tai|V|0|ATK+1|||—|Gây giảm né tránh của địch.|D|
+Càng kẹp|B|1|ATK+2 DEF+1 WRK-1|ATK+0.1||Tay vụng (WRK-1)|Chi trước thành càng kẹp như cua, bọ cạp: kẹp giữ mồi.|D|
 # Trao đổi chất & chế độ ăn
 Ăn lá cây cao|V|0|FOOD+0.8||Cổ dài|—|Ăn phần cây mà loài khác không với tới.|N|
 Ăn rêu|V|0|FOOD+0.6 COLD+1|||Ô đá ẩm|Ăn rêu bám trên đá.|N|
@@ -160,3 +164,17 @@ Thân chuyển mùa|V|2|COLD+2 HEAT+2|||Mùa chuyển giao yếu|Hai dạng theo
 Thức tỉnh tiềm năng|V|3|HP+2 ATK+2|ATK+0.1||—|Mở khóa sức mạnh ở cấp 10.|A|
 Hóa thú|V|3|ATK+3 INT-2|||Trí tuệ giảm|Biến thành dạng thú hoang.|D|
 Lớp vỏ tạm thời|V|1|DEF+2|||Mất sau trận|Mọc vỏ khi vào trận.|D|
+# Chi và bộ phận
+Gạc nai|B|1|ATK+1 SOC+2|||Vướng víu khi ở rừng rậm (SPD-0.5)|Gạc phân nhánh, dùng để khoe và tranh bạn đời.|D|
+Vòi dài|B|1|WRK+1 PER+1|||—|Vòi như voi, hút nước, nhặt đồ.|D|Uống nước +20% hiệu quả
+Râu cảm biến|B|0|PER+2|PER+0.1||—|Râu dài cảm nhận rung động.|D|
+Chân màng|B|0|SPD+1|||Chậm trên cạn (SPD-0.5 khi không ở ô nước)|Chân có màng bơi.|D|
+Mai bụng|B|1|DEF+2 SPD-1|||Chậm|Bụng có tấm sừng che.|D|
+Lưỡi dài|B|0|RNG+1 WRK+1|||—|Lưỡi phóng ra bắt mồi.|D|
+Bờm|H|0|DEF+1 SOC+1|||Nóng (HEAT-1)|Bờm quanh cổ.|D|
+Vây tai|H|0|HEAT+1|||—|Tai hình vây quạt.|D|
+# Ngoại hình
+Hắc tố|H|2|STL+1 HEAT-1|||Nóng hơn dưới nắng|Toàn thân đen bóng, viền sáng mảnh, mắt vàng. Gene lặn: chỉ hiện khi nhận từ cả cha và mẹ.|D|
+Ánh kim|H|3|DEF+1 STL-2|||Bị loài săn mồi chọn trước|Giữ màu chính, phủ lớp kim loại, vệt sáng chạy qua thân mỗi ~4 giây. Gene lặn.|D|
+Khảm hai màu|H|2|SOC+1|||—|Nửa thân trước/sau hoặc bên trái/phải khác màu. Đột biến riêng của con đó, không di truyền.|D|
+Dạ quang|H|3|PER+1 STL-1|||Lộ vị trí ban đêm|Hoa văn phát sáng khi đêm.|D|

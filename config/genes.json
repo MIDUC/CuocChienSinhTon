@@ -743,13 +743,15 @@
   },
   "prereq": null,
   "cost": "Ăn nhiều, hai đầu hay cãi nhau (xã hội giảm)",
-  "interact": null,
+  "interact": "Cùng dòng chỉ giữ bậc cao nhất.",
   "heritable": "Có",
-  "desc": "Hai cái đầu trên một thân.",
+  "desc": "Hai cái đầu trên một thân. (Bậc 1/3 của dòng Thân hai đầu.)",
   "line": "HT027",
   "tier": 1,
   "requires": [],
-  "conflicts": [],
+  "conflicts": [
+   "HT063"
+  ],
   "milestone": null
  },
  {
@@ -16702,7 +16704,7 @@
   "prereq": null,
   "cost": "Lộ vị trí (STL-1), sợ nắng",
   "interact": null,
-  "heritable": "Có",
+  "heritable": "Có (gene lặn)",
   "desc": "Toàn thân trắng, mắt đỏ.",
   "line": "NH050",
   "tier": 1,
@@ -21565,6 +21567,96 @@
   "milestone": null
  },
  {
+  "code": "HT061",
+  "name": "Ba đầu",
+  "group": "Hình thể",
+  "kind": "Bộ phận",
+  "rarity": "Sử thi",
+  "role": "Đặc trưng",
+  "base": {
+   "PER": 6.0,
+   "INT": 1.0,
+   "FOOD": 0.6,
+   "SOC": -4.0
+  },
+  "perLevel": {
+   "PER": 0.3
+  },
+  "prereq": null,
+  "cost": "Ăn nhiều, các đầu cãi nhau (xã hội giảm mạnh)",
+  "interact": "Cùng dòng chỉ giữ bậc cao nhất.",
+  "heritable": "Có",
+  "desc": "Ba cái đầu trên một thân, mỗi đầu một cổ, cổ giữa cao hơn. Mỗi đầu có thể mang một nguyên tố riêng. (Bậc 2/3 của dòng Thân hai đầu.)",
+  "line": "HT027",
+  "tier": 2,
+  "requires": [],
+  "conflicts": [
+   "HT063"
+  ],
+  "milestone": null
+ },
+ {
+  "code": "HT062",
+  "name": "Năm đầu",
+  "group": "Hình thể",
+  "kind": "Bộ phận",
+  "rarity": "Huyền thoại",
+  "role": "Chỉ qua tiêm",
+  "base": {
+   "PER": 10.0,
+   "INT": 2.0,
+   "FOOD": 1.2,
+   "SOC": -8.0
+  },
+  "perLevel": {
+   "PER": 0.5
+  },
+  "prereq": null,
+  "cost": "Ăn rất nhiều, các đầu cãi nhau liên miên",
+  "interact": "Cùng dòng chỉ giữ bậc cao nhất.",
+  "heritable": "Chỉ lan qua sinh sản sau khi tiêm (~50%)",
+  "desc": "Năm cổ dài xòe quạt kiểu hydra. Chỉ có qua mốc hành động hoặc vật phẩm Thiên Giới, không tự đột biến lên. (Bậc 3/3 của dòng Thân hai đầu.)",
+  "line": "HT027",
+  "tier": 3,
+  "requires": [],
+  "conflicts": [
+   "HT063"
+  ],
+  "milestone": null
+ },
+ {
+  "code": "HT063",
+  "name": "Chín đầu",
+  "group": "Hình thể",
+  "kind": "Bộ phận",
+  "rarity": "Huyền thoại",
+  "role": "Chỉ boss",
+  "base": {
+   "PER": 16.0,
+   "INT": 3.0,
+   "HP": 20.0,
+   "FOOD": 2.4,
+   "SOC": -16.0
+  },
+  "perLevel": {
+   "PER": 0.8
+  },
+  "prereq": null,
+  "cost": "Chỉ boss; ăn cực nhiều",
+  "interact": "Xung đột nhóm Thân hai đầu",
+  "heritable": "Không",
+  "desc": "Chín cổ dài xếp hai hàng (5 sau, 4 trước). Chỉ boss và Thú Tử Địa cấp cao có, người chơi không sở hữu được.",
+  "line": "HT063",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [
+   "HT027",
+   "HT061",
+   "HT062"
+  ],
+  "milestone": null
+ },
+ {
   "code": "DC044",
   "name": "Đứng một chân",
   "group": "Di chuyển",
@@ -22895,6 +22987,32 @@
   "heritable": "Có",
   "desc": "Gây giảm né tránh của địch.",
   "line": "VK050",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [],
+  "milestone": null
+ },
+ {
+  "code": "VK051",
+  "name": "Càng kẹp",
+  "group": "Vũ khí sinh học",
+  "kind": "Bộ phận",
+  "rarity": "Ít gặp",
+  "role": "Đặc trưng",
+  "base": {
+   "ATK": 2.0,
+   "DEF": 1.0,
+   "WRK": -1.0
+  },
+  "perLevel": {
+   "ATK": 0.1
+  },
+  "prereq": null,
+  "cost": "Tay vụng (WRK-1)",
+  "interact": null,
+  "heritable": "Có",
+  "desc": "Chi trước thành càng kẹp như cua, bọ cạp: kẹp giữ mồi.",
+  "line": "VK051",
   "tier": 1,
   "requires": [],
   "conflicts": [],
@@ -24683,6 +24801,282 @@
   "heritable": "Có",
   "desc": "Mọc vỏ khi vào trận.",
   "line": "BD050",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [],
+  "milestone": null
+ },
+ {
+  "code": "CB051",
+  "name": "Gạc nai",
+  "group": "Chi và bộ phận",
+  "kind": "Bộ phận",
+  "rarity": "Ít gặp",
+  "role": "Đặc trưng",
+  "base": {
+   "ATK": 1.0,
+   "SOC": 2.0,
+   "SPD": -0.5
+  },
+  "perLevel": {},
+  "prereq": null,
+  "cost": "Vướng víu khi ở rừng rậm (SPD-0.5)",
+  "interact": null,
+  "heritable": "Có",
+  "desc": "Gạc phân nhánh, dùng để khoe và tranh bạn đời.",
+  "line": "CB051",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [],
+  "milestone": null
+ },
+ {
+  "code": "CB052",
+  "name": "Vòi dài",
+  "group": "Chi và bộ phận",
+  "kind": "Bộ phận",
+  "rarity": "Ít gặp",
+  "role": "Đặc trưng",
+  "base": {
+   "WRK": 1.0,
+   "PER": 1.0
+  },
+  "perLevel": {},
+  "prereq": null,
+  "cost": null,
+  "interact": "Uống nước +20% hiệu quả",
+  "heritable": "Có",
+  "desc": "Vòi như voi, hút nước, nhặt đồ.",
+  "line": "CB052",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [],
+  "milestone": null
+ },
+ {
+  "code": "CB053",
+  "name": "Râu cảm biến",
+  "group": "Chi và bộ phận",
+  "kind": "Bộ phận",
+  "rarity": "Thường",
+  "role": "Đặc trưng",
+  "base": {
+   "PER": 2.0
+  },
+  "perLevel": {
+   "PER": 0.1
+  },
+  "prereq": null,
+  "cost": null,
+  "interact": null,
+  "heritable": "Có",
+  "desc": "Râu dài cảm nhận rung động.",
+  "line": "CB053",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [],
+  "milestone": null
+ },
+ {
+  "code": "CB054",
+  "name": "Chân màng",
+  "group": "Chi và bộ phận",
+  "kind": "Bộ phận",
+  "rarity": "Thường",
+  "role": "Đặc trưng",
+  "base": {
+   "SPD": 1.0
+  },
+  "perLevel": {},
+  "prereq": null,
+  "cost": "Chậm trên cạn (SPD-0.5 khi không ở ô nước)",
+  "interact": null,
+  "heritable": "Có",
+  "desc": "Chân có màng bơi.",
+  "line": "CB054",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [],
+  "milestone": null
+ },
+ {
+  "code": "CB055",
+  "name": "Mai bụng",
+  "group": "Chi và bộ phận",
+  "kind": "Bộ phận",
+  "rarity": "Ít gặp",
+  "role": "Đặc trưng",
+  "base": {
+   "DEF": 2.0,
+   "SPD": -1.0
+  },
+  "perLevel": {},
+  "prereq": null,
+  "cost": "Chậm",
+  "interact": null,
+  "heritable": "Có",
+  "desc": "Bụng có tấm sừng che.",
+  "line": "CB055",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [],
+  "milestone": null
+ },
+ {
+  "code": "CB056",
+  "name": "Lưỡi dài",
+  "group": "Chi và bộ phận",
+  "kind": "Bộ phận",
+  "rarity": "Thường",
+  "role": "Đặc trưng",
+  "base": {
+   "RNG": 1.0,
+   "WRK": 1.0
+  },
+  "perLevel": {},
+  "prereq": null,
+  "cost": null,
+  "interact": null,
+  "heritable": "Có",
+  "desc": "Lưỡi phóng ra bắt mồi.",
+  "line": "CB056",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [],
+  "milestone": null
+ },
+ {
+  "code": "CB057",
+  "name": "Bờm",
+  "group": "Chi và bộ phận",
+  "kind": "Hình ảnh",
+  "rarity": "Thường",
+  "role": "Đặc trưng",
+  "base": {
+   "DEF": 1.0,
+   "SOC": 1.0,
+   "HEAT": -1.0
+  },
+  "perLevel": {},
+  "prereq": null,
+  "cost": "Nóng (HEAT-1)",
+  "interact": null,
+  "heritable": "Có",
+  "desc": "Bờm quanh cổ.",
+  "line": "CB057",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [],
+  "milestone": null
+ },
+ {
+  "code": "CB058",
+  "name": "Vây tai",
+  "group": "Chi và bộ phận",
+  "kind": "Hình ảnh",
+  "rarity": "Thường",
+  "role": "Đặc trưng",
+  "base": {
+   "HEAT": 1.0
+  },
+  "perLevel": {},
+  "prereq": null,
+  "cost": null,
+  "interact": null,
+  "heritable": "Có",
+  "desc": "Tai hình vây quạt.",
+  "line": "CB058",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [],
+  "milestone": null
+ },
+ {
+  "code": "NH051",
+  "name": "Hắc tố",
+  "group": "Ngoại hình",
+  "kind": "Hình ảnh",
+  "rarity": "Hiếm",
+  "role": "Đặc trưng",
+  "base": {
+   "STL": 1.0,
+   "HEAT": -1.0
+  },
+  "perLevel": {},
+  "prereq": null,
+  "cost": "Nóng hơn dưới nắng",
+  "interact": null,
+  "heritable": "Có (gene lặn)",
+  "desc": "Toàn thân đen bóng, viền sáng mảnh, mắt vàng. Gene lặn: chỉ hiện khi nhận từ cả cha và mẹ.",
+  "line": "NH051",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [],
+  "milestone": null
+ },
+ {
+  "code": "NH052",
+  "name": "Ánh kim",
+  "group": "Ngoại hình",
+  "kind": "Hình ảnh",
+  "rarity": "Sử thi",
+  "role": "Đặc trưng",
+  "base": {
+   "DEF": 1.0,
+   "STL": -2.0
+  },
+  "perLevel": {},
+  "prereq": null,
+  "cost": "Bị loài săn mồi chọn trước",
+  "interact": null,
+  "heritable": "Có (gene lặn)",
+  "desc": "Giữ màu chính, phủ lớp kim loại, vệt sáng chạy qua thân mỗi ~4 giây. Gene lặn.",
+  "line": "NH052",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [],
+  "milestone": null
+ },
+ {
+  "code": "NH053",
+  "name": "Khảm hai màu",
+  "group": "Ngoại hình",
+  "kind": "Hình ảnh",
+  "rarity": "Hiếm",
+  "role": "Đặc trưng",
+  "base": {
+   "SOC": 1.0
+  },
+  "perLevel": {},
+  "prereq": null,
+  "cost": null,
+  "interact": null,
+  "heritable": "Không",
+  "desc": "Nửa thân trước/sau hoặc bên trái/phải khác màu. Đột biến riêng của con đó, không di truyền.",
+  "line": "NH053",
+  "tier": 1,
+  "requires": [],
+  "conflicts": [],
+  "milestone": null
+ },
+ {
+  "code": "NH054",
+  "name": "Dạ quang",
+  "group": "Ngoại hình",
+  "kind": "Hình ảnh",
+  "rarity": "Sử thi",
+  "role": "Đặc trưng",
+  "base": {
+   "PER": 1.0,
+   "STL": -1.0
+  },
+  "perLevel": {},
+  "prereq": null,
+  "cost": "Lộ vị trí ban đêm",
+  "interact": null,
+  "heritable": "Có",
+  "desc": "Hoa văn phát sáng khi đêm.",
+  "line": "NH054",
   "tier": 1,
   "requires": [],
   "conflicts": [],

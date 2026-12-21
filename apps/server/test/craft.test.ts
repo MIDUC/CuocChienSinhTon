@@ -108,7 +108,7 @@ it("lưu rồi nạp lại vẫn giữ vật liệu và tiến độ rèn", asyn
 }, 30000);
 
 it("quay Tuyến tơ, tiêm, tua một năm, rèn và đeo Giáp da bằng kho khởi đầu", () => {
-  const g = newGame("demo", "demo", "Đàn thử", 1999, 0);
+  const g = newGame("demo", "demo", "Đàn thử", 985 /* seed quay ra mẫu gene Tuyến tơ (đổi khi kho gene thêm gene mới) */, 0);
   const unit = g.world.individuals[0]!;
   applyCommand(g, { type: "roll", price: 100 }, 0);
   applyCommand(g, { type: "use", code: "GENE:CB046", id: unit.id }, 0);

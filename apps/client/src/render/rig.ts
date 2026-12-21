@@ -154,8 +154,16 @@ export function buildRig(v: ComposedVisual, baseLine: string, action: Action = "
     for (const id of ["neck", "head", "eye", "mouth"] as Joint[]) j[id] = [j[id][0] + dx, j[id][1] + dy];
   }
   const insect: P[][] = (plan.legs ?? []).map((pts) => pts.map((p) => scaleFrom([p[0], p[1]] as P, [pts[0]![0], pts[0]![1]] as P, legs * limbK)));
-  /** Góc (độ) mà khớp đã xoay theo dáng (cong lưng): part có follow xoay theo. */
+  // Cánh nằm trên ngực giữa hai cặp chân trước. Mốc back của côn trùng nằm trên bụng sau.
+  // Dùng gốc chân để cánh không trượt khi gene kéo dài thân hoặc chân.
   const jointRot: Partial<Record<Joint, number>> = {};
+  if (!humanTorso && insect.length >= 2) {
+    const [x1, y1] = insect[0]![0]!;
+    const [x2, y2] = insect[1]![0]!;
+    j.wingBase = [(x1 + x2) / 2, (y1 + y2) / 2 - 4];
+    // Nâng mép cánh rộng để khi nhìn ngang vẫn thấy rõ khoảng trống phía trên bụng.
+    jointRot.wingBase = v.wingKind === "bat" || v.wingKind === "dragon" ? 29 : 10;
+  }
   let footY = 0;
   if (!plan.noLegs) {
     footY = Math.max(j.footL[1], j.footR[1], plan.armsAreLegs ? Math.max(j.handL[1], j.handR[1]) : -999);

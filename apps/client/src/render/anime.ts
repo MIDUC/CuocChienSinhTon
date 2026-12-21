@@ -287,13 +287,14 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
   }
   if(v.wingKind){
     const [x,y]=j.wingBase;
+    const lift=bug&&!r.upper?r.jointRot.wingBase??0:0;
     if(fierce&&v.wingKind==="insect"){
       points.push([x-46,y-52]);
-      add(group([x,y],1,glassWings(low,attack)));
+      add(group([x,y],1,glassWings(low,attack),lift));
     }else{
       points.push([x-59,y-63]);
-      if(!low)add(group([x+2,y-2],.95,wing(v.wingKind,base,ink,low,true,fierce,aura),24));
-      add(group([x,y],1,wing(v.wingKind,base,ink,low,false,fierce,aura)));
+      if(!low)add(group([x+2,y-2],.95,wing(v.wingKind,base,ink,low,true,fierce,aura),24+lift));
+      add(group([x,y],1,wing(v.wingKind,base,ink,low,false,fierce,aura),lift));
     }
   }
   function limbs(far:boolean){

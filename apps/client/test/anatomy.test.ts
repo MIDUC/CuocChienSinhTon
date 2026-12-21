@@ -43,6 +43,20 @@ describe("giải phẫu của loài lai", () => {
       expect(svg).toContain('data-wing-side="near"');
     }
   });
+  it("cánh côn trùng và nhện bám ngực giữa hai cặp chân trước, tách khỏi bụng", () => {
+    for (const body of ["HT051","HT055"]) for (const wing of ["CB004","CB005","CB006","CB007"]) {
+      for (const action of ["rest","fight"] as const) for (const size of [[],["HT005"]]) {
+        const v=composed([body,"HT058",wing,...size]);
+        const {j,legs,scale}=buildRig(v,"#537758",action);
+        const [front,middle]=legs;
+        expect(j.wingBase[0]).toBeCloseTo((front![0]![0]+middle![0]![0])/2);
+        expect(j.wingBase[1]).toBeCloseTo(front![0]![1]-4*scale);
+        expect(j.wingBase[0]).toBeGreaterThan(j.back[0]);
+      }
+    }
+    const hybrid=buildRig(composed(["HT055","HT056","CB007"]),"#537758");
+    expect(hybrid.j.wingBase[1]).toBeLessThan(hybrid.legs[0]![0]![1]);
+  });
   it("26 tổ hợp mẫu đều dùng gene có hiệu lực và dựng được trong ngân sách hình", () => {
     expect(SPECIMENS.length).toBe(26);
     for (const specimen of SPECIMENS) {

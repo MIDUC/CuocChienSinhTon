@@ -14,7 +14,9 @@ export function createSpeciesGallery(cfg: GameConfig, visuals: Map<string, Visua
   const button = document.createElement("button");
   button.textContent = "Về lãnh thổ";
   button.addEventListener("click", close);
-  header.append(button);
+  const lab=document.createElement("a");
+  lab.href="?thu-loai"; lab.textContent="Thử loài ↗";
+  header.append(lab,button);
   gallery.append(header);
   const filters = document.createElement("nav"); filters.className = "gallery-filters"; filters.setAttribute("aria-label", "Nhóm sinh vật");
   gallery.append(filters);

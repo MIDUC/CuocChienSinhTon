@@ -463,7 +463,14 @@ export function validateVisual(v: VisualDef, knownCodes?: Set<string>): string[]
 
 const RARITY_RANK: Record<string, number> = { "Thường": 0, "Ít gặp": 1, "Hiếm": 2, "Sử thi": 3, "Huyền thoại": 4 };
 
+/** Bao gồm cả gene không có bộ phận vẽ, không tính trang bị. */
+export function highestRarity(genes:readonly {rarity:string}[]):string {
+  return genes.reduce((best,g)=>(RARITY_RANK[g.rarity]??0)>RARITY_RANK[best]! ? g.rarity : best,"Thường");
+}
+
 export interface ComposedVisual {
+  highestRarity?: string;
+  slippery?: boolean;
   headKind?: "beast" | "bird" | "insect" | "reptile" | "dragon";
   /** Chỉ một đôi cánh có hiệu lực; gene hiếm hơn thay hình của đôi cánh gốc. */
   wingKind?: "bat" | "feather" | "dragon" | "insect" | "fallen";
@@ -506,7 +513,7 @@ export function composeVisual(
     const v = visuals.get(code);
     if (v) ordered.push({ g: { code, rarity: "Trang bị" }, i: ordered.length, v });
   }
-  const out: ComposedVisual = { bodyPlan: plan, look: lk, skeleton: [], parts: [], style: {}, covers: [], face: {}, pose: { stance: plan.stance }, anim: [], fx: [] };
+  const out: ComposedVisual = { slippery:genes.some(g=>g.code==="PT026"), highestRarity:highestRarity(genes), bodyPlan: plan, look: lk, skeleton: [], parts: [], style: {}, covers: [], face: {}, pose: { stance: plan.stance }, anim: [], fx: [] };
   const headKinds = { HT057: "beast", HT058: "insect", HT059: "bird", HT060: "reptile" } as const;
   for (const { g } of ordered) if (g.code in headKinds) out.headKind = headKinds[g.code as keyof typeof headKinds];
   if (out.headKind === "reptile" && genes.some((g) => g.code === "CB006" || g.code === "HY004")) out.headKind = "dragon";

@@ -204,7 +204,7 @@ function cactus(g: Graphics, x: number, y: number): void {
   g.roundRect(x - 1.3, y - 9, 2.6, 9, 1.3).fill(0x4f9a52).roundRect(x - 4, y - 6.5, 2.2, 4, 1.1).fill(0x4f9a52).roundRect(x + 1.8, y - 7.5, 2.2, 3.5, 1.1).fill(0x5fae5a).rect(x - .3, y - 8.5, .7, 7.5).fill({ color: 0xffffff, alpha: .3 });
 }
 
-const STEP = 4; // mỗi bậc độ cao = 4 điểm ảnh
+export const STEP = 4; // mỗi bậc độ cao = 4 điểm ảnh
 
 /** Mặt thác: nền xanh, vệt nước trắng chảy dọc, bọt ở chân. */
 function fallFace(g: Graphics, poly: number[], x0: number, y0: number, x1: number, y1: number, h: number, foamY: number, season: number, salt: number): void {

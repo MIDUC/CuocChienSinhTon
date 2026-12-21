@@ -22,7 +22,7 @@ export interface BattleSummary {
   casualties: [number, number];
   rewards: { faith: number; tile?: string; lore?: string; boss?: boolean };
   eventCount: number;
-  appearances: {fighterId:string;id:number;side:0|1;name:string;codes:string[];look:number[];equip:string[]}[];
+  appearances: {seed?:number;speciesId?:number;rarity?:string;fighterId:string;id:number;side:0|1;name:string;codes:string[];look:number[];equip:string[]}[];
 }
 export type GameCommand =
   | { type: "rename"; id: number; name: string }

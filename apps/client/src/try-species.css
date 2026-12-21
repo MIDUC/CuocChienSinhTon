@@ -1,0 +1,40 @@
+#lab{font:15px "Segoe UI",system-ui,sans-serif;color:#203b36;background:linear-gradient(145deg,#eef3e9,#f7f3e7 65%,#ebf1ed);min-height:100dvh;padding:0 clamp(12px,2vw,40px) 20px}
+#lab,#lab *{box-sizing:border-box}
+#lab header,#lab .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#lab header{height:76px;max-width:1580px;margin:auto;gap:20px}
+#lab h1,#lab h2{margin:0;font-weight:750}
+#lab h1{font-size:24px;margin-right:auto}
+#lab h2{font-size:19px}
+#lab header span,#lab small{color:#60716b;font-size:13px}
+#lab a{color:#245c51;font-weight:650;text-decoration:none}
+#lab .workspace{display:grid;grid-template-columns:minmax(265px,26%) minmax(340px,1fr) minmax(255px,22%);gap:16px;margin:auto;max-width:1580px}
+#lab section{border-radius:22px;border:1px solid #dedfd4;background:#fffefa;padding:18px;min-width:0;box-shadow:0 8px 28px #26372909}
+#lab button,#lab input,#lab select{font:inherit;color:inherit;border:1px solid #d7ded6;border-radius:12px;background:white;padding:9px 11px;max-width:100%;cursor:pointer}
+#lab button:is(:hover,:focus-visible){border-color:#248569;background:#eaf6ef}
+#lab button[aria-pressed=true]{color:white;background:#1d6255;border-color:#1d6255}
+#lab #find{width:100%;margin:14px 0;cursor:text}
+#lab .catalog{display:flex;flex-direction:column;max-height:max(665px,calc(100dvh - 98px))}
+#cards{position:relative;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;scrollbar-width:thin;padding-right:3px}
+#lab #cards button{padding:3px 2px 7px;font-size:12px;line-height:1.2;font-weight:600;background:#f8f8f1}
+#lab #cards button[aria-pressed=true]{background:#d8f2de;color:#18493c;box-shadow:inset 0 0 0 1px #1d6255}
+#cards svg{width:100%;height:78px;display:block}
+#lab .stage{display:flex;flex-direction:column;align-items:stretch;background:radial-gradient(ellipse at 50% 40%,#fff 33%,#fcf8ed)}
+#lab .stage .row button{font-weight:650;min-width:42px}
+#lab #species{border:none;font-weight:750;font-size:clamp(17px,1.6vw,26px);background:transparent;text-align:center;min-width:0}
+#lab .picture{position:relative;flex:1;display:grid;place-items:center}
+#hero{position:absolute;inset:0;display:grid;place-items:center}
+#hero svg{width:100%;height:100%;position:absolute}
+#lab .mini{position:absolute;bottom:14px;right:0;font-size:11px;color:#5e6d65;text-align:center;background:#ffffffc9;border:1px solid #dedfd4;border-radius:12px;padding:6px 9px}
+#lab #moods{justify-content:center;flex-wrap:wrap}
+#lab #traits{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+#traits span{font-size:12px;font-weight:600;padding:5px 9px;border-radius:20px;background:#efe9d8;color:#6b512f}
+#traits .off{color:#983f32}
+#lab label{display:block;font-size:13px;font-weight:650;color:#476259;margin-top:12px}
+#lab .controls select{display:block;width:100%;margin-top:4px;font-size:15px;color:#203b36;font-weight:500}
+#lab #reset{font-size:13px;font-weight:600}
+#lab #colors{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:7px}
+#lab #colors button{aspect-ratio:1;border-radius:50%;border:1px solid #22342a22;padding:0}
+#lab #colors button[aria-pressed=true]{outline:2px solid #215647;outline-offset:2px}
+@media(max-width:1100px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}#lab .workspace{grid-template-columns:210px minmax(310px,1fr) 245px;gap:10px}#lab section{padding:12px}}
+@media(max-width:840px){#lab .workspace{grid-template-columns:minmax(0,1fr) 250px}#lab .catalog{order:3;grid-column:1/-1}#cards{grid-template-columns:repeat(5,minmax(0,1fr));max-height:300px}#lab header span{display:none}}
+@media(max-width:620px){#lab .workspace{display:flex;flex-direction:column}#lab .stage{min-height:490px}#lab .picture{min-height:290px}#lab header{height:57px}#lab h1{font-size:20px}#lab #moods button{font-size:13px;padding:9px}#lab .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}#lab .controls .row,#lab #colors,#lab #colors+label,#lab label:has(+ #colors){grid-column:1/-1}#lab #colors{grid-template-columns:repeat(8,minmax(0,32px))}#cards{grid-template-columns:repeat(3,minmax(0,1fr))}#lab select{padding-inline:6px}}

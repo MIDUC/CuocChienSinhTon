@@ -13,13 +13,15 @@ import { anatomicalWing } from "./wings.js";
 import { anatomicalWidths, bodyContour, bodyDetails, materialFacets, materialHead, anatomicalTail } from "./anatomy.js";
 
 import { animeSvg, type Detail, type Mood } from "./anime.js";
-export type ArtStyle = "anime" | "muc" | "day" | "neon" | "phac";
+export type ArtStyle = "minhhoa" | "anime" | "muc" | "day" | "neon" | "phac";
 
 export interface SvgOptions {
   palette: { line: string };
   size?: number;
   label?: string;
   style?: ArtStyle;
+  speciesId?: number;
+  seed?: number;
   detail?: Detail;
   mood?: Mood;
   ground?: boolean;
@@ -48,7 +50,8 @@ function taper(a: P, b: P, wa: number, wb: number): string {
 interface Limb { pts: P[]; w: number[]; far?: boolean; region?: Region; salt?: number }
 
 export function stickmanSvg(v: ComposedVisual, opt: SvgOptions): string {
-  if(opt.style==="anime")return animeSvg(v,opt);
+  if(opt.style==="minhhoa")return animeSvg(v,opt,"ngau");
+  if(opt.style==="anime")return animeSvg(v,opt,"chibi");
   const style = opt.style ?? "muc"; // kiểu A là mặc định
   const id = opt.id ?? "s";
   const r = buildRig(v, opt.palette.line, opt.action ?? "rest");

@@ -37,7 +37,7 @@ async function measure(browser, style) {
           image.texture.destroy(true);
         }
       }
-      if (samples.length !== 72) throw Error("Thiếu mẫu đo texture");
+      if (samples.length !== SPECIMENS.length * 3) throw Error("Thiếu mẫu đo texture");
       times[action] = median(samples);
     }
     population.setAction("rest");

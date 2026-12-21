@@ -31,8 +31,8 @@ function check(svg:string,level:keyof typeof limits,illustrated=false){
   return bytes;
 }
 describe("hình anime",()=>{
-  it("25 mẫu và tổ hợp tất cả gene trong mau.json đạt ngân sách với ba biểu cảm",()=>{
-    expect(SPECIMENS).toHaveLength(25);
+  it("26 mẫu và tổ hợp tất cả gene trong mau.json đạt ngân sách với ba biểu cảm",()=>{
+    expect(SPECIMENS).toHaveLength(26);
     const defs=samples as VisualDef[];
     const set=[...SPECIMENS.map(s=>render(s.codes,s.equip)),render(defs.map(d=>d.code),[],new Map([...visuals,...defs.map(d=>[d.code,d] as const)]))];
     const hash=(svg:string)=>createHash("sha256").update(svg).digest("hex");
@@ -75,7 +75,7 @@ describe("hình anime",()=>{
 
 describe("Anime ngầu",()=>{
   const draw=(codes:string[],species=1,seed=1)=>render(codes,[],visuals,"minhhoa",species,seed)("high","happy");
-  it("25 mẫu × ba biểu cảm đạt giới hạn và giữ nguyên từng nét khi dựng lại",()=>{
+  it("26 mẫu × ba biểu cảm đạt giới hạn và giữ nguyên từng nét khi dựng lại",()=>{
     for(const level of ["low","mid","high"] as const){
       let max=0,count=0;
       SPECIMENS.forEach(({codes,equip},i)=>{
@@ -84,6 +84,7 @@ describe("Anime ngầu",()=>{
           const svg=paint(level,mood);
           expect(svg).toBe(paint(level,mood));
           max=Math.max(max,check(svg,level,true));
+          if(level==="low")expect(svg.match(/<[a-z]/g)!.length).toBeLessThanOrEqual(40);
           count=Math.max(count,svg.match(/<[a-z]/g)!.length);
         }
       });
@@ -105,6 +106,17 @@ describe("Anime ngầu",()=>{
         if(code==="CB007")expect(other).not.toContain("#d9f0f384");
       }
     }
+  });
+  it("đầu hổ và thân rồng thay độc lập trên tám xúc tu",()=>{
+    const codes=["HT054","HT057","NH016","PT006","NH003"];
+    const full=draw(codes);
+    expect(full).toContain("#ed882c");
+    expect(full).toContain("#f7d596");
+    const noScales=draw(codes.filter(c=>c!=="PT006"));
+    expect(noScales).toContain("#ed882c");
+    expect(noScales).toContain('data-tentacles="8"');
+    expect(noScales).not.toContain("#f7d596");
+    expect(draw(codes.filter(c=>c!=="NH016"))).not.toContain("#ed882c");
   });
   it("chiến binh có mắt góc cạnh, giữ biến thể cá thể trong tám nhóm",()=>{
     expect(draw(["HT039"])).toContain("M-11 -3L0 0");

@@ -24,4 +24,5 @@ export const SPECIMENS: {name:string;group:"Cánh"|"Thú và rồng"|"Dáng lạ
   {name:"Thủy quái",group:"Dáng lạ",codes:["HT054","NH006"]},
   {name:"Giọt ngọc",group:"Dáng lạ",codes:["HT053","PT039","NH003"]},
   {name:"Kiến thiết giáp",group:"Dáng lạ",codes:["HT051","HT058","PT009","NH002"]},
+  {name:"Lang vĩ độc",group:"Cánh",codes:["HT038","HT057","PT007","CB037","CB007","CB016","CB045","NH010"]},
 ];

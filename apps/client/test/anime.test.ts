@@ -31,8 +31,8 @@ function check(svg:string,level:keyof typeof limits,illustrated=false){
   return bytes;
 }
 describe("hình anime",()=>{
-  it("24 mẫu và tổ hợp tất cả gene trong mau.json đạt ngân sách với ba biểu cảm",()=>{
-    expect(SPECIMENS).toHaveLength(24);
+  it("25 mẫu và tổ hợp tất cả gene trong mau.json đạt ngân sách với ba biểu cảm",()=>{
+    expect(SPECIMENS).toHaveLength(25);
     const defs=samples as VisualDef[];
     const set=[...SPECIMENS.map(s=>render(s.codes,s.equip)),render(defs.map(d=>d.code),[],new Map([...visuals,...defs.map(d=>[d.code,d] as const)]))];
     const hash=(svg:string)=>createHash("sha256").update(svg).digest("hex");
@@ -75,7 +75,7 @@ describe("hình anime",()=>{
 
 describe("Anime ngầu",()=>{
   const draw=(codes:string[],species=1,seed=1)=>render(codes,[],visuals,"minhhoa",species,seed)("high","happy");
-  it("24 mẫu × ba biểu cảm đạt giới hạn và giữ nguyên từng nét khi dựng lại",()=>{
+  it("25 mẫu × ba biểu cảm đạt giới hạn và giữ nguyên từng nét khi dựng lại",()=>{
     for(const level of ["low","mid","high"] as const){
       let max=0,count=0;
       SPECIMENS.forEach(({codes,equip},i)=>{
@@ -88,6 +88,22 @@ describe("Anime ngầu",()=>{
         }
       });
       console.log("Anime ngầu",level,max,"byte",count,"phần tử");
+    }
+  });
+  it("sói ghép cánh, nọc và vuốt độc lập theo gene ở mọi cỡ",()=>{
+    const codes=SPECIMENS.find(s=>s.name==="Lang vĩ độc")!.codes;
+    for(const size of ["low","mid","high"] as const){
+      const paint=(list:string[])=>render(list,[],visuals,"minhhoa")(size,"happy");
+      const full=paint(codes);
+      expect(full).toContain("#925329");
+      expect(full).toContain("#d9f0f384");
+      expect(full).not.toContain("#30244330");
+      for(const code of ["CB016","CB045","CB037","CB007","PT007","HT057"]){
+        const other=paint(codes.filter(c=>c!==code));
+        expect(other,code).not.toBe(full);
+        if(code==="CB016"||code==="CB045")expect(other).not.toContain("#925329");
+        if(code==="CB007")expect(other).not.toContain("#d9f0f384");
+      }
     }
   });
   it("chiến binh có mắt góc cạnh, giữ biến thể cá thể trong tám nhóm",()=>{

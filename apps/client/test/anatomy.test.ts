@@ -43,8 +43,8 @@ describe("giải phẫu của loài lai", () => {
       expect(svg).toContain('data-wing-side="near"');
     }
   });
-  it("24 tổ hợp mẫu đều dùng gene có hiệu lực và dựng được trong ngân sách hình", () => {
-    expect(SPECIMENS.length).toBe(24);
+  it("25 tổ hợp mẫu đều dùng gene có hiệu lực và dựng được trong ngân sách hình", () => {
+    expect(SPECIMENS.length).toBe(25);
     for (const specimen of SPECIMENS) {
       const codes = ["HT001", "CB001", "CB002", "CB003", ...specimen.codes];
       const active = effectiveGenes(config, codes.map((code) => ({ code, tier: 1, hidden: false }))).map((g) => g.code);

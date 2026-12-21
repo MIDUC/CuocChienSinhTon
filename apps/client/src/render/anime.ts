@@ -1,3 +1,4 @@
+import { glassWings, pelt, sting, wolfBody, wolfHead, wolfLegs } from "./wildlife.js";
 import { stance, hindLeg, insectLeg } from "./stance.js";
 import type { ComposedVisual, Joint } from "@gameque/shared";
 import { buildRig, rot, shadeHex, type P } from "./rig.js";
@@ -155,12 +156,18 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
   const mane=v.covers.some(c=>c.kind==="mane");
   const antler=fierce&&beast&&v.parts.some(p=>p.gene==="CB021");
   const fur=mane||back==="shaggy"||back==="fur";
+  const has=(code:string)=>v.parts.some(p=>p.gene===code);
+  const venom=fierce&&has("CB016")&&has("CB045");
+  const claws=has("CB036")||has("CB037")||has("CB038");
+  const lupine=fierce&&beast&&!antler&&!mane&&v.covers.some(c=>c.kind==="fur"||c.kind==="shaggy");
+  const wolf=lupine&&plan.armsAreLegs&&!r.upper;
+  const coat=pelt(base);
   const id=(opt.id??"a").replace(/[^a-zA-Z0-9_-]/g,"");
   const defs=high&&!fierce?`<defs><linearGradient id="${id}-iris" x2="0" y2="1"><stop stop-color="${shadeHex(iris,-28)}"/><stop offset="1" stop-color="${shadeHex(iris,37)}"/></linearGradient></defs>`:"";
   const quadruped=plan.armsAreLegs||plan.stance==="centaur";
   const span=fierce?(quadruped?29:bug?27:plan.noLegs?23:attack?26:19):plan.noLegs||bug?23:16;
-  add(tint(oval(0,1,span,3.3),"#30244330"));
-  if(fierce&&!low)add(tint(oval(0,1,span*.72,1.9),"#30244324"));
+  if(!wolf)add(tint(oval(0,1,span,3.3),"#30244330"));
+  if(!wolf&&fierce&&!low)add(tint(oval(0,1,span*.72,1.9),"#30244324"));
 
   if(fierce&&attack&&!low){
     const [x,y]=j.back;
@@ -176,7 +183,7 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
     return (anchor==="head"||anchor==="eye"||anchor==="mouth"?rad/10:1)*(sharp?1.15:1);
   };
   let bottom=-Infinity;
-  const parts=v.parts.filter(p=>!(antler&&p.gene==="CB021")&&!["HT057","HT058","HT059","HT060","CB016"].includes(p.gene)&&!(p.anchor==="wingBase"&&v.wingKind&&p.gene!=="GL034"));
+  const parts=v.parts.filter(p=>!(venom&&p.gene==="CB045")&&!(wolf&&/^CB03[678]$/.test(p.gene))&&!(antler&&p.gene==="CB021")&&!["HT057","HT058","HT059","HT060","CB016"].includes(p.gene)&&!(p.anchor==="wingBase"&&v.wingKind&&p.gene!=="GL034"));
   for(const p of parts){
     const [x,y]=j[p.anchor],s=partSize(p.anchor,p.gene);
     for(const sh of p.shapes){
@@ -234,7 +241,10 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
   if(v.parts.some(p=>p.gene==="CB016")){
     const [x,y]=j.tailBase;
     points.push([x-34,y-17]);
-    if(antler)add(group([x,y],1,shell("M2 4Q-12 3 -13 -9Q-4 -10 3 -3Z",cream)));
+    if(venom){
+      points.push([x-37,y-48]);
+      add(group([x,y],1,sting(low,attack)));
+    }else if(antler)add(group([x,y],1,shell("M2 4Q-12 3 -13 -9Q-4 -10 3 -3Z",cream)));
     else if(fierce&&!dragon){
       const fluffy=back==="fur"||back==="shaggy";
       const sweep=fluffy?"M4 -5C-12 -3 -16 8 -34 -3L-30 4L-37 2Q-27 17 -9 8L-12 12L4 4Z"
@@ -250,11 +260,22 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
   }
   if(v.wingKind){
     const [x,y]=j.wingBase;
-    points.push([x-59,y-63]);
-    if(!low)add(group([x+2,y-2],.95,wing(v.wingKind,base,ink,low,true,fierce,aura),24));
-    add(group([x,y],1,wing(v.wingKind,base,ink,low,false,fierce,aura)));
+    if(fierce&&v.wingKind==="insect"){
+      points.push([x-46,y-52]);
+      add(group([x,y],1,glassWings(low,attack)));
+    }else{
+      points.push([x-59,y-63]);
+      if(!low)add(group([x+2,y-2],.95,wing(v.wingKind,base,ink,low,true,fierce,aura),24));
+      add(group([x,y],1,wing(v.wingKind,base,ink,low,false,fierce,aura)));
+    }
   }
   function limbs(far:boolean){
+    if(wolf){
+      const side=far?"R":"L";
+      points.push(j[`foot${side}`],j[`hand${side}`]);
+      add(wolfLegs(j,coat,low,far,claws));
+      return;
+    }
     if(soft&&!r.upper&&!r.weapon.code)return;
     const side=far?"R":"L";
     let d="",shine="",shadow="",feet="",toes="";
@@ -359,7 +380,9 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
     const spine=r.spine?.map(fit)??[j.pelvis,j.chest];
     if(fierce&&plan.stance==="slither"&&!r.upper)spine[spine.length-1]=j.chest;
     const w=20*Math.min(1.65,r.thick.body);
-    if(bug){
+    if(wolf){
+      add(wolfBody(j,coat,low,back==="shaggy"));
+    }else if(bug){
       if(fierce){
         const [x,y]=j.pelvis;
         points.push([x-18,y-14]);
@@ -400,7 +423,7 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
       }else add(path(contour([[anchor[0],anchor[1]+5],mid,[j.chest[0],j.chest[1]-6]],[w,w*.94,w*1.2]),base));
       if(!low&&!fierce)add(group(mid,1,tint(oval(1,2,6.2,9),light)+line("M-6 -9Q0 -5 7 -9",dark,2)));
     }
-    if(!bug||torso){
+    if(!wolf&&(!bug||torso)){
       const widths=quadruped&&!torso?[19,antler?9:14,10]:[11,9,9];
       const neck=contour([j.chest,j.neck,j.head],fierce?widths:[14,13,12]);
       add(path(neck,base));
@@ -425,7 +448,7 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
     }
     if(!low){
       if(back==="bark")add(group(guard,1,line("M-4 -6L-2 -1L-4 5M3 -5L1 1L3 6",dark,1.4)));
-      if(back==="fur"||back==="shaggy"||back==="feathers")
+      if(!wolf&&(back==="fur"||back==="shaggy"||back==="feathers"))
         add(group(guard,1,path("M-8 -6L-10 -1L-7 -2L-8 3L-4 1L0 6L3 1L7 3L6 -3L9 -2L7 -7Q0 -2 -8 -6",light,ink,.7)));
       if(back==="wisps"||back==="flame")add(group(j.back,1,path("M2 4Q-14 11 -16 -5L-12 -2Q-17 -10 -11 -17Q-11 -7 -5 -9Q-5 -2 2 4",c.accent)));
       if(back==="leaves"&&covers.at(-1)?.where!=="body")add(group(j.back,1,path("M-2 0Q-14 -4 -9 -16Q2 -10 -2 0Z","#83bd72")));
@@ -442,6 +465,11 @@ export function animeSvg(v:ComposedVisual,opt:SvgOptions,variant:"ngau"|"chibi"=
 
   function drawHead(at:P,R:number,form?:string,showFace=true){
     const [x,y]=at;
+    if(lupine&&!form){
+      points.push([x+R*1.7,y-R*1.5],[x-R*1.7,y+R]);
+      add(group(at,R/11.6,wolfHead(coat,mood,low,c.eye==="#1b1b1b"?"#ffba32":iris,species+variantId),mood==="sad"?12:0));
+      return;
+    }
     if(fierce)points.push([x-R*1.9,y-R*2]);
     points.push([x-R*(mane?1.85:1.45),y-R*(dragon||beast||bird||head==="insect"?1.85:1.3)],[x+R*1.35,y+R]);
     const skin=fierce?base:beast||dragon||form||head==="insect"?base:shadeHex(base,37);

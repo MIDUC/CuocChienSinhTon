@@ -41,6 +41,8 @@ export interface YearReport {
   /** Số người lên từng cảnh giới trong năm. */
   ascended: number[];
   tierUp: boolean;
+  /** Người có tên mới xuất hiện, vừa lên cảnh giới, vừa qua đời trong năm. */
+  born: Named[]; risen: Named[]; lost: Named[];
 }
 
 export function newTribe(seed: number): Tribe {
@@ -129,7 +131,7 @@ export function appoint(t: Tribe, band: number, root: number, realm: number): Na
 export function stepYear(t: Tribe): YearReport {
   const rng = new Rng((t.seed ^ Math.imul(t.year + 1, 0x9e3779b1)) >>> 0);
   const g = t.people, tier = R.TIERS[t.tier]!;
-  const rep: YearReport = { births: 0, died: 0, starved: 0, wanderers: 0, fed: 100, drought: false, ascended: R.REALMS.map(() => 0), tierUp: false };
+  const rep: YearReport = { births: 0, died: 0, starved: 0, wanderers: 0, fed: 100, drought: false, ascended: R.REALMS.map(() => 0), tierUp: false, born: [], risen: [], lost: [] };
 
   // 1. lao động
   const w = workers(t), jobs = t.jobs ?? autoJobs(t);
@@ -174,7 +176,11 @@ export function stepYear(t: Tribe): YearReport {
     let n = Math.min(plain, portion(rng, rep.births, R.ROOT_BIRTH[q]!));
     plain -= n;
     // Thiên linh căn được cả bộ lạc biết mặt đặt tên ngay khi sinh.
-    if (q === Q - 1) while (n > 0 && addNamed(t, rng, q, R.REALM.MORTAL, t.year)) n--;
+    if (q === Q - 1) while (n > 0) {
+      const p = addNamed(t, rng, q, R.REALM.MORTAL, t.year);
+      if (!p) break;
+      rep.born.push(p); n--;
+    }
     g[groupIndex(0, q, 0)]! += n;
   }
   g[groupIndex(0, 0, 0)]! += plain;
@@ -213,11 +219,11 @@ function cultivate(t: Tribe, rng: Rng, rep: YearReport): void {
   const steps = [undefined, R.TO_FOUNDATION, R.TO_CORE, R.TO_NASCENT];
   t.named = t.named.filter((p) => {
     const age = t.year - p.born;
-    if (age >= R.LIFESPAN[p.realm]! || rng.int(R.MILLION) < R.NAMED_DEATH[p.realm]!) { rep.died++; return false; }
+    if (age >= R.LIFESPAN[p.realm]! || rng.int(R.MILLION) < R.NAMED_DEATH[p.realm]!) { rep.died++; rep.lost.push(p); return false; }
     if (!p.root || p.realm >= R.REALM.NASCENT || age < 5 || (p.realm > 0 && age < 15)) return true;
     const base = p.realm === 0 ? R.TO_QI : steps[p.realm]![p.root]!;
-    if (rng.int(R.MILLION) < chance(base, p.realm + 1)) { p.realm++; rep.ascended[p.realm]!++; return true; }
-    if (p.realm >= R.REALM.FOUNDATION && rng.int(R.MILLION) < tribulation(base)) { rep.died++; return false; }
+    if (rng.int(R.MILLION) < chance(base, p.realm + 1)) { p.realm++; rep.ascended[p.realm]!++; rep.risen.push(p); return true; }
+    if (p.realm >= R.REALM.FOUNDATION && rng.int(R.MILLION) < tribulation(base)) { rep.died++; rep.lost.push(p); return false; }
     return true;
   });
 
@@ -225,7 +231,11 @@ function cultivate(t: Tribe, rng: Rng, rep: YearReport): void {
   for (let q = Q - 1; q >= 1; q--) for (let b = B - 1; b >= 2; b--) {
     const i = groupIndex(b, q, R.REALM.FOUNDATION);
     let n = portion(rng, g[i]!, chance(R.TO_CORE[q]!, R.REALM.CORE));
-    while (n-- > 0 && addNamed(t, rng, q, R.REALM.CORE, t.year - bandStart(b) - rng.int(R.BAND_YEARS[b]!))) { g[i]!--; rep.ascended[R.REALM.CORE]!++; }
+    while (n-- > 0) {
+      const p = addNamed(t, rng, q, R.REALM.CORE, t.year - bandStart(b) - rng.int(R.BAND_YEARS[b]!));
+      if (!p) break;
+      g[i]!--; rep.ascended[R.REALM.CORE]!++; rep.risen.push(p);
+    }
     const dead = portion(rng, g[i]!, tribulation(R.TO_CORE[q]!));
     g[i]! -= dead; rep.died += dead;
   }

@@ -13,6 +13,7 @@ import { loadGame, json } from "./game/repository.js";
 import { config } from "./config.js";
 import { TICK_MS } from "@gameque/shared";
 import { gzip } from "node:zlib";
+import { TribeService } from "./tribe/service.js";
 
 interface Options {origins?:string[];secureCookies?:boolean;staticDir?:string;clock?:()=>number}
 /** Mỗi cửa sổ giới hạn hết hạn sau một phút, không giữ địa chỉ khách vô hạn. */
@@ -35,7 +36,7 @@ function token(req:IncomingMessage):string|undefined{
   return req.headers.cookie?.split(";").map((c)=>c.trim()).find((c)=>c.startsWith("game_session="))?.slice(13);
 }
 export function gameServer(db:Database,executor:Executor,opt:Options={}){
-  const service=new GameService(db,executor),limit=new RateLimit(),clock=opt.clock??Date.now;
+  const service=new GameService(db,executor),tribes=new TribeService(db),limit=new RateLimit(),clock=opt.clock??Date.now;
   const origins=new Set(opt.origins??["http://localhost:5173","http://127.0.0.1:5173","capacitor://localhost","http://localhost","https://localhost"]);
   const cookie=(value:string,age=604800)=>`game_session=${value}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${age}${opt.secureCookies?"; Secure":""}`;
   const server=createServer(async(req,res)=>{
@@ -66,6 +67,7 @@ export function gameServer(db:Database,executor:Executor,opt:Options={}){
         if(row&&req.headers["if-none-match"]===tag&&now-Number(row.last_tick_at)<TICK_MS){res.statusCode=304;res.setHeader("etag",tag);res.end();return;}
         const state=await service.state(id,now);res.setHeader("etag",`"${id}-${state.version}"`);send(200,state);return;
       }
+      if(path==="/api/tribe"&&req.method==="GET"){send(200,{tribe:await tribes.state(id,now)});return;}
       if(path==="/api/catalog"&&req.method==="GET"){send(200,{terrains:config.sim.terrains,slots:config.sim.slots,genes:[...config.genes.values()].map(({code,name,desc,rarity,kind})=>({code,name,desc,rarity,kind})),equipment:[...config.equipment.values()]});return;}
       if(path==="/api/leaderboard"&&req.method==="GET"){send(200,await service.leaderboard());return;}
       if(path==="/api/challenges"&&req.method==="GET"){send(200,await service.challenges(id));return;}
@@ -77,6 +79,10 @@ export function gameServer(db:Database,executor:Executor,opt:Options={}){
       if(req.method!=="POST")throw new GameError("Không tìm thấy địa chỉ.",404);
       const input=object(await readBody(req));
       if(path==="/api/auth/logout"){await db.query("DELETE FROM game_sessions WHERE token_hash=$1",[tokenHash(token(req)!)]);res.setHeader("set-cookie",cookie("",0));send(200,{ok:true});return;}
+      if(path==="/api/tribe"){send(200,{tribe:await tribes.create(id,input,now)});return;}
+      if(path==="/api/tribe/jobs"){send(200,{tribe:await tribes.jobs(id,input,now)});return;}
+      if(path==="/api/tribe/appoint"){send(200,await tribes.appoint(id,uuid(input.requestId),input,now));return;}
+      if(path==="/api/tribe/seen"){send(200,{tribe:await tribes.seen(id,integer(input.year,0),now)});return;}
       if(path==="/api/command"){send(200,await service.transact(id,uuid(input.requestId),command(input.command),now));return;}
       if(path==="/api/pve"){send(200,await service.pve(id,uuid(input.requestId),input.ids===undefined?undefined:ids(input.ids),now));return;}
       if(path==="/api/challenges"){send(200,await service.challenge(id,uuid(input.defender),uuid(input.requestId),now));return;}
@@ -85,7 +91,7 @@ export function gameServer(db:Database,executor:Executor,opt:Options={}){
     }catch(error){if(error instanceof GameError){send(error.status,{error:error.message});return;}const e=error as Error&{code?:string};if(limit.allow(`error:${e.code??e.name}`,1,clock()))console.error("Lỗi xử lý game:",{code:e.code,message:e.message});send(500,{error:"Không xử lý được yêu cầu. Tiến trình đã lưu được giữ nguyên."});}
   });
   server.requestTimeout=15000;server.headersTimeout=10000;server.keepAliveTimeout=5000;
-  return {server,service};
+  return {server,service,tribes};
 }
 async function serveStatic(path:string,res:ServerResponse,dir:string):Promise<boolean>{
   const root=resolve(dir),target=resolve(root,"."+decodeURIComponent(path));

@@ -1,6 +1,7 @@
 import re, sys
 sys.path.insert(0,'.')
 from rules import R
+from extra import ELEMENTS, ELEMENT_HOMES, GENE_ELEMENT, LINE_EXT, RECESSIVE_VISUAL, NOT_HERITABLE, CHASSIS, PART_BANS, NECK_FAN
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
@@ -72,7 +73,7 @@ for fn in ['genes.txt','genes2.txt']:
         name,L,r,base,lvl,pre,cost,desc,src,inter=l.split('|')
         tiers=[n for n in name.split('/')]
         for i,n in enumerate(tiers):
-            if n in DROP: continue
+            if fn=='genes.txt' and n in DROP: continue  # gene bỏ ở bản đầu; thêm lại thì ghi cuối nhóm trong genes2.txt
             code=GROUPS[g]; cnt[code]=cnt.get(code,0)+1
             bb=parse(base)
             for k,v in re.findall(r'\(([A-Z]+)([+-][\d.]+)\)',cost):
@@ -98,16 +99,31 @@ for fn in ['genes.txt','genes2.txt']:
                 it=(inter+"; " if inter else "")+"Cùng dòng chỉ giữ bậc cao nhất."
                 if i>0 and c!="—": c+=" (nặng hơn theo bậc)"
             else: it=inter
-            role={"N":"Nền","D":"Đặc trưng","A":"Ẩn (chờ kích hoạt)","T":"Chỉ qua tiêm"}.get(src) or ("Mốc hành động: "+src[2:])
+            role={"N":"Nền","D":"Đặc trưng","A":"Ẩn (chờ kích hoạt)","T":"Chỉ qua tiêm","B":"Chỉ boss"}.get(src) or ("Mốc hành động: "+src[2:])
             her="Có"
             if src=="T": her="Chỉ lan qua sinh sản sau khi tiêm (~50%)"
             if n=="Linh hồn anh hùng": her="Không"
             if n in("Bất tử sinh học","Tim bất tử","Thể chất thần thánh","Bất tử linh hồn"): her="Có, nhưng con mang gene không tự sinh sản (chỉ lan khi tiêm cho con khác)"
-            if n in("Vô sinh","Vô sinh di truyền"): her="Có (gene lặn)"
+            if n in("Vô sinh","Vô sinh di truyền")+RECESSIVE_VISUAL: her="Có (gene lặn)"
+            if n in NOT_HERITABLE or src=="B": her="Không"
             tp=LOAI[L]
             if L=="V" and (n in TOB or tiers[0] in TOB): tp="Bộ phận"
             if L=="V" and (n in TOH or tiers[0] in TOH): tp="Hình ảnh"
             rows.append([f"{code}{cnt[code]:03d}",n,g,tp,RAR[rr],role,fmt(b) or "—",fmt(lv) or "—",pre or "—",c,it or "—",her,d])
+# Dòng gene nối tiếp gene đã phát hành (T34: Thân hai đầu → Ba đầu → Năm đầu): sửa mô tả để xuất cấu hình nhận ra dòng.
+for head,more in LINE_EXT.items():
+    chain=[head]+more
+    for i,nm_ in enumerate(chain):
+        r=next(x for x in rows if x[1]==nm_)
+        r[12]+=f" (Bậc {i+1}/{len(chain)} của dòng {head}.)"
+        r[10]=(r[10]+"; " if r[10]!="—" else "")+"Cùng dòng chỉ giữ bậc cao nhất."
+# Nguyên tố của gene (T34 mục 13): cột Nguyên tố + Bộ phận nhà
+EL_NAME={e[0]:e[1] for e in ELEMENTS}; HOME_NAME=dict(ELEMENT_HOMES)
+_gn={r[1]:r for r in rows}
+for gname,(el,home) in GENE_ELEMENT.items():
+    assert gname in _gn,("GENE_ELEMENT: không có gene",gname); assert el in EL_NAME and home in HOME_NAME,(gname,el,home)
+for r in rows:
+    el=GENE_ELEMENT.get(r[1]); r+= [EL_NAME[el[0]],HOME_NAME[el[1]]] if el else ["—","—"]
 assert all(v>=50 for v in cnt.values()),cnt  # thêm gene mới chỉ thêm vào cuối nhóm
 names=[r[1] for r in rows]; assert len(set(names))==len(names),len(names)
 
@@ -126,7 +142,7 @@ def sheet(ws,head,data,widths):
 ws=wb.active; ws.title="Quy tắc"
 sheet(ws,["Mục","Quy tắc","Chi tiết / công thức","Ghi chú"],R,[26,34,90,50])
 ws=wb.create_sheet("Gene")
-sheet(ws,["Mã","Tên","Nhóm","Loại","Độ hiếm","Vai trò / cách nhận","Chỉ số gốc (+/-)","Tăng mỗi cấp (+/-)","Điều kiện tiên quyết","Xung đột / cái giá","Tương tác","Di truyền được","Mô tả"],rows,[8,24,22,11,11,22,30,20,26,36,34,18,55])
+sheet(ws,["Mã","Tên","Nhóm","Loại","Độ hiếm","Vai trò / cách nhận","Chỉ số gốc (+/-)","Tăng mỗi cấp (+/-)","Điều kiện tiên quyết","Xung đột / cái giá","Tương tác","Di truyền được","Mô tả","Nguyên tố","Bộ phận nhà"],rows,[8,24,22,11,11,22,30,20,26,36,34,18,55,11,13])
 ws=wb.create_sheet("Chỉ số")
 sheet(ws,["Vị trí","Mã","Tên","Sàn (min)","Gốc loài (ngẫu nhiên khi tạo loài)","Được = 0?","Ý nghĩa"],[[i]+list(s[:3])+[s[3],s[4],s[5]] for i,s in enumerate(STATS)],[7,8,18,10,22,10,55])
 ws.append([]); ws.append(["","Không có trần cho mọi chỉ số. −99 trong bảng gene = ép về sàn. Chỉ số = max(Sàn, Gốc loài + Σ gốc gene + (Cấp−1) × Σ tăng/cấp)."])
@@ -188,6 +204,20 @@ ws.append([])
 ws.append(["","Luật","Mỗi cá thể đeo mỗi ô tối đa 1 món. Vũ khí cầm tay cần tay rảnh (dáng đứng thẳng, nhân mã, không chân); con không có tay dùng vũ khí gắn ngoài (móng sắt gắn chân, bọc sừng, nanh bạc, lưỡi đuôi, ngòi độc) nếu có bộ phận tương ứng; giọt nhớt không mặc giáp, đội mũ; yên chỉ đeo cho thú cưỡi được. Cộng thẳng trước, cộng % sau (trên chỉ số đã có gene)."])
 ws.append(["","Kiểu dáng","Mỗi loại vũ khí có nhiều kiểu (mã khác nhau, hình khác nhau). Cùng loại thì cùng dáng cầm và cùng đòn, chỉ số lệch nhau theo kiểu."])
 ws.append(["","Khi chết",f"Đồ về kho người chơi; chết trong trận thì mỗi món có {EQUIP_BREAK//10}% bị vỡ."])
+from extra import ELEMENT_FALLBACK, WHOLE_BODY_ELEMENT, HEAD_COUNT, COLOR_MUTATION
+HN=dict(ELEMENT_HOMES)
+sheet(wb.create_sheet("Nguyên tố"),["Mã","Tên","Màu nền","Màu nhấn","Phát sáng","fx trên bộ phận"],ELEMENTS,[10,12,11,11,11,40])
+ws=wb["Nguyên tố"]; ws.append([])
+ws.append(["","Dự phòng","; ".join(f"{HN[k]} → "+" → ".join(HN[x] for x in v) for k,v in ELEMENT_FALLBACK.items())])
+ws.append(["","Toàn thân",", ".join(WHOLE_BODY_ELEMENT)+": bộ phận chưa có nguyên tố riêng nhuốm 40% nguyên tố thân."])
+ws.append(["","Pha màu","Bộ phận có nguyên tố: 70% màu nền nguyên tố + 30% màu chính loài; bộ phận kề nhuốm 15% màu nhấn ở mép nối. Mỗi bộ phận tối đa 1 nguyên tố, mỗi con tối đa 3 nguyên tố (boss không giới hạn). Lửa không chung hoặc kề Nước/Băng."])
+sheet(wb.create_sheet("Khung thân"),["Mã dáng","Khung","Tên khung","Họ chi trước","Họ chi sau","Biến thể","Số đầu tối đa","Có cổ"],
+      [[c,k,n,f,h,v,m,"Có" if nk else "Không"] for c,k,n,f,h,v,m,nk in CHASSIS],[10,8,16,12,12,12,12,8])
+ws=wb["Khung thân"]; ws.append([])
+ws.append(["","Cấm ghép","; ".join(f"{p} trên {k}{(' '+v) if v else ''}" for p,k,v in PART_BANS)])
+ws.append(["","Quạt cổ","; ".join(f"{n} đầu: {s} đốt, đầu phụ {c}%, xòe {a}°, {r} hàng" for n,s,c,a,r in NECK_FAN)])
+ws.append(["","Số đầu",", ".join(f"{k} = {v}" for k,v in HEAD_COUNT.items())])
+ws.append(["","Đột biến hình",", ".join(f"{k} = {v}" for k,v in COLOR_MUTATION.items())])
 ws=wb.create_sheet("Bể quay")
 sheet(ws,["Vé","Giá (Điểm Tín Ngưỡng)","Vật phẩm","Nhóm","Tỉ lệ đề xuất","Ghi chú"],POOLS,[10,12,34,16,12,50])
 wb.save(sys.argv[1] if len(sys.argv)>1 else '../GameQue_QuyTac_Gene.xlsx'); print("saved")

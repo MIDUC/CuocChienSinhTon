@@ -14,7 +14,9 @@ export const MILESTONE_CHANCE = 200; // phần nghìn
 export const HERO_CHANCE = 10; // phần nghìn mỗi lần lên cấp
 export const FAITH_PER_INDIVIDUAL_YEAR = 10; // ×100: 0,1 điểm / con / năm game
 export const HERO_GENE = "HY038";
-export const RECESSIVE = new Set(["SS017", "GL021"]); // Vô sinh, Vô sinh di truyền
+export const RECESSIVE = new Set(["SS017", "GL021", "NH050", "NH051", "NH052"]); // Vô sinh, Vô sinh di truyền; Bạch tạng, Hắc tố, Ánh kim (T34). Khớp cột "Di truyền được" = "Có (gene lặn)"
+/** Vai trò không được đột biến đổi bậc lên (Năm đầu chỉ qua mốc/vật phẩm, Chín đầu chỉ boss). */
+export const NO_MUTATE_ROLES = new Set(["Chỉ qua tiêm", "Chỉ boss"]);
 
 export const XP = {
   alive: 1,

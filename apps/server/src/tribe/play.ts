@@ -6,11 +6,14 @@ import { parcelAt, type ServiceKey } from "./land.js";
 import { personName } from "./names.js";
 import * as R from "./rules.js";
 import { recordYear, startReport, type AbsenceReport } from "./report.js";
-import { appoint, autoJobs, changeLand, foodNeed, foodStore, goodsStore, groupIndex, landSum, population, raidPct, realmCounts, serviceBonus, serviceNeed, setJobs, spiritSlots, stepYear, workStore, workers, yields, type Jobs, type LandAction, type Named, type Tribe } from "./tribe.js";
+import { appoint, autoJobs, changeLand, foodNeed, foodStore, goodsStore, groupIndex, landSum, population, realmCounts, serviceBonus, serviceNeed, setJobs, spiritSlots, stepYear, workStore, workers, type Jobs, type LandAction, type Named, type Tribe } from "./tribe.js";
 
 export const YEAR_MS = R.TRIBE_TICKS_PER_YEAR * TICK_MS;
 export const MAX_CATCHUP_YEARS = Math.floor(MAX_CATCHUP_TICKS / R.TRIBE_TICKS_PER_YEAR);
 
+/** Trạng thái lưu được bằng JSON, cho bản chơi thử trong trình duyệt. */
+export const freeze = (s: StoredTribe): string => JSON.stringify({ ...s, tribe: { ...s.tribe, people: [...s.tribe.people] } });
+export function thaw(text: string): StoredTribe { const s = JSON.parse(text) as StoredTribe; s.tribe.people = Int32Array.from(s.tribe.people); return s; }
 export interface StoredTribe { accountId: string; name: string; tribe: Tribe; lastYearAt: number; report: AbsenceReport; version: number }
 
 /** Tính những năm đã trôi; vắng quá 7 ngày thật thì phần dư bị bỏ. Trả về số năm vừa tính. */
@@ -36,8 +39,7 @@ export function tribeView(s: StoredTribe, now: number) {
     next: next && { name: next.name, population: Math.ceil((tier.cap * R.TIER_POP_PCT) / 100), realm: R.REALMS[next.realm]!, hasRealm: realms.some((n, c) => c >= next.realm && n > 0), wood: next.cost, stone: next.cost, waitedYears: t.fate },
     population: population(t), workers: workers(t), homes: t.homes, food: units(t.food), wood: units(t.wood), stone: units(t.stone),
     jobs: t.jobs ?? autoJobs(t), autoJobs: !t.jobs,
-    /** Dự tính một năm thường với cách chia nghề đang dùng, đơn vị như trong kho. */
-    outlook: outlook(t, t.jobs ?? autoJobs(t)),
+    plan: plan(t),
     work: { now: t.work, max: workStore(t) }, steward: t.steward,
     store: { food: units(foodStore(t)), wood: units(goodsStore(t, "go")), stone: units(goodsStore(t, "da")) },
     /** Mỗi ô một số: 0 trống, còn lại mã × 8 + cấp; `parcels` là tọa độ từng mảnh 10×10. */
@@ -107,10 +109,20 @@ export function skipYears(s: StoredTribe, years: number): void {
   for (let k = 0; k < years; k++) recordYear(s.report, s.tribe, stepYear(s.tribe));
 }
 
+/** Đủ số để màn hình tự tính kết quả khi kéo thanh nghề, bằng cùng công thức với mô phỏng. */
+function plan(t: Tribe) {
+  const served = landSum(t).served, of = (base: number, key: ServiceKey) => ({ base, served: served[key] ?? 0 });
+  return { workers: workers(t), eat: Math.ceil(foodNeed(t) / 100), farm: of(R.FARM_YIELD, "san_luong:luong_thuc"), wood: of(R.GATHER_YIELD, "san_luong:go"), stone: of(R.GATHER_YIELD, "san_luong:da"), build: of(R.BUILD_YIELD, "xay"), defended: serviceBonus(t, "phong_thu") };
+}
+export type Plan = ReturnType<typeof plan>;
 /** Dự tính một năm được mùa bình thường nếu chia nghề như `jobs`. */
-export function outlook(t: Tribe, jobs: Jobs) {
-  const w = workers(t), y = yields(t, jobs), of = (pct: number, each: number) => Math.floor((Math.floor((w * pct) / 100) * each) / 100);
-  return { eat: Math.ceil(foodNeed(t) / 100), food: of(jobs.farm, y.farm), wood: of(jobs.gather, y.wood), stone: of(jobs.gather, y.stone), work: of(jobs.build, y.build), raid: raidPct(t, jobs.guard) };
+export function forecast(p: Plan, jobs: Jobs) {
+  const pct = (n: number, k: number) => Math.floor((n * k) / 100);
+  const make = (job: number, x: Plan["farm"], max: number) => { const n = pct(p.workers, job), bonus = n > 0 ? Math.floor((max * Math.min(n, x.served)) / n) : 0; return n * pct(x.base, 100 + bonus); };
+  return {
+    food: Math.floor(make(jobs.farm, p.farm, EFFECTS.san_luong.max) / 100), wood: Math.floor(make(jobs.gather, p.wood, EFFECTS.san_luong.max) / 100), stone: Math.floor(make(jobs.gather, p.stone, EFFECTS.san_luong.max) / 100),
+    work: Math.floor(make(jobs.build, p.build, EFFECTS.xay.max) / 100), raid: pct(Math.max(0, R.GUARD_SAFE - jobs.guard) * R.RAID_PCT_PER_MISSING, 100 - p.defended),
+  };
 }
 /** Các tác dụng đã có công trình: phục vụ được bao nhiêu người, cần bao nhiêu, đang thưởng mấy %. */
 function services(t: Tribe) {

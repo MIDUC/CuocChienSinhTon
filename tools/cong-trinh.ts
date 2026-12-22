@@ -27,7 +27,7 @@ function parse(text: string): string[][] {
 const [head, ...lines] = parse(readFileSync(source, "utf8").replace(/^\uFEFF/, ""));
 const errors: string[] = [], ids = new Map<number, string>(), names = new Map<string, string>();
 const col = (name: string) => { const i = head!.indexOf(name); if (i < 0) throw new Error(`Thiếu cột ${name}`); return i; };
-const [ma, ten, nganh, heTu, capMo, tacDung, taiNguyen] = ["ma", "ten", "nganh", "he_tu", "cap_mo", "tac_dung", "tai_nguyen"].map(col) as [number, number, number, number, number, number, number];
+const [ma, ten, nganh, heTu, capMo, tacDung, taiNguyen, congDung] = ["ma", "ten", "nganh", "he_tu", "cap_mo", "tac_dung", "tai_nguyen", "cong_dung"].map(col) as [number, number, number, number, number, number, number, number];
 const rows = lines.map((r, n): BuildingRow => {
   const code = r[ma] ?? "", id = Number(/^BL(\d{4})$/.exec(code)?.[1] ?? 0), effect = r[tacDung] ?? "", res = r[taiNguyen] ?? "", path = r[heTu] ?? "", tier = Number(r[capMo]);
   const bad = (why: string) => errors.push(`Dòng ${n + 2} (${code || "?"}): ${why}`);
@@ -39,8 +39,8 @@ const rows = lines.map((r, n): BuildingRow => {
   if (path && !(path in PATHS)) bad(`hệ tu lạ: ${path}`);
   const def = EFFECTS[effect as keyof typeof EFFECTS];
   if (!def) bad(`tác dụng lạ: ${effect}`);
-  else if ("res" in def ? !(res in RESOURCES) : res) bad("res" in def ? `tài nguyên lạ: ${res || "trống"}` : "tác dụng này không có tài nguyên");
-  return { id, name: r[ten]!, group: r[nganh]!, ...(path && { path }), tier, effect, ...(res && { res }) } as BuildingRow;
+  else if (res && !("res" in def && res in RESOURCES)) bad("res" in def ? `tài nguyên lạ: ${res}` : "tác dụng này không có tài nguyên");
+  return { id, name: r[ten]!, group: r[nganh]!, ...(path && { path }), tier, effect, ...(res && { res }), note: r[congDung] ?? "" } as BuildingRow;
 });
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
 rows.sort((a, b) => a.id - b.id);

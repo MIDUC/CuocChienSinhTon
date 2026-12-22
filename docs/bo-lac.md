@@ -1,6 +1,6 @@
 # Bộ lạc tu tiên
 
-Hướng mới của game (chốt 22/12/2026): người chơi dẫn một bộ lạc **người có linh căn**, không còn nuôi sinh vật ghép gene. Bản sinh vật cũ vẫn chạy như trước; code bộ lạc nằm riêng trong `apps/server/src/tribe/` đã có API trên máy chủ, chưa có màn hình web.
+Hướng mới của game (chốt 22/12/2026): người chơi dẫn một bộ lạc **người có linh căn**, không còn nuôi sinh vật ghép gene. Bản sinh vật cũ vẫn chạy như trước; mở bằng `?sinh-vat`. Code bộ lạc nằm ở `apps/server/src/tribe/` (luật, API) và `apps/client/src/tribe/` (màn hình).
 
 ## Mô hình
 
@@ -40,7 +40,16 @@ Mọi hằng số ở `tribe/rules.ts`, là đề xuất.
 - Quản sự tự dựng và nâng nhà ở khi bạn vắng, chừa nửa đầu mỗi mảnh cho người chơi. Tắt được.
 - Canh gác dưới 10% thì có thể bị cướp.
 
-**Thêm công trình:** thêm một dòng vào `design/bo-lac/cong-trinh.csv` rồi chạy `pnpm cong-trinh`, không cần sửa code. Mã đã phát hành thì không đổi, không dùng lại. 34 công trình hiện có là bộ khởi đầu, chờ danh sách đầy đủ. Chế biến, dân tâm, lính, Tín Ngưỡng, triệu hồi, buôn bán, trang trí đã có trong dữ liệu nhưng chưa cho xây, vì hệ thống tương ứng chưa làm.
+**Thêm công trình:** thêm một dòng vào `design/bo-lac/cong-trinh.csv` rồi chạy `pnpm cong-trinh`, không cần sửa code. Mã đã phát hành thì không đổi, không dùng lại. Hiện có 1.062 công trình, 63 loại mở từ Thôn trại. Ô `tai_nguyen` để trống nghĩa là lo mọi tài nguyên, mỗi loại một nửa sức. Chế biến, dân tâm, lính, Tín Ngưỡng, triệu hồi, buôn bán, di chuyển, do thám, trang trí và ba tài nguyên quặng, linh thạch, linh dược đã có trong dữ liệu nhưng chưa cho xây, vì hệ thống tương ứng chưa làm.
+
+**Hình thật:** đặt ảnh vào `apps/client/src/tribe/hinh/` theo mã, ví dụ `BL0001.png` (nền trong, công trình chạm hai mép ngang, đáy ảnh là mép trước của ô). Chưa có ảnh thì game vẽ hình tạm theo tác dụng.
+
+## Màn hình web
+
+- `/`: game chính, đăng nhập rồi lập bộ lạc. `?choi-thu`: chơi không cần tài khoản, lưu trong trình duyệt. `?sinh-vat`: bản cũ.
+- `pnpm --filter @gameque/client build:thu` ra `apps/client/dist-thu/`, một trang đứng riêng không cần máy chủ, chạy đúng code mô phỏng của máy chủ.
+- `app.ts` là các bảng, `map.ts` là bản đồ Pixi, `art.ts` là hình tạm, `source.ts` nối với máy chủ hoặc bản chơi thử.
+- Kéo thanh nghề thì số dự tính (`forecast`) tính ngay trên máy người chơi bằng cùng công thức với mô phỏng, có test so khớp.
 
 ## Lưu và API
 
@@ -60,4 +69,4 @@ Một bộ lạc là một dòng trong `game_tribes` (dân là mảng 135 số) 
 
 ## Chưa có
 
-Màn hình web, mười hệ tu theo nhóm (chỗ tu đang tính chung), dân tâm, triệu hồi, lính, chức vị và kế vị, quặng, linh thạch và linh dược, thiên tai ngoài hạn hán.
+Mười hệ tu theo nhóm (chỗ tu đang tính chung), dân tâm, triệu hồi, lính, chức vị và kế vị, quặng, linh thạch và linh dược, thiên tai ngoài hạn hán.

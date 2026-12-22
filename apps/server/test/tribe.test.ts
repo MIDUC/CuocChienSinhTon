@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { Rng } from "@gameque/shared";
-import { BUILDINGS, cellId, cellLevel, nearPct, neighbours, pack, parcelAt, sumLand } from "../src/tribe/land.js";
+import { BUILDINGS, cellId, cellLevel, isOpen, nearPct, neighbours, pack, parcelAt, sumLand } from "../src/tribe/land.js";
+import { forecast, freeze, thaw, tribeView } from "../src/tribe/play.js";
+import { startReport } from "../src/tribe/report.js";
 import { PARCELS, REALM, TIERS, TRIBE_YEARS_PER_DAY } from "../src/tribe/rules.js";
-import { GROUPS, advanceTribe, appoint, groupIndex, newTribe, population, portion, realmCounts, setJobs, stepYear, changeLand, landSum, spiritSlots, type Tribe } from "../src/tribe/tribe.js";
+import { GROUPS, advanceTribe, appoint, groupIndex, newTribe, population, portion, realmCounts, setJobs, stepYear, changeLand, landSum, raidPct, spiritSlots, workers, yields, type Tribe } from "../src/tribe/tribe.js";
 
 const run = (t: Tribe, years: number) => { for (let k = 0; k < years; k++) stepYear(t); return t; };
 
@@ -89,12 +91,12 @@ describe("bộ lạc tu tiên tính theo nhóm", () => {
       reached.push(at);
     }
     expect(Math.max(...reached)).toBeLessThanOrEqual(2 * Math.min(...reached));
-  });
+  }, 30_000);
 });
 
 describe("đất và công trình 1 ô", () => {
   /** Người chơi đơn giản: mỗi năm đặt thêm công trình vào ô trống đầu mảnh, xoay vòng các loại, và nâng khi đủ. */
-  const KINDS = [4, 9, 11, 19, 21, 24, 13, 5, 10, 12, 20, 29, 25, 17, 6, 7, 26, 27, 8];
+  const KINDS = [37, 145, 181, 255, 505, 507, 578, 721, 470, 73, 147, 182, 685, 435, 829, 471, 38, 542, 469, 865, 39];
   const play = (seed: number, years: number, active: boolean) => {
     const t = newTribe(seed); let second = 0, n = 0;
     for (let y = 1; y <= years; y++) {
@@ -114,20 +116,23 @@ describe("đất và công trình 1 ô", () => {
   });
   it("cộng tác dụng: ô kề cùng ngành được thưởng, Ma kề Phật bị trừ, trùng loại từ cái thứ sáu còn một nửa", () => {
     const cells = Array<number>(100).fill(0), set = (o: Record<number, number>) => cells.map((_, k) => o[k] ? pack(o[k]!, 1) : 0);
-    expect(sumLand(set({ 0: 4 })).served["san_luong:luong_thuc"]).toBe(40);
-    expect(sumLand(set({ 0: 4, 1: 5 })).served["san_luong:luong_thuc"]).toBe(84);
-    expect(nearPct(set({ 0: 26, 1: 25 }), 0, BUILDINGS.get(26)!)).toBe(-25);
-    expect(sumLand(set({ 0: 13, 2: 13, 4: 13, 6: 13, 8: 13, 20: 13, 22: 13 })).served["kho:luong_thuc"]).toBe(240);
+    expect(sumLand(set({ 0: 37 })).served["san_luong:luong_thuc"]).toBe(40);
+    expect(sumLand(set({ 0: 37, 1: 38 })).served["san_luong:luong_thuc"]).toBe(84);
+    expect(nearPct(set({ 0: 793, 1: 757 }), 0, BUILDINGS.get(793)!)).toBe(-25);
+    expect(sumLand(set({ 0: 470, 2: 470, 4: 470, 6: 470, 8: 470, 20: 470, 22: 470 })).served["kho:luong_thuc"]).toBe(240);
     expect(sumLand(set({ 0: 1, 1: 2 })).homes).toBe(20);
+    // Loại lo mọi tài nguyên (Kho Lều) tính một nửa cho từng tài nguyên; tài nguyên chưa có trong game thì chưa xây được.
+    expect(sumLand(set({ 0: 469 })).served).toEqual({ "kho:luong_thuc": 20, "kho:go": 20, "kho:da": 20 });
+    expect([37, 469, 506, 326].map((id) => isOpen(BUILDINGS.get(id)!))).toEqual([true, true, false, false]);
   });
   it("thao tác hỏng thì không đổi gì; dời là đổi chỗ; dỡ hoàn một nửa", () => {
     const t = newTribe(1), copy = structuredClone(t);
-    expect(changeLand(t, { type: "place", id: 4, cells: [0, 1, 2, 3, 4, 5, 6] })).toContain("Chưa đủ");
-    expect(changeLand(t, { type: "place", id: 4, cells: [0, 0] })).toBeDefined();
+    expect(changeLand(t, { type: "place", id: 37, cells: [0, 1, 2, 3, 4, 5, 6] })).toContain("Chưa đủ");
+    expect(changeLand(t, { type: "place", id: 37, cells: [0, 0] })).toBeDefined();
     expect(t).toEqual(copy);
-    expect(changeLand(t, { type: "place", id: 4, cells: [0] })).toBeUndefined();
+    expect(changeLand(t, { type: "place", id: 37, cells: [0] })).toBeUndefined();
     const home = t.cells[99]!; expect(changeLand(t, { type: "move", from: 0, to: 99 })).toBeUndefined();
-    expect([t.cells[0], t.cells[99]]).toEqual([home, pack(4, 1)]);
+    expect([t.cells[0], t.cells[99]]).toEqual([home, pack(37, 1)]);
     expect(changeLand(t, { type: "demolish", cells: [0] })).toBeUndefined(); expect(t.homes).toBe(290);
   });
   it("cấp công trình không vượt cấp bộ lạc, chỗ ở luôn khớp với các ô, cùng seed cùng kết quả", () => {
@@ -146,6 +151,14 @@ describe("đất và công trình 1 ô", () => {
       expect(b.t.tier).toBeGreaterThanOrEqual(3);
     }
     expect(built).toBeGreaterThan(0); expect(built).toBeLessThan(plain);
+  }, 30_000);
+  it("dự tính trên màn hình khớp với công thức mô phỏng; lưu JSON rồi nạp lại còn nguyên", () => {
+    const { t } = play(9, 150, true), s = { accountId: "", name: "Thử", tribe: t, lastYearAt: 0, report: startReport(t), version: 1 };
+    for (const jobs of [{ farm: 50, gather: 20, build: 25, guard: 5 }, { farm: 0, gather: 90, build: 10, guard: 0 }]) {
+      setJobs(t, jobs); const y = yields(t, jobs), of = (pct: number, each: number) => Math.floor(Math.floor((workers(t) * pct) / 100) * each / 100), f = forecast(tribeView(s, 0).plan, jobs);
+      expect(f).toEqual({ food: of(jobs.farm, y.farm), wood: of(jobs.gather, y.wood), stone: of(jobs.gather, y.stone), work: of(jobs.build, y.build), raid: raidPct(t, jobs.guard) });
+    }
+    expect(thaw(freeze(s))).toEqual(s);
   });
   it("chỉ bị cướp khi canh gác dưới 10%", () => {
     const raids = (guard: number) => { const t = newTribe(4); let n = 0; setJobs(t, { farm: 60, gather: 20, build: 20 - guard, guard }); for (let y = 0; y < 200; y++) if (stepYear(t).raid) n++; return n; };

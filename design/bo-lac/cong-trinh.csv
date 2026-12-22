@@ -1,35 +1,1063 @@
-ma,ten,nganh,he_tu,cap_mo,tac_dung,tai_nguyen
-BL0001,Nhà tranh,Nhà ở,,0,cho_o,
-BL0002,Nhà sàn,Nhà ở,,0,cho_o,
-BL0003,Nhà đất vách rơm,Nhà ở,,0,cho_o,
-BL0004,Ruộng lúa,Nông nghiệp,,0,san_luong,luong_thuc
-BL0005,Nương ngô,Nông nghiệp,,0,san_luong,luong_thuc
-BL0006,Vườn rau,Nông nghiệp,,0,san_luong,luong_thuc
-BL0007,Ao cá,Chăn nuôi,,0,san_luong,luong_thuc
-BL0008,Chuồng gà,Chăn nuôi,,0,san_luong,luong_thuc
-BL0009,Trại đốn củi,Khai thác,,0,san_luong,go
-BL0010,Lán xẻ gỗ,Khai thác,,0,san_luong,go
-BL0011,Bãi đá,Khai thác,,0,san_luong,da
-BL0012,Lò đẽo đá,Khai thác,,0,san_luong,da
-BL0013,Kho lúa,Kho bãi,,0,kho,luong_thuc
-BL0014,Chum vại,Kho bãi,,0,kho,luong_thuc
-BL0015,Lán gỗ,Kho bãi,,0,kho,go
-BL0016,Bãi chứa đá,Kho bãi,,0,kho,da
-BL0017,Nhà thợ mộc,Xây dựng,,0,xay,
-BL0018,Lò gạch,Xây dựng,,0,xay,
-BL0019,Nhà thầy lang,Y dược,,0,tu_vong,
-BL0020,Giếng nước,Y dược,,0,tu_vong,
-BL0021,Nhà bà đỡ,Y dược,,0,sinh,
-BL0022,Tháp canh,Phòng thủ,,0,phong_thu,
-BL0023,Hàng rào gỗ,Phòng thủ,,0,phong_thu,
-BL0024,Đài tụ khí,Tu luyện,tien,0,cho_tu,
-BL0025,Am tranh,Tu luyện,phat,0,cho_tu,
-BL0026,Hang sát khí,Tu luyện,ma,0,cho_tu,
-BL0027,Lều đồ nho,Tu luyện,nho,0,cho_tu,
-BL0028,Gian vẽ tranh,Tu luyện,hoa,0,cho_tu,
-BL0029,Phòng tĩnh tọa,Tu luyện,,0,dot_pha,
-BL0030,Chợ phiên,Buôn bán,,0,buon_ban,
-BL0031,Nhà ngói,Nhà ở,,1,cho_o,
-BL0032,Ruộng bậc thang,Nông nghiệp,,1,san_luong,luong_thuc
-BL0033,Y quán,Y dược,,1,tu_vong,
-BL0034,Tụ linh trận,Tu luyện,tien,1,cho_tu,
+ma,ten,nganh,he_tu,cap_mo,tac_dung,tai_nguyen,cong_dung,hinh
+BL0001,Lều Da Thú,Nhà ở,,0,cho_o,,Chỗ ở đầu tiên cho dân mới,"lều chóp phủ da thú nâu vá đường chỉ to, cọc gỗ chĩa ra ở đỉnh"
+BL0002,Chòi Lá Cọ,Nhà ở,,0,cho_o,,"Chỗ ở rẻ, dựng nhanh","chòi bốn cột thấp, mái lá cọ xòe như chiếc nón"
+BL0003,Nhà Hầm Đất,Nhà ở,,0,cho_o,,"Chỗ ở ấm, đỡ chết rét mùa đông","gò đất phủ cỏ, cửa gỗ tròn, ống khói đất nhỏ"
+BL0004,Nhà Tranh Vách Đất,Nhà ở,,1,cho_o,,Chỗ ở cho một gia đình,"nhà nhỏ vách đất vàng, mái rơm dày, chum nước cạnh cửa"
+BL0005,Nhà Sàn Tre,Nhà ở,,1,cho_o,,"Chỗ ở, tránh lụt và thú dữ","nhà tre trên cột cao, thang tre dựng phía trước"
+BL0006,Nhà Gỗ Tròn,Nhà ở,,1,cho_o,,Chỗ ở bền hơn nhà tranh,"nhà xếp khúc gỗ tròn nằm ngang, mái ván phủ rêu"
+BL0007,Nhà Đá Cuội,Nhà ở,,1,cho_o,,Chỗ ở khó cháy,"nhà tường đá cuội xám, mái đá phiến, cửa vòm thấp"
+BL0008,Nhà Dài Thị Tộc,Nhà ở,,1,cho_o,,Chỗ ở chung cho nhiều gia đình,"nhà sàn rất dài, mái rơm võng yên ngựa, hai đầu hồi có sừng gỗ"
+BL0009,Nhà Cây,Nhà ở,,1,cho_o,,Chỗ ở kiêm canh rừng,"cây to tán tròn, nhà gỗ nhỏ kẹp giữa chạc cây, thang dây"
+BL0010,Nhà Ngói Ba Gian,Nhà ở,,1,cho_o,,Chỗ ở cho dân khá giả,"nhà một tầng ba cửa gỗ, mái ngói đỏ, hiên có hai cột"
+BL0011,Nhà Bè Nổi,Nhà ở,,1,cho_o,,Chỗ ở trên mặt nước,"nhà gỗ nhỏ trên bè thùng phi gỗ, mặt nước xanh quanh bè"
+BL0012,Nhà Hang Đá,Nhà ở,,1,cho_o,,"Chỗ ở trong núi, hợp thợ mỏ","vách đá có mặt tiền gỗ khảm vào, hai cửa sổ sáng đèn"
+BL0013,Nhà Lưu Dân,Nhà ở,,2,cho_o,,Nhận thêm người tị nạn,"dãy lều vải chắp vá sát nhau, nồi cháo to bốc khói phía trước"
+BL0014,Nhà Trọ Thợ,Nhà ở,,2,cho_o,,Chỗ ở cho thợ độc thân,"nhà gỗ hai tầng hẹp, dây phơi quần áo vắt ngang ban công"
+BL0015,Nhà Chung Làng,Nhà ở,,2,dan_tam,,"Gắn kết dân, tăng sĩ khí","nhà gỗ mái dốc rất cao vút, sân có vòng ghế quanh bếp lửa"
+BL0016,Tứ Hợp Viện,Nhà ở,,2,cho_o,,Chỗ ở cho đại gia đình,bốn dãy nhà mái ngói xám quây kín sân vuông có một cây lựu
+BL0017,Nhà Ống Phố,Nhà ở,,2,cho_o,,Chứa nhiều dân trên ít đất,"nhà ba tầng cao mảnh, mặt tiền vàng, mái ngói nhỏ"
+BL0018,Nhà Vườn,Nhà ở,,2,cho_o,,"Chỗ ở, thêm ít rau quả","nhà ngói nhỏ giữa giàn bầu và luống hoa, hàng rào dâm bụt"
+BL0019,Thổ Lâu Tròn,Nhà ở,,2,cho_o,,Chỗ ở đông dân kiêm phòng thủ,"tòa nhà đất hình vành khuyên khổng lồ, sân tròn giữa, mái ngói đen"
+BL0020,Nhà Gạch Hai Tầng,Nhà ở,,2,cho_o,,Chỗ ở chắc cho dân thành thị,"nhà gạch đỏ vuông vức, ban công gỗ, ống khói gạch"
+BL0021,Nhà Thợ Lành Nghề,Nhà ở,,2,cho_o,,Thợ ở đây làm nhanh hơn,"nhà ngói có xưởng mở tầng trệt, bộ đồ nghề treo dưới mái hiên"
+BL0022,Nhà Gia Binh,Nhà ở,,3,cho_o,,"Gia đình lính ở, dễ tuyển quân","nhà gỗ có khiên và giáo treo hai bên cửa, cờ đỏ nhỏ"
+BL0023,Biệt Viện Hồ Sen,Nhà ở,,3,cho_o,,"Chỗ ở cao cấp, tăng hài lòng","nhà thủy tạ mái cong trên ao sen hồng, cầu gỗ ngắn"
+BL0024,Nhà Bậc Thang,Nhà ở,,3,cho_o,,Chứa nhiều dân trên sườn dốc,"ba căn nhà mái ngói chồng bậc lên sườn đồi, cầu thang đá nối nhau"
+BL0025,Nhà Dưỡng Lão,Nhà ở,,3,tu_vong,,Người già sống lâu hơn,"nhà mái rộng hiền hòa, ghế bập bênh ngoài hiên, cây hồng trĩu quả"
+BL0026,Nhà Nuôi Trẻ Mồ Côi,Nhà ở,,3,sinh,,Giữ trẻ sống tới tuổi lớn,"nhà vàng tươi mái xanh, xích đu và chong chóng ngoài sân"
+BL0027,Lầu Son,Nhà ở,,3,cho_o,,"Chỗ ở quý tộc, sinh nhiều thuế","lầu gỗ sơn son hai tầng, rèm lụa bay, mái cong vàng"
+BL0028,Phủ Phú Hộ,Nhà ở,,3,cho_o,,"Chỗ ở nhà giàu, thêm tiền thuế","dinh thự cổng lớn hai sư tử đá, tường trắng, mái ngói xanh"
+BL0029,Chung Cư Gỗ Chín Tầng,Nhà ở,,3,cho_o,,Chứa cực nhiều dân,"khối nhà gỗ chồng tầng xiêu xiêu, chi chít cửa sổ đèn vàng"
+BL0030,Phủ Gia Tộc,Nhà ở,,3,sinh,,Con nhà này dễ có linh căn hơn,"phủ ba lớp mái, giữa sân cắm cột cờ gia huy hình lá"
+BL0031,Vân Lâu Dân Cư,Nhà ở,,4,cho_o,,"Chứa nhiều dân, lên cao tránh lụt",nhà tầng đặt trên cột đá mây trắng quấn quanh chân
+BL0032,Phố Mái Liền,Nhà ở,,4,cho_o,,Chứa cả một khu phố,dãy nhà mái ngói nối liền uốn chữ U quanh ngõ đèn lồng
+BL0033,Nhà Pha Lê,Nhà ở,,4,cho_o,,Dân ở được hưởng linh khí,"nhà mái pha lê xanh trong suốt, khung bạc, sáng từ bên trong"
+BL0034,Phủ Vương Gia,Nhà ở,,4,cho_o,,"Chỗ ở hoàng thân, tăng uy danh","phủ đỏ thềm đá trắng ba bậc, mái ngói lưu ly vàng"
+BL0035,Tháp Vạn Hộ,Nhà ở,,4,cho_o,,Nhà ở lớn nhất cho dân thường,"tháp dân cư bát giác bảy tầng, mỗi tầng một vòng ban công cây xanh"
+BL0036,Tiên Dân Trang,Nhà ở,,4,cho_o,,Nhà cho dân thời Tiên triều,"cụm nhà trắng mái ngọc trên đảo đá nhỏ lơ lửng, thác nước nhỏ rơi xuống"
+BL0037,Nương Rẫy,Trồng trọt,,0,san_luong,luong_thuc,Lương thực lúc mới lập trại,"đám đất đốt đen, gốc cây cụt, vài khóm ngô xanh"
+BL0038,Ruộng Khoai,Trồng trọt,,0,san_luong,luong_thuc,"Lương thực dễ trồng, chịu hạn","luống đất cao phủ dây khoai, giỏ khoai tím đầu luống"
+BL0039,Ruộng Lúa Nước,Trồng trọt,,0,san_luong,luong_thuc,Nguồn lương thực chính,"thửa ruộng ngập nước bờ đất, hàng mạ xanh đều tăm tắp"
+BL0040,Vườn Rau,Trồng trọt,,1,san_luong,luong_thuc,"Rau tươi, dân ít ốm","bốn ô rau cải xanh, cà rốt lộ củ cam, hàng rào que"
+BL0041,Chòi Canh Ruộng,Trồng trọt,,1,san_luong,luong_thuc,Bớt mất mùa vì chim thú,"chòi cao một chân giữa lúa vàng, bù nhìn rơm đội nón"
+BL0042,Ruộng Ngô,Trồng trọt,,1,san_luong,luong_thuc,Lương thực vùng đồi,"hàng ngô cao quá đầu, bắp vàng to lộ ra"
+BL0043,Giàn Bầu Bí,Trồng trọt,,1,san_luong,luong_thuc,Lương thực trên đất hẹp,giàn tre vuông treo bầu xanh và bí cam lủng lẳng
+BL0044,Vườn Chuối,Trồng trọt,,1,san_luong,luong_thuc,Quả quanh năm,"ba cây chuối lá to, buồng chuối vàng nặng trĩu"
+BL0045,Sân Phơi Thóc,Trồng trọt,,1,che_bien,luong_thuc,Thóc hao ít hơn sau gặt,"sân gạch trải thóc vàng, cào gỗ, đống rơm tròn"
+BL0046,Ruộng Bậc Thang,Trồng trọt,,1,san_luong,luong_thuc,Trồng lúa trên núi,"bốn bậc ruộng cong xếp tầng, mỗi bậc loáng nước"
+BL0047,Vườn Cam Quýt,Trồng trọt,,1,san_luong,luong_thuc,Quả bán được giá,"sáu cây tròn nhỏ trĩu quả cam, thang gỗ dựng"
+BL0048,Đồi Chè,Trồng trọt,,1,san_luong,luong_thuc,Lá chè cho quán trà,gò tròn chè xanh cắt thành vòng đồng tâm
+BL0049,Ruộng Đậu Nành,Trồng trọt,,2,san_luong,luong_thuc,"Đậu làm tương, làm giàu đất","luống đậu thấp có cọc, bao đậu mở miệng vàng ươm"
+BL0050,Ruộng Mía,Trồng trọt,,2,san_luong,luong_thuc,Nguyên liệu làm đường,"bụi mía tím thẳng đứng, bó mía chặt sẵn trên xe đẩy"
+BL0051,Vườn Dâu Tằm,Trồng trọt,,2,buon_ban,,Lá nuôi tằm,"hàng dâu lùn, quả tím, giỏ lá đầy"
+BL0052,Ruộng Bông,Trồng trọt,,2,buon_ban,,Bông cho xưởng dệt,"luống cây lùn nở bông trắng xù, sọt bông đầy"
+BL0053,Vườn Ớt Gia Vị,Trồng trọt,,2,san_luong,luong_thuc,"Gia vị, tăng giá món ăn","bụi ớt đỏ rực, chùm tỏi treo trên giàn"
+BL0054,Ruộng Lạc Vừng,Trồng trọt,,2,san_luong,luong_thuc,Nguyên liệu ép dầu,"luống cây thấp, đống lạc củ còn vỏ, bó vừng dựng chụm"
+BL0055,Nhà Ươm Mạ,Trồng trọt,,2,san_luong,luong_thuc,Mọi ruộng thu hoạch sớm hơn,"nhà khung tre phủ vải trắng trong, khay mạ xanh bên trong"
+BL0056,Vườn Nho Leo,Trồng trọt,,2,san_luong,luong_thuc,Nho cho hầm rượu,"giàn nho hàng thẳng, chùm nho tím, thùng gỗ"
+BL0057,Vườn Đào,Trồng trọt,,2,san_luong,luong_thuc,"Quả ngon, tăng hài lòng","ba cây đào hoa hồng rực, quả đào to dưới gốc"
+BL0058,Đầm Sen,Trồng trọt,,3,san_luong,luong_thuc,"Hạt sen, ngó sen","ao vuông kín lá sen, hoa sen hồng, thuyền thúng nhỏ"
+BL0059,Trại Nấm,Trồng trọt,,3,san_luong,luong_thuc,Lương thực không cần nắng,"dãy khúc gỗ mục dưới mái thấp, nấm nâu to mọc kín"
+BL0060,Rẫy Dưa Hấu,Trồng trọt,,3,san_luong,luong_thuc,Quả giải nhiệt mùa hè,"dưa hấu sọc to nằm la liệt, một quả bổ đôi đỏ"
+BL0061,Kho Giống,Trồng trọt,,3,kho,luong_thuc,"Giữ giống tốt, mất mùa hồi nhanh","nhà tròn mái nón, tủ nhiều ngăn, túi hạt nhiều màu"
+BL0062,Hố Ủ Phân,Trồng trọt,,3,san_luong,luong_thuc,Ruộng quanh đây màu mỡ hơn,"ba khoang gỗ đựng đất ủ nâu bốc hơi, xẻng cắm"
+BL0063,Trại Hoa,Trồng trọt,,3,buon_ban,,"Hoa cho lễ hội, nuôi ong","dải hoa bảy màu xếp như cầu vồng, xe hoa nhỏ"
+BL0064,Nông Cụ Xã,Trồng trọt,,3,san_luong,luong_thuc,Nông dân làm nhanh hơn,"nhà kho mở, cày bừa cuốc liềm xếp hàng, cối xay nhỏ"
+BL0065,Trại Trầm Hương,Trồng trọt,,3,buon_ban,,"Trầm bán đắt, làm nhang","cây trầm thân sẫm có vết khắc chảy nhựa vàng, khói thơm mờ"
+BL0066,Vườn Nhân Sâm,Trồng trọt,,3,san_luong,linh_duoc,Sâm cho thầy thuốc,"luống đất che lưới đen, củ sâm hình người lộ nửa thân"
+BL0067,Ruộng Linh Mễ,Trồng trọt,,4,san_luong,luong_thuc,Gạo có linh khí cho đệ tử,"lúa bông vàng phát sáng, nước ruộng xanh ngọc"
+BL0068,Vườn Linh Quả,Trồng trọt,,4,san_luong,linh_duoc,Quả giúp tu nhanh hơn,"cây thân bạc treo quả tròn phát sáng tím, xanh, vàng"
+BL0069,Nông Trường Hoàng Gia,Trồng trọt,,4,san_luong,luong_thuc,Sản lượng lương thực rất lớn,"cánh đồng vàng kẻ ô, cổng đỏ mái cong, máy gặt gỗ"
+BL0070,Nhà Kính Bốn Mùa,Trồng trọt,,4,san_luong,luong_thuc,Trồng được cả mùa đông,"nhà vòm kính chia bốn múi xanh, vàng, cam, trắng"
+BL0071,Ruộng Mây,Trồng trọt,,4,san_luong,luong_thuc,Ruộng không chiếm đất tốt,"thửa lúa trên tấm mây trắng dày, giọt mưa rơi phía dưới"
+BL0072,Bàn Đào Viên,Trồng trọt,,4,tu_vong,,"Quả đào quý, kéo dài tuổi thọ","một cây đào cổ thân xoắn trên bệ ngọc, đào khổng lồ ửng hồng"
+BL0073,Chuồng Gà,Chăn nuôi,,0,san_luong,luong_thuc,Trứng và thịt gà,"chuồng gỗ nhỏ có cầu ván, gà trống mào đỏ đứng nóc"
+BL0074,Ao Vịt,Chăn nuôi,,0,san_luong,luong_thuc,"Trứng vịt, diệt sâu ruộng","ao tròn nhỏ, năm con vịt trắng, chòi rơm bên bờ"
+BL0075,Chuồng Lợn,Chăn nuôi,,0,san_luong,luong_thuc,"Thịt, phân bón","chuồng rào gỗ thấp, vũng bùn, hai con lợn hồng"
+BL0076,Chuồng Dê,Chăn nuôi,,1,san_luong,luong_thuc,Sữa và thịt dê,"mỏm đá nhỏ có dê trắng đứng trên, rào que"
+BL0077,Chuồng Trâu,Chăn nuôi,,1,san_luong,luong_thuc,Sức kéo cho ruộng,"nhà mái rơm mở, trâu đen sừng cong, đống cỏ"
+BL0078,Chuồng Thỏ,Chăn nuôi,,1,san_luong,luong_thuc,"Thịt và lông, sinh nhanh","hộp gỗ nhiều ngăn chồng nhau, tai thỏ thò ra"
+BL0079,Tổ Ong,Chăn nuôi,,1,san_luong,luong_thuc,Mật và sáp,"ba thùng ong rơm hình chuông trên kệ, ong vàng to"
+BL0080,Chuồng Chim Bồ Câu,Chăn nuôi,,1,di_chuyen,,Đưa thư giữa các ô đất,"tháp gỗ tròn khoét nhiều lỗ, chim trắng đậu quanh"
+BL0081,Bãi Chăn Cừu,Chăn nuôi,,1,buon_ban,,Len cho xưởng dệt,"bãi cỏ rào trắng, ba con cừu xù như mây"
+BL0082,Trại Bò Sữa,Chăn nuôi,,1,san_luong,luong_thuc,"Sữa cho dân, trẻ khỏe hơn","chuồng đỏ mái vòm, bò đốm, bình sữa to"
+BL0083,Trại Ngựa,Chăn nuôi,,1,di_chuyen,,Ngựa cho kỵ binh và xe hàng,"chuồng gỗ dài nhiều cửa, đầu ngựa nâu thò ra"
+BL0084,Nhà Nuôi Tằm,Chăn nuôi,,1,buon_ban,,Kén tằm cho xưởng lụa,"nhà lá thoáng, nong tròn xếp tầng đầy kén trắng"
+BL0085,Trại Ngỗng,Chăn nuôi,,2,san_luong,luong_thuc,"Trứng, báo động có trộm","sân cỏ có đàn ngỗng cổ dài, cổng gỗ thấp"
+BL0086,Trại Chó Săn,Chăn nuôi,,2,san_luong,luong_thuc,Thợ săn bắt được nhiều hơn,"dãy cũi gỗ, chó nâu ngồi, khúc xương to treo cổng"
+BL0087,Trại Lạc Đà,Chăn nuôi,,2,buon_ban,,Buôn bán qua sa mạc,"lều vải sọc, lạc đà hai bướu nằm, máng nước"
+BL0088,Kho Cỏ Khô,Chăn nuôi,,2,kho,luong_thuc,Vật nuôi không đói mùa đông,"nhà kho hở vách, kiện cỏ tròn chất cao"
+BL0089,Trại Hươu,Chăn nuôi,,2,san_luong,linh_duoc,Nhung hươu làm thuốc,"rào gỗ cao giữa cây, hươu sao gạc lớn"
+BL0090,Lò Ấp Trứng,Chăn nuôi,,2,san_luong,luong_thuc,Gia cầm sinh nhanh,"nhà đất tròn như quả trứng, cửa nhỏ hắt ánh cam, trứng xếp rơm"
+BL0091,Trường Đua Ngựa,Chăn nuôi,,2,dan_tam,,"Vui chơi, ngựa khỏe hơn","đường đua bầu dục cát vàng thu nhỏ, cờ đuôi nheo"
+BL0092,Trạm Thú Y,Chăn nuôi,,2,san_luong,luong_thuc,Vật nuôi ít dịch bệnh,"nhà trắng mái xanh, chậu nước, cừu băng chân ngoài cửa"
+BL0093,Lò Mổ,Chăn nuôi,,2,san_luong,luong_thuc,Thêm thịt từ vật nuôi,"nhà đá mái thấp, móc treo giăm bông, thớt gỗ lớn"
+BL0094,Trại Voi,Chăn nuôi,,3,chi_so_linh,,"Sức kéo rất lớn, voi chiến","cột gỗ khổng lồ, voi xám đeo yên đỏ, đống chuối"
+BL0095,Trại Công,Chăn nuôi,,3,buon_ban,,Lông công cho nghề may,"sân cỏ có công xòe đuôi xanh lam lớn, bệ đá"
+BL0096,Trại Bò Tót,Chăn nuôi,,3,chi_so_linh,,Da dày làm giáp,"rào cọc to nhọn, bò tót đen sừng trắng"
+BL0097,Trại Chim Ưng,Chăn nuôi,,3,do_tham,,Trinh sát từ xa,"cột cao có sào ngang, chim ưng nâu đậu, chòi nhỏ"
+BL0098,Trại Rùa,Chăn nuôi,,3,san_luong,linh_duoc,Mai rùa cho thuốc và bói,"hồ cạn viền đá, rùa mai to phơi nắng"
+BL0099,Trại Thú Lông Quý,Chăn nuôi,,3,buon_ban,,Lông quý bán giá cao,"nhà gỗ phủ tuyết, cáo trắng đuôi xù, giá phơi lông"
+BL0100,Trại Tuần Lộc,Chăn nuôi,,3,di_chuyen,,Chở hàng xứ lạnh,"lán gỗ tuyết, tuần lộc gạc lớn, xe trượt"
+BL0101,Vườn Bướm Linh,Chăn nuôi,,3,san_luong,linh_duoc,"Thụ phấn, linh dược tốt hơn","lồng kính vòm đầy hoa, bướm xanh phát sáng"
+BL0102,Chuồng Hạc Tiên,Chăn nuôi,,3,cho_tu,,"Hạc đưa tin, tăng thanh tịnh","ao nhỏ cây tùng cong, hạc trắng mào đỏ"
+BL0103,Trại Linh Ngưu,Chăn nuôi,,4,san_luong,luong_thuc,Ruộng linh mễ tăng sản,"chuồng đá ngọc, trâu trắng sừng phát sáng xanh"
+BL0104,Trại Kỳ Mã,Chăn nuôi,,4,chi_so_linh,,Ngựa quý cho tướng,"chuồng cột đỏ, ngựa trắng bờm lửa cam"
+BL0105,Trại Linh Xà,Chăn nuôi,,4,san_luong,linh_duoc,Nọc rắn làm đan dược,"hố đá tròn, rắn ngọc xanh quấn cột giữa"
+BL0106,Tổ Ong Ngọc,Chăn nuôi,,4,cho_tu,,Linh mật cho đệ tử,cây khô treo tổ ong lục giác phát sáng hổ phách khổng lồ
+BL0107,Trại Linh Tằm,Chăn nuôi,,4,buon_ban,,Tơ tiên cho pháp y,"nhà bạc mái cong, kén khổng lồ sáng ánh trăng"
+BL0108,Long Mã Đài,Chăn nuôi,,4,chi_so_linh,,Vật cưỡi hiếm nhất,"đài đá tròn có máng ngọc, ngựa vảy rồng xanh đứng oai"
+BL0109,Trại Thợ Săn,"Săn bắt, thủy sản, hái lượm",,0,san_luong,luong_thuc,Thịt rừng và da,"lều da, giá treo da căng, cung tên dựng"
+BL0110,Bẫy Hố,"Săn bắt, thủy sản, hái lượm",,0,san_luong,luong_thuc,Bắt thú không cần người trông,"hố đất phủ lá cọc nhọn lộ ra, dây thừng căng"
+BL0111,Bến Cá Nhỏ,"Săn bắt, thủy sản, hái lượm",,0,san_luong,luong_thuc,Cá cho dân ven nước,"cầu gỗ ngắn trên mặt nước, thuyền thúng, xô cá"
+BL0112,Chòi Hái Lượm,"Săn bắt, thủy sản, hái lượm",,1,san_luong,luong_thuc,"Quả rừng, nấm, rau dại","chòi lá nhỏ, ba giỏ mây đầy quả đỏ và nấm"
+BL0113,Đăng Tre Bắt Cá,"Săn bắt, thủy sản, hái lượm",,1,san_luong,luong_thuc,Cá đều mỗi ngày,hàng cọc tre xếp chữ V giữa dòng nước
+BL0114,Giàn Phơi Cá,"Săn bắt, thủy sản, hái lượm",,1,che_bien,luong_thuc,Cá để lâu không hỏng,giàn sào ngang treo cá khô thành hàng
+BL0115,Chòi Câu Cá,"Săn bắt, thủy sản, hái lượm",,1,san_luong,luong_thuc,Cá và thư giãn,"chòi trên cọc nhô ra ao, cần câu cong"
+BL0116,Trạm Lấy Mật Rừng,"Săn bắt, thủy sản, hái lượm",,1,san_luong,luong_thuc,Mật rừng và sáp,"cây cao có tổ ong lớn, thang dây, bùi nhùi khói"
+BL0117,Nhà Phơi Da,"Săn bắt, thủy sản, hái lượm",,1,buon_ban,,Da cho thợ thuộc da,"lán hở, khung gỗ vuông căng da thú nhiều cỡ"
+BL0118,Vó Cất,"Săn bắt, thủy sản, hái lượm",,1,san_luong,luong_thuc,Bắt cá nhiều lúc nước lên,khung bốn càng tre cong cất tấm lưới lớn trên nước
+BL0119,Ao Cá Chép,"Săn bắt, thủy sản, hái lượm",,1,san_luong,luong_thuc,Cá ổn định quanh năm,"ao vuông bờ gạch, cá chép cam nổi lên"
+BL0120,Ao Tôm,"Săn bắt, thủy sản, hái lượm",,1,san_luong,luong_thuc,Tôm bán được giá,"ao có guồng quay nước gỗ, tôm đỏ to trên sàng"
+BL0121,Lồng Bè Cá,"Săn bắt, thủy sản, hái lượm",,2,san_luong,luong_thuc,Cá nuôi trên sông,"khung bè chia bốn ô lưới, chòi nhỏ ở góc"
+BL0122,Bãi Nghêu Sò,"Săn bắt, thủy sản, hái lượm",,2,san_luong,luong_thuc,Hải sản ven biển,"bãi cát vỏ sò to, cào, xô nghêu"
+BL0123,Đài Săn Trên Cây,"Săn bắt, thủy sản, hái lượm",,2,san_luong,luong_thuc,Thợ săn thấy thú từ xa,"sàn gỗ trên ngọn cây, lưới ngụy trang lá"
+BL0124,Trại Đốt Than Rừng,"Săn bắt, thủy sản, hái lượm",,2,che_bien,go,Than củi cho lò rèn,"gò đất tròn âm ỉ khói, củi xếp quanh"
+BL0125,Vườn Rươi Cua,"Săn bắt, thủy sản, hái lượm",,2,san_luong,luong_thuc,Đặc sản theo mùa,"bãi bùn cây đước rễ chằng, cua xanh càng lớn"
+BL0126,Nhà Lưới,"Săn bắt, thủy sản, hái lượm",,2,san_luong,luong_thuc,Ngư dân đánh được nhiều hơn,"nhà gỗ ven nước lưới xanh phủ kín mái, phao tròn"
+BL0127,Cầu Cảng Cá,"Săn bắt, thủy sản, hái lượm",,2,san_luong,luong_thuc,Bến cho thuyền đánh cá lớn,"cầu tàu gỗ dài, thuyền buồm nâu, cần cẩu gỗ"
+BL0128,Trại Hái Thuốc Rừng,"Săn bắt, thủy sản, hái lượm",,2,san_luong,linh_duoc,Cây thuốc cho thầy lang,"lều xanh rêu, gùi cây thuốc, giá phơi rễ"
+BL0129,Trại Lấy Nhựa Cây,"Săn bắt, thủy sản, hái lượm",,2,san_luong,go,Nhựa làm sơn và keo,"ba thân cây rạch chéo, bát hứng nhựa hổ phách"
+BL0130,Bãi Rong Biển,"Săn bắt, thủy sản, hái lượm",,3,san_luong,luong_thuc,Rong ăn và làm thuốc,cọc dưới nước giăng rong xanh sẫm từng dải
+BL0131,Hang Tổ Yến,"Săn bắt, thủy sản, hái lượm",,3,buon_ban,,"Yến sào quý, bán đắt","vách đá cao đầy tổ trắng, thang tre chằng"
+BL0132,Trại Mò Ngọc,"Săn bắt, thủy sản, hái lượm",,3,buon_ban,,Ngọc trai cho thợ kim hoàn,"chòi nước lợp vỏ sò, trai khổng lồ mở có ngọc"
+BL0133,Xưởng Nước Mắm,"Săn bắt, thủy sản, hái lượm",,3,che_bien,luong_thuc,Tăng giá trị cá đánh được,"hàng thùng gỗ to chắn đai tre, vòi rót nâu óng"
+BL0134,Trại Săn Đêm,"Săn bắt, thủy sản, hái lượm",,3,san_luong,luong_thuc,Bắt thú hiếm ban đêm,"lều đen, đèn lồng xanh, cú mèo đậu cọc"
+BL0135,Nhà Săn Thú Dữ,"Săn bắt, thủy sản, hái lượm",,3,tu_vong,,Bớt thú dữ quấy phá,"nhà gỗ treo đầu gấu gỗ khắc, lao bắt chéo"
+BL0136,Đội Thuyền Lưới Vây,"Săn bắt, thủy sản, hái lượm",,3,san_luong,luong_thuc,Sản lượng cá rất lớn,hai thuyền nhỏ kéo chung vòng lưới phao đỏ
+BL0137,Trại Săn Yêu Thú,"Săn bắt, thủy sản, hái lượm",,3,san_luong,linh_duoc,Nguyên liệu yêu thú,"trại cọc nhọn, xương sườn khổng lồ làm cổng, bùa giấy"
+BL0138,Hồ Linh Ngư,"Săn bắt, thủy sản, hái lượm",,3,cho_tu,,Cá linh khí cho đệ tử,"hồ tròn phát sáng, cá vây dài bạc nhảy lên"
+BL0139,Lồng Bắt Yêu,"Săn bắt, thủy sản, hái lượm",,4,phong_thu,,Giữ yêu thú sống,"lồng sắt to có xích bùa, đôi mắt vàng trong bóng tối"
+BL0140,Xưởng Thuyền Săn Cá Voi,"Săn bắt, thủy sản, hái lượm",,4,buon_ban,,Dầu và xương lớn,"thuyền trên đà gỗ, móc lao lớn, hàm cá voi trắng"
+BL0141,Vực Câu Rồng,"Săn bắt, thủy sản, hái lượm",,4,san_luong,linh_thach,Cơ hội câu được báu vật,"mỏm đá nhô trên xoáy nước sẫm, cần câu sắt khổng lồ"
+BL0142,Trại Thu Hoạch San Hô,"Săn bắt, thủy sản, hái lượm",,4,buon_ban,,San hô quý cho pháp bảo,"hồ biển nhỏ có san hô đỏ hồng nhánh lớn, chuông lặn"
+BL0143,Trạm Tầm Bảo,"Săn bắt, thủy sản, hái lượm",,4,do_tham,,Tìm báu vật ngoài hoang dã,"lều vải xanh, la bàn đồng khổng lồ, rương hé sáng"
+BL0144,Ngư Tiên Đảo,"Săn bắt, thủy sản, hái lượm",,4,san_luong,luong_thuc,Hải sản linh khí nhiều nhất,"đảo nhỏ trên lưng rùa khổng lồ, chòi câu mái ngọc"
+BL0145,Bãi Đốn Gỗ,Lâm nghiệp và nghề mộc,,0,san_luong,go,Gỗ cho xây dựng,"gốc cây có rìu cắm, đống gỗ tròn"
+BL0146,Lán Chẻ Củi,Lâm nghiệp và nghề mộc,,0,tu_vong,,Củi sưởi mùa đông,"lán xiên, tường củi chẻ xếp kín, thớt chẻ"
+BL0147,Vườn Ươm Cây,Lâm nghiệp và nghề mộc,,0,san_luong,go,Rừng mọc lại nhanh,"hàng cây con trong bầu đất, bình tưới"
+BL0148,Rừng Tre,Lâm nghiệp và nghề mộc,,1,san_luong,go,Tre cho nhà cửa và đồ đan,"bụi tre xanh cao dày, vài cây chặt nằm ngang"
+BL0149,Xưởng Cưa Tay,Lâm nghiệp và nghề mộc,,1,che_bien,go,Gỗ tròn thành ván,"giá đỡ chữ X, khúc gỗ cưa dở, lưỡi cưa dài"
+BL0150,Xưởng Mộc,Lâm nghiệp và nghề mộc,,1,che_bien,go,Đồ gỗ cho nhà ở,"nhà mở hông, bàn bào, ghế và tủ dở dang"
+BL0151,Bãi Bè Gỗ,Lâm nghiệp và nghề mộc,,1,san_luong,go,Chở gỗ theo sông,"gỗ buộc thành bè dưới nước, sào chống"
+BL0152,Chòi Kiểm Lâm,Lâm nghiệp và nghề mộc,,1,san_luong,go,Giảm cháy rừng,"chòi gỗ xanh giữa ba cây thông, chuông báo"
+BL0153,Xưởng Đan Tre,Lâm nghiệp và nghề mộc,,1,che_bien,go,"Giỏ, nong, nón cho dân",lán tre treo nón lá và giỏ đủ cỡ
+BL0154,Trại Gỗ Lim,Lâm nghiệp và nghề mộc,,1,san_luong,go,Gỗ cứng cho công trình lớn,"thân gỗ sẫm to đặt trên xe hai bánh, dây xích"
+BL0155,Xưởng Cưa Nước,Lâm nghiệp và nghề mộc,,1,che_bien,go,Xẻ gỗ nhanh gấp bội,"nhà gỗ cạnh suối, bánh xe nước, lưỡi cưa tròn"
+BL0156,Xưởng Đóng Thùng,Lâm nghiệp và nghề mộc,,1,kho,luong_thuc,"Thùng đựng rượu, mắm, nước","thùng gỗ đai sắt xếp tháp, một thùng dở nan"
+BL0157,Xưởng Làm Xe,Lâm nghiệp và nghề mộc,,2,di_chuyen,,Xe kéo cho vận tải,"xưởng treo bánh xe lớn trên tường, xe bò mới"
+BL0158,Lò Hấp Gỗ,Lâm nghiệp và nghề mộc,,2,che_bien,go,"Gỗ bền, công trình ít hỏng","hầm gạch dài phả hơi trắng, ván xếp xe đẩy"
+BL0159,Xưởng Chạm Khắc,Lâm nghiệp và nghề mộc,,2,buon_ban,,"Đồ gỗ đẹp, tăng hài lòng","hiên có tượng gỗ chim phượng dang dở, đục đẽo"
+BL0160,Xưởng Cung Nỏ,Lâm nghiệp và nghề mộc,,2,chi_so_linh,,Cung nỏ cho lính,"nhà gỗ, giá treo cung lớn, thân nỏ trên bàn"
+BL0161,Xưởng Cán Giáo,Lâm nghiệp và nghề mộc,,2,chi_so_linh,,Giáo mác rẻ cho lính,"bó cán giáo dài dựng chụm, máy tiện chân đạp"
+BL0162,Trại Trồng Thông,Lâm nghiệp và nghề mộc,,2,san_luong,go,Gỗ và nhựa thông,"cụm thông nhọn thẳng hàng, xe trượt gỗ"
+BL0163,Xưởng Đóng Thuyền,Lâm nghiệp và nghề mộc,,2,di_chuyen,,Thuyền cho sông và cá,"khung sườn thuyền dở trên đà, ván cong"
+BL0164,Xưởng Dựng Khung Nhà,Lâm nghiệp và nghề mộc,,2,xay,,Xây nhà nhanh hơn,"khung nhà gỗ chưa lợp dựng sẵn, giàn giáo"
+BL0165,Xưởng Cối Xay,Lâm nghiệp và nghề mộc,,2,che_bien,go,"Làm guồng, bánh răng gỗ","bánh răng gỗ khổng lồ dựa tường, trục quay"
+BL0166,Xưởng Nội Thất,Lâm nghiệp và nghề mộc,,3,buon_ban,,Đồ quý bán cho nhà giàu,"cửa hàng bày sập gụ, bình phong, ghế chạm"
+BL0167,Xưởng Mái Vảy Gỗ,Lâm nghiệp và nghề mộc,,3,xay,,Mái nhà chống dột,"mái dốc lợp vảy gỗ như vảy cá, chồng vảy bên cạnh"
+BL0168,Trại Cây Cổ Thụ,Lâm nghiệp và nghề mộc,,3,san_luong,go,"Gỗ quý, giữ linh khí",gốc cổ thụ khổng lồ rỗng ruột làm nhà kho
+BL0169,Xưởng Khung Máy Công Thành,Lâm nghiệp và nghề mộc,,3,chi_so_linh,,Vật liệu cho máy bắn đá,"khung dầm gỗ lớn chữ A, dây chão, tời"
+BL0170,Viện Thiết Kế Mộc,Lâm nghiệp và nghề mộc,,3,xay,,Mở bản vẽ nhà mới,"lầu gỗ, mô hình tháp nhỏ trên bàn, cuộn giấy, thước vuông"
+BL0171,Xưởng Cơ Quan Gỗ,Lâm nghiệp và nghề mộc,,3,san_luong,,Máy gỗ làm thay người,"xưởng có chim gỗ lên dây cót, bánh răng lộ"
+BL0172,Xưởng Điêu Khắc Gốc Cây,Lâm nghiệp và nghề mộc,,3,trang_tri,,Tượng gỗ trang trí,"rễ cây xoắn thành hình rồng, giàn che"
+BL0173,Rừng Gỗ Đen,Lâm nghiệp và nghề mộc,,3,san_luong,go,Gỗ nặng cho vũ khí,"cây thân đen lá tím sẫm, khúc gỗ đen bóng"
+BL0174,Lâm Viện,Lâm nghiệp và nghề mộc,,3,san_luong,go,Mọi trại gỗ tăng sản,"nhà mái xanh ôm thân cây sống, dấu triện lá gỗ"
+BL0175,Trại Linh Mộc,Lâm nghiệp và nghề mộc,,4,san_luong,go,Gỗ dẫn linh khí,"cây thân phát vân sáng xanh, rào dây bùa"
+BL0176,Xưởng Quan Tài Trấn Hồn,Lâm nghiệp và nghề mộc,,4,dan_tam,,Dân mất được an táng yên,"xưởng sẫm, quan tài gỗ sơn đỏ dựng đứng, chuông"
+BL0177,Xưởng Mộc Nhân,Lâm nghiệp và nghề mộc,,4,san_luong,,Hình nhân gỗ làm việc nặng,người gỗ khớp tròn đứng xếp ở cửa xưởng
+BL0178,Xưởng Phi Thuyền,Lâm nghiệp và nghề mộc,,4,di_chuyen,,Thuyền bay chở quân,thuyền gỗ buồm cánh dơi lơ lửng trên đà
+BL0179,Lỗ Ban Các,Lâm nghiệp và nghề mộc,,4,che_bien,go,Mọi xưởng mộc làm tốt hơn,"lầu gỗ ghép mộng nhiều lớp đan nhau, thước vàng trên nóc"
+BL0180,Kiến Mộc Đình,Lâm nghiệp và nghề mộc,,4,san_luong,go,Rừng cả vùng mọc rất nhanh,"cây trụ trời thu nhỏ xuyên qua đình ngọc, mây quấn ngọn"
+BL0181,Bãi Nhặt Đá,Khai đá và mỏ,,0,san_luong,da,Ít đá lúc mới lập trại,"đống đá cuội nhiều cỡ, giỏ đan, đòn bẩy gỗ"
+BL0182,Mỏ Đá Lộ Thiên,Khai đá và mỏ,,0,san_luong,da,Đá cho xây dựng,"hố bậc xám, khối đá vuông cắt sẵn"
+BL0183,Hố Đất Sét,Khai đá và mỏ,,0,san_luong,da,Đất sét cho lò gốm,"hố đất đỏ cam, gàu gỗ, cục sét nhẵn"
+BL0184,Bãi Cát Sỏi,Khai đá và mỏ,,1,san_luong,da,"Cát sỏi làm đường, thủy tinh","ba đống cát vàng, sỏi, sạn, sàng gỗ nghiêng"
+BL0185,Mỏ Đồng Nông,Khai đá và mỏ,,1,san_luong,quang,Quặng đồng đầu tiên,"miệng hang thấp, vân đá xanh lục và cam đồng"
+BL0186,Mỏ Than Bùn,Khai đá và mỏ,,1,san_luong,quang,Chất đốt rẻ,"rãnh đất đen, viên than bùn xếp chồng"
+BL0187,Bãi Đãi Vàng,Khai đá và mỏ,,1,buon_ban,,Ít vàng từ sông,"dòng suối nhỏ, máng gỗ dốc, chảo đãi lấp lánh"
+BL0188,Mỏ Muối,Khai đá và mỏ,,1,che_bien,luong_thuc,"Muối ăn, giữ thịt cá","hang trắng tinh thể vuông, xe đẩy muối"
+BL0189,Trại Phá Đá,Khai đá và mỏ,,1,san_luong,da,Đá dăm nhanh hơn,búa tạ lớn dựng trên khối đá nứt đôi
+BL0190,Mỏ Sắt,Khai đá và mỏ,,1,san_luong,quang,Quặng sắt cho lò rèn,"cửa hầm chống gỗ, xe goòng quặng nâu đỏ"
+BL0191,Mỏ Than Đá,Khai đá và mỏ,,1,san_luong,quang,Than cho lò lớn,"cửa hầm đen, xe goòng than bóng, đèn treo"
+BL0192,Mỏ Đá Vôi,Khai đá và mỏ,,1,san_luong,da,Vôi vữa xây nhà,"vách trắng cắt phẳng, lò nung vôi nhỏ khói"
+BL0193,Tời Kéo Quặng,Khai đá và mỏ,,2,san_luong,quang,Mỏ bên cạnh đào nhanh hơn,giếng mỏ có khung tời gỗ và bánh xe ròng rọc
+BL0194,Mỏ Thiếc Chì,Khai đá và mỏ,,2,san_luong,quang,Kim loại pha hợp kim,"cửa hầm đá xanh xám, thỏi thiếc bạc xếp"
+BL0195,Mỏ Cẩm Thạch,Khai đá và mỏ,,2,san_luong,da,Đá đẹp cho đền đài,"vách đá trắng vân xám, khối cột tròn dở"
+BL0196,Mỏ Lưu Huỳnh,Khai đá và mỏ,,2,san_luong,quang,"Nguyên liệu thuốc nổ, đan dược","miệng hố vàng chanh bốc khói, tinh thể vàng"
+BL0197,Giếng Muối Khoan,Khai đá và mỏ,,2,che_bien,luong_thuc,Muối vùng xa biển,"giàn khoan tre cao, chảo nấu muối bốc hơi"
+BL0198,Mỏ Lưu Ly Thô,Khai đá và mỏ,,2,san_luong,quang,Cát thạch anh làm kính,"hang có cột thạch anh trong, sọt mảnh kính thô"
+BL0199,Mỏ Bạc,Khai đá và mỏ,,2,buon_ban,,Bạc cho trao đổi,cửa hầm đá sẫm vân bạc chạy ngoằn ngoèo
+BL0200,Hầm Mỏ Sâu,Khai đá và mỏ,,2,san_luong,quang,Quặng nhiều nhưng dễ sập,"giếng vuông sâu hun hút, thang và nhiều đèn dầu"
+BL0201,Xưởng Sàng Quặng,Khai đá và mỏ,,2,che_bien,quang,Lọc ra nhiều kim loại hơn,"máng ba tầng nước chảy, quặng ba màu"
+BL0202,Nhà Thợ Mỏ,Khai đá và mỏ,,3,tu_vong,,Thợ mỏ ít tai nạn,nhà đá treo mũ đèn và cuốc chim bắt chéo
+BL0203,Mỏ Vàng,Khai đá và mỏ,,3,buon_ban,,"Vàng, tiền của bộ lạc","cửa hầm cột vàng, vân vàng sáng, xe goòng vàng"
+BL0204,Mỏ Đá Đen,Khai đá và mỏ,,3,san_luong,da,Đá cứng cho tường thành,cột đá lục giác đen xếp như đàn ống
+BL0205,Mỏ Chu Sa,Khai đá và mỏ,,3,san_luong,linh_duoc,Mực đỏ vẽ bùa,"hang đá đỏ thắm, tinh thể đỏ, cối giã"
+BL0206,Mỏ Ngọc Bích,Khai đá và mỏ,,3,buon_ban,,Ngọc cho kim hoàn,tảng đá bổ đôi lộ lõi ngọc xanh lớn
+BL0207,Mỏ Hồng Ngọc,Khai đá và mỏ,,3,buon_ban,,Đá quý hệ hỏa,"cửa hầm cháy sém, cụm hồng ngọc nhọn"
+BL0208,Mỏ Dầu Đen,Khai đá và mỏ,,3,san_luong,quang,Dầu đốt và hỏa công,"vũng dầu đen óng, gàu cần vọt"
+BL0209,Giếng Địa Nhiệt,Khai đá và mỏ,,3,tu_vong,,"Sưởi ấm, chạy lò","miệng đá phun hơi trắng cao, ống đồng"
+BL0210,Mỏ Linh Thạch Hạ,Khai đá và mỏ,,3,san_luong,linh_thach,Linh thạch cho tu luyện,"cửa hầm gỗ, tinh thể xanh lam nhạt nhỏ mọc quanh"
+BL0211,Mỏ Huyền Thiết,Khai đá và mỏ,,4,san_luong,quang,Sắt đen làm thần binh,"hố sâu đá tím đen, khối sắt đen lơ lửng nhẹ"
+BL0212,Mỏ Linh Thạch Thượng,Khai đá và mỏ,,4,san_luong,linh_thach,Nhiều linh thạch hơn hẳn,"tinh thể lam khổng lồ xuyên qua mái đá, bệ khắc hoa văn"
+BL0213,Hố Thiên Thạch,Khai đá và mỏ,,4,san_luong,quang,Kim loại hiếm từ trời,"miệng hố tròn cháy, thiên thạch nứt sáng cam ở giữa"
+BL0214,Mỏ Tinh Thể Ngũ Sắc,Khai đá và mỏ,,4,san_luong,linh_thach,Đá quý đủ năm hệ,"năm cột tinh thể trắng, xanh lá, lam, đỏ, vàng chụm vòng"
+BL0215,Mỏ Dung Nham,Khai đá và mỏ,,4,san_luong,quang,Quặng nóng cho lò thần,"khe đá đen chảy dung nham, cầu sắt bắc qua"
+BL0216,Long Mạch Khoáng,Khai đá và mỏ,,4,san_luong,linh_thach,Mạch mỏ quý nhất,"sống lưng rồng đá trồi khỏi đất, linh thạch vàng dọc vảy"
+BL0217,Lò Đất Nung Đồng,Luyện kim và rèn,,0,che_bien,quang,Đồng thỏi đầu tiên,"lò đất hình chuông thấp, bễ da, giọt đồng cam"
+BL0218,Lò Rèn Làng,Luyện kim và rèn,,0,san_luong,luong_thuc,Nông cụ và dao,"nhà mở ba mặt, đe sắt, lò đỏ rực"
+BL0219,Xưởng Mài,Luyện kim và rèn,,0,chi_so_linh,,"Đồ sắc hơn, bền hơn","bánh đá mài tròn lớn có bàn đạp, tia lửa"
+BL0220,Xưởng Nông Cụ Sắt,Luyện kim và rèn,,1,san_luong,luong_thuc,Nông dân thu hoạch nhiều hơn,hiên treo lưỡi cày liềm cuốc sáng bóng
+BL0221,Xưởng Đinh Bản Lề,Luyện kim và rèn,,1,xay,,Xây nhà nhanh hơn,"bàn đe nhỏ, thùng đinh đầy, bản lề treo"
+BL0222,Lò Nung Than Củi,Luyện kim và rèn,,1,che_bien,go,Than củi cho lò rèn,"hai vòm gạch đen cạnh nhau, than đổ ra trước"
+BL0223,Lò Sắt Xốp,Luyện kim và rèn,,1,che_bien,quang,Sắt thô từ quặng,"ống lò đất cao, xỉ đỏ chảy ra chân"
+BL0224,Xưởng Nồi Niêu,Luyện kim và rèn,,1,buon_ban,,"Bữa ăn ngon hơn, bán được",chồng nồi đồng và chảo treo thành tháp
+BL0225,Xưởng Móng Ngựa,Luyện kim và rèn,,1,di_chuyen,,Ngựa chạy bền hơn,"móng ngựa khổng lồ trên cửa, cọc buộc ngựa"
+BL0226,Lò Cao Thổi Gió,Luyện kim và rèn,,1,che_bien,quang,Nhiều sắt thỏi hơn,"lò gạch cao hình bình, bánh xe nước đạp bễ"
+BL0227,Xưởng Đúc Đồng,Luyện kim và rèn,,1,che_bien,quang,"Tượng, lư, đồ đồng","khuôn cát đang rót đồng lỏng, đỉnh ba chân"
+BL0228,Lò Luyện Thép,Luyện kim và rèn,,1,che_bien,quang,Thép cho vũ khí tốt,"lò vuông viền sắt phát sáng trắng, thỏi thép gấp lớp"
+BL0229,Xưởng Kiếm,Luyện kim và rèn,,2,chi_so_linh,,Kiếm cho bộ binh,"giá kiếm thẳng hàng, thanh kiếm đỏ nóng trên đe"
+BL0230,Xưởng Đao,Luyện kim và rèn,,2,chi_so_linh,,Đao cho cận chiến,"lưỡi đao cong lớn làm biển hiệu, bể nước tôi"
+BL0231,Xưởng Thương Giáo,Luyện kim và rèn,,2,chi_so_linh,,Giáo chống kỵ binh,"đầu giáo xếp hình quạt trên tường, búa máy"
+BL0232,Xưởng Giáp Sắt,Luyện kim và rèn,,2,chi_so_linh,,Giáp giảm thương vong,"bộ giáp vảy trên giá, tấm thép uốn"
+BL0233,Xưởng Khiên,Luyện kim và rèn,,2,chi_so_linh,,Khiên cho lính tuyến đầu,"khiên tròn lớn sơn đỏ che mặt tiền, búa"
+BL0234,Xưởng Mũi Tên,Luyện kim và rèn,,2,chi_so_linh,,Tên cho cung thủ,"thùng tên lông trắng đầy, khay mũi tên nhọn"
+BL0235,Xưởng Kim Hoàn,Luyện kim và rèn,,2,buon_ban,,Trang sức bán đắt,"tiệm nhỏ sang, nhẫn vàng khổng lồ trên nóc, kính lúp"
+BL0236,Xưởng Đúc Chuông,Luyện kim và rèn,,2,tin_nguong,,Chuông cho đền và báo động,chuông đồng lớn treo khung gỗ trên hố đúc
+BL0237,Xưởng Khóa Cơ Quan,Luyện kim và rèn,,2,kho,quang,Kho ít bị trộm,"ổ khóa đồng to làm cửa, chùm chìa"
+BL0238,Xưởng Xích Neo,Luyện kim và rèn,,3,di_chuyen,,"Neo thuyền, xích cổng","mỏ neo sắt lớn dựng, dây xích cuộn"
+BL0239,Lò Đúc Tiền,Luyện kim và rèn,,3,buon_ban,,"Đúc tiền, thu thêm vàng","lò có cây tiền khuôn đồng, tiền lỗ vuông rải"
+BL0240,Xưởng Súng Thần Công,Luyện kim và rèn,,3,phong_thu,,Đại bác giữ thành,"nòng pháo đồng trên giá, bi sắt xếp chóp"
+BL0241,Lò Phản Xạ,Luyện kim và rèn,,3,che_bien,quang,Hợp kim bền hơn thép,"nhà lò dài ống khói nghiêng, dòng kim loại trắng"
+BL0242,Xưởng Giáp Ngựa,Luyện kim và rèn,,3,chi_so_linh,,Kỵ binh nặng,ngựa gỗ mẫu khoác giáp tấm
+BL0243,Binh Khí Phường,Luyện kim và rèn,,3,chi_so_linh,,Trang bị cho cả đội quân,"nhà lớn mái đỏ, tường đủ thập bát binh khí"
+BL0244,Xưởng Máy Nỏ Liên Châu,Luyện kim và rèn,,3,chi_so_linh,,Nỏ bắn nhiều phát,"nỏ lớn hộp tên trên giá xoay, lò xo thép"
+BL0245,Xưởng Bánh Răng Đồng,Luyện kim và rèn,,3,che_bien,quang,Máy móc chạy khỏe,tòa nhà lộ bánh răng đồng lồng nhau quay
+BL0246,Thiết Tượng Hội,Luyện kim và rèn,,3,che_bien,quang,Mọi lò rèn làm nhanh hơn,nhà đá có búa và đe khổng lồ trên nóc
+BL0247,Lò Huyền Thiết,Luyện kim và rèn,,4,che_bien,quang,Luyện sắt đen làm thần binh,"lò đá đen lửa tím, thỏi đen vân đỏ"
+BL0248,Kiếm Lư,Luyện kim và rèn,,4,chi_so_linh,,Rèn danh kiếm cho tướng,"lò giữa hồ nước nhỏ, một thanh kiếm cắm thẳng đá"
+BL0249,Xưởng Chiến Giáp Khổng Lồ,Luyện kim và rèn,,4,phong_thu,,Giáp máy giữ thành,giáp sắt cao hai tầng đứng trong giàn giáo
+BL0250,Lò Địa Hỏa,Luyện kim và rèn,,4,che_bien,quang,Lửa lòng đất cho luyện khí,"lò đặt trên khe dung nham, bốn đầu thú sắt nhả lửa"
+BL0251,Lò Thiên Hỏa,Luyện kim và rèn,,4,che_bien,quang,Hợp kim hiếm nhất,"lò lơ lửng trên cột ngọc, quầng lửa trắng xanh"
+BL0252,Thần Binh Các,Luyện kim và rèn,,4,chi_so_linh,,"Trưng bày, mạnh thêm vũ khí quý","lầu vàng đen, một thanh thần kiếm lơ lửng trong cột sáng"
+BL0253,Lò Gốm Hầm,"Gốm, gạch, vật liệu",,0,kho,luong_thuc,Bình vại cho dân,"gò lò tròn thấp, bình đất đỏ xếp quanh"
+BL0254,Bàn Xoay Gốm,"Gốm, gạch, vật liệu",,0,buon_ban,,Bát đĩa hằng ngày,"lán nhỏ, bàn xoay có bình đang nặn, kệ bát"
+BL0255,Sân Gạch Mộc,"Gốm, gạch, vật liệu",,0,xay,,Gạch đất rẻ,"hàng gạch bùn phơi kẻ caro, khuôn gỗ"
+BL0256,Lò Gạch,"Gốm, gạch, vật liệu",,1,che_bien,da,Gạch nung cho nhà bền,"lò vuông thuôn lên, gạch đỏ xếp trước cửa"
+BL0257,Lò Ngói,"Gốm, gạch, vật liệu",,1,xay,,"Ngói lợp, mái ít cháy","lò vòm, chồng ngói âm dương xám cong"
+BL0258,Hố Tôi Vôi,"Gốm, gạch, vật liệu",,1,che_bien,da,Vữa xây tường,"hố vuông nước vôi trắng sủi, gậy khuấy"
+BL0259,Xưởng Bó Rơm Lợp,"Gốm, gạch, vật liệu",,1,xay,,Lợp mái nhanh và rẻ,"bó rơm vàng dựng đứng thành hàng, dao cắt"
+BL0260,Trạm Trộn Vữa,"Gốm, gạch, vật liệu",,1,xay,,Xây dựng nhanh hơn,"cối trộn tròn có cần quay, bao vôi, xô"
+BL0261,Lò Chum Vại,"Gốm, gạch, vật liệu",,1,kho,luong_thuc,"Chum lớn giữ nước, mắm","ba chum khổng lồ nâu bóng, lò dài phía sau"
+BL0262,Lò Gốm Men,"Gốm, gạch, vật liệu",,1,buon_ban,,Đồ gốm bán giá tốt,"lò rồng bò dốc, bình men xanh lục"
+BL0263,Xưởng Thủy Tinh,"Gốm, gạch, vật liệu",,1,buon_ban,,Kính và chai lọ,"lò tròn sáng, bong bóng kính cam trên ống thổi"
+BL0264,Xưởng Đẽo Đá,"Gốm, gạch, vật liệu",,1,che_bien,da,Đá khối cho công trình lớn,"khối đá đang đục thành cột, giàn giáo"
+BL0265,Xưởng Lát Đường,"Gốm, gạch, vật liệu",,2,di_chuyen,,Dân đi lại nhanh hơn,"đá lát lục giác xếp dở, con lăn đá"
+BL0266,Lò Gạch Men Màu,"Gốm, gạch, vật liệu",,2,trang_tri,,Gạch hoa trang trí,"tường khảm gạch men nhiều màu, lò nhỏ"
+BL0267,Xưởng Tượng Đất,"Gốm, gạch, vật liệu",,2,trang_tri,,Tượng nhỏ cho lễ và trẻ em,kệ tượng đất thú nhỏ sơn màu
+BL0268,Xưởng Điêu Khắc Đá,"Gốm, gạch, vật liệu",,2,trang_tri,,Tượng đá trang trí,sư tử đá dở một nửa trong khối vuông
+BL0269,Xưởng Cột Kèo,"Gốm, gạch, vật liệu",,2,xay,,Dựng đại điện nhanh hơn,"cột đỏ nằm ngang trên giá, đế cột đá sen"
+BL0270,Lò Sứ Trắng,"Gốm, gạch, vật liệu",,2,buon_ban,,Sứ quý để buôn xa,"nhà trắng, bình sứ hoa lam khổng lồ trước cửa"
+BL0271,Xưởng Bê Tông Tro,"Gốm, gạch, vật liệu",,2,xay,,Tường và cảng chắc hơn,"đống tro núi lửa xám, khối đúc vuông, thùng trộn"
+BL0272,Xưởng Kính Màu,"Gốm, gạch, vật liệu",,2,trang_tri,,Cửa kính đền đài,cửa sổ hoa hồng kính nhiều màu dựng trên giá
+BL0273,Trạm Giàn Giáo,"Gốm, gạch, vật liệu",,2,xay,,Xây được công trình cao,"tháp giàn giáo tre nhiều tầng, ròng rọc"
+BL0274,Xưởng Cẩu Gỗ,"Gốm, gạch, vật liệu",,3,xay,,Nâng khối nặng,cần cẩu bánh xe đạp lớn treo khối đá
+BL0275,Xưởng Mái Vòm,"Gốm, gạch, vật liệu",,3,xay,,Mở nhà có mái vòm,mái vòm gạch dở nửa quả cầu trên khung gỗ
+BL0276,Xưởng Gương,"Gốm, gạch, vật liệu",,3,buon_ban,,Gương cho nhà giàu và trận pháp,gương tròn khung bạc lớn phản sáng
+BL0277,Lò Ngói Lưu Ly,"Gốm, gạch, vật liệu",,3,trang_tri,,Mái vàng cho cung điện,"lò đỏ, ngói lưu ly vàng xanh xếp bậc"
+BL0278,Xưởng Đá Chạm Rồng,"Gốm, gạch, vật liệu",,3,trang_tri,,Thềm và cột cung điện,phiến đá nghiêng chạm rồng cuộn mây
+BL0279,Xưởng Sơn Vẽ Tường,"Gốm, gạch, vật liệu",,3,dan_tam,,"Nhà đẹp, tăng hài lòng","tường trắng vẽ dở, thùng sơn sáu màu"
+BL0280,Công Trường Tổng,"Gốm, gạch, vật liệu",,3,xay,,Mọi việc xây nhanh hơn,"sân có mô hình thành nhỏ, cờ vàng, vật liệu xếp"
+BL0281,Xưởng Ngọc Thạch,"Gốm, gạch, vật liệu",,3,cho_tu,,Ngọc ốp công trình tu luyện,"bàn cưa dây cắt khối ngọc xanh, mảnh vụn sáng"
+BL0282,Trường Thợ Xây,"Gốm, gạch, vật liệu",,3,xay,,Đào tạo thợ xây giỏi,"lớp học mở, tường gạch mẫu nhiều kiểu, dây dọi"
+BL0283,Lò Sứ Linh Văn,"Gốm, gạch, vật liệu",,4,kho,linh_duoc,Bình chứa linh dược lâu,"lò trắng, bình có hoa văn phát sáng lam"
+BL0284,Xưởng Gạch Linh Thổ,"Gốm, gạch, vật liệu",,4,xay,,Tường tự lành vết nứt,"gạch vàng nhạt có mầm cây, lò đất sống động"
+BL0285,Xưởng Lưu Ly Thất Sắc,"Gốm, gạch, vật liệu",,4,cho_tu,,Kính tụ linh khí,bảy tấm kính cầu vồng dựng hình quạt
+BL0286,Thiên Công Viện,"Gốm, gạch, vật liệu",,4,xay,,Mở kỳ quan mới,viện mái xanh có quả cầu thiên thể đồng trên nóc
+BL0287,Lò Vân Thạch,"Gốm, gạch, vật liệu",,4,xay,,Đá nhẹ làm đảo bay,"lò phun mây, khối đá trắng nổi buộc dây"
+BL0288,Bổ Thiên Lô,"Gốm, gạch, vật liệu",,4,xay,,Sửa mọi công trình sau chiến tranh,"đỉnh lò năm màu khổng lồ, dòng đá ngũ sắc bay lên"
+BL0289,Khung Cửi Làng,Dệt may và da,,0,buon_ban,,Vải thô cho dân,"khung cửi gỗ dưới mái lá, tấm vải kem dở"
+BL0290,Nhà Kéo Sợi,Dệt may và da,,0,buon_ban,,Sợi cho khung cửi,"guồng quay sợi lớn, cuộn len chất rổ"
+BL0291,Lán Thuộc Da,Dệt may và da,,1,buon_ban,,"Da mềm làm giày, giáp","bốn hố tròn nước màu, da vắt sào"
+BL0292,Tiệm May,Dệt may và da,,1,dan_tam,,"Quần áo, dân đỡ lạnh","nhà nhỏ, áo dài treo trên giá, cuộn vải sặc sỡ"
+BL0293,Xưởng Giày Dép,Dệt may và da,,1,di_chuyen,,Dân và lính đi nhanh hơn,"chiếc ủng da khổng lồ làm biển hiệu, dép rơm"
+BL0294,Sân Nhuộm,Dệt may và da,,1,buon_ban,,Vải màu bán đắt hơn,"chum nhuộm chàm đỏ vàng, dải vải dài phơi cao"
+BL0295,Xưởng Dây Thừng,Dệt may và da,,1,buon_ban,,Dây cho thuyền và mỏ,"cuộn thừng khổng lồ, máy xoắn dây dài"
+BL0296,Xưởng Bông Vải,Dệt may và da,,1,buon_ban,,Bông thành vải mềm,"cần bật bông, đống bông trắng như tuyết"
+BL0297,Tiệm Mũ Nón,Dệt may và da,,1,tu_vong,,Dân ít say nắng,"nón lá, mũ rơm, mũ quan chồng thành tháp"
+BL0298,Xưởng Lụa,Dệt may và da,,1,buon_ban,,Lụa quý để buôn,"nhà gạch dài, dải lụa hồng vắt qua ba mái"
+BL0299,Xưởng Thêu,Dệt may và da,,1,buon_ban,,Vải thêu cho nhà giàu,"khung thêu tròn lớn có chim hạc, kim chỉ"
+BL0300,Xưởng Áo Lông,Dệt may và da,,2,tu_vong,,Dân không chết rét,"áo lông trắng treo trên ma nơ canh gỗ, lò sưởi"
+BL0301,Xưởng Thảm,Dệt may và da,,2,buon_ban,,Thảm trải nhà sang,thảm hoa văn đỏ phủ từ ban công xuống sân
+BL0302,Xưởng Lều Bạt,Dệt may và da,,2,chi_so_linh,,Lều cho hành quân,"lều bạt trắng dựng mẫu, cuộn bạt, cọc"
+BL0303,Xưởng Cờ Phướn,Dệt may và da,,2,chi_so_linh,,Cờ tăng sĩ khí lính,sáu cột cờ đuôi nheo khác màu trên mái
+BL0304,Xưởng Yên Cương,Dệt may và da,,2,chi_so_linh,,Yên cho kỵ binh,"yên ngựa đỏ trên giá, dây cương treo"
+BL0305,Xưởng Giáp Da,Dệt may và da,,2,chi_so_linh,,Giáp nhẹ cho cung thủ,giáp da đinh tán trên giá chữ thập
+BL0306,Hội Quán Tơ Lụa,Dệt may và da,,2,buon_ban,,Tơ lụa bán giá cao,"nhà hội mái cong, trụ cửa quấn lụa vàng"
+BL0307,Xưởng Buồm,Dệt may và da,,2,di_chuyen,,Buồm cho thuyền lớn,cánh buồm kem căng gió trên cột cao
+BL0308,Xưởng Ren Tơ,Dệt may và da,,2,buon_ban,,Ren mỏng giá cao,cửa sổ tròn dệt như mạng nhện trắng
+BL0309,Phường Dệt Nước,Dệt may và da,,3,buon_ban,,Dệt nhanh nhờ sức nước,"nhà dài trên kênh, hai bánh xe nước, vải chảy ra"
+BL0310,Xưởng Đồ Lễ,Dệt may và da,,3,tin_nguong,,Lễ phục cho tế lễ,"áo lễ đỏ vàng xòe trên giá, lư hương"
+BL0311,Xưởng Quạt Lụa,Dệt may và da,,3,buon_ban,,Quạt đẹp để bán,quạt lụa khổng lồ vẽ hoa xòe trên mái
+BL0312,Xưởng Ô Dù,Dệt may và da,,3,buon_ban,,Ô giấy dầu cho mùa mưa,nhiều ô giấy đỏ xanh tím xòe úp phủ mái
+BL0313,Nhà Mốt Kinh Thành,Dệt may và da,,3,buon_ban,,Dân giàu tiêu tiền nhiều hơn,"lầu cửa kính trưng váy lụa lớn, đèn lồng"
+BL0314,Xưởng Vải Dầu,Dệt may và da,,3,chi_so_linh,,Vải chống mưa cho lính,"tấm vải vàng bóng căng trên khung, thùng dầu"
+BL0315,Ty Dệt Hoàng Gia,Dệt may và da,,3,buon_ban,,"Vải tốt nhất, sản lượng cao","nhà đỏ lớn, khung dệt cao hai tầng lộ mặt"
+BL0316,Xưởng Pháp Y,Dệt may và da,,3,cho_tu,,Áo pháp cho người tu,áo choàng lam lơ lửng trong vòng sáng
+BL0317,Xưởng Thiên Tàm,Dệt may và da,,3,buon_ban,,Dệt tơ linh tằm,"khung cửi bạc, sợi ánh trăng nối từ kén lớn"
+BL0318,Xưởng Áo Tàng Hình,Dệt may và da,,4,do_tham,,Do thám khó bị thấy,"nhà nửa hiện nửa mờ, tấm áo trong suốt"
+BL0319,Xưởng Túi Càn Khôn,Dệt may và da,,4,kho,,Kho chứa thêm nhiều,"túi vải tím thắt dây khổng lồ, miệng túi sáng sao"
+BL0320,Xưởng Thảm Bay,Dệt may và da,,4,di_chuyen,,Đi nhanh giữa các ô,"thảm tua vàng lơ lửng trên bệ, bậc thang"
+BL0321,Cẩm Tú Các,Dệt may và da,,4,dan_tam,,Hoa văn thêu tăng may mắn,lầu phủ gấm bảy màu như váy xòe
+BL0322,Xưởng Kim Tàm Giáp,Dệt may và da,,4,chi_so_linh,,Giáp tơ nhẹ mà cứng,kén vàng vỡ lộ giáp tơ vàng
+BL0323,Phường Vân Cẩm,Dệt may và da,,4,buon_ban,,Dệt mây thành gấm,guồng quay hút dải mây trắng vào khung
+BL0324,Chức Nữ Đài,Dệt may và da,,4,buon_ban,,Mọi xưởng dệt tăng sản,"đài cao bán nguyệt, dải ngân hà lụa bắc cầu"
+BL0325,Cối Giã Gạo,Chế biến thực phẩm,,0,che_bien,luong_thuc,Thóc thành gạo,"cối đá chày đạp dưới lán, thúng gạo trắng"
+BL0326,Bếp Lửa Chung,Chế biến thực phẩm,,0,dan_tam,,"Bữa ăn chung, đỡ tốn lương","bếp đất tròn, nồi treo ba chân"
+BL0327,Lò Hun Khói,Chế biến thực phẩm,,0,che_bien,luong_thuc,Thịt để lâu không hỏng,"tủ gỗ cao tỏa khói, thịt treo bên trong"
+BL0328,Cối Xay Đá,Chế biến thực phẩm,,1,che_bien,luong_thuc,Bột cho bánh mì,"cối đá tròn lớn do lừa kéo, bao bột"
+BL0329,Vại Muối Dưa,Chế biến thực phẩm,,1,che_bien,luong_thuc,Rau ăn qua mùa đông,"hàng vại sành nắp đá, cải thảo phơi"
+BL0330,Lò Bánh,Chế biến thực phẩm,,1,che_bien,luong_thuc,Bánh no lâu,"lò gạch vòm miệng lửa, ổ bánh tròn vàng"
+BL0331,Xưởng Ép Dầu,Chế biến thực phẩm,,1,che_bien,luong_thuc,"Dầu ăn, dầu đèn","máy ép gỗ nêm lớn, dòng dầu vàng, hũ"
+BL0332,Lò Đậu Phụ,Chế biến thực phẩm,,1,che_bien,luong_thuc,Món đạm rẻ cho dân,"khay đậu trắng vuông, nồi hơi, cối nước"
+BL0333,Hầm Đất Giữ Lạnh,Chế biến thực phẩm,,1,kho,luong_thuc,Thức ăn hỏng chậm hơn,"cửa hầm nghiêng trong gò cỏ, táo và khoai"
+BL0334,Cối Xay Gió,Chế biến thực phẩm,,1,che_bien,luong_thuc,Nhiều bột mà ít người,"tháp trắng tròn, bốn cánh quạt vải lớn"
+BL0335,Cối Xay Nước,Chế biến thực phẩm,,1,che_bien,luong_thuc,Xay gạo ngày đêm,"nhà đá bên suối, bánh xe nước to"
+BL0336,Lò Đường,Chế biến thực phẩm,,1,che_bien,luong_thuc,Mật và đường phên,"ba chảo mật sôi thẳng hàng, bã mía chất cao"
+BL0337,Xưởng Tương,Chế biến thực phẩm,,2,che_bien,luong_thuc,"Tương chấm, món ăn ngon",sân đầy chum đội nón tre nhọn
+BL0338,Xưởng Phô Mai,Chế biến thực phẩm,,2,che_bien,luong_thuc,Sữa để được lâu,"bánh phô mai vàng khổng lồ xếp kệ, một miếng khoét lỗ"
+BL0339,Xưởng Mì Sợi,Chế biến thực phẩm,,2,che_bien,luong_thuc,Món chính cho thành thị,sợi mì trắng dài phơi như rèm
+BL0340,Xưởng Mứt Kẹo,Chế biến thực phẩm,,2,dan_tam,,"Trẻ vui, bán lễ hội","nhà màu hồng, hũ kẹo tròn nhiều màu"
+BL0341,Xưởng Bánh Chưng,Chế biến thực phẩm,,2,dan_tam,,"Bánh dịp lễ, tăng dân tâm","nồi khổng lồ, bánh lá xanh vuông xếp chóp"
+BL0342,Xưởng Lương Khô,Chế biến thực phẩm,,2,chi_so_linh,,Quân đi xa không đói,"bao vải thắt miệng, bánh khô xếp gạch, dấu khiên"
+BL0343,Xưởng Làm Đá Lạnh,Chế biến thực phẩm,,2,kho,luong_thuc,Giữ cá thịt tươi,"nhà phủ sương, khối băng xanh trong, kìm gắp"
+BL0344,Xưởng Giấm,Chế biến thực phẩm,,2,che_bien,luong_thuc,"Gia vị, làm sạch vết thương","bình cao cổ thon hàng dài, giàn men"
+BL0345,Xưởng Hương Liệu,Chế biến thực phẩm,,2,che_bien,luong_thuc,Quế hồi cho buôn xa,đĩa bột gia vị đỏ vàng nâu hình nón
+BL0346,Xưởng Mật Ong,Chế biến thực phẩm,,3,che_bien,luong_thuc,Mật đóng hũ bán giá cao,"hũ mật khổng lồ chảy mật, tầng sáp lục giác"
+BL0347,Xưởng Xúc Xích,Chế biến thực phẩm,,3,che_bien,luong_thuc,Thịt ngon để được lâu,dây xúc xích đỏ giăng quanh mái
+BL0348,Nhà Máy Gạo,Chế biến thực phẩm,,3,che_bien,luong_thuc,Xay gạo cho cả thành,"nhà cao có phễu lớn, dòng gạo trắng đổ"
+BL0349,Bếp Quân Lương,Chế biến thực phẩm,,3,chi_so_linh,,Nuôi quân đông,"sáu bếp chảo lớn, giáo dựng cạnh"
+BL0350,Lò Quay,Chế biến thực phẩm,,3,che_bien,luong_thuc,Món thịt cho yến tiệc,"lò than dài, vịt quay bóng mỡ treo hàng"
+BL0351,Xưởng Đồ Hộp Gốm,Chế biến thực phẩm,,3,kho,luong_thuc,Lương thực giữ nhiều năm,bình gốm bịt sáp xếp kim tự tháp
+BL0352,Ngự Trù Phòng,Chế biến thực phẩm,,3,dan_tam,,Món ngon nuôi người có tên,"bếp đỏ mái vàng, xửng hấp chồng cao vút"
+BL0353,Xưởng Đông Cô Khô,Chế biến thực phẩm,,3,che_bien,luong_thuc,Nấm khô bán xa,"nấm khô khổng lồ làm mái, sàng tre"
+BL0354,Lò Bánh Trung Thu,Chế biến thực phẩm,,3,dan_tam,,Dịp rằm dân vui gấp đôi,"bánh tròn hoa văn lớn, đèn lồng thỏ"
+BL0355,Xưởng Linh Thực,Chế biến thực phẩm,,4,cho_tu,,Món ăn bồi bổ người tu,"nồi ngọc bốc khói hình phượng, rau sáng"
+BL0356,Lò Ích Cốc Đan,Chế biến thực phẩm,,4,che_bien,luong_thuc,Đệ tử ăn ít lương,"lò nhỏ bụng tròn, viên thuốc màu gạo đầy khay"
+BL0357,Xưởng Yêu Nhục,Chế biến thực phẩm,,4,chi_so_linh,,Thịt yêu thú thành đồ bổ,"thớt đá, đùi thú xanh lam khổng lồ, bùa"
+BL0358,Vạn Vị Các,Chế biến thực phẩm,,4,che_bien,luong_thuc,Mọi món ăn thêm tác dụng,"lầu hình chiếc nồi lẩu tròn, ống khói giữa"
+BL0359,Hàn Ngọc Khố,Chế biến thực phẩm,,4,kho,luong_thuc,Đồ ăn không bao giờ hỏng,"kho ngọc băng xanh nhạt, sương tràn thềm"
+BL0360,Thực Thần Điện,Chế biến thực phẩm,,4,che_bien,luong_thuc,Mọi bếp tăng sản,"điện mái hình vung nồi vàng, dao đũa bắt chéo"
+BL0361,Quán Nước Vỉa Hè,Quán xá và vui chơi,,0,dan_tam,,Chỗ nghỉ rẻ cho dân,"chõng tre, ấm tích, mái che vải"
+BL0362,Quán Cháo,Quán xá và vui chơi,,0,dan_tam,,"Bữa sáng rẻ, dân khỏe","xe đẩy có nồi cháo bốc khói, ghế thấp"
+BL0363,Lò Rượu Gạo,Quán xá và vui chơi,,1,che_bien,luong_thuc,Rượu bán và cúng,"nồi chưng cất, ống tre nhỏ giọt, hũ rượu đỏ"
+BL0364,Quán Rượu,Quán xá và vui chơi,,1,dan_tam,,"Dân vui, nghe tin đồn","nhà gỗ, cờ rượu tam giác, hũ rượu cạnh cửa"
+BL0365,Quán Trà,Quán xá và vui chơi,,1,dan_tam,,"Nghỉ ngơi, giao lưu","ấm trà khổng lồ trên mái, hiên tre"
+BL0366,Quán Mì,Quán xá và vui chơi,,1,dan_tam,,Món nhanh cho thợ,bát mì khổng lồ có đũa làm mái
+BL0367,Nhà Tắm Công Cộng,Quán xá và vui chơi,,1,tu_vong,,"Sạch sẽ, bớt bệnh","bể nước ấm bốc hơi, thùng gỗ, mái hở"
+BL0368,Quán Nướng,Quán xá và vui chơi,,1,dan_tam,,Thu hút thợ và lính,"bếp than dài, xiên thịt, quạt mo"
+BL0369,Sân Đấu Vật,Quán xá và vui chơi,,1,dan_tam,,Trò vui ngày hội,"vòng cát tròn viền thừng, trống da"
+BL0370,Nhà Trọ,Quán xá và vui chơi,,1,buon_ban,,Khách buôn ở lại,"nhà hai tầng, đèn lồng đỏ, chuồng ngựa nhỏ"
+BL0371,Tửu Lâu,Quán xá và vui chơi,,1,buon_ban,,Nơi giới giàu tiêu tiền,"lầu ba tầng, ban công đèn lồng dày"
+BL0372,Hí Viện,Quán xá và vui chơi,,2,dan_tam,,"Diễn tuồng, dân tâm tăng mạnh","sân khấu mái cong màn đỏ, mặt nạ tuồng lớn"
+BL0373,Nhà Rối Nước,Quán xá và vui chơi,,2,dan_tam,,Trò diễn cho trẻ em,"ao vuông có thủy đình, rồng gỗ nhô lên"
+BL0374,Sới Chọi Gà,Quán xá và vui chơi,,2,dan_tam,,"Vui chơi, có người mất tiền","vòng rào thấp, hai con gà chọi dựng lông"
+BL0375,Suối Nước Nóng,Quán xá và vui chơi,,2,tu_vong,,Hồi phục sau trận đánh,"hồ đá bốc hơi, đèn đá, cây phong đỏ"
+BL0376,Hầm Rượu Nho,Quán xá và vui chơi,,2,che_bien,luong_thuc,Rượu càng lâu càng đắt,"cửa hầm vòm trong đồi, thùng tròn nằm"
+BL0377,Quán Kể Chuyện,Quán xá và vui chơi,,2,dan_tam,,"Kể sử bộ lạc, dân gắn bó","hiên có bục nhỏ, quạt giấy lớn, ghế quây tròn"
+BL0378,Sòng Xúc Xắc,Quán xá và vui chơi,,2,buon_ban,,"Thu tiền, giảm nhẹ dân tâm","nhà tím, hai viên xúc xắc trắng khổng lồ"
+BL0379,Vườn Cảnh,Quán xá và vui chơi,,2,trang_tri,,"Dân dạo chơi, thư thái","hòn non bộ, ao cá, cầu cong đỏ"
+BL0380,Sân Đá Cầu,Quán xá và vui chơi,,2,dan_tam,,Trẻ khỏe mạnh,"sân kẻ vạch, cột vòng tròn cao, cầu lông gà"
+BL0381,Kỳ Quán,Quán xá và vui chơi,,3,dan_tam,,"Đánh cờ, tăng mưu lược","bàn cờ vây khổng lồ làm sân, quân đen trắng"
+BL0382,Nhà Ảo Thuật,Quán xá và vui chơi,,3,dan_tam,,Trò lạ hút khách xa,"lều sọc tím vàng, mũ và chim bồ câu"
+BL0383,Rạp Xiếc Thú,Quán xá và vui chơi,,3,dan_tam,,"Hội lớn, dân rất vui","lều tròn đỏ trắng, vòng lửa phía trước"
+BL0384,Thuyền Hoa,Quán xá và vui chơi,,3,dan_tam,,Du ngoạn trên nước,thuyền mái cong treo đèn hoa trên mặt nước
+BL0385,Đường Đua Thuyền Rồng,Quán xá và vui chơi,,3,dan_tam,,Hội mùa hè,"thuyền rồng đầu to, trống giữa thuyền"
+BL0386,Trà Thất,Quán xá và vui chơi,,3,buon_ban,,Nơi bàn việc với sứ giả,"nhà gỗ thấp tối giản, vườn cát cào vân"
+BL0387,Đại Tửu Quán,Quán xá và vui chơi,,3,trieu_hoi,,Chiêu mộ người lạ có tài,"lầu gỗ uốn tròn, hũ rượu khổng lồ trên nóc"
+BL0388,Vườn Thú,Quán xá và vui chơi,,3,dan_tam,,Dân xem thú lạ,"cổng hình hươu cao cổ, ba chuồng nhỏ"
+BL0389,Hồ Trượt Băng,Quán xá và vui chơi,,3,dan_tam,,Vui chơi mùa đông,"mặt băng tròn xanh nhạt, thông phủ tuyết"
+BL0390,Nhà Hát Lớn,Quán xá và vui chơi,,4,dan_tam,,Dân tâm cả thành tăng,"nhà vòm tròn rèm nhung, bậc ghế vòng cung"
+BL0391,Vọng Nguyệt Lâu,Quán xá và vui chơi,,4,dan_tam,,"Hội trăng, người tu tĩnh tâm","lầu mảnh, vầng trăng tròn vàng sau nóc"
+BL0392,Tiên Tửu Phường,Quán xá và vui chơi,,4,chi_so_linh,,Rượu tiên tăng khí lực lính,bầu hồ lô ngọc khổng lồ rót dòng sáng
+BL0393,Mê Cung Vườn,Quán xá và vui chơi,,4,trang_tri,,Vui chơi và luyện trí,"mê cung hàng cây vuông nhìn từ trên, đình giữa"
+BL0394,Đèn Hoa Đăng Đài,Quán xá và vui chơi,,4,dan_tam,,"Lễ đèn trời, bớt buồn khổ",đài bậc thả đèn trời cam bay lên
+BL0395,Mộng Cảnh Lâu,Quán xá và vui chơi,,4,dan_tam,,"Dân ngủ mơ đẹp, hết sầu",lầu tím bồng bềnh trên gối mây
+BL0396,Lạc Viên Thiên Cung,Quán xá và vui chơi,,4,dan_tam,,Nơi vui chơi lớn nhất,vòng đu quay ngọc có các khoang đèn lồng
+BL0397,Bãi Đổi Đồ,Chợ và buôn bán,,0,buon_ban,,Đổi hàng thừa lấy hàng thiếu,"tấm chiếu trải trên cỏ bày bình, da, lương thực"
+BL0398,Sạp Rau,Chợ và buôn bán,,0,buon_ban,,Bán rau dư,"sạp gỗ mái sọc xanh, khay rau bậc thang"
+BL0399,Sạp Cá,Chợ và buôn bán,,1,buon_ban,,Bán cá dư,"bàn đá đầy cá bạc, mái sọc lam"
+BL0400,Sạp Vải,Chợ và buôn bán,,1,buon_ban,,Bán vải dư,"cây vải cuộn dựng đứng nhiều màu, mái hồng"
+BL0401,Sạp Gốm,Chợ và buôn bán,,1,buon_ban,,Bán gốm dư,"tháp bát và bình, mái sọc nâu"
+BL0402,Tiệm Tạp Hóa,Chợ và buôn bán,,1,buon_ban,,Đồ dùng hằng ngày,"nhà nhỏ treo chổi, đèn, giỏ, chum kín mặt tiền"
+BL0403,Chợ Gia Súc,Chợ và buôn bán,,1,buon_ban,,Mua bán trâu ngựa,"bốn ô rào có bò, dê, lợn, cân treo"
+BL0404,Hiệu Cầm Đồ,Chợ và buôn bán,,1,buon_ban,,Vay vật tư khi thiếu,"cửa quầy song sắt cao, bình cổ, đồng hồ cát"
+BL0405,Chợ Phiên,Chợ và buôn bán,,1,buon_ban,,Theo mùa bán được giá hơn,bốn lều tam giác bốn màu quanh cột cờ
+BL0406,Chợ Lương,Chợ và buôn bán,,1,buon_ban,,Giá lương ổn định khi đói,"nhà mái rộng, bao gạo chất, đấu đong gỗ"
+BL0407,Tiệm Vũ Khí,Chợ và buôn bán,,1,buon_ban,,Bán vũ khí thừa,"mặt tiền gắn kiếm khổng lồ, giá đao thương"
+BL0408,Tiệm Sách,Chợ và buôn bán,,2,buon_ban,,"Bán sách, nho sinh ghé","kệ sách tràn ra hiên, chồng sách làm bậc"
+BL0409,Tiệm Hoa,Chợ và buôn bán,,2,dan_tam,,"Dân vui, bán lễ tết","nhà kính nhỏ ngập xô hoa, vòng hoa treo"
+BL0410,Tiệm Trang Sức,Chợ và buôn bán,,2,buon_ban,,Nhà giàu tiêu tiền,"tủ kính nhung đỏ, vòng cổ ngọc lớn"
+BL0411,Tiền Trang,Chợ và buôn bán,,2,buon_ban,,Gửi tiền sinh lời,"nhà đá chắc, đồng tiền lỗ vuông lớn trên cửa"
+BL0412,Trạm Cân Đo,Chợ và buôn bán,,2,buon_ban,,Buôn bán ít gian lận,cân đĩa đồng khổng lồ giữa sân đá
+BL0413,Chợ Đêm,Chợ và buôn bán,,2,buon_ban,,Bán thêm cả ban đêm,"dãy quầy đèn lồng nhỏ rực, nền tối ấm"
+BL0414,Chợ Nổi,Chợ và buôn bán,,2,buon_ban,,Buôn trên sông,ba ghe chở trái cây ghép nhau trên nước
+BL0415,Trạm Thương Đoàn,Chợ và buôn bán,,2,buon_ban,,Đoàn buôn đi xa về lãi,"xe mui bạt lớn chất hàng, lừa đứng"
+BL0416,Thương Hội,Chợ và buôn bán,,2,buon_ban,,Các chợ quanh đây lãi hơn,"tòa nhà gỗ quý, cờ thuyền buồm vàng"
+BL0417,Nhà Đấu Giá,Chợ và buôn bán,,3,buon_ban,,Bán báu vật cho người trả cao,"sảnh tròn, búa gỗ lớn trên nóc, bục nhung"
+BL0418,Phố Người Phương Xa,Chợ và buôn bán,,3,buon_ban,,Hàng lạ từ xứ khác,"nhà vòm củ hành xanh, thảm, đèn đồng"
+BL0419,Chợ Gia Vị,Chợ và buôn bán,,3,buon_ban,,Gia vị bán lãi cao,"lều vòm vàng, bao gia vị nón nhiều màu"
+BL0420,Hiệu Buôn Trà,Chợ và buôn bán,,3,buon_ban,,Trà bánh đổi ngựa,"bánh trà tròn xếp cột, ngựa thồ"
+BL0421,Hiệu Đồ Cổ,Chợ và buôn bán,,3,buon_ban,,Cơ hội gặp báu vật,"nhà cũ nghiêng, bình nứt, tượng đồng xanh"
+BL0422,Kho Ngoại Quan,Chợ và buôn bán,,3,kho,,Thu thuế hàng qua đường,"nhà kho cổng rào sọc đỏ trắng, thùng niêm"
+BL0423,Chợ Sách Tranh,Chợ và buôn bán,,3,buon_ban,,Tranh chữ bán chạy,dây treo tranh cuộn lớp lớp như rèm
+BL0424,Sàn Khế Ước,Chợ và buôn bán,,3,buon_ban,,Hợp đồng dài hạn lãi đều,"sảnh cột trắng, cuộn khế ước khổng lồ có triện"
+BL0425,Trung Tâm Mậu Dịch,Chợ và buôn bán,,3,buon_ban,,Buôn với nhiều bộ lạc,"nhà bốn cổng bốn mái khác màu, quả địa cầu"
+BL0426,Bách Hóa Lâu,Chợ và buôn bán,,4,buon_ban,,Bán đủ mọi thứ,lầu bốn tầng mỗi tầng một loại hàng lộ ra
+BL0427,Chợ Linh Thạch,Chợ và buôn bán,,4,buon_ban,,Đổi linh thạch lấy vật tư,"quầy đá trắng, rổ linh thạch lam sáng"
+BL0428,Chợ Linh Dược,Chợ và buôn bán,,4,buon_ban,,Mua bán linh dược,"tủ thuốc trăm ngăn ngoài trời, sâm trong hộp"
+BL0429,Chợ Ma,Chợ và buôn bán,,4,buon_ban,,"Hàng cấm, rẻ mà rủi ro","quầy vải đen lửa xanh, sương tím"
+BL0430,Tụ Bảo Các,Chợ và buôn bán,,4,buon_ban,,Pháp bảo bán giá cao,"lầu bầu dục hình chậu vàng tụ bảo, ánh vàng"
+BL0431,Đa Bảo Hành,Chợ và buôn bán,,4,buon_ban,,Buôn khắp thiên hạ,nhà hình rương báu mở nắp khổng lồ
+BL0432,Thiên Hạ Thương Thành,Chợ và buôn bán,,4,buon_ban,,Trung tâm buôn bán lớn nhất,"thành nhỏ tròn, phố xoắn ốc lên tháp đồng tiền"
+BL0433,Tổ Làm Nến,Thủ công và nghề lạ,,0,buon_ban,,Nến thắp sáng,"nến sáp treo thành chùm, chảo sáp"
+BL0434,Xưởng Nhang,Thủ công và nghề lạ,,0,tin_nguong,,Nhang cho lễ,bó nhang đỏ xòe như hoa phơi nắng
+BL0435,Xưởng Xà Phòng,Thủ công và nghề lạ,,0,tu_vong,,"Dân sạch, ít bệnh","bánh xà phòng xếp tháp, bong bóng lớn"
+BL0436,Tổ Bện Chổi,Thủ công và nghề lạ,,1,tu_vong,,Phố phường sạch,"chổi rơm dựng thành vòng tròn, chổi khổng lồ"
+BL0437,Xưởng Lược Gương Sừng,Thủ công và nghề lạ,,1,buon_ban,,Đồ dùng từ sừng,"sừng trâu lớn uốn khung cửa, lược sừng"
+BL0438,Tổ Tranh Khắc Gỗ,Thủ công và nghề lạ,,1,buon_ban,,Tranh dân gian bán tết,"bản khắc gỗ lợn, tranh in phơi dây"
+BL0439,Xưởng Giấy,Thủ công và nghề lạ,,1,buon_ban,,Giấy cho học và bùa,"bể bột trắng, khuôn seo, tờ giấy phơi tường"
+BL0440,Xưởng Mực,Thủ công và nghề lạ,,1,buon_ban,,Mực cho nho sinh và phù sư,"thỏi mực đen vàng khổng lồ, ống khói muội"
+BL0441,Xưởng Bút Lông,Thủ công và nghề lạ,,1,buon_ban,,Bút cho viết và họa,bút lông cao bằng nhà cắm ống
+BL0442,Xưởng Đèn Lồng,Thủ công và nghề lạ,,1,dan_tam,,"Đèn cho phố, dân vui","đèn lồng đủ hình cá, sao, tròn phủ kín"
+BL0443,Xưởng Diều,Thủ công và nghề lạ,,1,buon_ban,,"Trò chơi, truyền tin","diều đại bàng lớn bay trên mái, ống sáo"
+BL0444,Xưởng Đồ Chơi,Thủ công và nghề lạ,,1,dan_tam,,Trẻ con vui,"ngựa gỗ bập bênh to, trống bỏi, búp bê"
+BL0445,Xưởng Nhạc Cụ,Thủ công và nghề lạ,,2,buon_ban,,Đàn trống cho lễ,"đàn nguyệt khổng lồ tựa tường, trống"
+BL0446,Xưởng Sơn Mài,Thủ công và nghề lạ,,2,buon_ban,,Đồ sơn son thếp vàng,"tráp đỏ đen bóng, hộp lớn hé nắp"
+BL0447,Xưởng In Mộc Bản,Thủ công và nghề lạ,,2,buon_ban,,Sách nhiều và rẻ,"máy in bàn ép gỗ, tờ giấy bay"
+BL0448,Xưởng Đồng Hồ Nước,Thủ công và nghề lạ,,2,buon_ban,,Làm việc đúng giờ,bốn bình đồng nhỏ giọt bậc thang
+BL0449,Tiệm Cắt Tóc,Thủ công và nghề lạ,,2,dan_tam,,"Dân gọn gàng, vui vẻ","ghế gỗ, gương tròn, kéo khổng lồ biển hiệu"
+BL0450,Xưởng Mặt Nạ,Thủ công và nghề lạ,,2,buon_ban,,Mặt nạ cho hội và tuồng,"mặt nạ quỷ, cáo, hề treo kín tường"
+BL0451,Xưởng Pháo Hoa,Thủ công và nghề lạ,,2,dan_tam,,Lễ hội rực rỡ,"ống pháo dựng, chùm pháo hoa nở trên mái"
+BL0452,Xưởng Thuốc Nổ,Thủ công và nghề lạ,,2,buon_ban,,"Phá đá, đại bác","nhà gạch tách biệt, thùng đen dây cháy, tường đất"
+BL0453,Xưởng Nam Châm,Thủ công và nghề lạ,,2,di_chuyen,,La bàn cho đoàn đi xa,"la bàn lớn kim đỏ, đá hút đinh sắt"
+BL0454,Tiệm Con Dấu,Thủ công và nghề lạ,,3,buon_ban,,Giấy tờ chính thức,con dấu ngọc vuông khổng lồ làm nhà
+BL0455,Xưởng Khảm Trai,Thủ công và nghề lạ,,3,buon_ban,,Đồ gỗ khảm bán đắt,tủ gỗ đen khảm hoa trai óng ánh
+BL0456,Xưởng Kính Viễn Vọng,Thủ công và nghề lạ,,3,do_tham,,"Nhìn xa, coi thiên văn",ống kính đồng dài chĩa trời
+BL0457,Xưởng Chuông Gió,Thủ công và nghề lạ,,3,trang_tri,,"Phố vui tai, thư thái",mái treo trăm chuông gió thủy tinh
+BL0458,Xưởng Bonsai,Thủ công và nghề lạ,,3,trang_tri,,Cây cảnh cho nhà giàu,"tùng lùn uốn thế trên bệ, kéo tỉa"
+BL0459,Xưởng Nước Hoa,Thủ công và nghề lạ,,3,buon_ban,,Hàng xa xỉ,"bình nước hoa pha lê hồng khổng lồ, cánh hoa"
+BL0460,Xưởng Đậu Bạc,Thủ công và nghề lạ,,3,buon_ban,,Dây bạc uốn tinh xảo,bướm bạc sợi uốn lớn trên nóc
+BL0461,Xưởng Người Tuyết Gốm,Thủ công và nghề lạ,,3,trang_tri,,Tượng nhỏ cầu may,"mèo gốm vẫy tay khổng lồ, tượng nhỏ xếp"
+BL0462,Bách Công Phường,Thủ công và nghề lạ,,3,buon_ban,,Mọi nghề thủ công tăng sản,"nhà nhiều gian ghép, mỗi gian một mái màu"
+BL0463,Xưởng Đèn Trường Minh,Thủ công và nghề lạ,,4,cho_tu,,Đèn cháy trăm năm,ngọn đèn đồng sen lớn lửa xanh dịu
+BL0464,Xưởng Thiên Cơ Hạp,Thủ công và nghề lạ,,4,buon_ban,,Hộp máy bí mật,"khối lập phương gỗ xoay lớp, khe sáng"
+BL0465,Xưởng Khôi Lỗi,Thủ công và nghề lạ,,4,san_luong,,Rối máy làm việc thay người,"con rối khổng lồ treo dây, khớp đồng"
+BL0466,Xưởng Tranh Cát,Thủ công và nghề lạ,,4,buon_ban,,Tranh cát cho lễ lớn,khay tròn hoa văn cát nhiều màu
+BL0467,Xưởng Nhật Quỹ,Thủ công và nghề lạ,,4,buon_ban,,Đo giờ bằng nắng,đồng hồ mặt trời đá lớn bóng đổ
+BL0468,Tạo Hóa Phường,Thủ công và nghề lạ,,4,buon_ban,,Làm được món kỳ lạ nhất,quả cầu bánh răng và mây xoay trên bệ
+BL0469,Kho Lều,"Kho bãi, giao thông, thủy lợi",,0,kho,,Chứa ít đồ lúc đầu,"lều vải to, bao và thùng xếp trong"
+BL0470,Vựa Thóc,"Kho bãi, giao thông, thủy lợi",,0,kho,luong_thuc,Chứa lương thực,"vựa tròn tre trát đất, mái nón, chân kê"
+BL0471,Kho Gỗ Đá,"Kho bãi, giao thông, thủy lợi",,0,kho,go,Chứa vật liệu,"sân mái che, gỗ một bên đá một bên"
+BL0472,Giếng Làng,"Kho bãi, giao thông, thủy lợi",,1,tu_vong,,Nước sạch cho dân,"giếng đá tròn, mái ngói nhỏ, gàu"
+BL0473,Mương Dẫn Nước,"Kho bãi, giao thông, thủy lợi",,1,san_luong,,Ruộng đủ nước,"kênh đá hẹp chạy qua, cửa gỗ nhỏ"
+BL0474,Cầu Tre,"Kho bãi, giao thông, thủy lợi",,1,di_chuyen,,Qua suối nhỏ,cầu tre cong trên dòng nước
+BL0475,Trạm Ngựa,"Kho bãi, giao thông, thủy lợi",,1,di_chuyen,,Tin và người đi nhanh,"chòi, hai ngựa có yên, cột chỉ đường"
+BL0476,Bến Đò,"Kho bãi, giao thông, thủy lợi",,1,di_chuyen,,Qua sông,"bến đá bậc, đò mái mui, sào"
+BL0477,Guồng Nước,"Kho bãi, giao thông, thủy lợi",,1,san_luong,,Đưa nước lên ruộng cao,"bánh xe nước tre khổng lồ, máng nước"
+BL0478,Kho Quặng,"Kho bãi, giao thông, thủy lợi",,1,kho,quang,Chứa quặng và kim loại,"nhà đá, thỏi kim loại ba màu, xe goòng"
+BL0479,Kho Lạnh Hầm Băng,"Kho bãi, giao thông, thủy lợi",,1,kho,luong_thuc,Chứa cá thịt,"cửa hầm dày có băng nhũ, khối băng"
+BL0480,Bãi Xe Kéo,"Kho bãi, giao thông, thủy lợi",,1,di_chuyen,,Chở hàng nhanh,"bốn xe bò đậu quạt, bánh dự phòng"
+BL0481,Cầu Đá Vòm,"Kho bãi, giao thông, thủy lợi",,2,di_chuyen,,Xe nặng qua sông,cầu đá ba nhịp vòm trên nước
+BL0482,Cống Điều Tiết,"Kho bãi, giao thông, thủy lợi",,2,tu_vong,,Chống lụt,cửa cống gỗ lớn nâng bằng tời
+BL0483,Đập Nước,"Kho bãi, giao thông, thủy lợi",,2,san_luong,,"Trữ nước, chống hạn","tường đá cong chặn hồ, nước tràn giữa"
+BL0484,Kho Vũ Khí,"Kho bãi, giao thông, thủy lợi",,2,chi_so_linh,,Trữ vũ khí cho chiến tranh,"kho đá cửa sắt, giáo khiên bó gọn"
+BL0485,Hải Đăng Nhỏ,"Kho bãi, giao thông, thủy lợi",,2,di_chuyen,,Thuyền ít gặp nạn,"tháp trắng sọc đỏ, ngọn lửa đỉnh"
+BL0486,Bến Cảng,"Kho bãi, giao thông, thủy lợi",,2,buon_ban,,Thuyền buôn cập bến,"cầu tàu đá, thuyền hai buồm, kiện hàng"
+BL0487,Cầu Dẫn Nước,"Kho bãi, giao thông, thủy lợi",,2,san_luong,,Nước vào thành phố,"hai tầng vòm cao, máng nước trên cùng"
+BL0488,Hệ Thống Cống Ngầm,"Kho bãi, giao thông, thủy lợi",,2,tu_vong,,Thành phố ít dịch bệnh,"miệng cống vòm gạch, nắp đồng, ống"
+BL0489,Kho Tổng,"Kho bãi, giao thông, thủy lợi",,2,kho,,Chứa mọi loại vật tư,"nhà kho ba nóc dài, cửa cuốn, cần trục"
+BL0490,Đường Ray Goòng,"Kho bãi, giao thông, thủy lợi",,3,di_chuyen,,Quặng về kho nhanh,"đoạn ray gỗ vòng, xe goòng đầy"
+BL0491,Bưu Cục,"Kho bãi, giao thông, thủy lợi",,3,di_chuyen,,Tin tức cả vùng nhanh hơn,"nhà xanh, thùng thư lớn, túi thư, bồ câu"
+BL0492,Âu Thuyền,"Kho bãi, giao thông, thủy lợi",,3,di_chuyen,,Thuyền lên xuống sông dốc,"khoang nước giữa hai cửa gỗ, thuyền nhỏ"
+BL0493,Xưởng Đóng Tàu Lớn,"Kho bãi, giao thông, thủy lợi",,3,di_chuyen,,Tàu chiến và tàu buôn,"thân tàu lớn trên đà, ba cột buồm"
+BL0494,Cáp Treo Núi,"Kho bãi, giao thông, thủy lợi",,3,di_chuyen,,Chở hàng qua vực,"hai tháp gỗ, giỏ treo trên dây"
+BL0495,Kho Dự Trữ Đói,"Kho bãi, giao thông, thủy lợi",,3,kho,luong_thuc,Cứu dân năm mất mùa,bốn silo đá tròn mái đỏ sát nhau
+BL0496,Quốc Khố,"Kho bãi, giao thông, thủy lợi",,3,buon_ban,,Chứa tiền của bộ lạc,"nhà đá cửa tròn thép dày, vàng hé ra"
+BL0497,Bến Phi Thuyền,"Kho bãi, giao thông, thủy lợi",,3,di_chuyen,,Đi nhanh giữa ô xa,"tháp neo cao, khinh khí cầu gỗ đậu"
+BL0498,Tháp Nước,"Kho bãi, giao thông, thủy lợi",,3,tu_vong,,Nước lên nhà cao tầng,"bồn gỗ tròn trên chân cao, ống"
+BL0499,Kho Linh Thạch,"Kho bãi, giao thông, thủy lợi",,4,kho,linh_thach,Chứa linh thạch,"kho đá trắng tròn, tinh thể lam qua khe"
+BL0500,Linh Dược Khố,"Kho bãi, giao thông, thủy lợi",,4,kho,linh_duoc,Dược không mất linh tính,"kho gỗ đàn, ngăn kéo ngọc phát sáng"
+BL0501,Truyền Tống Trận,"Kho bãi, giao thông, thủy lợi",,4,di_chuyen,,Đưa quân đi tức thì,"vòng đá khắc hoa văn, cột sáng tím"
+BL0502,Càn Khôn Khố,"Kho bãi, giao thông, thủy lợi",,4,kho,,Bên trong rộng hơn bên ngoài,cửa đứng một mình mở ra trời sao
+BL0503,Vận Hà Long Cung,"Kho bãi, giao thông, thủy lợi",,4,buon_ban,,Mọi sông thông thương,"cổng nước đầu rồng ngọc, thuyền chui qua"
+BL0504,Thiên Lộ Môn,"Kho bãi, giao thông, thủy lợi",,4,di_chuyen,,Nối mọi ô đất xa,"cổng trời trắng trên bậc mây, đường sáng"
+BL0505,Lều Thầy Lang,Y dược và vệ sinh,,0,tu_vong,,Chữa bệnh thường,"lều vải xanh nhạt, bó lá treo, cối thuốc"
+BL0506,Vườn Thuốc Nam,Y dược và vệ sinh,,0,san_luong,linh_duoc,Cây thuốc cơ bản,sáu ô nhỏ cây thuốc hoa khác màu
+BL0507,Nhà Đỡ Đẻ,Y dược và vệ sinh,,0,sinh,,Trẻ sinh ra sống nhiều hơn,"nhà hồng ấm, nôi gỗ, cò trắng nóc"
+BL0508,Nhà Xí Công,Y dược và vệ sinh,,1,tu_vong,,Bớt bệnh đường ruột,"dãy buồng gỗ nhỏ, cửa khoét trăng, xô vôi"
+BL0509,Hố Rác,Y dược và vệ sinh,,1,tu_vong,,Phố sạch,"hố đá có nắp, xe rác, xẻng"
+BL0510,Tiệm Thuốc Bắc,Y dược và vệ sinh,,1,tu_vong,,Thuốc cho cả làng,"tủ trăm ngăn kéo gỗ, cân nhỏ, ấm sắc"
+BL0511,Nhà Giặt,Y dược và vệ sinh,,1,tu_vong,,"Quần áo sạch, ít chấy rận","máng nước đá dài, ga trắng phơi"
+BL0512,Nhà Cách Ly,Y dược và vệ sinh,,1,tu_vong,,Chặn dịch lan,"nhà trắng rào quanh, cờ vàng, chuông"
+BL0513,Phòng Nắn Xương,Y dược và vệ sinh,,1,tu_vong,,Thương binh hồi nhanh,"nhà treo nạng, mô hình xương gỗ"
+BL0514,Phòng Châm Cứu,Y dược và vệ sinh,,1,tu_vong,,"Bớt đau, sống lâu hơn","tượng đồng cắm kim, giường gỗ"
+BL0515,Nhà Thương,Y dược và vệ sinh,,1,tu_vong,,Chữa được nhiều người,"nhà dài trắng, hàng giường qua cửa sổ"
+BL0516,Tiệm Răng,Y dược và vệ sinh,,1,tu_vong,,Dân ăn khỏe,"chiếc răng trắng khổng lồ làm biển, ghế"
+BL0517,Lò Sắc Thuốc,Y dược và vệ sinh,,2,che_bien,linh_duoc,Thuốc mạnh hơn,mười siêu thuốc trên bếp dài bốc khói
+BL0518,Nhà Dưỡng Thai,Y dược và vệ sinh,,2,sinh,,Tăng số trẻ sinh,"nhà tròn mái mềm như tổ, vườn cúc"
+BL0519,Trạm Cứu Thương Trận,Y dược và vệ sinh,,2,tu_vong,,Bớt lính chết,"lều trắng, cáng, trống nước, cờ xanh"
+BL0520,Nghĩa Trang,Y dược và vệ sinh,,2,dan_tam,,"Chôn cất, ngừa dịch","bia đá nhỏ trên cỏ, cây liễu, cổng"
+BL0521,Lò Hỏa Táng,Y dược và vệ sinh,,2,tu_vong,,Ngừa dịch lúc chết nhiều,"lò đá vòm lửa dịu, ống khói cao"
+BL0522,Nhà Dưỡng Sinh,Y dược và vệ sinh,,2,tu_vong,,Người già khỏe,"sân đá tròn đen trắng, cây bách"
+BL0523,Phòng Mổ,Y dược và vệ sinh,,2,tu_vong,,Cứu thương nặng,"phòng kính sáng, bàn đá, dao kéo bạc"
+BL0524,Viện Mắt,Y dược và vệ sinh,,2,chi_so_linh,,Thợ và cung thủ tinh mắt,kính tròn khổng lồ trên mặt tiền
+BL0525,Nhà Nuôi Đỉa Bọ,Y dược và vệ sinh,,2,che_bien,linh_duoc,Thuốc từ côn trùng,hũ kính đựng bọ và đỉa xếp kệ xanh
+BL0526,Kho Thuốc Dịch,Y dược và vệ sinh,,3,tu_vong,,Dập dịch nhanh,"kho trắng, bình đỏ niêm sáp hàng lối"
+BL0527,Trường Thầy Thuốc,Y dược và vệ sinh,,3,tu_vong,,Thêm thầy thuốc giỏi,"lớp có hình người gỗ kinh mạch, sách"
+BL0528,Viện Trẻ Thơ,Y dược và vệ sinh,,3,tu_vong,,Giảm trẻ chết non,"nhà cầu vồng, gấu bông lớn, xích đu"
+BL0529,Trạm Kiểm Dịch,Y dược và vệ sinh,,3,tu_vong,,Lưu dân không mang bệnh,"cổng chắn, lư khói thảo dược, bồn rửa"
+BL0530,Bệnh Viện Thành,Y dược và vệ sinh,,3,tu_vong,,Giảm chết cả thành,"tòa trắng ba cánh, mái lam, đài nước"
+BL0531,Viện Nghiên Cứu Dược,Y dược và vệ sinh,,3,che_bien,linh_duoc,Mở bài thuốc mới,bình cổ cong và ống thủy tinh ngoằn ngoèo
+BL0532,Nhà Nghỉ Dưỡng Đồi Thông,Y dược và vệ sinh,,3,tu_vong,,Hồi thương lính lâu ngày,"biệt thự gỗ, ghế nằm, thông xanh"
+BL0533,Viện Kinh Mạch,Y dược và vệ sinh,,3,dot_pha,,Người tu bớt tẩu hỏa,cột ngọc hình người sáng đường kinh lạc
+BL0534,Tháp Trừ Tà Bệnh,Y dược và vệ sinh,,3,tu_vong,,Dịch không vào được,tháp trắng tỏa khói thảo mộc xanh
+BL0535,Hồi Xuân Đường,Y dược và vệ sinh,,4,tu_vong,,Hồi thương nhân vật có tên,"nhà mái lá xanh, chậu hoa đào nở trong nhà"
+BL0536,Linh Tuyền,Y dược và vệ sinh,,4,tu_vong,,Nước linh chữa thương,"suối ngọc phun giữa vòng đá, sen sáng"
+BL0537,Tục Mệnh Điện,Y dược và vệ sinh,,4,tu_vong,,Kéo dài tuổi thọ,điện có bảy ngọn đèn xếp hình gáo
+BL0538,Dược Vương Miếu,Y dược và vệ sinh,,4,tin_nguong,,Mọi nhà thuốc mạnh hơn,"miếu hồ lô đỏ khổng lồ trên mái, cây thuốc"
+BL0539,Ngọc Liên Trì,Y dược và vệ sinh,,4,tu_vong,,Chữa lành cả đạo quân,"hồ sen ngọc trắng, hoa sen lớn mở sáng"
+BL0540,Trường Sinh Cung,Y dược và vệ sinh,,4,tu_vong,,Toàn dân thọ hơn,"cung ngọc xanh hình đào tiên, hạc bay"
+BL0541,Gốc Cây Dạy Trẻ,Giáo dục và học thuật,,0,san_luong,,Trẻ biết nghề sớm,"cây đa có ghế gỗ quanh gốc, bảng đất"
+BL0542,Nhà Học Vỡ Lòng,Giáo dục và học thuật,,0,san_luong,,Dân biết chữ,"nhà tranh, bàn thấp, bảng đen nhỏ"
+BL0543,Lều Già Làng,Giáo dục và học thuật,,1,san_luong,,Truyền kinh nghiệm,"lều vẽ hoa văn, đống lửa, gậy chạm"
+BL0544,Nhà Truyền Nghề,Giáo dục và học thuật,,1,san_luong,,Thợ mới học nhanh,"nhà mở có búa, kim, liềm treo bảng"
+BL0545,Tường Khắc Sử,Giáo dục và học thuật,,1,dan_tam,,Ghi việc lớn của bộ lạc,vách đá phẳng khắc hình săn thú tô đỏ
+BL0546,Trường Làng,Giáo dục và học thuật,,1,san_luong,,Trẻ học đông hơn,"nhà ngói vàng, trống trường, sân cờ"
+BL0547,Nhà Sách Nhỏ,Giáo dục và học thuật,,1,san_luong,,Nơi đọc sách cho dân,nhà gỗ hình quyển sách mở làm mái
+BL0548,Trường Nông,Giáo dục và học thuật,,1,san_luong,luong_thuc,Ruộng tăng sản,"lớp học giữa luống lúa, quả bí to"
+BL0549,Trường Thợ,Giáo dục và học thuật,,1,che_bien,,Xưởng tăng sản,nhà gạch có compa và thước lớn
+BL0550,Thư Viện,Giáo dục và học thuật,,1,san_luong,,Học nhanh cả bộ lạc,nhà tròn hai tầng kệ sách quanh tường
+BL0551,Trường Nữ Công,Giáo dục và học thuật,,1,che_bien,,Tăng nghề dệt và y,"nhà hoa giấy, khung thêu, sáo trúc"
+BL0552,Đài Thiên Văn,Giáo dục và học thuật,,2,san_luong,,Biết trước thời tiết,"tháp vòm mở, ống nhìn đồng, sao"
+BL0553,Viện Bản Đồ,Giáo dục và học thuật,,2,do_tham,,Đoàn thám hiểm đi xa,bàn bản đồ nổi núi sông khổng lồ
+BL0554,Trường Toán,Giáo dục và học thuật,,2,kho,,Thuế và kho ít hao,bàn tính gỗ khổng lồ làm mặt tiền
+BL0555,Viện Ngôn Ngữ,Giáo dục và học thuật,,2,buon_ban,,Kết giao bộ lạc khác,"cuốn từ điển mở lớn, cờ nhiều màu"
+BL0556,Viện Lịch Pháp,Giáo dục và học thuật,,2,san_luong,luong_thuc,Gieo trồng đúng mùa,đĩa lịch đá tròn lớn chạm thú
+BL0557,Bảo Tàng Bộ Lạc,Giáo dục và học thuật,,2,dan_tam,,"Khoe chiến công, dân tự hào","nhà cột đá, bộ xương thú lớn trong kính"
+BL0558,Phòng Tranh,Giáo dục và học thuật,,2,trang_tri,,Dân thưởng nghệ thuật,"nhà trắng phẳng, khung tranh vàng lớn"
+BL0559,Nhà Ươm Tài Năng,Giáo dục và học thuật,,2,cho_tu,,Tìm trẻ có linh căn sớm,nhà kính có mầm cây trong lồng sáng
+BL0560,Viện Cơ Khí,Giáo dục và học thuật,,2,xay,,Mở máy móc mới,"quạt gió, bánh răng, chim máy trên nóc"
+BL0561,Trường Quân Vụ,Giáo dục và học thuật,,3,huan_luyen,,Đào tạo chỉ huy,"sa bàn lính gỗ trên bàn sân, cờ"
+BL0562,Giảng Đường Lớn,Giáo dục và học thuật,,3,san_luong,,Dạy nhiều người một lúc,"bậc ghế đá bán nguyệt, bục có mái"
+BL0563,Viện Hải Dương,Giáo dục và học thuật,,3,san_luong,luong_thuc,Cá và thuyền tốt hơn,"vỏ ốc khổng lồ làm nhà, bể cá kính"
+BL0564,Viện Khoáng Vật,Giáo dục và học thuật,,3,san_luong,quang,Mỏ tăng sản,"tháp ghép các lớp đá màu, kính lúp"
+BL0565,Kho Lưu Trữ,Giáo dục và học thuật,,3,san_luong,,Giữ bí quyết không mất,"nhà không cửa sổ, cuộn giấy lấp ô tường"
+BL0566,Viện Khảo Cổ,Giáo dục và học thuật,,3,do_tham,,Đào được di vật,"hố khai quật chia ô, tượng cổ nửa chôn"
+BL0567,Vườn Triết Gia,Giáo dục và học thuật,,3,dan_tam,,"Dân sáng suốt, ít loạn","vườn cột đá, ghế tròn, cây ô liu"
+BL0568,Đại Học Viện,Giáo dục và học thuật,,3,san_luong,,Học nghề nhanh nhất,"tòa bốn tháp mái lam, sân cỏ chữ thập"
+BL0569,Viện Luật Học,Giáo dục và học thuật,,3,dan_tam,,Giảm trộm cướp,"nhà cột, tượng cân và kiếm"
+BL0570,Tàng Thư Lâu,Giáo dục và học thuật,,4,san_luong,,Giữ sách quý,"lầu gỗ đen năm tầng, sách bay quanh"
+BL0571,Trắc Linh Đài,Giáo dục và học thuật,,4,cho_tu,,Đo linh căn trẻ em,bệ có quả cầu ngọc chia năm màu
+BL0572,Công Pháp Các,Giáo dục và học thuật,,4,cho_tu,,Lưu công pháp mọi hệ,"lầu ngọc, ngọc giản lơ lửng xếp vòng"
+BL0573,Thiên Cơ Đài,Giáo dục và học thuật,,4,tu_vong,,Đoán trước tai ương,bát quái đồng xoay trên đài cao
+BL0574,Vạn Tượng Viện,Giáo dục và học thuật,,4,san_luong,,Nghiên cứu mọi thứ,quả cầu thiên văn vòng lồng khổng lồ
+BL0575,Ký Ức Tinh Thạch,Giáo dục và học thuật,,4,cho_tu,,Lưu trí nhớ người đã khuất,"tinh thể tím chứa bóng sáng mờ, bệ tròn"
+BL0576,Bác Vật Thiên Cung,Giáo dục và học thuật,,4,san_luong,,Kiến thức đỉnh cao,"cung nổi ghép sách, sao, bánh răng quanh vòm"
+BL0577,Lều Tộc Trưởng,Hành chính và luật lệ,,0,dan_tam,,Chỗ điều hành đầu tiên,"lều lớn sừng hươu, ghế phủ da"
+BL0578,Trống Làng,Hành chính và luật lệ,,0,phong_thu,,"Gọi dân họp, báo nguy","trống da lớn trên giá, dùi treo"
+BL0579,Cột Mốc Tộc,Hành chính và luật lệ,,1,dan_tam,,Đánh dấu đất của bộ lạc,cột gỗ chạm ba mặt thú chồng nhau
+BL0580,Đình Làng,Hành chính và luật lệ,,1,dan_tam,,Nơi họp và hội,"nhà sàn mái cong đao dài, cột to"
+BL0581,Chòi Tuần Đêm,Hành chính và luật lệ,,1,dan_tam,,Bớt trộm,"chòi nhỏ, đèn lồng, mõ gỗ"
+BL0582,Bảng Cáo Thị,Hành chính và luật lệ,,1,dan_tam,,"Dân biết việc, ít loạn",bảng gỗ có mái dán giấy vàng
+BL0583,Nhà Trưởng Thôn,Hành chính và luật lệ,,1,dan_tam,,Quản dân quanh ô,nhà gạch nhỏ có chuông và cờ xanh
+BL0584,Trạm Thu Thuế,Hành chính và luật lệ,,1,buon_ban,,Thêm tiền và lương,"chòi gỗ chắn ngang, hòm tiền khóa"
+BL0585,Nhà Tạm Giam,Hành chính và luật lệ,,1,dan_tam,,Giữ người phá rối,lồng gỗ trong nhà đá thấp
+BL0586,Nha Môn,Hành chính và luật lệ,,1,dan_tam,,"Xử kiện, bớt bất mãn","cửa đỏ lớn, trống kêu oan, hai sư tử"
+BL0587,Sở Hộ Tịch,Hành chính và luật lệ,,1,sinh,,Nhận thêm lưu dân,"nhà nhiều ô cửa sổ, sổ dày khổng lồ"
+BL0588,Sở Lương Thực,Hành chính và luật lệ,,2,kho,luong_thuc,Chia khẩu phần tiết kiệm,"nhà ngói biểu tượng bông lúa vàng, cân"
+BL0589,Sở Công Trình,Hành chính và luật lệ,,2,xay,,Xây nhanh hơn,nhà có thước vuông và mô hình cầu
+BL0590,Đội Cứu Hỏa,Hành chính và luật lệ,,2,tu_vong,,Ít cháy nhà,"nhà đỏ, tháp chuông, xe bơm nước"
+BL0591,Sở Tuần Tra,Hành chính và luật lệ,,2,dan_tam,,Trật tự phố xá,"nhà xanh, đèn, gậy bắt chéo"
+BL0592,Nhà Hòa Giải,Hành chính và luật lệ,,2,dan_tam,,Bớt cãi vã giữa gia tộc,"nhà tròn hai cửa đối diện, bàn tròn"
+BL0593,Sở Ruộng Đất,Hành chính và luật lệ,,2,san_luong,luong_thuc,Thêm sản lượng mọi ruộng,"bản đồ ruộng kẻ ô trên mái, cọc đo"
+BL0594,Ngục Đá,Hành chính và luật lệ,,2,phong_thu,,Giữ tù và gián điệp,"khối đá vuông cửa sắt, cửa sổ song"
+BL0595,Sứ Quán,Hành chính và luật lệ,,2,buon_ban,,Kết giao bộ lạc khác,"nhà hai lá cờ khác màu, thảm đỏ"
+BL0596,Pháp Trường,Hành chính và luật lệ,,2,dan_tam,,"Răn đe, dân sợ","bục gỗ trống, trống lớn, cờ đen"
+BL0597,Công Đường,Hành chính và luật lệ,,3,dan_tam,,"Luật nghiêm, ít tham ô","sảnh cao, bàn án, rồng trên tường"
+BL0598,Sở Mật Thám,Hành chính và luật lệ,,3,do_tham,,Biết ý định kẻ địch,nhà tối có con mắt đồng trên cửa
+BL0599,Sở Hôn Nhân,Hành chính và luật lệ,,3,sinh,,"Nhiều cặp cưới, sinh nhiều","nhà đỏ dây tơ hồng, đôi chim"
+BL0600,Tháp Chuông Giờ,Hành chính và luật lệ,,3,san_luong,,Dân làm việc đều,tháp gạch vuông có chuông lớn và mặt giờ
+BL0601,Phủ Thành Chủ,Hành chính và luật lệ,,3,dan_tam,,Điều hành cả thành,"phủ lớn hai cánh, cột cờ cao"
+BL0602,Viện Cơ Mật,Hành chính và luật lệ,,3,chi_so_linh,,Bàn chiến lược,"nhà bát giác kín, cửa đồng, bàn cờ"
+BL0603,Sở Tuyển Quân,Hành chính và luật lệ,,3,huan_luyen,,Tuyển lính nhanh,"bàn ghi danh, mũ giáp trên cọc, cờ đỏ"
+BL0604,Lại Bộ,Hành chính và luật lệ,,3,san_luong,,"Quan giỏi, mọi nghề tăng nhẹ","dinh tím, mũ quan cánh chuồn khổng lồ"
+BL0605,Quảng Trường,Hành chính và luật lệ,,3,trang_tri,,Nơi tụ hội cả thành,"sân đá tròn, đài phun nước, bồn hoa"
+BL0606,Khải Hoàn Môn,Hành chính và luật lệ,,4,dan_tam,,Mừng thắng trận,"cổng ba vòm trắng, chiến xa đồng trên đỉnh"
+BL0607,Điện Nghị Sự,Hành chính và luật lệ,,4,dan_tam,,Các trưởng lão cùng quyết,điện tròn mười hai ghế đá quanh lửa
+BL0608,Kim Ấn Các,Hành chính và luật lệ,,4,dan_tam,,Lệnh ban ra ai cũng theo,ấn vàng rồng khổng lồ trong lầu mở
+BL0609,Hoàng Thành,Hành chính và luật lệ,,4,dan_tam,,Trung tâm Tiên triều,"cung vàng ba lớp thềm, tường đỏ"
+BL0610,Vọng Thiên Đài,Hành chính và luật lệ,,4,do_tham,,Theo dõi cả lãnh thổ,"cột trắng cao quấn rồng, đài trên mây"
+BL0611,Sơn Hà Đồ Điện,Hành chính và luật lệ,,4,do_tham,,Thấy mọi ô đất mình có,điện chứa núi sông thu nhỏ sống động
+BL0612,Cửu Ngũ Bảo Điện,Hành chính và luật lệ,,4,dan_tam,,Ngai của người đứng đầu,"điện mái vàng chín nóc, ngai rồng sáng"
+BL0613,Bàn Thờ Đá,Tín ngưỡng Tổ Linh và lễ tục,,0,tin_nguong,,Chỗ cúng Tổ Linh đầu tiên,"phiến đá ngang, bát hương, hoa quả"
+BL0614,Cây Thề,Tín ngưỡng Tổ Linh và lễ tục,,0,tin_nguong,,Lời thề gắn kết bộ lạc,cây già buộc dải vải đỏ
+BL0615,Vòng Đá Lửa,Tín ngưỡng Tổ Linh và lễ tục,,0,tin_nguong,,Lễ đêm quanh lửa,"vòng đá dựng thấp, lửa trại cao"
+BL0616,Miếu Thổ Địa,Tín ngưỡng Tổ Linh và lễ tục,,1,san_luong,luong_thuc,Đất quanh đây tốt hơn,"miếu nhỏ bằng hộp, tượng ông cười, cam"
+BL0617,Miếu Thần Sông,Tín ngưỡng Tổ Linh và lễ tục,,1,tu_vong,,Bớt lụt,"miếu trên cọc giữa nước, cá đá"
+BL0618,Miếu Sơn Thần,Tín ngưỡng Tổ Linh và lễ tục,,1,tin_nguong,,Mỏ ít sập,"miếu trong hốc đá, tượng hổ đá"
+BL0619,Gò Tổ Tiên,Tín ngưỡng Tổ Linh và lễ tục,,1,tin_nguong,,Nhớ người đã khuất,"gò cỏ tròn, bia đá, vòng hoa"
+BL0620,Nhà Bói Xương,Tín ngưỡng Tổ Linh và lễ tục,,1,tin_nguong,,Biết điềm lành dữ,"lều da treo mai rùa, xương nứt"
+BL0621,Cột Tô Tem Lửa,Tín ngưỡng Tổ Linh và lễ tục,,1,tin_nguong,,Bớt sợ thú dữ,"cột chạm đầu chim cánh dang, đuốc"
+BL0622,Miếu Thần Nông,Tín ngưỡng Tổ Linh và lễ tục,,1,san_luong,luong_thuc,Được mùa,"miếu lúa vàng bó quanh cột, sừng trâu"
+BL0623,Miếu Thần Tài,Tín ngưỡng Tổ Linh và lễ tục,,1,buon_ban,,Buôn bán may mắn,"miếu đỏ vàng, thỏi vàng, đồng tiền"
+BL0624,Miếu Bà Mụ,Tín ngưỡng Tổ Linh và lễ tục,,1,sinh,,Sinh nở suôn sẻ,"miếu hồng, mười hai tượng nhỏ, nôi"
+BL0625,Miếu Bếp,Tín ngưỡng Tổ Linh và lễ tục,,2,dan_tam,,Nhà nào cũng no ấm,"bếp ba ông đầu rau lớn, cá chép"
+BL0626,Từ Đường,Tín ngưỡng Tổ Linh và lễ tục,,2,tin_nguong,,Gia tộc gắn bó,"nhà thờ gỗ, hàng bài vị, đèn dầu"
+BL0627,Giếng Ước,Tín ngưỡng Tổ Linh và lễ tục,,2,tin_nguong,,Dân gửi điều ước,"giếng tròn đầy đồng xu sáng, chuông nhỏ"
+BL0628,Đàn Cầu Mưa,Tín ngưỡng Tổ Linh và lễ tục,,2,san_luong,luong_thuc,Gọi mưa lúc hạn,"đàn vuông, bốn rồng đất há miệng, mây"
+BL0629,Miếu Thần Biển,Tín ngưỡng Tổ Linh và lễ tục,,2,tu_vong,,Thuyền an toàn,"miếu lợp vảy, sóng đá, đèn"
+BL0630,Tượng Tổ Linh Nhỏ,Tín ngưỡng Tổ Linh và lễ tục,,2,tin_nguong,,Dân nhớ tới Tổ Linh,tượng đá bóng người áo choàng không mặt
+BL0631,Đền Mặt Trời,Tín ngưỡng Tổ Linh và lễ tục,,2,tin_nguong,,Ban ngày Tín Ngưỡng nhiều,"đền bậc, đĩa mặt trời vàng lớn"
+BL0632,Đền Mặt Trăng,Tín ngưỡng Tổ Linh và lễ tục,,2,tin_nguong,,Ban đêm Tín Ngưỡng nhiều,"đền trắng khuyết, trăng lưỡi liềm bạc"
+BL0633,Miếu Chiến Thần,Tín ngưỡng Tổ Linh và lễ tục,,2,chi_so_linh,,Lính can đảm,"miếu đá đỏ, giáo cắm vòng, trống"
+BL0634,Tháp Tro Cốt,Tín ngưỡng Tổ Linh và lễ tục,,3,tin_nguong,,Người chết yên nghỉ,tháp tròn nhiều ô nhỏ có nến
+BL0635,Nhà Lễ Hội,Tín ngưỡng Tổ Linh và lễ tục,,3,dan_tam,,Hội lớn mỗi năm,"nhà mở, đầu lân đỏ khổng lồ"
+BL0636,Đền Bốn Mùa,Tín ngưỡng Tổ Linh và lễ tục,,3,san_luong,luong_thuc,Mùa màng ôn hòa,"đền bốn mặt bốn màu, bốn cây"
+BL0637,Đền Gió,Tín ngưỡng Tổ Linh và lễ tục,,3,di_chuyen,,Thuyền và phi thuyền nhanh,đền hở toàn chong chóng và dải lụa
+BL0638,Lăng Mộ Anh Hùng,Tín ngưỡng Tổ Linh và lễ tục,,3,tin_nguong,,Giữ hồn người hùng,"lăng trắng cửa đá, kiếm gãy trên bia"
+BL0639,Đường Tượng Thú,Tín ngưỡng Tổ Linh và lễ tục,,3,trang_tri,,Trấn yểm lăng tẩm,"hai hàng voi, ngựa, kỳ lân đá"
+BL0640,Đại Đền Tổ Linh,Tín ngưỡng Tổ Linh và lễ tục,,3,tin_nguong,,Nguồn Tín Ngưỡng lớn,"đền gỗ cao, mắt sáng trên cửa"
+BL0641,Đàn Tế Trời,Tín ngưỡng Tổ Linh và lễ tục,,3,tin_nguong,,Lễ lớn cho cả nước,"đàn tròn ba tầng đá trắng, mái lam"
+BL0642,Hồ Hồn Đăng,Tín ngưỡng Tổ Linh và lễ tục,,3,dan_tam,,Tiễn người đã khuất,hồ đêm đầy đèn hoa sen nổi
+BL0643,Linh Thụ,Tín ngưỡng Tổ Linh và lễ tục,,4,tin_nguong,,Cây thần che chở bộ lạc,"cổ thụ tán ngọc, trái sáng, rễ ôm đá"
+BL0644,Cổng Âm Dương,Tín ngưỡng Tổ Linh và lễ tục,,4,trieu_hoi,,Nói chuyện với tổ tiên,"cổng nửa trắng nửa đen, sương"
+BL0645,Điện Ngũ Hành,Tín ngưỡng Tổ Linh và lễ tục,,4,cho_tu,,Cân bằng năm hệ,"điện sao năm cánh, năm quả cầu màu"
+BL0646,Tháp Nguyện Vọng,Tín ngưỡng Tổ Linh và lễ tục,,4,tin_nguong,,Điều ước cả nước tụ về,tháp giấy ước trắng xếp như lông vũ
+BL0647,Tượng Tổ Linh Khổng Lồ,Tín ngưỡng Tổ Linh và lễ tục,,4,tin_nguong,,Uy danh vang xa,"tượng vàng áo choàng cao vút, vòng sáng"
+BL0648,Thiên Mệnh Đài,Tín ngưỡng Tổ Linh và lễ tục,,4,tin_nguong,,Trời chứng cho bộ lạc,"đài ngọc, cột sáng rọi từ mây"
+BL0649,Bãi Tập Gậy,Quân sự và luyện lính,,0,huan_luyen,,Dân thường thành lính,"bãi đất, hình nộm rơm, gậy dựng"
+BL0650,Lều Lính,Quân sự và luyện lính,,0,cho_o,,Chỗ ở cho lính đầu tiên,"ba lều nâu quanh lửa, giáo chụm"
+BL0651,Bãi Bắn Cung,Quân sự và luyện lính,,0,huan_luyen,,Luyện cung thủ,"ba bia rơm tròn đỏ trắng, giá cung"
+BL0652,Trại Giáo Binh,Quân sự và luyện lính,,1,huan_luyen,,Luyện lính giáo,"rào gỗ, giáo dựng thành hàng, khiên"
+BL0653,Trại Ném Đá,Quân sự và luyện lính,,1,huan_luyen,,Lính ném đá rẻ,"giỏ đá, dây ném, bia gỗ thủng"
+BL0654,Nhà Lính,Quân sự và luyện lính,,1,cho_o,,Thêm chỗ cho lính,"nhà gỗ dài, cờ đỏ, giường tầng thấy qua cửa"
+BL0655,Trại Đao Thủ,Quân sự và luyện lính,,1,huan_luyen,,Luyện cận chiến,"sân gỗ, cọc chém đầy vết, đao treo"
+BL0656,Trại Khiên Binh,Quân sự và luyện lính,,1,huan_luyen,,Lính chịu đòn,tường khiên xếp vảy cá trước nhà
+BL0657,Bãi Chạy Rào,Quân sự và luyện lính,,1,chi_so_linh,,Lính chạy nhanh,"đường xà, hố, tường leo thu nhỏ"
+BL0658,Trại Kỵ Binh,Quân sự và luyện lính,,1,huan_luyen,,Luyện kỵ binh,"chuồng ngựa, rào nhảy, cờ thương"
+BL0659,Trại Nỏ,Quân sự và luyện lính,,1,huan_luyen,,Luyện lính nỏ,"nhà đá, nỏ lớn, bia giáp sắt"
+BL0660,Trại Trinh Sát,Quân sự và luyện lính,,1,do_tham,,"Dò đường, tìm địch","lều xanh lá, ống nhòm, áo ngụy trang"
+BL0661,Trại Công Binh,Quân sự và luyện lính,,2,xay,,"Bắc cầu, phá tường","xẻng, thang dài, cầu gỗ gấp"
+BL0662,Trại Hậu Cần,Quân sự và luyện lính,,2,chi_so_linh,,Quân đi xa hơn,"xe lương, thùng nước, dây ròng rọc"
+BL0663,Diễn Võ Trường,Quân sự và luyện lính,,2,huan_luyen,,Lính lên cấp nhanh,"đài vuông đỏ, dây quanh, bốn trống"
+BL0664,Trại Thủy Quân,Quân sự và luyện lính,,2,huan_luyen,,Lính đánh trên sông,"nhà ven nước, thuyền chiến nhỏ mũi nhọn"
+BL0665,Trại Song Đao,Quân sự và luyện lính,,2,huan_luyen,,"Lính nhanh, giáp mỏng",nhà có hai đao bắt chéo khổng lồ
+BL0666,Phòng Sa Bàn,Quân sự và luyện lính,,2,chi_so_linh,,Tướng bày trận tốt hơn,"bàn cát núi đồi, quân gỗ hai màu"
+BL0667,Trại Thiết Kỵ,Quân sự và luyện lính,,2,huan_luyen,,Kỵ binh giáp nặng,"nhà đá, ngựa giáp sắt đứng, thương dài"
+BL0668,Trại Máy Bắn Đá,Quân sự và luyện lính,,2,huan_luyen,,Quân phá thành,"máy bắn đá cần dài, đống đá tròn"
+BL0669,Trại Xe Húc,Quân sự và luyện lính,,2,huan_luyen,,Phá cổng địch,"xe mái che, đầu cừu sắt treo"
+BL0670,Trại Cung Kỵ,Quân sự và luyện lính,,3,huan_luyen,,Cung thủ cưỡi ngựa,"bia dọc đường chạy vòng, lều tròn trắng"
+BL0671,Trại Pháo Binh,Quân sự và luyện lính,,3,huan_luyen,,Đội đại bác,"ba khẩu pháo đồng, thùng thuốc"
+BL0672,Trại Thích Khách,Quân sự và luyện lính,,3,huan_luyen,,Hạ tướng địch,"nhà mái đen, dây leo, phi tiêu cắm"
+BL0673,Trại Tượng Binh,Quân sự và luyện lính,,3,huan_luyen,,Voi chiến,"chòi trên lưng voi gỗ mẫu, sân cát"
+BL0674,Viện Quân Y,Quân sự và luyện lính,,3,tu_vong,,Lính bị thương quay lại,"nhà trắng khiên xanh lá, cáng"
+BL0675,Bộ Chỉ Huy,Quân sự và luyện lính,,3,chi_so_linh,,Thêm đội ra trận,"lều tướng lớn đỏ, bản đồ, cờ ngũ sắc"
+BL0676,Trại Cấm Vệ,Quân sự và luyện lính,,3,huan_luyen,,Lính giỏi giữ thành,"nhà vàng đen, kích dài bắt chéo"
+BL0677,Trại Khinh Khí Cầu,Quân sự và luyện lính,,3,huan_luyen,,Thả đá từ trời,"khí cầu vải đỏ buộc dây, giỏ mây"
+BL0678,Học Viện Chiến Tranh,Quân sự và luyện lính,,3,chi_so_linh,,Tướng giỏi hơn,"lâu đài nhỏ, tượng ngựa chồm"
+BL0679,Trại Tu Binh,Quân sự và luyện lính,,4,huan_luyen,,Lính có tu vi Luyện Khí,"sân đá phù văn lam, kiếm cắm vòng tròn"
+BL0680,Trận Pháp Đường,Quân sự và luyện lính,,4,chi_so_linh,,Đội lính lập trận,"nền bát quái lớn, tám cờ lệnh"
+BL0681,Trại Phi Kỵ,Quân sự và luyện lính,,4,huan_luyen,,"Lính cưỡi hạc, ưng","đài cao gió, yên trên chim đá lớn"
+BL0682,Thần Cơ Doanh,Quân sự và luyện lính,,4,huan_luyen,,Lính dùng máy lạ,"nhà đồng, ống phóng tên lửa tre xòe"
+BL0683,Thiên Binh Phủ,Quân sự và luyện lính,,4,huan_luyen,,Lính mạnh nhất,"phủ bạc mây quấn, giáp trắng xếp hàng"
+BL0684,Vạn Quân Điện,Quân sự và luyện lính,,4,chi_so_linh,,Mọi trại lính mạnh hơn,"điện đá, hàng trăm cờ dựng quanh nóc"
+BL0685,Hàng Rào Cọc,Phòng thủ,,0,phong_thu,,Cản thú và cướp,"cọc gỗ nhọn liền nhau, lối giữa"
+BL0686,Hào Đất,Phòng thủ,,0,phong_thu,,Làm địch chậm,"rãnh sâu đất nâu, chông nhọn đáy"
+BL0687,Chòi Canh,Phòng thủ,,0,do_tham,,Thấy địch sớm,"chòi tre cao, thang, tù và"
+BL0688,Bẫy Chông,Phòng thủ,,1,phong_thu,,Địch mất máu khi vào,"ván phủ chông tre, dây kéo"
+BL0689,Ụ Đất,Phòng thủ,,1,phong_thu,,Lính nấp bắn,"ụ bao cát hình bán nguyệt, khe bắn"
+BL0690,Lửa Hiệu,Phòng thủ,,1,do_tham,,Gọi quân tiếp viện,"đài đá, giỏ lửa lớn, củi"
+BL0691,Hàng Rào Gai,Phòng thủ,,1,phong_thu,,"Rẻ, làm chậm địch",bụi gai đỏ cuộn dày trên khung gỗ
+BL0692,Tháp Cung Gỗ,Phòng thủ,,1,phong_thu,,Bắn địch từ xa,"tháp gỗ vuông, khe bắn, mái ván"
+BL0693,Cổng Trại,Phòng thủ,,1,phong_thu,,Chặn lối chính,"cổng hai cột gỗ to, đầu lâu bò gỗ"
+BL0694,Tường Đá,Phòng thủ,,1,phong_thu,,Chắn vững,đoạn tường đá có răng cưa
+BL0695,Cổng Thành Đá,Phòng thủ,,1,phong_thu,,Cổng khó phá,"cổng vòm, lưới sắt, hai tháp thấp"
+BL0696,Tháp Cung Đá,Phòng thủ,,1,phong_thu,,"Bắn xa, bền",tháp đá tròn mái nón đỏ
+BL0697,Hào Nước,Phòng thủ,,2,phong_thu,,Cản xe húc và lính,"hào nước quanh gò cỏ, cầu kéo"
+BL0698,Tháp Nỏ Lớn,Phòng thủ,,2,phong_thu,,Bắn xuyên hàng,nỏ khổng lồ trên bệ đá xoay
+BL0699,Lô Cốt,Phòng thủ,,2,phong_thu,,Lính giữ lâu,"khối đá thấp dày, ba khe tối"
+BL0700,Bãi Đá Lăn,Phòng thủ,,2,phong_thu,,Đè địch dưới dốc,"dốc gỗ chất đá tròn, chốt"
+BL0701,Chảo Dầu Sôi,Phòng thủ,,2,phong_thu,,Chống leo tường,"chảo sắt nghiêng trên đoạn tường, lửa"
+BL0702,Tháp Chuông Báo Động,Phòng thủ,,2,chi_so_linh,,Lính ra trận nhanh,"tháp mở bốn mặt, chuông đồng, dây"
+BL0703,Tháp Đại Bác,Phòng thủ,,2,phong_thu,,Bắn nổ vùng rộng,"tháp gạch dày, nòng pháo thò ba phía"
+BL0704,Tường Gạch Đôi,Phòng thủ,,2,phong_thu,,Chắn đạn pháo,hai lớp tường gạch lối đi giữa
+BL0705,Thành Góc Sao,Phòng thủ,,2,phong_thu,,Không có góc chết,đồn thấp hình ngôi sao nhọn
+BL0706,Hầm Trú Dân,Phòng thủ,,3,tu_vong,,Dân an toàn khi bị đánh,"cửa sắt đôi trong gò, đèn"
+BL0707,Mê Hồn Rừng,Phòng thủ,,3,phong_thu,,Địch đi lạc,"rừng cây cong lối xoắn, sương"
+BL0708,Hỏa Long Tháp,Phòng thủ,,3,phong_thu,,Phun lửa gần,tháp đầu rồng đồng phun lửa
+BL0709,Địa Lôi Trận,Phòng thủ,,3,phong_thu,,Nổ khi địch giẫm,sân cỏ lộ đĩa sắt có kíp đỏ
+BL0710,Cầu Treo Gãy,Phòng thủ,,3,phong_thu,,Chặn đường qua vực,"cầu dây giữa hai mỏm đá, rìu"
+BL0711,Pháo Đài,Phòng thủ,,3,phong_thu,,Điểm giữ lớn,"pháo đài bốn tháp, sân giữa có cờ"
+BL0712,Thiết Mộc Nhân Trận,Phòng thủ,,3,phong_thu,,Người gỗ sắt đánh thay,hàng mộc nhân bọc sắt tay xoay
+BL0713,Tháp Lôi Điện,Phòng thủ,,3,phong_thu,,Đánh sét chuỗi,"cột đồng xoắn, cầu sét tím"
+BL0714,Tháp Băng,Phòng thủ,,3,phong_thu,,Địch chậm lại,"tháp tinh thể băng nhọn, sương"
+BL0715,Hộ Thành Đại Trận,Phòng thủ,,4,phong_thu,,Lá chắn cho cả ô,"bệ trận, vòm sáng lam trong suốt"
+BL0716,Tường Huyền Thiết,Phòng thủ,,4,phong_thu,,Tường gần như không vỡ,"tường sắt đen gai, vân đỏ"
+BL0717,Trấn Yêu Tháp,Phòng thủ,,4,phong_thu,,Yêu thú sợ,"tháp bảy tầng xích quấn, bùa vàng"
+BL0718,Kính Phản Pháp,Phòng thủ,,4,phong_thu,,Dội lại phép địch,gương bát giác khổng lồ trên trụ
+BL0719,Thạch Tượng Khổng Lồ,Phòng thủ,,4,phong_thu,,Tượng sống dậy giữ thành,"người đá quỳ gối, mắt sáng, rêu"
+BL0720,Thiên La Địa Võng,Phòng thủ,,4,phong_thu,,Không ai lọt qua,lưới sáng vàng căng bốn trụ cao
+BL0721,Thảo Am Tĩnh Tọa,Tiên tu,tien,0,cho_tu,,Chỗ ngồi thiền đầu tiên,"am cỏ nhỏ, bồ đoàn, khói hương thẳng"
+BL0722,Đá Ngộ Đạo,Tiên tu,tien,1,cho_tu,,Đệ tử tu nhanh hơn chút,"tảng đá phẳng dưới cây tùng, vân sáng lam"
+BL0723,Hang Thạch Nhũ,Tiên tu,tien,1,cho_tu,,Tu trong hang mát linh khí,hang nhỏ nhũ đá trắng nhỏ giọt sáng
+BL0724,Sân Luyện Khí,Tiên tu,tien,1,cho_tu,,Dẫn khí nhập thể,"sân tròn vẽ thái cực, bốn cột đá"
+BL0725,Nhà Ngoại Môn,Tiên tu,tien,1,cho_o,,Đệ tử mới ở và tu,"dãy phòng xanh lam mái đen, chổi quét sân"
+BL0726,Suối Dẫn Khí,Tiên tu,tien,1,cho_tu,,Thêm chỗ tu,"suối nhỏ chảy vòng quanh bệ đá, hơi lam"
+BL0727,Trúc Lâm Tĩnh Xá,Tiên tu,tien,1,dot_pha,,"Tâm yên, ít tẩu hỏa","nhà trúc trong rừng trúc xanh, cửa tròn"
+BL0728,Đài Hứng Sương,Tiên tu,tien,1,san_luong,linh_duoc,Lấy sương mai làm thuốc,tay đá nâng khay ngọc hứng sương
+BL0729,Cầu Vấn Tâm,Tiên tu,tien,1,dot_pha,,Thử lòng đệ tử,"cầu đá hẹp trên mây, không lan can"
+BL0730,Đạo Quán Nhỏ,Tiên tu,tien,2,trieu_hoi,,Thu nhận đệ tử tiên,"quán mái đen tường trắng, lư đồng, phất trần"
+BL0731,Lầu Truyền Đạo,Tiên tu,tien,2,cho_tu,,Dạy công pháp,"lầu lục giác, bảng ngọc giữa nhà"
+BL0732,Hồ Tẩy Tủy,Tiên tu,tien,2,dot_pha,,"Rửa gân cốt, tăng căn cơ","hồ sữa trắng, hơi sáng, bậc ngọc"
+BL0733,Tháp Tụ Linh,Tiên tu,tien,2,cho_tu,,Gom linh khí cả ô,tháp mảnh năm vòng lam xoay quanh
+BL0734,Nhà Nội Môn,Tiên tu,tien,2,cho_tu,,Nơi đệ tử giỏi tu,"viện mái ngọc lam, cây mai trắng"
+BL0735,Đài Quan Tinh,Tiên tu,tien,2,cho_tu,,Hút tinh quang ban đêm,đài tròn khắc chòm sao sáng
+BL0736,Cờ Vân Du,Tiên tu,tien,2,do_tham,,Đệ tử đi xa gặp cơ duyên,"cột cờ dài trên mỏm mây, bọc hành lý"
+BL0737,Hạc Lâu,Tiên tu,tien,2,di_chuyen,,Đi về bằng hạc,lầu có mái như cánh hạc dang
+BL0738,Động Bế Quan,Tiên tu,tien,2,dot_pha,,Tăng tỉ lệ đột phá,"cửa đá tròn đóng kín trong vách, phù sáng"
+BL0739,Đài Trúc Cơ,Tiên tu,tien,3,dot_pha,,Giúp lên Trúc Cơ,"ba bệ đá chồng, trụ sáng lam"
+BL0740,Vân Hải Đình,Tiên tu,tien,3,cho_tu,,Ngắm mây ngộ đạo,đình trên cột đá giữa biển mây
+BL0741,Giếng Linh Khí,Tiên tu,tien,3,cho_tu,,Phun linh khí liên tục,giếng ngọc phun cột khí lam xoáy
+BL0742,Ngự Phong Đài,Tiên tu,tien,3,huan_luyen,,Luyện bay,"đài cao, dải gió xoắn, lông vũ"
+BL0743,Tháp Kinh Đạo,Tiên tu,tien,3,cho_tu,,Giữ đạo kinh,"tháp trắng chín tầng, thẻ ngọc quanh nóc"
+BL0744,Cung Nguyệt Hoa,Tiên tu,tien,3,cho_tu,,Tu dưới trăng,"cung bạc khuyết tròn, cây quế"
+BL0745,Kim Đan Đỉnh,Tiên tu,tien,3,dot_pha,,Giúp kết Kim Đan,"đỉnh vàng, viên kim đan khổng lồ lơ lửng"
+BL0746,Phong Lôi Đài,Tiên tu,tien,3,dot_pha,,Chịu sét luyện thân,"đài có năm cột thu lôi, sét lam"
+BL0747,Hồng Trần Kính,Tiên tu,tien,3,dot_pha,,Soi tâm ma trước đột phá,gương nước dựng đứng trong khung mây
+BL0748,Tổ Sư Đường,Tiên tu,tien,4,tin_nguong,,Thờ khai phái tổ sư,"điện đen vàng, ngai trống, kiếm gỗ đào"
+BL0749,Đảo Linh Quy,Tiên tu,tien,4,cho_tu,,Tu trên mai rùa,rùa đá lớn cõng núi nhỏ có đình
+BL0750,Ngọc Hư Các,Tiên tu,tien,4,cho_tu,,Mở công pháp cao,các treo giữa hai ngọn núi ngọc
+BL0751,Nguyên Anh Điện,Tiên tu,tien,4,dot_pha,,Giúp thành Nguyên Anh,"điện hình nụ sen ngọc, hài nhi sáng cuộn trong"
+BL0752,Độ Kiếp Phong,Tiên tu,tien,4,dot_pha,,Vượt thiên kiếp,"đỉnh núi cháy xém, mây đen sét vàng"
+BL0753,Tam Thanh Điện,Tiên tu,tien,4,cho_tu,,Mọi chỗ tu tiên mạnh hơn,"ba điện nhỏ xếp tam giác, ba màu ngọc"
+BL0754,Dao Trì,Tiên tu,tien,4,cho_tu,,Hồ tiên bổ khí,"hồ tím xanh, đào tiên, bình phong mây"
+BL0755,Phi Thăng Đài,Tiên tu,tien,4,dot_pha,,Mốc cuối của người tu tiên,cầu thang mây xoắn lên vòng sáng
+BL0756,Lăng Tiêu Bảo Điện,Tiên tu,tien,4,cho_tu,,Đỉnh cao tiên đạo,điện vàng trắng trên tầng mây ngũ sắc
+BL0757,Am Tranh Niệm Phật,Phật tu,phat,0,cho_tu,,Chỗ tu phật đầu tiên,"am tranh, mõ gỗ lớn, chuỗi hạt treo"
+BL0758,Cây Bồ Đề,Phật tu,phat,1,cho_tu,,Ngồi dưới gốc dễ tỉnh ngộ,"cây lá tim vàng xanh, bệ đá sen"
+BL0759,Miếu Đá Ven Đường,Phật tu,phat,1,tin_nguong,,Khách qua đường cầu an,"miếu đá nhỏ rêu phủ, hoa cúc, đèn"
+BL0760,Nhà Tăng,Phật tu,phat,1,cho_o,,Nơi tăng nhân ở,"dãy nhà nâu vàng, áo cà sa phơi"
+BL0761,Lầu Chuông,Phật tu,phat,1,dan_tam,,Tiếng chuông làm dân yên lòng,"lầu hai tầng, chuông đồng lớn"
+BL0762,Lầu Trống,Phật tu,phat,1,dan_tam,,Báo giờ tụng kinh,"lầu gỗ đỏ, trống da khổng lồ"
+BL0763,Vườn Thiền Đá,Phật tu,phat,1,cho_tu,,"Tâm lặng, tu nhanh hơn","cát trắng cào vòng, ba tảng đá rêu"
+BL0764,Trai Đường,Phật tu,phat,1,tu_vong,,Cơm chay phát cho dân,"nhà ăn dài, thùng cơm, mõ cá gỗ treo"
+BL0765,Ao Phóng Sinh,Phật tu,phat,1,dan_tam,,"Tích đức, tăng dân tâm","ao bát giác, rùa cá, cầu nhỏ"
+BL0766,Bảo Tháp Đá,Phật tu,phat,2,cho_tu,,Tụ nguyện lực,"tháp đá năm tầng thon, chuông góc mái"
+BL0767,Kinh Luân,Phật tu,phat,2,cho_tu,,Quay một vòng như đọc một kinh,trụ kinh đồng vàng khổng lồ xoay
+BL0768,La Hán Đường,Phật tu,phat,2,huan_luyen,,Luyện võ tăng,"nhà vàng, côn dựng, vết chân lún nền"
+BL0769,Mộc Nhân Hạng,Phật tu,phat,2,huan_luyen,,Thử võ công,"hẻm gỗ, mộc nhân hai bên"
+BL0770,Tàng Kinh Các,Phật tu,phat,2,cho_tu,,Giữ kinh sách,"lầu nâu ba tầng, hộp kinh kín kệ"
+BL0771,Đèn Trường Thọ,Phật tu,phat,2,tu_vong,,Cầu thọ cho dân,cây đèn trăm nhánh lửa vàng
+BL0772,Tịnh Thủy Bình,Phật tu,phat,2,tu_vong,,Nước lành chữa bệnh,"bình ngọc trắng khổng lồ, cành liễu"
+BL0773,Giới Đàn,Phật tu,phat,2,trieu_hoi,,Nhận người xuất gia,"đàn vuông ba bậc trắng, bát vàng"
+BL0774,Chùa Một Cột,Phật tu,phat,2,sinh,,Cầu con cho dân,chùa vuông trên một trụ đá giữa ao sen
+BL0775,Đại Hùng Bảo Điện,Phật tu,phat,3,cho_tu,,Trung tâm tu phật,"điện mái vàng nặng, tám cột đỏ, lư"
+BL0776,Liên Hoa Đài,Phật tu,phat,3,cho_tu,,Ngồi thiền trên sen,đài sen đá hồng khổng lồ nở
+BL0777,Tháp Xá Lợi,Phật tu,phat,3,dot_pha,,Tăng tỉ lệ đột phá,"tháp trắng hình chuông, đỉnh vàng, hạt sáng"
+BL0778,Chùa Hang,Phật tu,phat,3,cho_tu,,Tu ẩn trong núi,"vách đá khoét điện, bậc dài, đèn"
+BL0779,Rừng Tháp Tổ,Phật tu,phat,3,tin_nguong,,Nhớ các đời sư,sáu tháp mộ nhỏ cao thấp giữa tùng
+BL0780,Tháp Hàng Ma,Phật tu,phat,3,phong_thu,,Chặn yêu ma,"tháp vàng đen, chày kim cang đỉnh"
+BL0781,Kim Cang Đường,Phật tu,phat,3,chi_so_linh,,Tăng binh da đồng,"điện đồng, hai chày bắt chéo khổng lồ"
+BL0782,Đồng Nhân Trận,Phật tu,phat,3,huan_luyen,,Tăng binh mạnh lên,vòng mười người đồng thế võ
+BL0783,Vạn Phật Vách,Phật tu,phat,3,cho_tu,,Nguyện lực rất dày,vách núi đầy hốc tượng nhỏ vàng
+BL0784,Bát Nhã Trì,Phật tu,phat,4,dot_pha,,Tắm sạch phiền não,"ao tám cánh, nước vàng nhạt"
+BL0785,Thiên Thủ Các,Phật tu,phat,4,tu_vong,,Cứu giúp khắp nơi,các có trăm bàn tay vàng xòe sau mái
+BL0786,Luân Hồi Môn,Phật tu,phat,4,trieu_hoi,,Hồn người mất trở lại,cổng vòng tròn sáu nan màu
+BL0787,Xá Lợi Tháp Vàng,Phật tu,phat,4,tin_nguong,,Nguyện lực cả nước tụ về,tháp vàng mười ba tầng nhọn
+BL0788,Đại Phật Tượng,Phật tu,phat,4,dan_tam,,"Dân tin tưởng, ít loạn",tượng đá ngồi thiền cao như núi
+BL0789,Kim Liên Trì,Phật tu,phat,4,dot_pha,,Sen vàng đỡ đột phá,"ao đen, sen vàng nở phát quang"
+BL0790,Tu Di Sơn,Phật tu,phat,4,cho_tu,,Mọi chỗ tu phật mạnh hơn,"núi vàng hình đồng hồ cát, điện đỉnh"
+BL0791,Linh Sơn Tự,Phật tu,phat,4,cho_tu,,Chùa lớn trên núi thiêng,"chuỗi điện leo núi, hào quang cầu vồng"
+BL0792,Cực Lạc Cảnh,Phật tu,phat,4,cho_tu,,Đỉnh cao phật đạo,"đảo sen vàng, cây báu, ao thất bảo"
+BL0793,Hang Sát Khí,Ma tu,ma,0,cho_tu,,Chỗ tu ma đầu tiên,"miệng hang đen khói đỏ, đá nhọn như răng"
+BL0794,Bia Máu Thề,Ma tu,ma,1,trieu_hoi,,Vào ma môn,"bia đá đỏ thẫm vân nứt sáng, xích"
+BL0795,Lều Khô Lâu,Ma tu,ma,1,cho_o,,Chỗ ở của ma đồ,"lều da đen, sọ thú có sừng trên cửa"
+BL0796,Hố Oán Khí,Ma tu,ma,1,cho_tu,,Gom khí xấu thành sức,hố tròn sương tím xoáy
+BL0797,Quạ Đài,Ma tu,ma,1,do_tham,,Quạ do thám,"cây khô đen, đàn quạ mắt đỏ"
+BL0798,Huyết Trì Nhỏ,Ma tu,ma,1,cho_tu,,Luyện thân bằng máu thú,"ao đỏ sẫm sủi, viền đá đen"
+BL0799,Rừng Cây Quỷ,Ma tu,ma,1,phong_thu,,Địch sợ khi vào,"cây cong mặt gỗ dữ, mắt vàng"
+BL0800,Lò Hắc Đan,Ma tu,ma,1,dot_pha,,Đan mạnh mà hại,"lò đen ba chân móng vuốt, khói tím"
+BL0801,Đài Xích Hồn,Ma tu,ma,1,trieu_hoi,,Giữ hồn địch,"cột đen bốn xích, đốm hồn lam"
+BL0802,Tháp Hắc Nha,Ma tu,ma,2,do_tham,,Do thám ban đêm,tháp nhọn cong như mỏ quạ
+BL0803,Ma Môn Viện,Ma tu,ma,2,cho_tu,,Nơi ma đồ tu tập,viện tường đen mái đỏ gai nhọn
+BL0804,Trại Cuồng Chiến,Ma tu,ma,2,huan_luyen,,Lính đánh liều mạng,"sân cọc gai, rìu lớn, trống da đen"
+BL0805,Nhà Cổ Trùng,Ma tu,ma,2,chi_so_linh,,Nuôi cổ độc,"nhà đất đen, hũ dán bùa, bọ cánh tím"
+BL0806,Huyết Tế Đài,Ma tu,ma,2,chi_so_linh,,Đổi lương lấy sức lính,"bàn đá đen rãnh đỏ sáng, bốn nến"
+BL0807,Mộ Kiếm Gãy,Ma tu,ma,2,cho_tu,,Hút sát khí chiến trường,gò đất cắm đầy kiếm gỉ
+BL0808,Phòng Tâm Ma,Ma tu,ma,2,dot_pha,,Thắng thì đột phá,"phòng gương vỡ, bóng tối tím"
+BL0809,Quỷ Thị,Ma tu,ma,2,buon_ban,,Bán hàng cấm,ngõ hẹp đèn đầu lâu xanh
+BL0810,Tháp Sọ,Ma tu,ma,2,phong_thu,,Dọa kẻ thù,"tháp xếp sọ thú trắng, lửa xanh trong mắt"
+BL0811,U Minh Điện,Ma tu,ma,3,cho_tu,,Trung tâm tu ma,"điện đen tường khói, đuốc lam"
+BL0812,Vạn Độc Quật,Ma tu,ma,3,chi_so_linh,,Độc cho vũ khí,"hang xanh lục, nhện, rắn, rết đá"
+BL0813,Hắc Thủy Lao,Ma tu,ma,3,phong_thu,,Giam kẻ địch,lồng sắt nửa chìm nước đen
+BL0814,Âm Dương Song Tu Các,Ma tu,ma,3,cho_tu,,Hai người tu cùng nhanh hơn,lầu đôi đỏ và đen nối cầu
+BL0815,Luyện Hồn Phiên,Ma tu,ma,3,trieu_hoi,,Cờ gọi hồn lính chết,"lá cờ đen khổng lồ rách, mặt khói"
+BL0816,Khôi Giáp Ma,Ma tu,ma,3,phong_thu,,Giáp ma tự đi gác,"giáp đen rỗng đứng, lửa đỏ bên trong"
+BL0817,Huyết Nguyệt Đài,Ma tu,ma,3,cho_tu,,Trăng đỏ tăng sát khí,"đài khuyết, trăng đỏ lớn treo"
+BL0818,Cốt Long Đàn,Ma tu,ma,3,phong_thu,,Xương rồng giữ đất,xương rồng cuộn quanh đàn đen
+BL0819,Thí Luyện Quật,Ma tu,ma,3,huan_luyen,,Sống sót ra là cao thủ,cửa hang mặt quỷ há miệng
+BL0820,Hấp Tinh Tháp,Ma tu,ma,4,cho_tu,,Hút khí đất quanh,"tháp xoắn ngược, đất nứt đỏ"
+BL0821,Ma Kiếm Trủng,Ma tu,ma,4,chi_so_linh,,Kiếm ma cho tướng,kiếm đỏ khổng lồ xích giữa hố
+BL0822,Cửu U Môn,Ma tu,ma,4,trieu_hoi,,Gọi ma tướng,"cổng xương đen, vực lam sâu"
+BL0823,Ma Anh Trì,Ma tu,ma,4,dot_pha,,Giúp thành Ma Anh,kén đỏ đen trong ao dung nham
+BL0824,Thiên Ma Vũ Đài,Ma tu,ma,4,chi_so_linh,,Mê hoặc quân địch,sân tròn lụa đen đỏ bay vũ
+BL0825,Huyết Hải,Ma tu,ma,4,cho_tu,,Nguồn sát khí vô tận,"hồ đỏ sóng xoáy, đảo gai giữa"
+BL0826,Ma Tôn Bảo Tọa,Ma tu,ma,4,cho_tu,,Mọi chỗ tu ma mạnh hơn,"ngai gai đen khổng lồ, áo choàng đỏ"
+BL0827,Vô Gian Tháp,Ma tu,ma,4,dot_pha,,Giam và luyện chín tầng,tháp cắm ngược xuống hố sâu
+BL0828,Thiên Ma Cung,Ma tu,ma,4,cho_tu,,Đỉnh cao ma đạo,"cung đen nổi, vầng nhật thực đỏ"
+BL0829,Chòi Đọc Sách,Nho tu,nho,0,cho_tu,,Chỗ tu nho đầu tiên,"chòi tranh, bàn thấp, đèn dầu, sách"
+BL0830,Vách Chữ Thánh,Nho tu,nho,1,cho_tu,,Đọc lời dạy để dưỡng khí,vách đá trơn có vệt mực đen lớn quét ngang
+BL0831,Hộp Thư Hiền,Nho tu,nho,1,trieu_hoi,,Mời hiền tài,"hộp gỗ trên trụ, thư cuộn thò ra"
+BL0832,Thư Đường,Nho tu,nho,1,cho_tu,,Học trò tụ khí,"nhà trắng, ba bàn học, cây hòe"
+BL0833,Ao Rửa Bút,Nho tu,nho,1,cho_tu,,Khí văn thêm đậm,"ao mực đen loang, bút dựng bờ"
+BL0834,Nhà Trọ Nho Sinh,Nho tu,nho,1,cho_o,,Nho sinh nghèo có chỗ ở,"nhà nhỏ, dù giấy, gùi sách"
+BL0835,Vườn Cúc Ẩn Sĩ,Nho tu,nho,1,cho_tu,,"Tâm sạch, khí thẳng","hàng rào trúc, cúc vàng, ghế mây"
+BL0836,Đình Luận Đạo,Nho tu,nho,1,dot_pha,,Tranh luận nảy ý,"đình vuông, hai bồ đoàn, bàn cờ"
+BL0837,Cổng Tam Quan Văn,Nho tu,nho,1,dan_tam,,Dân trọng chữ,"cổng đá ba lối, mái bút lông"
+BL0838,Thư Viện Sơn Trường,Nho tu,nho,2,cho_tu,,Nhiều chỗ tu nho,"dãy nhà trắng đen trên sườn, thông"
+BL0839,Khoa Trường,Nho tu,nho,2,huan_luyen,,Thi chọn quan giỏi,dãy buồng thi nhỏ như tổ ong
+BL0840,Bảng Vàng,Nho tu,nho,2,dan_tam,,Ai đỗ cả làng vui,"bảng vàng lớn mái đỏ, lụa"
+BL0841,Lễ Đường,Nho tu,nho,2,dan_tam,,"Dân biết lễ, ít loạn","sảnh nghiêm, đỉnh đồng, dải ngọc"
+BL0842,Nhạc Phủ,Nho tu,nho,2,dan_tam,,Lễ nhạc nuôi khí,nhà có khánh đá và chuông treo giàn
+BL0843,Lầu Bình Thơ,Nho tu,nho,2,chi_so_linh,,Thơ hay thành thuật,"lầu ven nước, giấy thơ bay"
+BL0844,Phòng Án Quan,Nho tu,nho,2,dan_tam,,Phá án tăng chính khí,"phòng đen trắng, hổ phù, trống"
+BL0845,Bút Trủng,Nho tu,nho,2,cho_tu,,Hồn bút mòn dạy trò,gò cắm đầy bút lông cũ
+BL0846,Nghiên Mực Đài,Nho tu,nho,2,cho_tu,,Mực khí dồi dào,"nghiên đá khổng lồ, suối mực đen"
+BL0847,Văn Miếu,Nho tu,nho,3,cho_tu,,Trung tâm tu nho,"miếu đỏ, giếng vuông, hàng bia rùa"
+BL0848,Khuê Văn Các,Nho tu,nho,3,cho_tu,,Giữ sao văn chương,"gác vuông cửa tròn tia sáng, trụ gạch"
+BL0849,Quân Tử Trúc Viên,Nho tu,nho,3,dot_pha,,Khí tiết vững,"vườn trúc tím, mai, lan, cúc"
+BL0850,Hàn Lâm Viện,Nho tu,nho,3,san_luong,,Học sĩ giúp trị nước,"dinh lam sẫm, bút vàng nóc"
+BL0851,Sử Quán,Nho tu,nho,3,dan_tam,,"Viết sử, dân nhớ công","nhà gỗ, thẻ tre bó khổng lồ"
+BL0852,Đài Can Gián,Nho tu,nho,3,dan_tam,,Bớt sai lầm của người cai trị,"bục đá cao, mũ quan, trống"
+BL0853,Chính Khí Đường,Nho tu,nho,3,phong_thu,,Quỷ ma không dám vào,"nhà trắng cột sáng, làn khí trắng bốc thẳng"
+BL0854,Tháp Văn Bút,Nho tu,nho,3,cho_tu,,Cầu đỗ đạt,tháp hình cây bút dựng thẳng trời
+BL0855,Lục Nghệ Trường,Nho tu,nho,3,huan_luyen,,Nho binh văn võ,"sân có cung, xe, đàn, bàn tính"
+BL0856,Thiên Thư Động,Nho tu,nho,4,dot_pha,,Sách trời khai trí,hang có trang sách đá mở sáng
+BL0857,Văn Tâm Đỉnh,Nho tu,nho,4,dot_pha,,Giúp kết văn đảm,"đỉnh ngọc, trái tim sáng vàng"
+BL0858,Thánh Tượng Đài,Nho tu,nho,4,tin_nguong,,Người thầy muôn đời,"tượng áo dài chắp tay, ngọc trắng"
+BL0859,Hạo Nhiên Tháp,Nho tu,nho,4,cho_tu,,Hạo nhiên khí che cả vùng,tháp trắng tỏa cột khí thẳng
+BL0860,Vạn Quyển Lâu,Nho tu,nho,4,cho_tu,,Sách nhiều như rừng,lầu xây toàn bằng quyển sách khổng lồ
+BL0861,Phong Thiện Đài,Nho tu,nho,4,tin_nguong,,Tâu công đức với trời,"đài đất vuông trên đỉnh, ngọc bích"
+BL0862,Văn Khúc Tinh Đài,Nho tu,nho,4,trieu_hoi,,Gọi người tài xuống trần,sao vàng rọi xuống bệ sách
+BL0863,Thánh Nhân Học Cung,Nho tu,nho,4,cho_tu,,Mọi chỗ tu nho mạnh hơn,cung bốn dãy quanh ao bán nguyệt
+BL0864,Đại Đồng Điện,Nho tu,nho,4,cho_tu,,Đỉnh cao nho đạo,"điện mở không cửa, vòng người đá nắm tay"
+BL0865,Hang Vẽ Tay,Họa tu,hoa,0,cho_tu,,Chỗ tu họa đầu tiên,"vách hang in bàn tay đỏ, đuốc"
+BL0866,Lều Nghiền Màu,Họa tu,hoa,1,cho_tu,,Làm màu từ đá và lá,"lều loang màu, cối, bát bột sáu sắc"
+BL0867,Giá Vẽ Đồng Cỏ,Họa tu,hoa,1,cho_tu,,Vẽ cảnh để ngộ,"giá gỗ lớn, tranh đồi xanh, ghế xếp"
+BL0868,Họa Thất,Họa tu,hoa,1,cho_tu,,Nơi họa sĩ tu tập,"nhà trắng vấy màu, cửa trời lớn"
+BL0869,Vườn Mẫu Hoa,Họa tu,hoa,1,cho_tu,,Nhìn hoa sinh họa ý,vườn hoa khung tranh rỗng dựng giữa
+BL0870,Xưởng Tô Tượng,Họa tu,hoa,1,trang_tri,,"Tượng đẹp, dân thích",tượng nửa trắng nửa đã tô
+BL0871,Ao Thủy Mặc,Họa tu,hoa,1,cho_tu,,Nước tự thành tranh,"ao mực loang hình núi, cá đen trắng"
+BL0872,Tường Bích Họa,Họa tu,hoa,1,dan_tam,,"Phố đẹp, vui mắt",tường dài vẽ rồng nhiều màu
+BL0873,Trạm Ký Họa,Họa tu,hoa,1,do_tham,,Vẽ lại địa hình địch,"ghế cao, bảng vẽ, ống nhòm"
+BL0874,Họa Viện,Họa tu,hoa,2,cho_tu,,Dạy họa tu,nhà mái cong hình bảng màu
+BL0875,Lầu Tranh Cuộn,Họa tu,hoa,2,cho_tu,,Lưu họa ý trong tranh,tranh cuộn khổng lồ rủ từ lầu cao
+BL0876,Xưởng Bồi Tranh,Họa tu,hoa,2,buon_ban,,Tranh bền trăm năm,"bàn bồi dài, khung lụa căng"
+BL0877,Đình Vẽ Tuyết,Họa tu,hoa,2,phong_thu,,Vẽ cảnh lạnh làm chậm địch,đình phủ tuyết chỉ một nửa
+BL0878,Đài Vẽ Mây,Họa tu,hoa,2,san_luong,luong_thuc,Vẽ mây ra mưa,bút khổng lồ quệt mây trắng
+BL0879,Phòng Chân Dung,Họa tu,hoa,2,dan_tam,,Người có tên được trọng,hành lang khung oval vàng
+BL0880,Xưởng Phù Họa,Họa tu,hoa,2,chi_so_linh,,Bùa vẽ cho lính,"giấy bùa treo, mực son, bút"
+BL0881,Mê Tranh Lộ,Họa tu,hoa,2,phong_thu,,Địch lạc trong tranh,bình phong gấp khúc cảnh núi
+BL0882,Thú Họa Viên,Họa tu,hoa,2,trieu_hoi,,Thú vẽ sống dậy,hổ mực nhảy khỏi khung tranh
+BL0883,Đan Thanh Các,Họa tu,hoa,3,cho_tu,,Trung tâm tu họa,lầu nửa đỏ nửa xanh ngọc
+BL0884,Vân Bút Phong,Họa tu,hoa,3,cho_tu,,Núi hình bút,núi nhọn ngọn đen như bút lông
+BL0885,Hồ Ngũ Sắc,Họa tu,hoa,3,san_luong,linh_duoc,Nguồn màu linh,hồ năm mảng màu không trộn
+BL0886,Điểm Nhãn Đài,Họa tu,hoa,3,trieu_hoi,,Vẽ mắt cho rồng sống,"rồng đá trắng, một mắt sáng"
+BL0887,Họa Binh Doanh,Họa tu,hoa,3,huan_luyen,,Vẽ lính đánh thay,giấy cắt hình lính mực bước ra
+BL0888,Tranh Thế Thân,Họa tu,hoa,3,tu_vong,,Tranh chết thay tướng,"khung người mờ, sợi mực nối"
+BL0889,Sơn Thủy Trận,Họa tu,hoa,3,phong_thu,,Vẽ núi chặn đường,ba núi mực nổi lên từ giấy
+BL0890,Mực Long Trì,Họa tu,hoa,3,cho_tu,,Rồng mực luyện bút,"ao đen, rồng mực uốn vọt"
+BL0891,Nhất Bút Kiều,Họa tu,hoa,3,di_chuyen,,Đi đâu vẽ cầu tới đó,cầu là một nét mực đen cong
+BL0892,Vô Sắc Phòng,Họa tu,hoa,4,dot_pha,,Nhìn trống không mà ngộ,"khối trắng tinh, một chấm đỏ"
+BL0893,Thất Tình Họa Đường,Họa tu,hoa,4,chi_so_linh,,Bảy cảm xúc thành bảy thuật,bảy khung màu bay vòng
+BL0894,Họa Trung Giới,Họa tu,hoa,4,cho_o,,Dân sống trong tranh,khung tranh lớn có làng thật bên trong
+BL0895,Nguyệt Ảnh Lâu,Họa tu,hoa,4,cho_tu,,Bóng trăng tự vẽ,lầu trắng đổ bóng thành hạc
+BL0896,Thần Bút Đài,Họa tu,hoa,4,cho_tu,,Cây bút vẽ gì có nấy,"bút vàng khổng lồ lơ lửng, vệt sao"
+BL0897,Vạn Lý Giang Sơn Đồ,Họa tu,hoa,4,do_tham,,Nhìn khắp giang sơn,cuộn tranh núi sông trải uốn sóng
+BL0898,Họa Thánh Miếu,Họa tu,hoa,4,tin_nguong,,Mọi chỗ tu họa mạnh hơn,miếu nét phác chì chưa tô hết
+BL0899,Khai Thiên Họa Bích,Họa tu,hoa,4,dot_pha,,Đột phá bằng một bức vẽ,vách nứt đôi lộ bầu trời màu
+BL0900,Đại Thiên Họa Giới,Họa tu,hoa,4,cho_tu,,Đỉnh cao họa đạo,quả cầu tranh nổi chứa bốn mùa
+BL0901,Gốc Cây Luyện Kiếm,Kiếm tu,kiem,1,cho_tu,,Chỗ tu kiếm đầu tiên,"thân cây chi chít vết chém, kiếm gỗ"
+BL0902,Thác Trảm Thủy,Kiếm tu,kiem,1,cho_tu,,Chém nước luyện ý,"thác nhỏ bị cắt đôi, đá đứng"
+BL0903,Nhà Kiếm Đồng,Kiếm tu,kiem,1,cho_o,,Kiếm đồng tử ở,"nhà đen trắng, bao kiếm treo hiên"
+BL0904,Đá Thử Kiếm,Kiếm tu,kiem,1,trieu_hoi,,Biết ai có kiếm tâm,khối đá xẻ đôi nhẵn lì
+BL0905,Kiếm Bãi,Kiếm tu,kiem,2,huan_luyen,,Luyện lính kiếm,"sân cát, cọc rơm bị chém lìa"
+BL0906,Vô Kiếm Đường,Kiếm tu,kiem,2,cho_tu,,Tu trong tâm,"phòng trống, bao kiếm rỗng trên bệ"
+BL0907,Phi Kiếm Đài,Kiếm tu,kiem,2,chi_so_linh,,Luyện kiếm bay,"đài gió, sáu kiếm nhỏ bay vòng"
+BL0908,Kiếm Trúc Lâm,Kiếm tu,kiem,2,cho_tu,,Lá trúc sắc như kiếm,rừng trúc lá bạc nhọn
+BL0909,Kiếm Các,Kiếm tu,kiem,2,cho_tu,,Nơi giữ danh kiếm,lầu mảnh bốn góc kiếm chĩa
+BL0910,Tẩy Kiếm Trì,Kiếm tu,kiem,3,chi_so_linh,,"Kiếm sáng, ý trong","ao dài hẹp, kiếm cắm nước"
+BL0911,Kiếm Trủng,Kiếm tu,kiem,3,trieu_hoi,,Nhận kiếm của tiền nhân,đồi trăm kiếm sáng nhẹ
+BL0912,Kiếm Khí Trường Thành,Kiếm tu,kiem,3,phong_thu,,Tường kiếm khí chắn địch,đoạn tường bằng kiếm sáng lam
+BL0913,Hàn Băng Kiếm Lao,Kiếm tu,kiem,3,dot_pha,,Khổ luyện trong lạnh,"buồng băng, kiếm đông cứng"
+BL0914,Vạn Kiếm Trận,Kiếm tu,kiem,3,phong_thu,,Kiếm bay giết địch,vòng kiếm lơ lửng chĩa xuống
+BL0915,Nhất Tuyến Thiên,Kiếm tu,kiem,4,dot_pha,,Khe núi do một nhát chém,hai vách đá khe sáng mỏng
+BL0916,Kiếm Phong,Kiếm tu,kiem,4,cho_tu,,Núi hình kiếm,"núi kiếm khổng lồ đâm trời, đình chuôi"
+BL0917,Tru Tà Kiếm Điện,Kiếm tu,kiem,4,cho_tu,,Mọi chỗ tu kiếm mạnh hơn,"điện thép trắng, kiếm đỏ sau nóc"
+BL0918,Kiếm Vực Thiên Môn,Kiếm tu,kiem,4,cho_tu,,Đỉnh cao kiếm đạo,hai kiếm khổng lồ bắt chéo làm cổng mây
+BL0919,Bãi Vác Đá,Thể tu,the,1,cho_tu,,Chỗ tu thể đầu tiên,"bốn quả tạ đá tròn, vết chân sâu"
+BL0920,Thùng Ngâm Thuốc,Thể tu,the,1,cho_tu,,Da thịt rắn chắc,thùng gỗ to nước thuốc xanh bốc hơi
+BL0921,Cọc Mai Hoa,Thể tu,the,1,huan_luyen,,Chân vững,năm cọc gỗ cao thấp như cánh mai
+BL0922,Nhà Lực Sĩ,Thể tu,the,1,cho_o,,Thể tu ở và ăn nhiều,"nhà thấp to bè, tay nắm khổng lồ"
+BL0923,Chuông Đập Tay,Thể tu,the,2,chi_so_linh,,Luyện nắm đấm,chuông đá móp hình nắm tay
+BL0924,Sân Kéo Co,Thể tu,the,2,huan_luyen,,Thi sức với lính,"dây chão to hai cọc, hố bùn"
+BL0925,Hố Cát Nóng,Thể tu,the,2,cho_tu,,Luyện chưởng,chảo cát đỏ than hồng dưới
+BL0926,Dốc Lăn Đá,Thể tu,the,2,dot_pha,,Đẩy đá lên núi mãi,"dốc xoắn, đá tròn lưng chừng"
+BL0927,Thạch Quyền Quán,Thể tu,the,2,cho_tu,,Trung tâm tu thể,nhà đá hình nắm đấm dựng
+BL0928,Đài Trọng Lực,Thể tu,the,3,cho_tu,,Đi nặng gấp mười,"bệ lún, xích và bi sắt đen"
+BL0929,Hỏa Dục Trì,Thể tu,the,3,cho_tu,,Tắm lửa thay da,"bể lửa cam, gạch đen"
+BL0930,Lò Rèn Thân,Thể tu,the,3,dot_pha,,Rèn người như rèn sắt,"đe hình thân người, búa nước"
+BL0931,Cự Tượng Môn,Thể tu,the,3,chi_so_linh,,Sức voi cho lính,cổng hai chân voi đá
+BL0932,Hổ Báo Lôi,Thể tu,the,3,huan_luyen,,Rống luyện nội tạng,"lồng đá đầu hổ há, sóng âm"
+BL0933,Đồng Bì Thiết Cốt Đường,Thể tu,the,4,chi_so_linh,,Lính khó bị thương,"nhà vỏ đồng, sườn sắt lộ"
+BL0934,Bất Hoại Kim Thân Các,Thể tu,the,4,dot_pha,,Thân thành vàng,tượng lực sĩ vàng nứt sáng
+BL0935,Bàn Sơn Điện,Thể tu,the,4,cho_tu,,Mọi chỗ tu thể mạnh hơn,tay đá khổng lồ nâng ngọn núi
+BL0936,Man Thần Điện,Thể tu,the,4,cho_tu,,Đỉnh cao thể đạo,"điện thô đá đỏ, trái tim lửa đập giữa"
+BL0937,Đá Kêu,Âm tu,am,1,cho_tu,,Chỗ tu âm đầu tiên,bảy phiến đá treo dây cao thấp
+BL0938,Chòi Sáo,Âm tu,am,1,dan_tam,,Tiếng sáo xua mệt,chòi tre có ống sáo gió trên mái
+BL0939,Nhà Nhạc Công,Âm tu,am,1,cho_o,,Nhạc công ở,nhà mái hình cây đàn tỳ bà
+BL0940,Trống Trận Đài,Âm tu,am,1,chi_so_linh,,Lính hăng hơn,"trống đỏ khổng lồ trên bệ, hai dùi"
+BL0941,Suối Đàn,Âm tu,am,2,cho_tu,,Nước chảy thành nhạc,suối bậc qua dây đàn bạc
+BL0942,Cầm Thất,Âm tu,am,2,cho_tu,,Dạy đánh đàn,"phòng mở, đàn cổ dài, khói trầm"
+BL0943,Rừng Chuông,Âm tu,am,2,cho_tu,,Âm thanh nuôi khí,cây treo đầy chuông đồng nhỏ
+BL0944,Vọng Âm Cốc,Âm tu,am,2,do_tham,,Nghe tiếng từ xa,hai vách cong như tai đá
+BL0945,Ca Vũ Phường,Âm tu,am,2,dan_tam,,"Hát múa, dân vui","sân tròn hoa, dải lụa hồng bay"
+BL0946,Thanh Vận Lâu,Âm tu,am,3,cho_tu,,Trung tâm tu âm,lầu tròn dây đàn căng quanh cột
+BL0947,Tịnh Âm Thất,Âm tu,am,3,dot_pha,,Im lặng tuyệt đối để ngộ,"khối đá bọc nỉ, tai úp"
+BL0948,Sát Âm Đài,Âm tu,am,3,chi_so_linh,,Âm nhạc giết người,"đàn đen đứt dây, sóng đỏ"
+BL0949,An Hồn Khúc Điện,Âm tu,am,3,tin_nguong,,"Tiễn hồn lính, bớt sầu","điện trắng, sáo xương, nến"
+BL0950,Phượng Tiêu Đài,Âm tu,am,3,trieu_hoi,,Gọi phượng bằng tiêu,"đài lông phượng, ống tiêu vàng"
+BL0951,Hải Loa Cung,Âm tu,am,4,chi_so_linh,,Tiếng tù và vang biển,vỏ ốc vàng khổng lồ dựng
+BL0952,Bách Nhạc Tháp,Âm tu,am,4,cho_tu,,Trăm nhạc cụ cùng tấu,"tháp ghép trống, chuông, đàn, sáo"
+BL0953,Thiên Âm Các,Âm tu,am,4,cho_tu,,Mọi chỗ tu âm mạnh hơn,lầu lơ lửng giữa vòng sóng âm vàng
+BL0954,Cửu Thiên Huyền Âm Cung,Âm tu,am,4,cho_tu,,Đỉnh cao âm đạo,cung hình đàn hạc pha lê trên mây
+BL0955,Ổ Thú Con,Ngự Thú,thu,1,cho_tu,,Chỗ tu ngự thú đầu tiên,"ổ rơm lớn, ba thú con cuộn tròn"
+BL0956,Rào Kết Bạn,Ngự Thú,thu,1,cho_tu,,Làm thân với thú,"rào mở, bát thức ăn, dấu chân to"
+BL0957,Lều Ngự Thú Sư,Ngự Thú,thu,1,cho_o,,Người nuôi thú ở,"lều da vẽ vuốt, móng treo chuỗi"
+BL0958,Bãi Huấn Sói,Ngự Thú,thu,1,huan_luyen,,Sói theo quân,"cọc gỗ, vòng nhảy, sói xám"
+BL0959,Hang Gấu,Ngự Thú,thu,2,phong_thu,,Gấu giữ trại,"hang đá tổ ong, gấu nâu ngồi"
+BL0960,Đài Gọi Chim,Ngự Thú,thu,2,do_tham,,Chim báo tin địch,"sào nhiều nhánh, chim bảy màu"
+BL0961,Ấp Linh Noãn,Ngự Thú,thu,2,trieu_hoi,,Nở linh thú,trứng vảy lam khổng lồ trong ổ ngọc
+BL0962,Hồ Giao Long,Ngự Thú,thu,2,cho_tu,,Giao long tập bơi,"hồ sâu, lưng rồng nhỏ nổi"
+BL0963,Thú Hồn Bi,Ngự Thú,thu,2,cho_tu,,Gọi hồn thú tổ,"bia vuốt cào, bóng sói lam"
+BL0964,Vạn Thú Viên,Ngự Thú,thu,3,cho_tu,,Trung tâm ngự thú,"cổng ngà cong, bốn góc bốn thú đá"
+BL0965,Khế Ước Đàn,Ngự Thú,thu,3,dot_pha,,Người và thú chung mệnh,"đàn dấu chân sáng, hai vòng lồng"
+BL0966,Trại Hổ Kỵ,Ngự Thú,thu,3,huan_luyen,,Lính cưỡi hổ,"chuồng đá vằn cam đen, yên hổ"
+BL0967,Phượng Sào,Ngự Thú,thu,3,trieu_hoi,,Phượng hoàng đến ở,"cây ngô đồng, tổ lửa đỏ vàng"
+BL0968,Quy Xà Động,Ngự Thú,thu,3,phong_thu,,Rùa rắn trấn bắc,đá mai rùa quấn rắn đen
+BL0969,Hóa Hình Trì,Ngự Thú,thu,4,trieu_hoi,,Thú hóa người,"ao trăng, bóng cáo chín đuôi"
+BL0970,Tứ Tượng Trụ,Ngự Thú,thu,4,phong_thu,,Bốn thần thú giữ bốn phía,"bốn trụ rồng, hổ, phượng, rùa"
+BL0971,Bách Yêu Điện,Ngự Thú,thu,4,cho_tu,,Mọi chỗ ngự thú mạnh hơn,"điện hình đầu kỳ lân, sừng ngọc"
+BL0972,Thần Thú Sơn,Ngự Thú,thu,4,cho_tu,,Đỉnh cao ngự thú,"núi dáng rồng ngủ, đền trên trán"
+BL0973,Lửa Trại Vu Sư,Vu tu,vu,1,cho_tu,,Chỗ tu vu đầu tiên,lửa xanh lục trong vòng xương
+BL0974,Lều Bùa Chú,Vu tu,vu,1,tu_vong,,Bùa trừ rủi,"lều tím treo lông vũ, lưới mộng"
+BL0975,Vạc Phép,Vu tu,vu,1,chi_so_linh,,Nước phép cho lính,"vạc đen sủi xanh, muôi dài"
+BL0976,Nhà Cốt Bốc,Vu tu,vu,1,cho_o,,Vu sư ở và bói,"nhà sàn treo xương, mắt vẽ"
+BL0977,Cọc Lời Nguyền,Vu tu,vu,2,chi_so_linh,,Địch xui xẻo,cọc búp bê rơm ghim kim
+BL0978,Vòng Nấm Tiên,Vu tu,vu,2,san_luong,luong_thuc,Tinh linh giúp mùa màng,vòng nấm đỏ đốm sáng
+BL0979,Trống Da Thần,Vu tu,vu,2,cho_tu,,Vào cõi mộng,"trống dẹt lớn vẽ mặt trời, sừng"
+BL0980,Cây Treo Linh,Vu tu,vu,2,tin_nguong,,Tổ linh nghe lời,cây trắng treo sọ chim và chuỗi hạt
+BL0981,Vũ Đàn,Vu tu,vu,2,cho_tu,,Múa gọi thần,"sân tròn mặt nạ khắc, lông dài"
+BL0982,Đại Vu Lều,Vu tu,vu,3,cho_tu,,Trung tâm tu vu,"lều cao ba sừng khổng lồ, khói tím"
+BL0983,Tinh Tú Thạch Trận,Vu tu,vu,3,cho_tu,,Theo sao mà cúng,"vòng đá dựng cao, đường sao sáng"
+BL0984,Phong Vũ Trụ,Vu tu,vu,3,san_luong,luong_thuc,Gọi mưa gió,"trụ mây cuộn, mưa một bên"
+BL0985,Hồn Kiều,Vu tu,vu,3,dot_pha,,Bước qua cõi hồn,cầu xương sáng qua vực tím
+BL0986,Triệu Linh Hố,Vu tu,vu,3,trieu_hoi,,Gọi linh thể ra trận,"hố lửa trắng, bóng sừng"
+BL0987,Cổ Vương Đỉnh,Vu tu,vu,4,dot_pha,,Vua cổ trùng,"đỉnh đồng xanh, bọ vàng khổng lồ"
+BL0988,Đại Địa Mẫu Đàn,Vu tu,vu,4,sinh,,Đất mẹ ban con cháu,"gò hình người mẹ, cỏ hoa"
+BL0989,Thập Nhị Vu Trụ,Vu tu,vu,4,cho_tu,,Mọi chỗ tu vu mạnh hơn,mười hai trụ mặt thần vòng tròn
+BL0990,Vu Thần Tổ Điện,Vu tu,vu,4,cho_tu,,Đỉnh cao vu đạo,"điện xương thần thú, mắt lục trên trời"
+BL0991,Bãi Nhặt Linh Thạch,"Đan, khí, phù, trận, linh khí",,0,san_luong,linh_thach,Vài linh thạch rơi vãi,"đất nứt, mảnh đá lam lẻ, giỏ"
+BL0992,Luống Linh Thảo,"Đan, khí, phù, trận, linh khí",,0,san_luong,linh_duoc,Linh dược đầu tiên,"luống cỏ lá sáng xanh, cọc bùa"
+BL0993,Bếp Sắc Linh Dược,"Đan, khí, phù, trận, linh khí",,1,che_bien,linh_duoc,Linh dược thô dùng được,"bếp đá, siêu ngọc, khói xanh"
+BL0994,Đan Phòng,"Đan, khí, phù, trận, linh khí",,1,che_bien,linh_duoc,Luyện đan cơ bản,"nhà nhỏ, lò đan đồng ba chân"
+BL0995,Phù Phòng,"Đan, khí, phù, trận, linh khí",,1,che_bien,linh_thach,Vẽ bùa cơ bản,"bàn giấy vàng, bút son, bùa dây"
+BL0996,Khí Phòng,"Đan, khí, phù, trận, linh khí",,1,che_bien,linh_thach,Luyện pháp khí nhỏ,"đe lam sáng, chuông nhỏ lơ lửng"
+BL0997,Trận Kỳ Xưởng,"Đan, khí, phù, trận, linh khí",,1,che_bien,linh_thach,Làm cờ trận,tám cờ tam giác màu cắm vòng
+BL0998,Hồ Tụ Linh Nhỏ,"Đan, khí, phù, trận, linh khí",,1,cho_tu,,Linh khí đất dày hơn,ao tròn nền trận sáng
+BL0999,Vườn Linh Dược,"Đan, khí, phù, trận, linh khí",,1,san_luong,linh_duoc,Linh dược đều đặn,"vườn bậc tròn, hoa ngọc sáng"
+BL1000,Lò Hỏa Đan,"Đan, khí, phù, trận, linh khí",,1,che_bien,linh_duoc,Đan hệ hỏa,"lò đỏ hình phượng, lửa cam"
+BL1001,Lò Thủy Đan,"Đan, khí, phù, trận, linh khí",,1,che_bien,linh_duoc,Đan hệ thủy,"lò lam hình cá chép, hơi nước"
+BL1002,Lò Mộc Đan,"Đan, khí, phù, trận, linh khí",,2,che_bien,linh_duoc,Đan hệ mộc,lò gỗ sống mọc lá quanh
+BL1003,Lò Kim Đan Thô,"Đan, khí, phù, trận, linh khí",,2,che_bien,linh_duoc,Đan hệ kim,lò bạc góc cạnh như thoi vàng
+BL1004,Lò Thổ Đan,"Đan, khí, phù, trận, linh khí",,2,che_bien,linh_duoc,Đan hệ thổ,lò đất nứt vàng hình núi
+BL1005,Kho Bùa,"Đan, khí, phù, trận, linh khí",,2,kho,linh_duoc,Giữ bùa cho trận,tủ đứng dán kín bùa vàng
+BL1006,Tụ Linh Trận,"Đan, khí, phù, trận, linh khí",,2,cho_tu,,Thêm nhiều chỗ tu,"nền trận sáu góc, linh thạch sáu đỉnh"
+BL1007,Xưởng Pháp Khí,"Đan, khí, phù, trận, linh khí",,2,che_bien,linh_thach,"Kiếm bay, chuông, ấn","xưởng tháp, bốn bảo vật bay vòng"
+BL1008,Xưởng Ngọc Giản,"Đan, khí, phù, trận, linh khí",,2,cho_tu,,Chép công pháp vào ngọc,"thanh ngọc xếp giá, tia khắc"
+BL1009,Trận Nhãn Tháp,"Đan, khí, phù, trận, linh khí",,2,phong_thu,,Mọi trận pháp mạnh hơn,tháp nhỏ có con mắt pha lê
+BL1010,Đan Các,"Đan, khí, phù, trận, linh khí",,2,che_bien,linh_duoc,Đan bậc cao,lầu hình lò đan bụng tròn ba tầng
+BL1011,Thú Đan Phòng,"Đan, khí, phù, trận, linh khí",,3,che_bien,linh_duoc,Đan từ yêu thú,"phòng đá, viên nội đan đỏ lam trong vuốt"
+BL1012,Phù Tháp,"Đan, khí, phù, trận, linh khí",,3,phong_thu,,Bùa lớn chặn địch,tháp cuốn dải bùa vàng bay xoắn
+BL1013,Luyện Khí Các,"Đan, khí, phù, trận, linh khí",,3,chi_so_linh,,Pháp bảo cho tướng,"lầu đen đỏ, vòng ngọc khổng lồ"
+BL1014,Linh Dịch Trì,"Đan, khí, phù, trận, linh khí",,3,che_bien,linh_thach,Hóa linh thạch thành dịch,"ao dịch lam đặc, ống ngọc"
+BL1015,Phong Ấn Thạch,"Đan, khí, phù, trận, linh khí",,3,phong_thu,,Khóa kẻ địch mạnh,"đá tròn quấn xích sáng, bùa"
+BL1016,Địa Mạch Trụ,"Đan, khí, phù, trận, linh khí",,3,cho_tu,,Hút linh khí lòng đất,"trụ đồng đâm đất, vân sáng lan"
+BL1017,Hộ Đan Trận,"Đan, khí, phù, trận, linh khí",,3,che_bien,linh_duoc,Luyện đan ít nổ,lò trong lồng sáng bốn trụ
+BL1018,Dược Điền Bay,"Đan, khí, phù, trận, linh khí",,3,san_luong,linh_duoc,Linh dược cực tốt,"đĩa đất nổi hoa sáng, rễ rủ"
+BL1019,Khí Linh Điện,"Đan, khí, phù, trận, linh khí",,3,chi_so_linh,,Pháp bảo có linh hồn,"điện, chuông có mặt cười mờ sáng"
+BL1020,Tinh Thần Trận,"Đan, khí, phù, trận, linh khí",,4,cho_tu,,Dùng sức sao trời,"nền đen khắc sao, cầu sáng nối"
+BL1021,Cửu Chuyển Đan Lô,"Đan, khí, phù, trận, linh khí",,4,che_bien,linh_duoc,Đan chín vòng,lò vàng chín vòng khói xoắn
+BL1022,Thái Cực Lô,"Đan, khí, phù, trận, linh khí",,4,che_bien,linh_duoc,Đan cân bằng âm dương,lò tròn nửa đen nửa trắng xoay
+BL1023,Chu Thiên Đại Trận,"Đan, khí, phù, trận, linh khí",,4,phong_thu,,Che chở cả lãnh thổ,vòng thiên cầu sáng nhiều lớp
+BL1024,Tiên Khí Lâu,"Đan, khí, phù, trận, linh khí",,4,chi_so_linh,,Tiên khí ra đời,"lầu pha lê, kiếm kích ấn sáng quanh"
+BL1025,Linh Mạch Chi Tâm,"Đan, khí, phù, trận, linh khí",,4,cho_tu,,Tim của linh mạch,"trái tim tinh thể lam đập, rễ sáng"
+BL1026,Ngũ Hành Thần Lô,"Đan, khí, phù, trận, linh khí",,4,che_bien,linh_duoc,Lò luyện mạnh nhất,"năm lò nhỏ quanh lò lớn, năm lửa"
+BL1027,Vòng Gọi Hồn,Triệu hồi và nhân vật đặc biệt,,0,trieu_hoi,,Triệu hồi người đặc biệt đầu tiên,"vòng đá phấn trắng, nến, ánh tím"
+BL1028,Bia Cầu Hiền,Triệu hồi và nhân vật đặc biệt,,1,trieu_hoi,,Người tài tìm đến,"bia đá dải lụa vàng, chén rượu"
+BL1029,Lều Khách Lạ,Triệu hồi và nhân vật đặc biệt,,1,trieu_hoi,,Người lạ ở lại,"lều nhiều vá, gậy, mũ rộng, hành trang"
+BL1030,Giếng Tiền Kiếp,Triệu hồi và nhân vật đặc biệt,,1,trieu_hoi,,Thấy kiếp trước của dân,"giếng tím, mặt nước có sao"
+BL1031,Thạch Anh Đài,Triệu hồi và nhân vật đặc biệt,,1,trieu_hoi,,Triệu hồi tốt hơn chút,cụm thạch anh tím trên bệ tròn
+BL1032,Phòng Khảo Tâm,Triệu hồi và nhân vật đặc biệt,,1,trieu_hoi,,Thử lòng người mới,phòng đá ba cửa ba màu
+BL1033,Cầu Lưu Tinh,Triệu hồi và nhân vật đặc biệt,,1,trieu_hoi,,Sao băng mang người tới,"cầu gãy, vệt sao rơi lên đầu cầu"
+BL1034,Nhà Danh Nhân,Triệu hồi và nhân vật đặc biệt,,1,cho_o,,Chỗ ở cho người có tên,"nhà đẹp, cột tên trống, sao vàng"
+BL1035,Hòm Di Vật,Triệu hồi và nhân vật đặc biệt,,1,trieu_hoi,,Dùng di vật để gọi đúng người,"hòm mở, mũ giáp và quạt sáng"
+BL1036,Đài Thiên Mệnh Quẻ,Triệu hồi và nhân vật đặc biệt,,2,trieu_hoi,,Quẻ báo ai sắp đến,"ống thẻ tre khổng lồ, ba đồng xu"
+BL1037,Tinh Đồ Trận,Triệu hồi và nhân vật đặc biệt,,2,trieu_hoi,,Triệu hồi theo chòm sao,"sàn lam đậm, chòm sao nổi"
+BL1038,Nhà Kết Nghĩa,Triệu hồi và nhân vật đặc biệt,,2,chi_so_linh,,Người có tên thân nhau,"vườn đào ba ghế đá, chén thề"
+BL1039,Đường Truyền Thừa,Triệu hồi và nhân vật đặc biệt,,2,cho_tu,,Trao tuyệt học cho đời sau,"hành lang đuốc, dấu chân sáng"
+BL1040,Mộ Vô Danh,Triệu hồi và nhân vật đặc biệt,,2,trieu_hoi,,Gọi hồn tướng cổ,"mộ đá, giáo gỉ, bóng lam đứng"
+BL1041,Cổng Dị Giới,Triệu hồi và nhân vật đặc biệt,,2,trieu_hoi,,Người từ cõi khác,"cổng đá vỡ, xoáy lục"
+BL1042,Bảng Phong Thần,Triệu hồi và nhân vật đặc biệt,,2,dan_tam,,Ghi tên công thần,cuộn vàng khổng lồ treo trụ
+BL1043,Đài Thức Tỉnh,Triệu hồi và nhân vật đặc biệt,,2,dot_pha,,Người thường thức tỉnh linh căn,bệ kén sáng nứt
+BL1044,Phủ Anh Hùng,Triệu hồi và nhân vật đặc biệt,,2,cho_o,,Nơi các người hùng sống,"phủ lam vàng, khiên sao"
+BL1045,Thất Tinh Đàn,Triệu hồi và nhân vật đặc biệt,,3,trieu_hoi,,Triệu hồi bảy người chọn một,bảy bệ đèn hình gáo
+BL1046,Lò Đúc Hồn,Triệu hồi và nhân vật đặc biệt,,3,trieu_hoi,,Ghép mảnh hồn thành người,"lò trong suốt, mảnh sáng tụ"
+BL1047,Điện Kế Vị,Triệu hồi và nhân vật đặc biệt,,3,sinh,,Đời sau giỏi hơn,"điện hai ngai lớn nhỏ, vương miện"
+BL1048,Gương Luân Hồi,Triệu hồi và nhân vật đặc biệt,,3,trieu_hoi,,Đổi vận người đã có,gương vòng hai mặt trẻ già
+BL1049,Thiên Duyên Thụ,Triệu hồi và nhân vật đặc biệt,,3,trieu_hoi,,Quả chín ra người có duyên,"cây dây đỏ, quả kén sáng hồng"
+BL1050,Long Môn,Triệu hồi và nhân vật đặc biệt,,3,dot_pha,,Vượt được thì hóa rồng,"cổng thác nước, cá chép vàng nhảy"
+BL1051,Đài Chiêu Tướng,Triệu hồi và nhân vật đặc biệt,,3,trieu_hoi,,Tướng giỏi xin đầu quân,"đài cao, ấn soái, chiến bào đỏ"
+BL1052,Miếu Vạn Danh,Triệu hồi và nhân vật đặc biệt,,3,tin_nguong,,Tên người mất còn mãi,"tường tên thành vân sáng, lửa vĩnh cửu"
+BL1053,Hư Không Tế Đàn,Triệu hồi và nhân vật đặc biệt,,3,trieu_hoi,,Triệu hồi bậc cao,đàn đen nứt không gian tím
+BL1054,Cửu Tinh Liên Châu Đài,Triệu hồi và nhân vật đặc biệt,,4,trieu_hoi,,Ngày sao thẳng hàng cực may,chín quả cầu sao thẳng hàng nghiêng
+BL1055,Phượng Hoàng Niết Bàn Đài,Triệu hồi và nhân vật đặc biệt,,4,tu_vong,,Người có tên sống lại,"ổ tro sáng, cánh lửa xòe"
+BL1056,Thời Gian Các,Triệu hồi và nhân vật đặc biệt,,4,trieu_hoi,,Gọi người từ quá khứ,lầu đồng hồ cát khổng lồ xoay
+BL1057,Thần Tướng Bia Lâm,Triệu hồi và nhân vật đặc biệt,,4,chi_so_linh,,Mười tướng cổ canh giữ,"vòng bia khắc giáp, mắt sáng"
+BL1058,Thiên Môn Triệu Linh,Triệu hồi và nhân vật đặc biệt,,4,trieu_hoi,,Người trời giáng thế,"cổng vàng mở, thang sáng"
+BL1059,Hồng Mông Trứng,Triệu hồi và nhân vật đặc biệt,,4,trieu_hoi,,Không biết sẽ nở ra ai,trứng đá vũ trụ khổng lồ nứt sao
+BL1060,Vận Mệnh Luân,Triệu hồi và nhân vật đặc biệt,,4,trieu_hoi,,Quay ra số phận,bánh xe vàng tám múi màu
+BL1061,Chư Thiên Điện,Triệu hồi và nhân vật đặc biệt,,4,trieu_hoi,,Mười hệ tu cùng tụ hội,"điện mười cạnh, mười trụ màu khác"
+BL1062,Tổ Linh Giáng Thế Đài,Triệu hồi và nhân vật đặc biệt,,4,trieu_hoi,,Triệu hồi hiếm nhất,"đài mây trắng, bóng sáng khổng lồ dang tay"

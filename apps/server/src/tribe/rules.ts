@@ -98,6 +98,8 @@ export const TIER_BONUS_PCT = 10;
 export const SAME_KIND_FULL = 5, SAME_KIND_PCT = 50;
 /** Mỗi ô kề (4 hướng) cùng ngành được cộng; Ma kề Phật hoặc Nho bị trừ. */
 export const NEAR_SAME_PCT = 5, NEAR_CLASH_PCT = 25;
+/** Công trình lo mọi tài nguyên: sức cho từng loại, % so với công trình chuyên một loại. */
+export const ALL_RES_PCT = 50;
 export const REFUND_PCT = 50;
 /** Công xây để dành được nhiều nhất, theo % trần dân. */
 export const WORK_STORE_PCT = 20;

@@ -3,7 +3,7 @@
  * Ô thứ k thuộc mảnh floor(k/100); trong mảnh, cột là k % 10 và hàng là floor(k/10) % 10.
  */
 import rows from "../../../../config/tribe-buildings.json" with { type: "json" };
-import { EFFECTS, RESOURCES, type BuildingRow, type EffectKey, type ResourceKey } from "./catalog.js";
+import { EFFECTS, LIVE_RES, RESOURCES, type BuildingRow, type EffectKey, type ResourceKey } from "./catalog.js";
 import * as R from "./rules.js";
 
 export const BUILDINGS: ReadonlyMap<number, BuildingRow> = new Map((rows as BuildingRow[]).map((b) => [b.id, b]));
@@ -14,7 +14,7 @@ const PLAIN_HOME = [...BUILDINGS.values()].filter((b) => b.effect === "cho_o").s
 export const pack = (id: number, level: number): number => id * 8 + level;
 export const cellId = (cell: number): number => cell >> 3;
 export const cellLevel = (cell: number): number => cell & 7;
-export const isOpen = (b: BuildingRow): boolean => "serve" in EFFECTS[b.effect];
+export const isOpen = (b: BuildingRow): boolean => "serve" in EFFECTS[b.effect] && (!b.res || (LIVE_RES as readonly string[]).includes(b.res));
 
 /** Tọa độ mảnh thứ n, xoắn ốc quanh mảnh đầu nên mảnh mới luôn kề đất cũ. */
 export function parcelAt(n: number): [number, number] {
@@ -52,12 +52,13 @@ export function nearPct(cells: readonly number[], at: number, b: BuildingRow): n
 const share = (n: number, pct: number) => Math.floor((n * pct) / 100);
 export type ServiceKey = Exclude<EffectKey, "san_luong" | "kho" | "che_bien"> | `${"san_luong" | "kho"}:${ResourceKey}`;
 export interface LandSum { homes: number; served: Partial<Record<ServiceKey, number>> }
-export const serviceKey = (b: BuildingRow): ServiceKey => (b.res ? `${b.effect}:${b.res}` : b.effect) as ServiceKey;
+/** Các mục công trình này phục vụ: thường là một, còn loại lo mọi tài nguyên thì mỗi tài nguyên một mục. */
+export const serviceKeys = (b: BuildingRow): ServiceKey[] => ("res" in EFFECTS[b.effect] ? (b.res ? [b.res] : LIVE_RES).map((r) => `${b.effect}:${r}`) : [b.effect]) as ServiceKey[];
 
 /** Sức của một ô khi chưa tính ô kề và trùng loại. */
 export function basePower(b: BuildingRow, level: number): number {
   const def = EFFECTS[b.effect] as { serve?: number };
-  return b.effect === "cho_o" ? R.HOME_CAP[level - 1]! : share(R.BUILDING_SERVE[level - 1]! * (def.serve ?? 0), 100 + b.tier * R.TIER_BONUS_PCT);
+  return b.effect === "cho_o" ? R.HOME_CAP[level - 1]! : share(share(R.BUILDING_SERVE[level - 1]! * (def.serve ?? 0), 100 + b.tier * R.TIER_BONUS_PCT), "res" in def && !b.res ? R.ALL_RES_PCT : 100);
 }
 /** Cộng tác dụng của cả bộ lạc. Khi trùng loại, cái cấp cao được tính đủ trước. */
 export function sumLand(cells: readonly number[]): LandSum {
@@ -71,8 +72,8 @@ export function sumLand(cells: readonly number[]): LandSum {
     if (list) list.push(power); else same.set(b.id, [power]);
   });
   for (const [id, list] of same) {
-    const key = serviceKey(BUILDINGS.get(id)!);
-    list.sort((a, b) => b - a).forEach((p, n) => { out.served[key] = (out.served[key] ?? 0) + (n < R.SAME_KIND_FULL ? p : share(p, R.SAME_KIND_PCT)); });
+    const sum = list.sort((a, b) => b - a).reduce((n, p, k) => n + (k < R.SAME_KIND_FULL ? p : share(p, R.SAME_KIND_PCT)), 0);
+    for (const key of serviceKeys(BUILDINGS.get(id)!)) out.served[key] = (out.served[key] ?? 0) + sum;
   }
   return out;
 }
@@ -98,4 +99,4 @@ export function homeSpot(cells: readonly number[]): number {
   }
   return -1;
 }
-export const describe = (b: BuildingRow): string => EFFECTS[b.effect].label + (b.res ? ` ${RESOURCES[b.res]}` : "");
+export const describe = (b: BuildingRow): string => EFFECTS[b.effect].label + (b.res ? ` ${RESOURCES[b.res]}` : "res" in EFFECTS[b.effect] ? " mọi tài nguyên" : "");

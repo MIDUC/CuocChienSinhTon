@@ -9,6 +9,7 @@ try{loadEnvFile(fileURLToPath(new URL("../../../.env",import.meta.url)));}catch(
 const db=await openDatabase(),pool=new TaskPool(Number(process.env.GAME_WORKERS??2));
 const {server,service}=gameServer(db,pool,{
   origins:process.env.ALLOWED_ORIGINS?.split(",").map((s)=>s.trim()).filter(Boolean),
+  testTools:process.env.NODE_ENV!=="production",
   secureCookies:process.env.NODE_ENV==="production",
   staticDir:fileURLToPath(new URL("../../client/dist",import.meta.url)),
 });

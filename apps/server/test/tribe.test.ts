@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Rng } from "@gameque/shared";
 import { REALM, TIERS, TRIBE_YEARS_PER_DAY } from "../src/tribe/rules.js";
-import { GROUPS, advanceTribe, appoint, groupIndex, newTribe, population, portion, realmCounts, setJobs, stepYear, type Tribe } from "../src/tribe/tribe.js";
+import { GROUPS, advanceTribe, appoint, groupIndex, newTribe, population, portion, realmCounts, setJobs, stepYear, buildBlocked, upgrade, type Tribe } from "../src/tribe/tribe.js";
 
 const run = (t: Tribe, years: number) => { for (let k = 0; k < years; k++) stepYear(t); return t; };
 
@@ -88,5 +88,33 @@ describe("bộ lạc tu tiên tính theo nhóm", () => {
       reached.push(at);
     }
     expect(Math.max(...reached)).toBeLessThanOrEqual(2 * Math.min(...reached));
+  });
+});
+
+describe("công trình thường và canh gác", () => {
+  /** Người chơi nâng mọi thứ ngay khi đủ, không đụng vào nghề. */
+  const play = (seed: number, years: number, kinds: number[]) => {
+    const t = newTribe(seed); let first = -1;
+    for (let y = 0; y < years; y++) { for (const k of kinds) upgrade(t, k); if (stepYear(t).tierUp && t.tier === 2) first = y; }
+    return { t, first };
+  };
+  it("nâng công trình không vượt cấp bộ lạc, không âm kho, cùng seed cùng kết quả", () => {
+    const { t } = play(3, 400, [0, 1, 2, 3, 4, 5]);
+    expect(t).toEqual(play(3, 400, [0, 1, 2, 3, 4, 5]).t);
+    for (const level of t.buildings) expect(level).toBeLessThanOrEqual(t.tier + 1);
+    expect(Math.min(t.food, t.wood, t.stone)).toBeGreaterThanOrEqual(0);
+    expect(buildBlocked(t, 9)).toBeDefined();
+  });
+  it("công trình giúp lớn nhanh hơn, và 20 lượt × 60 ngày vẫn không tuyệt chủng", () => {
+    let plain = 0, built = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      plain += play(seed, 240, []).first; const b = play(seed, 720, [0, 1, 2, 3, 4, 5]); built += b.first;
+      expect(b.t.tier).toBeGreaterThanOrEqual(3);
+    }
+    expect(built).toBeLessThan(plain);
+  });
+  it("chỉ bị cướp khi canh gác dưới 10%", () => {
+    const raids = (guard: number) => { const t = newTribe(4); let n = 0; setJobs(t, { farm: 60, gather: 20, build: 20 - guard, guard }); for (let y = 0; y < 200; y++) if (stepYear(t).raid) n++; return n; };
+    expect(raids(10)).toBe(0); expect(raids(0)).toBeGreaterThan(raids(6)); expect(raids(6)).toBeGreaterThan(0);
   });
 });

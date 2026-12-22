@@ -3,14 +3,14 @@ import { REALM } from "./rules.js";
 import { population, type Named, type Tribe, type YearReport } from "./tribe.js";
 
 /** Mã sự kiện được lưu trong DB: chỉ thêm vào cuối. */
-export const EVENTS = ["tier", "rise", "death", "prodigy", "hunger", "drought"] as const;
+export const EVENTS = ["tier", "rise", "death", "prodigy", "hunger", "drought", "raid"] as const;
 export type EventKind = (typeof EVENTS)[number];
-/** a, b theo loại: tier (cấp, 0); rise, death, prodigy (mã người, cảnh giới); hunger (% no, số chết đói); drought (% no, 0). */
+/** a, b theo loại: tier (cấp, 0); rise, death, prodigy (mã người, cảnh giới); hunger (% no, số chết đói); drought (% no, 0); raid (0, 0). */
 export interface TribeEvent { year: number; kind: EventKind; a: number; b: number }
 
 /** Thứ tự lưu trong cột `report`: chỉ thêm vào cuối. */
 const FIELDS = ["fromYear", "toYear", "fromPop", "toPop", "fromTier", "births", "died", "starved", "wanderers", "hungryYears", "droughts",
-  "fromFood", "fromWood", "fromStone", "fromHomes", "qi", "foundation", "core", "nascent", "lastHungry"] as const;
+  "fromFood", "fromWood", "fromStone", "fromHomes", "qi", "foundation", "core", "nascent", "lastHungry", "raids"] as const;
 export type ReportTotals = Record<(typeof FIELDS)[number], number>;
 export interface AbsenceReport { totals: ReportTotals; events: TribeEvent[] }
 
@@ -21,7 +21,7 @@ function weight(e: TribeEvent): number {
   if ((e.kind === "rise" || e.kind === "death") && e.b === REALM.NASCENT) return 5;
   if (e.kind === "hunger") return 4;
   if (e.kind === "prodigy") return 3;
-  return e.kind === "drought" ? 1 : 2;
+  return e.kind === "drought" || e.kind === "raid" ? 1 : 2;
 }
 
 export function startReport(t: Tribe): AbsenceReport {
@@ -37,6 +37,7 @@ export function recordYear(report: AbsenceReport, t: Tribe, r: YearReport): void
   x.births += r.births; x.died += r.died; x.starved += r.starved; x.wanderers += r.wanderers;
   if (r.fed < 100) x.hungryYears++;
   if (r.drought) x.droughts++;
+  if (r.raid) x.raids++;
   x.qi += r.ascended[REALM.QI]!; x.foundation += r.ascended[REALM.FOUNDATION]!;
   x.core += r.ascended[REALM.CORE]!; x.nascent += r.ascended[REALM.NASCENT]!;
   const add = (kind: EventKind, a: number, b = 0) => report.events.push({ year, kind, a, b });
@@ -53,6 +54,7 @@ export function recordYear(report: AbsenceReport, t: Tribe, r: YearReport): void
     x.lastHungry = year;
   }
   if (r.drought) add("drought", r.fed);
+  if (r.raid) add("raid", 0);
   while (report.events.length > MAX_EVENTS) {
     let drop = 0;
     report.events.forEach((e, i) => { if (weight(e) < weight(report.events[drop]!)) drop = i; });

@@ -15,7 +15,7 @@ import { TICK_MS } from "@gameque/shared";
 import { gzip } from "node:zlib";
 import { TribeService } from "./tribe/service.js";
 
-interface Options {origins?:string[];secureCookies?:boolean;staticDir?:string;clock?:()=>number}
+interface Options {origins?:string[];secureCookies?:boolean;staticDir?:string;clock?:()=>number;testTools?:boolean}
 /** Mỗi cửa sổ giới hạn hết hạn sau một phút, không giữ địa chỉ khách vô hạn. */
 class RateLimit {
   private entries=new Map<string,{count:number;until:number}>();
@@ -67,7 +67,7 @@ export function gameServer(db:Database,executor:Executor,opt:Options={}){
         if(row&&req.headers["if-none-match"]===tag&&now-Number(row.last_tick_at)<TICK_MS){res.statusCode=304;res.setHeader("etag",tag);res.end();return;}
         const state=await service.state(id,now);res.setHeader("etag",`"${id}-${state.version}"`);send(200,state);return;
       }
-      if(path==="/api/tribe"&&req.method==="GET"){send(200,{tribe:await tribes.state(id,now)});return;}
+      if(path==="/api/tribe"&&req.method==="GET"){send(200,{tribe:await tribes.state(id,now),testTools:!!opt.testTools});return;}
       if(path==="/api/catalog"&&req.method==="GET"){send(200,{terrains:config.sim.terrains,slots:config.sim.slots,genes:[...config.genes.values()].map(({code,name,desc,rarity,kind})=>({code,name,desc,rarity,kind})),equipment:[...config.equipment.values()]});return;}
       if(path==="/api/leaderboard"&&req.method==="GET"){send(200,await service.leaderboard());return;}
       if(path==="/api/challenges"&&req.method==="GET"){send(200,await service.challenges(id));return;}
@@ -82,6 +82,8 @@ export function gameServer(db:Database,executor:Executor,opt:Options={}){
       if(path==="/api/tribe"){send(200,{tribe:await tribes.create(id,input,now)});return;}
       if(path==="/api/tribe/jobs"){send(200,{tribe:await tribes.jobs(id,input,now)});return;}
       if(path==="/api/tribe/appoint"){send(200,await tribes.appoint(id,uuid(input.requestId),input,now));return;}
+      if(path==="/api/tribe/build"){send(200,await tribes.build(id,uuid(input.requestId),input,now));return;}
+      if(path==="/api/tribe/skip"&&opt.testTools){send(200,{tribe:await tribes.skip(id,uuid(input.requestId),input,now)});return;}
       if(path==="/api/tribe/seen"){send(200,{tribe:await tribes.seen(id,integer(input.year,0),now)});return;}
       if(path==="/api/command"){send(200,await service.transact(id,uuid(input.requestId),command(input.command),now));return;}
       if(path==="/api/pve"){send(200,await service.pve(id,uuid(input.requestId),input.ids===undefined?undefined:ids(input.ids),now));return;}

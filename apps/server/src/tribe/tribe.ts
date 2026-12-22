@@ -31,6 +31,8 @@ export interface Tribe {
   jobs?: Jobs;
   /** Số năm chờ cơ duyên để lên cấp. */
   fate: number;
+  /** Cấp từng loại công trình, theo thứ tự R.BUILDINGS. */
+  buildings: number[];
 }
 
 export interface YearReport {
@@ -38,6 +40,8 @@ export interface YearReport {
   /** Mức no trong năm, %. */
   fed: number;
   drought: boolean;
+  /** Bị cướp vì thiếu người canh gác. */
+  raid: boolean;
   /** Số người lên từng cảnh giới trong năm. */
   ascended: number[];
   tierUp: boolean;
@@ -50,7 +54,7 @@ export function newTribe(seed: number): Tribe {
   [22, 40, 38, 48, 28, 14, 5].forEach((n, band) => { people[groupIndex(band, 0, 0)] = n; });
   people[groupIndex(2, 1, 0)] = 4;
   people[groupIndex(2, 2, 0)] = 1;
-  return { seed: seed >>> 0, year: 0, tickCarry: 0, tier: 0, people, named: [], nextId: 1, homes: 300, food: 20000, wood: 10000, stone: 5000, fate: 0 };
+  return { seed: seed >>> 0, year: 0, tickCarry: 0, tier: 0, people, named: [], nextId: 1, homes: 300, food: 20000, wood: 10000, stone: 5000, fate: 0, buildings: R.BUILDINGS.map(() => 0) };
 }
 
 /** n × phần triệu, phần lẻ thành một lần gieo: trung bình đúng tỉ lệ, không bao giờ vượt n. */
@@ -86,13 +90,38 @@ export function foodNeed(t: Tribe): number {
 }
 
 const share = (n: number, pct: number) => Math.floor((n * pct) / 100);
+/** 100% cộng phần thưởng của công trình. */
+export const bonusPct = (t: Tribe, kind: number): number => 100 + t.buildings[kind]! * R.BUILDINGS[kind]!.perLevel;
+export const spiritSlots = (t: Tribe): number => share(R.TIERS[t.tier]!.spirit, bonusPct(t, R.BUILDING.SPIRIT));
+export const farmYield = (t: Tribe): number => share(R.FARM_YIELD, bonusPct(t, R.BUILDING.FIELD));
+export const gatherYield = (t: Tribe): number => share(R.GATHER_YIELD, bonusPct(t, R.BUILDING.WORKSHOP));
+export const buildYield = (t: Tribe): number => share(R.BUILD_YIELD, bonusPct(t, R.BUILDING.CARPENTER));
+export const raidPct = (guard: number): number => Math.max(0, R.GUARD_SAFE - guard) * R.RAID_PCT_PER_MISSING;
+
+/** Lý do chưa nâng được công trình, hoặc undefined nếu nâng được. */
+export function buildBlocked(t: Tribe, kind: number): string | undefined {
+  const level = t.buildings[kind];
+  if (level === undefined) return "Không có công trình này.";
+  if (level >= R.BUILDING_COST.length) return "Đã đạt cấp tối đa.";
+  if (level > t.tier) return `Cần lên ${R.TIERS[level]!.name} để nâng tiếp.`;
+  const cost = R.BUILDING_COST[level]! * 100;
+  if (t.wood < cost || t.stone < cost) return "Chưa đủ gỗ và đá.";
+  return undefined;
+}
+/** Xây hoặc nâng một cấp, có hiệu lực từ năm sau. */
+export function upgrade(t: Tribe, kind: number): boolean {
+  if (buildBlocked(t, kind)) return false;
+  const cost = R.BUILDING_COST[t.buildings[kind]!]! * 100;
+  t.wood -= cost; t.stone -= cost; t.buildings[kind]!++;
+  return true;
+}
 
 /** Quản sự chia nghề: lo đủ ăn trước, 10% canh gác, còn lại xây nhà và khai thác. */
 export function autoJobs(t: Tribe): Jobs {
   const w = Math.max(1, workers(t)), need = foodNeed(t);
   const goal = t.food < need ? 130 : t.food < need * 2 ? 110 : 85;
-  const farm = Math.min(90, Math.ceil((need * goal) / (w * R.FARM_YIELD)));
-  const guard = Math.min(10, 100 - farm);
+  const farm = Math.min(90, Math.ceil((need * goal) / (w * farmYield(t))));
+  const guard = Math.min(R.GUARD_SAFE, 100 - farm);
   const rest = 100 - farm - guard;
   const wantHomes = t.homes < R.TIERS[t.tier]!.cap && t.wood >= R.HOME_WOOD;
   const build = wantHomes ? Math.floor(rest / 2) : 0;
@@ -131,25 +160,30 @@ export function appoint(t: Tribe, band: number, root: number, realm: number): Na
 export function stepYear(t: Tribe): YearReport {
   const rng = new Rng((t.seed ^ Math.imul(t.year + 1, 0x9e3779b1)) >>> 0);
   const g = t.people, tier = R.TIERS[t.tier]!;
-  const rep: YearReport = { births: 0, died: 0, starved: 0, wanderers: 0, fed: 100, drought: false, ascended: R.REALMS.map(() => 0), tierUp: false, born: [], risen: [], lost: [] };
+  const rep: YearReport = { births: 0, died: 0, starved: 0, wanderers: 0, fed: 100, drought: false, raid: false, ascended: R.REALMS.map(() => 0), tierUp: false, born: [], risen: [], lost: [] };
 
   // 1. lao động
   const w = workers(t), jobs = t.jobs ?? autoJobs(t);
   rep.drought = rng.int(100) < R.DROUGHT_PCT;
   const harvest = rep.drought ? R.DROUGHT_YIELD : rng.range(R.HARVEST_MIN, R.HARVEST_MAX);
-  t.food += share(share(w, jobs.farm) * R.FARM_YIELD, harvest);
-  const gathered = share(w, jobs.gather) * R.GATHER_YIELD, store = tier.cap * R.STORE_PER_CAP;
+  t.food += share(share(w, jobs.farm) * farmYield(t), harvest);
+  const gathered = share(w, jobs.gather) * gatherYield(t), store = tier.cap * R.STORE_PER_CAP;
   t.wood = Math.min(store, t.wood + gathered);
   t.stone = Math.min(store, t.stone + gathered);
   t.homes -= portion(rng, t.homes, R.HOME_DECAY);
-  const built = Math.max(0, Math.min(share(share(w, jobs.build), R.BUILD_YIELD), Math.floor(t.wood / R.HOME_WOOD), tier.cap - t.homes));
+  const built = Math.max(0, Math.min(share(share(w, jobs.build), buildYield(t)), Math.floor(t.wood / R.HOME_WOOD), tier.cap - t.homes));
   t.homes += built;
   t.wood -= built * R.HOME_WOOD;
+  // Gieo bằng dãy số riêng để đổi mức canh gác không làm lệch các lượt gieo khác trong năm.
+  if (new Rng((t.seed ^ Math.imul(t.year + 1, 0x27d4eb2f)) >>> 0).int(100) < raidPct(jobs.guard)) {
+    rep.raid = true;
+    t.food -= share(t.food, R.RAID_LOSS_PCT); t.wood -= share(t.wood, R.RAID_LOSS_PCT); t.stone -= share(t.stone, R.RAID_LOSS_PCT);
+  }
 
   // 2. ăn
   const need = foodNeed(t), eaten = Math.min(need, t.food);
   rep.fed = need ? Math.floor((eaten * 100) / need) : 100;
-  t.food = Math.min(t.food - eaten, need * R.FOOD_STORE_YEARS);
+  t.food = Math.min(t.food - eaten, need * (R.FOOD_STORE_YEARS + t.buildings[R.BUILDING.GRANARY]!));
 
   // 3. sinh: tính theo dân đầu năm, thêm vào nhóm ở cuối bước 4
   const pop = population(t), cap = Math.min(t.homes, tier.cap);
@@ -163,7 +197,7 @@ export function stepYear(t: Tribe): YearReport {
   for (let c = 0; c < C; c++) for (let q = 0; q < Q; q++) for (let b = B - 1; b >= 0; b--) {
     const i = groupIndex(b, q, c);
     if (!g[i]) continue;
-    const old = portion(rng, g[i]!, R.DEATH[c]![b]!);
+    const old = portion(rng, g[i]!, deathRate(t, R.DEATH[c]![b]!));
     g[i]! -= old; rep.died += old;
     const hungry = portion(rng, g[i]!, Math.floor((R.STARVE_DEATH[b]! * (100 - rep.fed)) / 100));
     g[i]! -= hungry; rep.starved += hungry;
@@ -207,6 +241,8 @@ export function stepYear(t: Tribe): YearReport {
   return rep;
 }
 
+/** Y quán giảm tỉ lệ chết thường; hết tuổi thọ thì không cứu được. */
+const deathRate = (t: Tribe, ppm: number) => ppm >= R.MILLION ? ppm : share(ppm, bonusPct(t, R.BUILDING.CLINIC));
 const hasRealm = (t: Tribe, realm: number): boolean => realmCounts(t).some((n, c) => c >= realm && n > 0);
 
 function cultivate(t: Tribe, rng: Rng, rep: YearReport): void {
@@ -244,7 +280,7 @@ function cultivate(t: Tribe, rng: Rng, rep: YearReport): void {
     g[i]! -= n; g[groupIndex(b, q, R.REALM.FOUNDATION)]! += n; rep.ascended[R.REALM.FOUNDATION]! += n;
   }
   // Vào Luyện Khí: phẩm cao và tuổi trẻ được nhận trước, dừng khi hết chỗ linh khí.
-  let slots = R.TIERS[t.tier]!.spirit;
+  let slots = spiritSlots(t);
   realmCounts(t).forEach((n, c) => { if (c > 0) slots -= n; });
   for (let q = Q - 1; q >= 1; q--) for (let b = 1; b <= 4 && slots > 0; b++) {
     const i = groupIndex(b, q, 0), n = Math.min(slots, portion(rng, g[i]!, chance(R.TO_QI, R.REALM.QI)));

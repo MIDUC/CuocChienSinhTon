@@ -7,7 +7,8 @@ import { openDatabase, type Database } from "../src/db.js";
 import { gameServer } from "../src/http.js";
 import { TaskPool } from "../src/tasks/pool.js";
 import { MAX_EVENTS, recordYear, startReport } from "../src/tribe/report.js";
-import { YEAR_MS, loadTribe } from "../src/tribe/service.js";
+import { YEAR_MS } from "../src/tribe/play.js";
+import { loadTribe } from "../src/tribe/service.js";
 import { newTribe, population, setJobs, stepYear } from "../src/tribe/tribe.js";
 
 const start = 1800000000000;
@@ -35,7 +36,7 @@ describe("bộ lạc lưu thật qua API", () => {
   it("lập bộ lạc một lần, cần đăng nhập và tên hợp lệ", async () => {
     const { token } = await player("lap");
     expect((await call("/api/tribe")).status).toBe(401);
-    expect((await call("/api/tribe", token)).body).toEqual({ tribe: null });
+    expect((await call("/api/tribe", token)).body).toEqual({ tribe: null, testTools: false });
     expect((await call("/api/tribe/jobs", token, { jobs: null })).status).toBe(404);
     expect((await call("/api/tribe", token, { name: " " })).status).toBe(400);
     const made = await call("/api/tribe", token, { name: "Lạc Việt" });
@@ -78,7 +79,7 @@ describe("bộ lạc lưu thật qua API", () => {
     const { tribe } = (await call("/api/tribe", token)).body, r = tribe.report;
     expect(r).toMatchObject({ years: 60, fromYear: 0, toYear: 60, population: { from: 200, to: tribe.population } });
     expect(r.population.from + r.births + r.wanderers - r.died - r.starved).toBe(r.population.to);
-    expect(r.events.some((e: any) => e.text === "Bộ lạc lên cấp Bộ lạc.")).toBe(true);
+    expect(r.events.some((e: any) => e.text === "Lên cấp Bộ lạc.")).toBe(true);
     now = t0 + 61 * YEAR_MS;
     expect((await call("/api/tribe/seen", token, { year: 60 })).body.tribe.report.years).toBe(61);
     expect((await call("/api/tribe/seen", token, { year: 61 })).body.tribe.report).toBeNull();
@@ -108,6 +109,20 @@ describe("bộ lạc lưu thật qua API", () => {
     expect(two.tribe.named).toEqual(one.tribe.named); expect(two.tribe.population).toBe(200);
     expect((await call("/api/tribe/appoint", token, { requestId: randomUUID(), band: 8, root: 4, realm: 2 })).status).toBe(400);
     expect((await call("/api/tribe/appoint", token, { requestId: randomUUID(), band: 9, root: 0, realm: 0 })).status).toBe(400);
+  });
+
+  it("xây công trình trừ gỗ đá một lần, chặn khi chưa đủ cấp; tua thử bị khóa ngoài chế độ chơi thử", async () => {
+    now = start;
+    const { id, token } = await player("xay", 27), ask = { requestId: randomUUID(), kind: 0 };
+    const one = (await call("/api/tribe/build", token, ask)).body, two = (await call("/api/tribe/build", token, ask)).body;
+    expect(one.duplicate).toBe(false); expect(two.duplicate).toBe(true);
+    expect(two.tribe).toMatchObject({ wood: 60, stone: 10 }); expect(two.tribe.buildings[0]).toMatchObject({ level: 1, blocked: "Cần lên Bộ lạc để nâng tiếp." });
+    expect((await call("/api/tribe/build", token, { requestId: randomUUID(), kind: 0 })).status).toBe(400);
+    expect((await call("/api/tribe/build", token, { requestId: randomUUID(), kind: 1 })).body.error).toBe("Chưa đủ gỗ và đá.");
+    expect((await call("/api/tribe/build", token, { requestId: randomUUID(), kind: 6 })).status).toBe(400);
+    expect((await call("/api/tribe/skip", token, { requestId: randomUUID(), years: 5 })).status).toBe(404);
+    const skip = await app.tribes.skip(id, randomUUID(), { years: 5 }, now);
+    expect(skip).toMatchObject({ year: 5, nextYearAt: start + YEAR_MS, report: { years: 5 } });
   });
 });
 

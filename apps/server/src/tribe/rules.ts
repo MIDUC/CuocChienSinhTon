@@ -77,3 +77,23 @@ export const STORE_PER_CAP = 200; // kho gỗ, đá tối đa trên mỗi ngư�
 // ── Lưu dân: bộ lạc quá ít người thì có người tìm đến, để không tuyệt chủng ──
 export const WANDERER_BELOW = 120;
 export const WANDERER_MIN = 3, WANDERER_MAX = 8;
+
+// ── Cướp: chỉ đến khi canh gác dưới mức an toàn ──
+export const GUARD_SAFE = 10; // % người lao động canh gác để không ai dám cướp
+export const RAID_PCT_PER_MISSING = 3; // mỗi 1% canh gác còn thiếu thêm bấy nhiêu % khả năng bị cướp một năm
+export const RAID_LOSS_PCT = 15; // % lương thực, gỗ, đá mất mỗi lần
+
+// ── Công trình thường: mỗi loại một cái, nâng tối đa bằng cấp bộ lạc (Thôn trại cấp 1 … Tiên triều cấp 5) ──
+export interface BuildingDef { name: string; effect: string; perLevel: number }
+/** Thứ tự là định dạng lưu: chỉ thêm vào cuối. */
+export const BUILDINGS: readonly BuildingDef[] = [
+  { name: "Ruộng lúa", effect: "sản lượng lương thực", perLevel: 10 },
+  { name: "Kho lương", effect: "năm dự trữ lương thực", perLevel: 1 },
+  { name: "Xưởng gỗ đá", effect: "gỗ và đá khai thác", perLevel: 10 },
+  { name: "Nhà thợ mộc", effect: "tốc độ xây nhà", perLevel: 15 },
+  { name: "Y quán", effect: "người chết vì già và bệnh", perLevel: -4 },
+  { name: "Tụ linh trận", effect: "chỗ tu luyện", perLevel: 10 },
+];
+export const BUILDING = { FIELD: 0, GRANARY: 1, WORKSHOP: 2, CARPENTER: 3, CLINIC: 4, SPIRIT: 5 } as const;
+/** Gỗ và đá mỗi loại để lên cấp 1, 2, 3, 4, 5. */
+export const BUILDING_COST = [40, 200, 800, 3000, 8000] as const;

@@ -7,30 +7,30 @@ import { Container, Graphics } from "pixi.js";
  */
 export const CELL_HW = 9.8, CELL_HH = 4.9;
 const LINE = 0x3b4466;
-const mix = (a: number, b: number, t: number) => { const ch = (s: number) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t); return (ch(16) << 16) | (ch(8) << 8) | ch(0); };
-const dark = (c: number, k = .25) => mix(c, 0x1d2540, k);
-const light = (c: number, k = .35) => mix(c, 0xffffff, k);
-const stroke = { color: LINE, width: 1.2, alpha: .75, join: "round" as const };
+export const mix = (a: number, b: number, t: number) => { const ch = (s: number) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t); return (ch(16) << 16) | (ch(8) << 8) | ch(0); };
+export const dark = (c: number, k = .25) => mix(c, 0x1d2540, k);
+export const light = (c: number, k = .35) => mix(c, 0xffffff, k);
+export const stroke = { color: LINE, width: 1.2, alpha: .75, join: "round" as const };
 
-function diamond(g: Graphics, hw: number, hh: number, dy = 0) { return g.poly([0, -hh + dy, hw, dy, 0, hh + dy, -hw, dy]); }
+export function diamond(g: Graphics, hw: number, hh: number, dy = 0) { return g.poly([0, -hh + dy, hw, dy, 0, hh + dy, -hw, dy]); }
 /** Hộp isometric: nửa rộng hw, nửa sâu hh trên mặt đất, cao h, đáy ở dy. */
-function box(g: Graphics, hw: number, hh: number, h: number, color: number, dy = 0) {
+export function box(g: Graphics, hw: number, hh: number, h: number, color: number, dy = 0) {
   g.poly([-hw, dy, 0, hh + dy, 0, hh + dy - h, -hw, dy - h]).fill(color).stroke(stroke);
   g.poly([0, hh + dy, hw, dy, hw, dy - h, 0, hh + dy - h]).fill(dark(color)).stroke(stroke);
   diamond(g, hw, hh, dy - h).fill(light(color, .2)).stroke(stroke);
 }
-function roof(g: Graphics, hw: number, hh: number, top: number, h: number, color: number) {
+export function roof(g: Graphics, hw: number, hh: number, top: number, h: number, color: number) {
   g.poly([-hw, top, 0, top + hh, 0, top - h]).fill(color).stroke(stroke);
   g.poly([0, top + hh, hw, top, 0, top - h]).fill(dark(color)).stroke(stroke);
   g.poly([-hw, top, 0, top - h, 0, top - hh]).fill(light(color, .15)).stroke(stroke);
 }
-function shine(g: Graphics, x: number, y: number, r: number) { g.circle(x, y, r).fill({ color: 0xffffff, alpha: .65 }); }
-function sparkle(g: Graphics, x: number, y: number, r: number, c = 0xffe36e) { g.star(x, y, 4, r, r * .35).fill(c); }
+export function shine(g: Graphics, x: number, y: number, r: number) { g.circle(x, y, r).fill({ color: 0xffffff, alpha: .65 }); }
+export function sparkle(g: Graphics, x: number, y: number, r: number, c = 0xffe36e) { g.star(x, y, 4, r, r * .35).fill(c); }
 
 const BASE: Record<string, number> = { "Thường": 0xc9a77a, "Đặc biệt": 0xd8d3e8, "Huyền thoại": 0xfff1c8 };
 
 /** Bộ sinh số giả ngẫu nhiên nhỏ cho hình vẽ (chỉ dùng ở client, cố định để texture giống nhau mỗi lần). */
-function prng(seed: number) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 10000) / 10000; }; }
+export function prng(seed: number) { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 10000) / 10000; }; }
 
 /** Một chùm lá: bóng tối bên dưới, thân lá, mảng sáng phía trên trái, mép lá răng cưa và vài đốm nắng. */
 function leafCluster(g: Graphics, x: number, y: number, r: number, rnd: () => number) {

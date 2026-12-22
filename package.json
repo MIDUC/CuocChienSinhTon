@@ -11,6 +11,7 @@
     "dev:client": "pnpm --filter @gameque/client dev",
     "sim": "pnpm --filter @gameque/server sim",
     "sim:quet": "pnpm --filter @gameque/server sim:quet",
+    "sim:bo-lac": "pnpm --filter @gameque/server sim:bo-lac",
     "hinh": "tsx tools/kiem-tra-hinh.ts",
     "xem": "tsx tools/xem-loai.ts",
     "so-sanh": "tsx tools/so-sanh.ts",

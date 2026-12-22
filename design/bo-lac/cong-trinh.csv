@@ -1,0 +1,35 @@
+ma,ten,nganh,he_tu,cap_mo,tac_dung,tai_nguyen
+BL0001,Nhà tranh,Nhà ở,,0,cho_o,
+BL0002,Nhà sàn,Nhà ở,,0,cho_o,
+BL0003,Nhà đất vách rơm,Nhà ở,,0,cho_o,
+BL0004,Ruộng lúa,Nông nghiệp,,0,san_luong,luong_thuc
+BL0005,Nương ngô,Nông nghiệp,,0,san_luong,luong_thuc
+BL0006,Vườn rau,Nông nghiệp,,0,san_luong,luong_thuc
+BL0007,Ao cá,Chăn nuôi,,0,san_luong,luong_thuc
+BL0008,Chuồng gà,Chăn nuôi,,0,san_luong,luong_thuc
+BL0009,Trại đốn củi,Khai thác,,0,san_luong,go
+BL0010,Lán xẻ gỗ,Khai thác,,0,san_luong,go
+BL0011,Bãi đá,Khai thác,,0,san_luong,da
+BL0012,Lò đẽo đá,Khai thác,,0,san_luong,da
+BL0013,Kho lúa,Kho bãi,,0,kho,luong_thuc
+BL0014,Chum vại,Kho bãi,,0,kho,luong_thuc
+BL0015,Lán gỗ,Kho bãi,,0,kho,go
+BL0016,Bãi chứa đá,Kho bãi,,0,kho,da
+BL0017,Nhà thợ mộc,Xây dựng,,0,xay,
+BL0018,Lò gạch,Xây dựng,,0,xay,
+BL0019,Nhà thầy lang,Y dược,,0,tu_vong,
+BL0020,Giếng nước,Y dược,,0,tu_vong,
+BL0021,Nhà bà đỡ,Y dược,,0,sinh,
+BL0022,Tháp canh,Phòng thủ,,0,phong_thu,
+BL0023,Hàng rào gỗ,Phòng thủ,,0,phong_thu,
+BL0024,Đài tụ khí,Tu luyện,tien,0,cho_tu,
+BL0025,Am tranh,Tu luyện,phat,0,cho_tu,
+BL0026,Hang sát khí,Tu luyện,ma,0,cho_tu,
+BL0027,Lều đồ nho,Tu luyện,nho,0,cho_tu,
+BL0028,Gian vẽ tranh,Tu luyện,hoa,0,cho_tu,
+BL0029,Phòng tĩnh tọa,Tu luyện,,0,dot_pha,
+BL0030,Chợ phiên,Buôn bán,,0,buon_ban,
+BL0031,Nhà ngói,Nhà ở,,1,cho_o,
+BL0032,Ruộng bậc thang,Nông nghiệp,,1,san_luong,luong_thuc
+BL0033,Y quán,Y dược,,1,tu_vong,
+BL0034,Tụ linh trận,Tu luyện,tien,1,cho_tu,

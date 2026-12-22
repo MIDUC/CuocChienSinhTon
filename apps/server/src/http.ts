@@ -82,7 +82,7 @@ export function gameServer(db:Database,executor:Executor,opt:Options={}){
       if(path==="/api/tribe"){send(200,{tribe:await tribes.create(id,input,now)});return;}
       if(path==="/api/tribe/jobs"){send(200,{tribe:await tribes.jobs(id,input,now)});return;}
       if(path==="/api/tribe/appoint"){send(200,await tribes.appoint(id,uuid(input.requestId),input,now));return;}
-      if(path==="/api/tribe/build"){send(200,await tribes.build(id,uuid(input.requestId),input,now));return;}
+      if(path==="/api/tribe/land"){send(200,await tribes.land(id,uuid(input.requestId),input,now));return;}
       if(path==="/api/tribe/skip"&&opt.testTools){send(200,{tribe:await tribes.skip(id,uuid(input.requestId),input,now)});return;}
       if(path==="/api/tribe/seen"){send(200,{tribe:await tribes.seen(id,integer(input.year,0),now)});return;}
       if(path==="/api/command"){send(200,await service.transact(id,uuid(input.requestId),command(input.command),now));return;}

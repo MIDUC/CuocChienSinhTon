@@ -1,10 +1,12 @@
 /** Phần chơi không đụng DB hay Node: tính bù, thao tác và dữ liệu màn hình. Máy chủ và bản chơi thử trong trình duyệt dùng chung. */
 import { MAX_CATCHUP_TICKS, TICK_MS } from "@gameque/shared";
 import { GameError } from "../game/model.js";
+import { EFFECTS, RESOURCES, type EffectKey, type ResourceKey } from "./catalog.js";
+import { parcelAt, type ServiceKey } from "./land.js";
 import { personName } from "./names.js";
 import * as R from "./rules.js";
 import { recordYear, startReport, type AbsenceReport } from "./report.js";
-import { appoint, autoJobs, buildBlocked, buildYield, farmYield, foodNeed, gatherYield, groupIndex, population, realmCounts, setJobs, spiritSlots, stepYear, upgrade, workers, type Jobs, type Named, type Tribe } from "./tribe.js";
+import { appoint, autoJobs, changeLand, foodNeed, foodStore, goodsStore, groupIndex, landSum, population, raidPct, realmCounts, serviceBonus, serviceNeed, setJobs, spiritSlots, stepYear, workStore, workers, yields, type Jobs, type LandAction, type Named, type Tribe } from "./tribe.js";
 
 export const YEAR_MS = R.TRIBE_TICKS_PER_YEAR * TICK_MS;
 export const MAX_CATCHUP_YEARS = Math.floor(MAX_CATCHUP_TICKS / R.TRIBE_TICKS_PER_YEAR);
@@ -34,12 +36,13 @@ export function tribeView(s: StoredTribe, now: number) {
     next: next && { name: next.name, population: Math.ceil((tier.cap * R.TIER_POP_PCT) / 100), realm: R.REALMS[next.realm]!, hasRealm: realms.some((n, c) => c >= next.realm && n > 0), wood: next.cost, stone: next.cost, waitedYears: t.fate },
     population: population(t), workers: workers(t), homes: t.homes, food: units(t.food), wood: units(t.wood), stone: units(t.stone),
     jobs: t.jobs ?? autoJobs(t), autoJobs: !t.jobs,
-    /** Đủ số để màn hình tính trước kết quả khi kéo thanh nghề; sản lượng mỗi người mỗi năm, ×100. */
-    outlook: { need: foodNeed(t), farm: farmYield(t), gather: gatherYield(t), build: buildYield(t), guardSafe: R.GUARD_SAFE, raidPerMissing: R.RAID_PCT_PER_MISSING },
-    buildings: R.BUILDINGS.map((b, kind) => {
-      const level = t.buildings[kind]!;
-      return { kind, name: b.name, effect: b.effect, level, perLevel: b.perLevel, percent: kind !== R.BUILDING.GRANARY, cost: R.BUILDING_COST[level] ?? null, blocked: buildBlocked(t, kind) ?? null };
-    }),
+    /** Dự tính một năm thường với cách chia nghề đang dùng, đơn vị như trong kho. */
+    outlook: outlook(t, t.jobs ?? autoJobs(t)),
+    work: { now: t.work, max: workStore(t) }, steward: t.steward,
+    store: { food: units(foodStore(t)), wood: units(goodsStore(t, "go")), stone: units(goodsStore(t, "da")) },
+    /** Mỗi ô một số: 0 trống, còn lại mã × 8 + cấp; `parcels` là tọa độ từng mảnh 10×10. */
+    land: { cells: t.cells, parcels: Array.from({ length: t.cells.length / R.PARCEL_CELLS }, (_, n) => parcelAt(n)) },
+    services: services(t),
     candidates: candidates(t),
     bands, roots, realms: R.REALMS.map((label, c) => ({ label, count: realms[c]! })),
     named: t.named.map((p) => ({ id: p.id, name: personName(t.seed, p.id), age: t.year - p.born, root: R.ROOTS[p.root]!, element: p.root ? R.ELEMENTS[p.element]! : null, realm: R.REALMS[p.realm]! })),
@@ -89,10 +92,9 @@ export function appointOne(s: StoredTribe, band: number, root: number, realm: nu
   if (!p) throw new GameError("Không còn ai thuộc nhóm này.");
   return p;
 }
-export function build(s: StoredTribe, kind: number): void {
-  const why = buildBlocked(s.tribe, kind);
+export function landAction(s: StoredTribe, a: LandAction): void {
+  const why = changeLand(s.tribe, a);
   if (why) throw new GameError(why);
-  upgrade(s.tribe, kind);
 }
 /** Đã xem báo cáo tới năm `year`. Vừa có năm mới thì giữ lại để không mất tin. */
 export function markSeen(s: StoredTribe, year: number): boolean {
@@ -103,4 +105,17 @@ export function markSeen(s: StoredTribe, year: number): boolean {
 /** Chỉ để chơi thử: cho `years` năm trôi ngay, năm đang chạy dở giữ nguyên. */
 export function skipYears(s: StoredTribe, years: number): void {
   for (let k = 0; k < years; k++) recordYear(s.report, s.tribe, stepYear(s.tribe));
+}
+
+/** Dự tính một năm được mùa bình thường nếu chia nghề như `jobs`. */
+export function outlook(t: Tribe, jobs: Jobs) {
+  const w = workers(t), y = yields(t, jobs), of = (pct: number, each: number) => Math.floor((Math.floor((w * pct) / 100) * each) / 100);
+  return { eat: Math.ceil(foodNeed(t) / 100), food: of(jobs.farm, y.farm), wood: of(jobs.gather, y.wood), stone: of(jobs.gather, y.stone), work: of(jobs.build, y.build), raid: raidPct(t, jobs.guard) };
+}
+/** Các tác dụng đã có công trình: phục vụ được bao nhiêu người, cần bao nhiêu, đang thưởng mấy %. */
+function services(t: Tribe) {
+  return Object.entries(landSum(t).served).map(([key, served]) => {
+    const [effect, res] = key.split(":") as [EffectKey, ResourceKey | undefined], k = key as ServiceKey;
+    return { key, label: EFFECTS[effect].label + (res ? ` ${RESOURCES[res]}` : ""), served, need: serviceNeed(t, k), bonus: serviceBonus(t, k) };
+  }).sort((a, b) => a.key < b.key ? -1 : 1);
 }

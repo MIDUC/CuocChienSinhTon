@@ -3,21 +3,23 @@ import { randomBytes } from "node:crypto";
 import type { Database, Sql } from "../db.js";
 import { GameError } from "../game/model.js";
 import { integer, object, text } from "../game/validation.js";
+import { settle, sumLand } from "./land.js";
 import * as R from "./rules.js";
 import { packEvents, packTotals, startReport, unpackReport } from "./report.js";
-import { appointOne, build, catchUp, changeJobs, markSeen, skipYears, tribeView, type StoredTribe, type TribeView } from "./play.js";
-import { newTribe, type Jobs, type Tribe } from "./tribe.js";
+import { appointOne, catchUp, landAction, changeJobs, markSeen, skipYears, tribeView, type StoredTribe, type TribeView } from "./play.js";
+import { newTribe, type Jobs, type LandAction, type Tribe } from "./tribe.js";
 
 export async function loadTribe(sql: Sql, accountId: string): Promise<StoredTribe | undefined> {
   const row = (await sql.query("SELECT * FROM game_tribes WHERE account_id=$1 FOR UPDATE", [accountId])).rows[0];
   if (!row) return undefined;
   const named = (await sql.query("SELECT id,root,element,realm,born FROM game_tribe_named WHERE account_id=$1 ORDER BY id", [accountId])).rows;
   const [farm, gather, build, guard] = row.jobs as number[];
+  // Bộ lạc lưu trước khi có đất: dựng sẵn nhà cho đủ số chỗ ở cũ.
+  const cells = row.cells.length ? row.cells as number[] : settle(row.tier, row.homes);
   const tribe: Tribe = {
     seed: Number(row.seed), year: row.year, tickCarry: 0, tier: row.tier, people: Int32Array.from(row.people), nextId: row.next_id,
     named: named.map((p) => ({ id: p.id, root: p.root, element: p.element, realm: p.realm, born: p.born })),
-    homes: row.homes, food: Number(row.food), wood: Number(row.wood), stone: Number(row.stone), fate: row.fate,
-    buildings: R.BUILDINGS.map((_, kind) => row.buildings[kind] ?? 0),
+    homes: sumLand(cells).homes, cells, work: row.work, steward: row.steward, food: Number(row.food), wood: Number(row.wood), stone: Number(row.stone), fate: row.fate,
     jobs: farm === undefined ? undefined : { farm, gather: gather!, build: build!, guard: guard! },
   };
   return { accountId, name: row.name, tribe, lastYearAt: Number(row.last_year_at), version: row.version,
@@ -27,9 +29,9 @@ export async function loadTribe(sql: Sql, accountId: string): Promise<StoredTrib
 export async function saveTribe(sql: Sql, s: StoredTribe): Promise<void> {
   const t = s.tribe, j = t.jobs;
   s.version++;
-  await sql.query(`UPDATE game_tribes SET year=$2,last_year_at=$3,tier=$4,people=$5,next_id=$6,homes=$7,food=$8,wood=$9,stone=$10,jobs=$11,fate=$12,report=$13,events=$14,version=$15,buildings=$16 WHERE account_id=$1`,
+  await sql.query(`UPDATE game_tribes SET year=$2,last_year_at=$3,tier=$4,people=$5,next_id=$6,homes=$7,food=$8,wood=$9,stone=$10,jobs=$11,fate=$12,report=$13,events=$14,version=$15,cells=$16,work=$17,steward=$18 WHERE account_id=$1`,
     [s.accountId, t.year, s.lastYearAt, t.tier, [...t.people], t.nextId, t.homes, t.food, t.wood, t.stone, j ? [j.farm, j.gather, j.build, j.guard] : [], t.fate,
-      packTotals(s.report.totals), packEvents(s.report.events), s.version, t.buildings]);
+      packTotals(s.report.totals), packEvents(s.report.events), s.version, t.cells, t.work, t.steward]);
   await sql.query("DELETE FROM game_tribe_named WHERE account_id=$1", [s.accountId]);
   if (t.named.length) await sql.query(`INSERT INTO game_tribe_named(account_id,id,root,element,realm,born)
     SELECT $1::uuid,* FROM unnest($2::int[],$3::int[],$4::int[],$5::int[],$6::int[])`,
@@ -87,11 +89,12 @@ export class TribeService {
     return { tribe: view, ...value };
   }
 
-  async build(id: string, requestId: string, input: unknown, now: number): Promise<{ tribe: TribeView; duplicate: boolean }> {
-    const kind = integer(object(input).kind, 0, R.BUILDINGS.length - 1);
+  /** Đặt, nâng, dời, dỡ công trình; bật tắt quản sự dựng nhà. */
+  async land(id: string, requestId: string, input: unknown, now: number): Promise<{ tribe: TribeView; duplicate: boolean }> {
+    const action = parseLand(input);
     const { view, value } = await this.change(id, now, async (s, tx) => {
       const duplicate = !await fresh(tx, id, requestId, now);
-      if (!duplicate) build(s, kind);
+      if (!duplicate) { if (action.type === "steward") s.tribe.steward = action.on; else landAction(s, action); }
       return { save: !duplicate, value: duplicate };
     });
     return { tribe: view, duplicate: value };
@@ -115,4 +118,16 @@ export class TribeService {
 /** true nếu yêu cầu này chưa từng được xử lý. */
 async function fresh(tx: Sql, id: string, requestId: string, now: number): Promise<boolean> {
   return (await tx.query("INSERT INTO game_commands(account_id,id,created_at) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING id", [id, requestId, now])).rows.length > 0;
+}
+
+function parseLand(input: unknown): LandAction | { type: "steward"; on: boolean } {
+  const o = object(input), cell = (v: unknown) => integer(v, 0, R.PARCELS.at(-1)! * R.PARCEL_CELLS - 1);
+  const cells = () => { if (!Array.isArray(o.cells) || !o.cells.length || o.cells.length > R.PARCEL_CELLS) throw new GameError(`Chọn từ 1 đến ${R.PARCEL_CELLS} ô.`); return o.cells.map(cell); };
+  switch (o.type) {
+    case "place": return { type: "place", id: integer(o.id), cells: cells() };
+    case "upgrade": case "demolish": return { type: o.type, cells: cells() };
+    case "move": return { type: "move", from: cell(o.from), to: cell(o.to) };
+    case "steward": if (typeof o.on === "boolean") return { type: "steward", on: o.on };
+  }
+  throw new GameError("Thao tác trên đất không hợp lệ.");
 }

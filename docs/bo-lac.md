@@ -9,7 +9,7 @@ Hướng mới của game (chốt 22/12/2026): người chơi dẫn một bộ l
 - Tính theo năm. 1 năm game = 24 nhịp = 2 giờ thật (`TRIBE_TICKS_PER_YEAR`, tách khỏi `TICKS_PER_YEAR` của bản sinh vật).
 - Thứ tự một năm: lao động → ăn → sinh → chết, thêm tuổi → tu luyện → lưu dân → lên cấp.
 - Không chỉnh nghề thì quản sự tự chia: đủ ăn trước, 10% canh gác, còn lại xây nhà và khai thác.
-- **Cơ duyên:** đủ dân lên cấp mà thiếu người đủ cảnh giới thì mỗi năm chờ, tỉ lệ đột phá cần thiết tăng thêm 10%.
+- **Cơ duyên:** đủ dân lên cấp mà thiếu người đủ cảnh giới thì mỗi năm chờ, tỉ lệ đột phá cần thiết tăng thêm 15%.
 
 Mọi hằng số ở `tribe/rules.ts`, là đề xuất.
 
@@ -20,15 +20,27 @@ Mọi hằng số ở `tribe/rules.ts`, là đề xuất.
 
 ## Kết quả 40 lượt × 90 ngày
 
+Để mặc quản sự, người chơi không xây gì thêm:
+
 | Mốc | Sớm nhất | Giữa | Muộn nhất |
 |---|---|---|---|
-| Bộ lạc | 2,1 ngày | 2,4 | 2,6 |
-| Đại bộ lạc | 6,8 | 7,1 | 8,8 |
-| Tông tộc | 11,4 | 13,1 | 17,2 |
-| Tiên triều | 16,3 | 23,7 | 31,5 |
-| 45.000 dân | 20,0 | 27,4 | 35,3 |
+| Bộ lạc | 2,3 ngày | 2,4 | 2,6 |
+| Đại bộ lạc | 6,9 | 7,2 | 9,8 |
+| Tông tộc | 11,5 | 12,6 | 17,6 |
+| Tiên triều | 16,7 | 22,3 | 32,0 |
+| 45.000 dân | 19,9 | 26,0 | 35,7 |
 
-Không lượt nào tuyệt chủng. Quản sự tự chia nghề giỏi tới mức không năm nào thiếu ăn, nên áp lực lương thực hiện chỉ có khi người chơi tự chỉnh sai.
+## Đất và công trình
+
+- Mỗi công trình chiếm 1 ô, một mảnh đất 100 ô. Số mảnh theo cấp bộ lạc: 1, 3, 8, 16, 30.
+- Mỗi ô lưu một số: 0 là trống, còn lại là mã × 8 + cấp. Công trình lên tới cấp 5, không vượt cấp bộ lạc.
+- Xây tốn gỗ, đá và **công xây** do thợ xây làm ra mỗi năm. Dỡ thì hoàn một nửa gỗ và đá.
+- Công trình phục vụ một số người. Tác dụng đạt tối đa khi phục vụ đủ, nên bộ lạc lớn lên thì phải xây thêm.
+- Ô kề cùng ngành +5% mỗi ô; Ma kề Phật hoặc Nho −25%. Cùng một loại từ cái thứ sáu chỉ còn một nửa tác dụng.
+- Quản sự tự dựng và nâng nhà ở khi bạn vắng, chừa nửa đầu mỗi mảnh cho người chơi. Tắt được.
+- Canh gác dưới 10% thì có thể bị cướp.
+
+**Thêm công trình:** thêm một dòng vào `design/bo-lac/cong-trinh.csv` rồi chạy `pnpm cong-trinh`, không cần sửa code. Mã đã phát hành thì không đổi, không dùng lại. 34 công trình hiện có là bộ khởi đầu, chờ danh sách đầy đủ. Chế biến, dân tâm, lính, Tín Ngưỡng, triệu hồi, buôn bán, trang trí đã có trong dữ liệu nhưng chưa cho xây, vì hệ thống tương ứng chưa làm.
 
 ## Lưu và API
 
@@ -40,10 +52,12 @@ Một bộ lạc là một dòng trong `game_tribes` (dân là mảng 135 số) 
 | `POST /api/tribe` `{name}` | Lập bộ lạc, mỗi tài khoản một cái |
 | `POST /api/tribe/jobs` `{jobs}` | Chia nghề, tổng 100; `null` là giao cho quản sự |
 | `POST /api/tribe/appoint` `{requestId, band, root, realm}` | Bổ nhiệm một người dân thành người có tên |
+| `POST /api/tribe/land` `{requestId, type, …}` | `place {id, cells}`, `upgrade {cells}`, `move {from, to}`, `demolish {cells}`, `steward {on}` |
+| `POST /api/tribe/skip` `{requestId, years}` | Tua năm để chơi thử, chỉ khi `NODE_ENV` khác `production` |
 | `POST /api/tribe/seen` `{year}` | Đã xem báo cáo tới năm `year` |
 
 **Báo cáo lúc vắng** (`tribe.report`) cộng dồn từ lần bấm đã xem gần nhất: số năm, sinh, chết, chết đói, người đột phá, tài nguyên tăng giảm và tối đa 12 chuyện đáng chú ý. Nếu có năm mới trôi qua trước khi bấm thì báo cáo được giữ lại.
 
 ## Chưa có
 
-Ô đất và linh khí theo ô (đang dùng chỗ tu luyện cố định theo cấp), công trình, chức vị và kế vị, linh thạch và linh dược, chiến tranh, thiên tai ngoài hạn hán.
+Màn hình web, mười hệ tu theo nhóm (chỗ tu đang tính chung), dân tâm, triệu hồi, lính, chức vị và kế vị, quặng, linh thạch và linh dược, thiên tai ngoài hạn hán.

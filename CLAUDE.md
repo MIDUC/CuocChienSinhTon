@@ -24,6 +24,7 @@ Luật chơi đầy đủ: `design/GameQue_QuyTac_Gene.xlsx`. Kế hoạch: `doc
 - `pnpm install` · `pnpm test` · `pnpm typecheck`
 - `pnpm sim [seed] [năm]` — mô phỏng lãnh thổ mẫu trên terminal, in dân số mỗi năm game
 - `pnpm sim:bo-lac [seed] [ngày]` · `pnpm sim:bo-lac quet [lượt] [ngày]` — mô phỏng bộ lạc
+- `pnpm cong-trinh` — kiểm tra `design/bo-lac/cong-trinh.csv` và xuất `config/tribe-buildings.json`
 - `pnpm dev:server` · `pnpm dev:client`
 - `docker compose up -d db` — PostgreSQL cục bộ (tự chạy `apps/server/sql`)
 - `pnpm run config` — xuất lại `config/*.json` từ `design/GameQue_QuyTac_Gene.xlsx` (cần `pip install openpyxl`)

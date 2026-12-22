@@ -44,7 +44,7 @@ export const TO_NASCENT = [0, 0, 20, 200, 1000] as const;
 /** Mỗi lần gặp thiên kiếp (lên Kim Đan, Nguyên Anh) mà hỏng: tỉ lệ chết, tính trên số lần thành công. */
 export const TRIBULATION_DEATH_PCT = 15;
 /** Cơ duyên: mỗi năm bộ lạc đủ dân lên cấp mà thiếu người đủ cảnh giới, tỉ lệ đột phá cần thiết tăng thêm bấy nhiêu %. */
-export const FATE_PCT_PER_YEAR = 10;
+export const FATE_PCT_PER_YEAR = 15;
 /** Tuổi thọ và tỉ lệ chết mỗi năm của người có tên. */
 export const LIFESPAN = [70, 120, 200, 500, 1000] as const;
 export const NAMED_DEATH = [9000, 6000, 5000, 1000, 1000] as const;
@@ -71,7 +71,6 @@ export const FOOD_STORE_YEARS = 3;
 export const GATHER_YIELD = 150; // mỗi thợ mỗi năm, cho cả gỗ lẫn đá
 export const BUILD_YIELD = 80; // chỗ ở mỗi thợ xây mỗi năm
 export const HOME_WOOD = 100; // gỗ cho một chỗ ở
-export const HOME_DECAY = 5000; // phần triệu chỗ ở hỏng mỗi năm
 export const STORE_PER_CAP = 200; // kho gỗ, đá tối đa trên mỗi người của trần dân
 
 // ── Lưu dân: bộ lạc quá ít người thì có người tìm đến, để không tuyệt chủng ──
@@ -83,17 +82,27 @@ export const GUARD_SAFE = 10; // % người lao động canh gác để không a
 export const RAID_PCT_PER_MISSING = 3; // mỗi 1% canh gác còn thiếu thêm bấy nhiêu % khả năng bị cướp một năm
 export const RAID_LOSS_PCT = 15; // % lương thực, gỗ, đá mất mỗi lần
 
-// ── Công trình thường: mỗi loại một cái, nâng tối đa bằng cấp bộ lạc (Thôn trại cấp 1 … Tiên triều cấp 5) ──
-export interface BuildingDef { name: string; effect: string; perLevel: number }
-/** Thứ tự là định dạng lưu: chỉ thêm vào cuối. */
-export const BUILDINGS: readonly BuildingDef[] = [
-  { name: "Ruộng lúa", effect: "sản lượng lương thực", perLevel: 10 },
-  { name: "Kho lương", effect: "năm dự trữ lương thực", perLevel: 1 },
-  { name: "Xưởng gỗ đá", effect: "gỗ và đá khai thác", perLevel: 10 },
-  { name: "Nhà thợ mộc", effect: "tốc độ xây nhà", perLevel: 15 },
-  { name: "Y quán", effect: "người chết vì già và bệnh", perLevel: -4 },
-  { name: "Tụ linh trận", effect: "chỗ tu luyện", perLevel: 10 },
-];
-export const BUILDING = { FIELD: 0, GRANARY: 1, WORKSHOP: 2, CARPENTER: 3, CLINIC: 4, SPIRIT: 5 } as const;
-/** Gỗ và đá mỗi loại để lên cấp 1, 2, 3, 4, 5. */
-export const BUILDING_COST = [40, 200, 800, 3000, 8000] as const;
+// ── Đất và công trình 1 ô ──
+export const PARCEL_CELLS = 100;
+/** Số mảnh đất theo cấp bộ lạc. */
+export const PARCELS = [1, 3, 8, 16, 30] as const;
+/** Số người ở một ô nhà theo cấp nhà; cấp công trình cao nhất bằng cấp bộ lạc. */
+export const HOME_CAP = [10, 16, 30, 45, 60] as const;
+/** Số người một công trình khác phục vụ theo cấp, trước khi nhân `serve` của tác dụng. */
+export const BUILDING_SERVE = [40, 64, 120, 180, 240] as const;
+/** Gỗ, đá và công xây (mỗi loại) cộng dồn tới từng cấp. Nhà chỉ tốn gỗ và công: 1 cho mỗi chỗ ở. */
+export const BUILDING_COST = [20, 32, 60, 90, 120] as const;
+/** Loại mở muộn hơn thì mạnh hơn: thêm % cho mỗi cấp mở. */
+export const TIER_BONUS_PCT = 10;
+/** Cùng một loại từ cái thứ sáu chỉ còn một nửa tác dụng, để xây nhiều loại khác nhau có lợi. Nhà ở không bị giảm. */
+export const SAME_KIND_FULL = 5, SAME_KIND_PCT = 50;
+/** Mỗi ô kề (4 hướng) cùng ngành được cộng; Ma kề Phật hoặc Nho bị trừ. */
+export const NEAR_SAME_PCT = 5, NEAR_CLASH_PCT = 25;
+export const REFUND_PCT = 50;
+/** Công xây để dành được nhiều nhất, theo % trần dân. */
+export const WORK_STORE_PCT = 20;
+/** Kho: mỗi người được phục vụ thêm bấy nhiêu lương thực, gỗ hoặc đá (×100). */
+export const STORE_PER_SERVED = 500;
+/** Chỗ tu: mỗi chỗ thêm cần phục vụ bấy nhiêu người. */
+export const SERVED_PER_SPIRIT = 8;
+export const START_HOMES = 30;

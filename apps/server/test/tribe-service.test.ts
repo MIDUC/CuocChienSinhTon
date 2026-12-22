@@ -111,15 +111,22 @@ describe("bộ lạc lưu thật qua API", () => {
     expect((await call("/api/tribe/appoint", token, { requestId: randomUUID(), band: 9, root: 0, realm: 0 })).status).toBe(400);
   });
 
-  it("xây công trình trừ gỗ đá một lần, chặn khi chưa đủ cấp; tua thử bị khóa ngoài chế độ chơi thử", async () => {
+  it("đặt, nâng, dời, dỡ công trình qua API; gửi lại cùng yêu cầu không trừ hai lần", async () => {
     now = start;
-    const { id, token } = await player("xay", 27), ask = { requestId: randomUUID(), kind: 0 };
-    const one = (await call("/api/tribe/build", token, ask)).body, two = (await call("/api/tribe/build", token, ask)).body;
-    expect(one.duplicate).toBe(false); expect(two.duplicate).toBe(true);
-    expect(two.tribe).toMatchObject({ wood: 60, stone: 10 }); expect(two.tribe.buildings[0]).toMatchObject({ level: 1, blocked: "Cần lên Bộ lạc để nâng tiếp." });
-    expect((await call("/api/tribe/build", token, { requestId: randomUUID(), kind: 0 })).status).toBe(400);
-    expect((await call("/api/tribe/build", token, { requestId: randomUUID(), kind: 1 })).body.error).toBe("Chưa đủ gỗ và đá.");
-    expect((await call("/api/tribe/build", token, { requestId: randomUUID(), kind: 6 })).status).toBe(400);
+    const { id, token } = await player("xay", 27), land = (body: object, requestId = randomUUID()) => call("/api/tribe/land", token, { requestId, ...body });
+    const ask = randomUUID(), one = (await land({ type: "place", id: 4, cells: [0, 1] }, ask)).body, two = (await land({ type: "place", id: 4, cells: [0, 1] }, ask)).body;
+    expect([one.duplicate, two.duplicate]).toEqual([false, true]);
+    expect(two.tribe).toMatchObject({ wood: 60, stone: 10, work: { now: 20 }, steward: true });
+    expect(two.tribe.land.cells.slice(0, 3)).toEqual([33, 33, 0]); expect(two.tribe.land.parcels).toEqual([[0, 0]]);
+    expect(two.tribe.services).toEqual([expect.objectContaining({ key: "san_luong:luong_thuc", served: 84 })]);
+    for (const [body, error] of [
+      [{ type: "place", id: 4, cells: [0] }, "đã có công trình"], [{ type: "place", id: 4, cells: [100] }, "chưa thuộc"], [{ type: "place", id: 9999, cells: [5] }, "Không có"],
+      [{ type: "place", id: 32, cells: [5] }, "Cần lên Bộ lạc"], [{ type: "place", id: 30, cells: [5] }, "chưa xây được"], [{ type: "upgrade", cells: [0] }, "Cần lên Bộ lạc"],
+      [{ type: "place", id: 4, cells: [5] }, "Chưa đủ vật liệu"], [{ type: "place", id: 4, cells: [] }, "Chọn từ 1"], [{ type: "boom" }, "không hợp lệ"], [{ type: "steward", on: 1 }, "không hợp lệ"],
+    ] as const) { const r = await land(body); expect(r.status).toBe(400); expect(r.body.error).toContain(error); }
+    expect((await land({ type: "move", from: 1, to: 12 })).body.tribe.land.cells.slice(0, 13)).toEqual([33, ...Array(11).fill(0), 33]);
+    expect((await land({ type: "demolish", cells: [12] })).body.tribe).toMatchObject({ wood: 70, stone: 20 });
+    expect((await land({ type: "steward", on: false })).body.tribe.steward).toBe(false);
     expect((await call("/api/tribe/skip", token, { requestId: randomUUID(), years: 5 })).status).toBe(404);
     const skip = await app.tribes.skip(id, randomUUID(), { years: 5 }, now);
     expect(skip).toMatchObject({ year: 5, nextYearAt: start + YEAR_MS, report: { years: 5 } });

@@ -88,3 +88,6 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
   .open .card,.open .zoom{display:none}
 }
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+
+.villager{display:block;flex:none;width:34px;aspect-ratio:1/2;background:var(--villagers) no-repeat;background-size:500% 400%}
+.tribe dialog .head .villager{width:clamp(60px,20vw,100px);border-radius:16px;background-color:#efe6d2}

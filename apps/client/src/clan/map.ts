@@ -7,6 +7,7 @@ import { cellId, cellLevel, pack } from "../../../server/src/clan/land.js";
 import type { ClanView } from "../../../server/src/clan/play.js";
 import { CELL_HH, CELL_HW } from "../render/plots.js";
 import { drawTerrainGrid } from "../render/terrain.js";
+import { loadPortraits, walkerTexture } from "./portraits.js";
 import { drawCell, drawGround, flies, person, pictureOf } from "./art.js";
 import { SIDE, cellAt, cellXY, crowd, landTiles, nameSeed, type Look } from "./layout.js";
 
@@ -32,6 +33,7 @@ export class ClanMap {
     this.root.addChild(this.ground, this.patches, this.marks, this.things, this.alerts); this.app.stage.addChild(this.root); this.app.ticker.maxFPS = 30;
     this.app.ticker.add((t) => this.walk(Math.min(100, t.deltaMS)));
     for (const b of BUILDINGS.values()) { const url = pictureOf(b.id); if (url) await this.loadPicture(b.id, url); }
+    await loadPortraits();
     this.ready = true; this.controls();
     new ResizeObserver(() => this.view()).observe(this.host);
     document.addEventListener("visibilitychange", () => { if (document.hidden) this.app.stop(); else this.app.start(); });
@@ -143,7 +145,8 @@ export class ClanMap {
     let k = this.walkers.length;
     for (const [look, n] of want) for (let c = 0; c < n; c++) {
       const rng = new Rng((seed + Math.imul(++k, 0x9e3779b1)) >>> 0), [px, py] = rng.pick(this.parcels) as [number, number], i = px * SIDE + 1 + rng.int(9), j = py * SIDE + 1 + rng.int(9);
-      const b = this.bake(`person:${look}`, () => person(look), undefined, 8), art = new Sprite(b.tex), box = new Container();
+      const body = look === "child" ? undefined : walkerTexture(seed + k, look === "elder");
+      const b = this.bake(`person:${look}:${body?.uid ?? 0}`, () => person(look, body), undefined, 8), art = new Sprite(b.tex), box = new Container();
       art.position.set(b.x, b.y); box.addChild(art); box.scale.set(.62); this.things.addChild(box);
       const w: Walker = { look, box, i, j, ti: i, tj: j, dir: rng.int(4), t: 1, pace: 1100 + rng.int(900), rest: rng.int(3000), rng };
       this.walkers.push(w); this.put(w, 0);

@@ -2,7 +2,7 @@
  * Hình tạm vẽ bằng code cho công trình 1 ô và các mẫu người. Gốc (0,0) là tâm ô trên mặt đất.
  * Hình thật do ChatGPT vẽ: đặt file vào `hinh/` theo mã công trình (hinh/BL0001.png), game tự dùng thay hình tạm.
  */
-import { Container, Graphics } from "pixi.js";
+import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { CELL_HH, CELL_HW, box, dark, diamond, light, prng, roof, shine } from "../render/plots.js";
 import { RICE, STONE, WOOD as WOOD_GOOD, SPIRIT_STONE, isHome, type BuildingRow } from "../../../server/src/clan/catalog.js";
 import type { Look } from "./layout.js";
@@ -113,15 +113,17 @@ const DRESS: Record<Look, Dress> = {
 };
 export const flies = (look: Look): boolean => !!DRESS[look].sword;
 
-/** Người cao khoảng 13 điểm, đầu to, viền mảnh. Chân ở gốc. */
-export function person(look: Look): Container {
+/** Ảnh người lớn và hình dự phòng đều lấy chân làm gốc. */
+export function person(look: Look, body?: Texture): Container {
   const d = DRESS[look], g = new Graphics(), skin = 0xffdcb8, hair = d.hair ?? 0x3a2c33, line = { color: INK, width: .55, alpha: .9 };
   if (d.glow) g.ellipse(0, -6, 6.4, 9).fill({ color: d.glow, alpha: .3 });
   if (d.sword) { g.poly([-8, .6, 7, .6, 10, 1.5, 7, 2.4, -8, 2.4]).fill(0xe8f4ff).stroke(line).roundRect(-9.6, .2, 1.8, 2.8, .4).fill(0xe0a93a); }
   else g.ellipse(0, .2, 3.6, 1.4).fill({ color: 0x1d2540, alpha: .22 });
   if (d.tool === "sword") g.moveTo(3.4, -9).lineTo(-3.6, -2).stroke({ color: 0x8a6a45, width: 1.1, cap: "round" });
+  if (!body) {
   g.roundRect(-1.9, -2, 1.5, 2.2, .5).fill(0x5b4a44).roundRect(.4, -2, 1.5, 2.2, .5).fill(0x5b4a44);
   g.poly([-1.9, -7, 1.9, -7, 3.2, -1.2, -3.2, -1.2]).fill(d.robe).stroke(line).poly([.4, -7, 1.9, -7, 3.2, -1.2, 1, -1.2]).fill(dark(d.robe, .16)).rect(-2.4, -4.6, 4.8, .9).fill(dark(d.robe, .4));
+  }
   const tool = d.tool;
   if (tool && tool !== "sword") {
     g.moveTo(3.6, .2).lineTo(3.6, tool === "spear" ? -14 : tool === "staff" ? -9 : -8.4).stroke({ color: 0x8a5f3a, width: .8, cap: "round" });
@@ -129,7 +131,13 @@ export function person(look: Look): Container {
     if (tool === "axe") g.poly([3.8, -8.8, 6.2, -9.6, 6.4, -6.2, 3.8, -7]).fill(0xc4cbd8).stroke({ ...line, width: .3 });
     if (tool === "hammer") g.roundRect(1.8, -9.6, 4, 2, .4).fill(0x8b93a6).stroke({ ...line, width: .3 });
     if (tool === "spear") g.poly([3.6, -17, 4.7, -13.8, 2.5, -13.8]).fill(0xdfe6f2).stroke({ ...line, width: .3 }).rect(2.9, -13.6, 1.4, 1).fill(0xe04848);
-    g.circle(3.3, -4.4, .8).fill(skin);
+    if (!body) g.circle(3.3, -4.4, .8).fill(skin);
+  }
+  if (body) {
+    const c = new Container(), figure = new Sprite(body);
+    figure.anchor.set(.5, .992); figure.scale.set(16 / body.height);
+    c.addChild(g, figure); c.scale.set(d.size);
+    return c;
   }
   g.circle(0, -9.4, 3.1).fill(skin).stroke(line);
   g.moveTo(-3.1, -9).arc(0, -9.6, 3.2, Math.PI * .96, Math.PI * 2.04).closePath().fill(hair);

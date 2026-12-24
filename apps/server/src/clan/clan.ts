@@ -3,7 +3,8 @@
  * Hàm thuần, chỉ dùng số nguyên và Rng theo (seed, năm) nên cùng seed và cùng thao tác thì cùng kết quả.
  */
 import { Rng } from "@gameque/shared";
-import { B, BUILDINGS, GOODS, PATHS, RICE, STONE, WOOD, isHome, vocationOf, type BuildingRow } from "./catalog.js";
+import { B, BUILDINGS, FURNACES, GOODS, PILLS, PATHS, RICE, STONE, WOOD, isHome, vocationOf, type BuildingRow } from "./catalog.js";
+import { brewYear, reserved } from "./alchemy.js";
 import { healYear, soldiers, trainYear } from "./army.js";
 import { afterCultivate, cultivateYear, discover } from "./cultivate.js";
 import { cellGrade, cellId, cellLevel, costOf, pack, strengths, tally, terrainAt, type Tally } from "./land.js";
@@ -16,7 +17,7 @@ export interface Jobs { farm: number; gather: number; build: number; guard: numb
 export interface QueueItem { cell: number; id: number; grade: number; level: number; left: number }
 
 /** Bộ đếm lưu trong DB: chỉ thêm vào cuối. */
-export const COUNTERS = ["built", "pulls", "homeChests", "weddings", "raids", "breakthroughs", "fights", "stages"] as const;
+export const COUNTERS = ["built", "pulls", "homeChests", "weddings", "raids", "breakthroughs", "fights", "stages", "pills"] as const;
 export type Counter = (typeof COUNTERS)[number];
 
 export interface Clan {
@@ -59,13 +60,17 @@ export interface Clan {
   team: { id: number; row: number }[]; retreat: number;
   /** Mã các cuốn công pháp bộ lạc có, ngoài phẩm Phàm. */
   books: number[];
+  /** Đan trong kho theo PILLS. */
+  pills: number[];
+  /** Lò đang dùng. left: số năm còn lại của mẻ, −1 là chờ nguyên liệu. */
+  brews: { cell: number; pill: number; left: number }[];
 }
 
 /** Loại sự kiện lưu trong DB: chỉ thêm vào cuối. */
 export const EVENTS = ["tier", "realm", "death", "failed", "hunger", "drought", "raid", "wedding", "genius", "sign", "found", "lapse", "fallen", "stage"] as const;
 export type EventKind = (typeof EVENTS)[number];
 export interface ClanEvent { kind: EventKind; /** Người liên quan và số kèm theo. */ who?: Person; n: number }
-export interface YearLog { births: number; deaths: number; starved: number; settlers: number; weddings: number; built: number; fed: number; events: ClanEvent[] }
+export interface YearLog { births: number; deaths: number; starved: number; settlers: number; weddings: number; built: number; fed: number; /** Đan luyện được, số mẻ hỏng. */ pills: number; burst: number; events: ClanEvent[] }
 
 export const share = (n: number, pct: number): number => Math.floor((n * pct) / 100);
 export const stream = (t: Clan, salt: number): Rng => new Rng((t.seed ^ Math.imul(t.year + 1, 0x9e3779b1) ^ salt) >>> 0);
@@ -88,7 +93,7 @@ export function newClan(seed: number): Clan {
     seed: s, year: 0, tier: 0, nextId: 1, nextFamily: 1, people: [], cells: Array<number>(size).fill(0), runs: Array<number>(size).fill(0), keepers: Array<number>(size).fill(0), queue: [], cards: new Map(),
     goods: GOODS.map(() => 0), silver: R.START_SILVER * R.CENT, gold: 0, morale: R.MORALE_START, paths: [], secluded: [], proposals: [], doors: true, autoStone: true, autoRice: true,
     freePulls: 1, pity: R.PITY.map(() => 0), speed: R.SPEED_YEARS.map(() => 0), traitCards: [], homeChests: 1, tradeChests: 0, nonce: 0, goldBought: 0, dailyClaimed: 0, dayStart: COUNTERS.map(() => 0), questClaimed: 0, counters: COUNTERS.map(() => 0),
-    stage: 0, replays: 0, team: [], retreat: R.RETREAT_DEFAULT, books: [],
+    stage: 0, replays: 0, team: [], retreat: R.RETREAT_DEFAULT, books: [], pills: PILLS.map(() => 0), brews: [],
   };
   t.goods[RICE] = R.START_FOOD * R.CENT; t.goods[WOOD] = R.START_WOOD * R.CENT; t.goods[STONE] = R.START_STONE * R.CENT;
   const rng = stream(t, 0x1b873593), families: number[] = [];
@@ -185,16 +190,23 @@ export function keeperPct(b: BuildingRow, p: Person | undefined): number {
   return pct + Math.floor(((v - base) * 25) / base);
 }
 /** Công trình quan trọng được xếp người trước. */
-const urgency = (b: BuildingRow): number => b.makes === RICE ? 0 : b.makes === WOOD || b.makes === STONE ? 1 : b.effect === "cho_tu" ? 2 : 3;
+const urgency = (b: BuildingRow): number => FURNACES.has(b.id) ? -1 : b.makes === RICE ? 0 : b.makes === WOOD || b.makes === STONE ? 1 : b.effect === "cho_tu" ? 2 : 3;
 export const canKeep = (t: Clan, p: Person): boolean => isAdult(p, t.year) && !t.secluded.includes(p.id);
 export function fillKeepers(t: Clan): void {
   const alive = byId(t), busy = new Set<number>();
-  t.keepers.forEach((id, at) => { const p = alive.get(id); if (!id) return; if (!p || !t.cells[at] || !canKeep(t, p)) t.keepers[at] = 0; else busy.add(id); });
+  t.keepers.forEach((id, at) => { const p = alive.get(id); if (!id) return; if (!p || !t.cells[at] || !canKeep(t, p) || (!p.realm && FURNACES.has(cellId(t.cells[at]!)))) t.keepers[at] = 0; else busy.add(id); });
   const empty = t.cells.map((cell, at) => at).filter((at) => t.cells[at] && !t.keepers[at] && !isHome(BUILDINGS.get(cellId(t.cells[at]!))!));
   if (!empty.length) return;
   const free = t.people.filter((p) => !busy.has(p.id) && canKeep(t, p));
   empty.sort((a, b) => urgency(BUILDINGS.get(cellId(t.cells[a]!))!) - urgency(BUILDINGS.get(cellId(t.cells[b]!))!) || a - b);
   for (const at of empty) {
+    // Lò đan cần người tu: lấy người cảnh giới cao nhất chưa giữ lò nào, việc đang làm thì năm sau có người khác thay.
+    if (FURNACES.has(cellId(t.cells[at]!))) {
+      const taken = new Set(t.keepers.filter((id, k) => id && FURNACES.has(cellId(t.cells[k]!))));
+      const p = t.people.reduce<Person | undefined>((a, x) => x.realm > (a?.realm ?? 0) && !taken.has(x.id) && canKeep(t, x) ? x : a, undefined); if (!p) continue;
+      t.keepers = t.keepers.map((id) => id === p.id ? 0 : id); t.keepers[at] = p.id;
+      const k = free.indexOf(p); if (k >= 0) free.splice(k, 1); continue;
+    }
     if (!free.length) return;
     const k = vocationOf(BUILDINGS.get(cellId(t.cells[at]!))!);
     // Việc nghề nào cũng làm được thì giao cho người ít tài nhất, để dành người giỏi.
@@ -248,16 +260,17 @@ function produce(t: Clan, rng: Rng, hands: Hands, sites: Site[], sum: Tally, log
   const cap = storeCap(t, WOOD, sum), foodCap = cap + need * R.FOOD_STORE_YEARS, room = (g: number) => g === RICE ? foodCap : cap;
   const idle = Math.max(0, hands.farm - farmCrew) + Math.max(0, hands.gather - campCrew);
   gain(t, RICE, idle * R.FORAGE * R.CENT, foodCap); gain(t, WOOD, idle * R.FORAGE * R.CENT, cap);
-  let silver = 0;
+  const keep = reserved(t); let silver = 0;
   const step = (s: Site) => (s.b.needs ? (s.b.makes !== undefined ? 1 : 2) : 0);
   for (const s of [...sites].sort((a, b) => step(a) - step(b) || a.at - b.at)) {
     const { b, at, level } = s;
     if (isHome(b)) { t.runs[at] = 100; continue; }
+    if (FURNACES.has(b.id)) continue; // brewYear lo
     let run = keeperPct(b, alive.get(t.keepers[at]!));
     const scale = (n: number) => share(share(Math.floor((n * R.SCALE[level]!) / 10), power[at]!), run);
     if (b.needs && run) {
       const each = Math.floor(R.INPUT_VALUE / b.needs.length); let ratio = 100;
-      const spare = (g: number) => Math.max(0, t.goods[g]! - (g === RICE ? need * R.RICE_KEEP_YEARS : 0));
+      const spare = (g: number) => Math.max(0, t.goods[g]! - keep[g]! - (g === RICE ? need * R.RICE_KEEP_YEARS : 0));
       for (const g of b.needs) { const want = scale(valueQty(each, g)); if (want) ratio = Math.min(ratio, Math.floor((spare(g) * 100) / want)); }
       run = share(run, ratio);
       for (const g of b.needs) t.goods[g] = t.goods[g]! - Math.min(spare(g), scale(valueQty(each, g)));
@@ -303,10 +316,12 @@ function moraleGoal(t: Clan, sum: Tally, fed: number): number {
 }
 
 export function stepYear(t: Clan): YearLog {
-  const log: YearLog = { births: 0, deaths: 0, starved: 0, settlers: 0, weddings: 0, built: 0, fed: 100, events: [] }, rng = stream(t, 0);
+  const log: YearLog = { births: 0, deaths: 0, starved: 0, settlers: 0, weddings: 0, built: 0, fed: 100, pills: 0, burst: 0, events: [] }, rng = stream(t, 0);
   fillKeepers(t);
   // 1. Lao động, sản xuất, thi công
   const sites = sitesOf(t), hands = handsOf(t, sites), before = sumOf(t);
+  for (const s of sites) if (FURNACES.has(s.b.id)) t.runs[s.at] = 0;
+  brewYear(t, log);
   produce(t, rng, hands, sites, before, log);
   build(t, hands, before, log);
   const sum = sumOf(t);

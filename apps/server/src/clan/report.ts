@@ -6,19 +6,19 @@ import { CHAPTERS, chapterOf, stageName } from "./stages.js";
 import * as R from "./rules.js";
 
 /** Thứ tự lưu: chỉ thêm vào cuối. */
-export const REPORT_FIELDS = ["fromYear", "toYear", "fromPop", "fromTier", "births", "deaths", "starved", "settlers", "weddings", "built", "hungryYears", "fromFood", "fromWood", "fromStone", "fromSilver", "fromGold"] as const;
+export const REPORT_FIELDS = ["fromYear", "toYear", "fromPop", "fromTier", "births", "deaths", "starved", "settlers", "weddings", "built", "hungryYears", "fromFood", "fromWood", "fromStone", "fromSilver", "fromGold", "pills", "burst"] as const;
 export interface ReportEvent { year: number; kind: number; id: number; sex: number; surname: number; n: number }
 export interface Report { totals: Record<(typeof REPORT_FIELDS)[number], number>; events: ReportEvent[] }
 
 export function startReport(t: Clan): Report {
-  return { totals: { fromYear: t.year, toYear: t.year, fromPop: t.people.length, fromTier: t.tier, births: 0, deaths: 0, starved: 0, settlers: 0, weddings: 0, built: 0, hungryYears: 0, fromFood: t.goods[0]!, fromWood: t.goods[1]!, fromStone: t.goods[2]!, fromSilver: t.silver, fromGold: t.gold }, events: [] };
+  return { totals: { fromYear: t.year, toYear: t.year, fromPop: t.people.length, fromTier: t.tier, births: 0, deaths: 0, starved: 0, settlers: 0, weddings: 0, built: 0, hungryYears: 0, fromFood: t.goods[0]!, fromWood: t.goods[1]!, fromStone: t.goods[2]!, fromSilver: t.silver, fromGold: t.gold, pills: 0, burst: 0 }, events: [] };
 }
 /** Nhiều chuyện quá thì bỏ chuyện nhỏ và cũ trước. */
 const WEIGHT: Record<(typeof EVENTS)[number], number> = { tier: 9, realm: 5, death: 5, failed: 4, hunger: 6, drought: 1, raid: 3, wedding: 2, genius: 6, sign: 2, found: 4, lapse: 2, fallen: 6, stage: 8 };
 const weight = (e: ReportEvent) => { const k = EVENTS[e.kind]!; return WEIGHT[k] + (k === "realm" || k === "death" ? e.n : 0); };
 export function record(rep: Report, t: Clan, log: YearLog, years = 1): void {
   const x = rep.totals;
-  x.toYear = t.year; x.births += log.births; x.deaths += log.deaths; x.starved += log.starved; x.settlers += log.settlers; x.weddings += log.weddings; x.built += log.built;
+  x.toYear = t.year; x.births += log.births; x.deaths += log.deaths; x.starved += log.starved; x.settlers += log.settlers; x.weddings += log.weddings; x.built += log.built; x.pills += log.pills; x.burst += log.burst;
   if (log.fed < 100) x.hungryYears += years;
   for (const e of log.events) {
     const kind = EVENTS.indexOf(e.kind);

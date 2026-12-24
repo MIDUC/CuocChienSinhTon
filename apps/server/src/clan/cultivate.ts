@@ -16,7 +16,7 @@ export function breakChance(p: Person, place: number): number {
   const kind = rootKind(p.roots), right = suits(p, p.way) || hasFx(p, "wrongOk");
   if (kind === 0 && right) return 100;
   const fx = activeFx(p);
-  return Math.max(5, Math.min(R.BREAK_MAX, R.BREAK_PCT[p.realm]! + R.ROOT_BREAK[kind]! + p.fails * R.BREAK_FAIL_ADD + sumFx(fx, "break") + (p.realm >= 2 ? sumFx(fx, "breakHigh") : 0) + place + (right ? 0 : R.WRONG_BREAK)));
+  return Math.max(5, Math.min(R.BREAK_MAX, R.BREAK_PCT[p.realm]! + R.ROOT_BREAK[kind]! + p.fails * R.BREAK_FAIL_ADD + sumFx(fx, "break") + (p.realm >= 2 ? sumFx(fx, "breakHigh") : 0) + place + p.aid * R.PILL_BREAK + (right ? 0 : R.WRONG_BREAK)));
 }
 /** Công trình của hệ cộng thêm bao nhiêu %, theo số người tu hệ đó. */
 export function placeBonus(sum: Tally, key: "speed" | "breaks", way: number, tuPeople: readonly number[]): number {
@@ -31,7 +31,7 @@ export interface Pace { speed: number; closed: boolean; stonePct: number }
 /** Kinh nghiệm một năm. Đúng công thức Duc chốt: tư chất × hệ số linh căn × (100% + bonus) × (100% + thể chất). */
 export function yearExp(p: Person, pace: Pace, spousePct = 0): number {
   const fx = activeFx(p), low = p.realm <= 1, apt = Math.max(5, p.apt + sumFx(fx, "apt"));
-  const own = 100 + sumFx(fx, "exp") + sumFx(fx, low ? "expLow" : "expHigh") + spousePct, bonus = 100 + pace.speed + (pace.closed ? R.SECLUSION_PCT + R.NO_PILL_PCT + pace.stonePct : 0);
+  const own = 100 + sumFx(fx, "exp") + sumFx(fx, low ? "expLow" : "expHigh") + spousePct, bonus = 100 + pace.speed + (pace.closed ? R.SECLUSION_PCT + pace.stonePct : 0);
   const base = Math.floor((apt * R.ROOT_SPEED[rootKind(p.roots)]! * bonus) / 10000), right = suits(p, p.way) || hasFx(p, "wrongOk");
   return share(share(base, Math.max(10, own)), right ? 100 : R.WRONG_SPEED_PCT);
 }
@@ -50,7 +50,8 @@ export type BreakResult = "up" | "rest" | "burn" | "death";
 /** Thử đột phá một lần. Người đang nghỉ hoặc chưa đầy tầng 10 thì không gọi hàm này. */
 export function tryBreak(rng: Rng, p: Person, place: number): BreakResult {
   const right = suits(p, p.way) || hasFx(p, "wrongOk");
-  if (rng.int(100) < breakChance(p, place)) { p.realm++; p.layer = 1; p.exp = 0; p.fails = 0; return "up"; }
+  const chance = breakChance(p, place); p.aid = 0;
+  if (rng.int(100) < chance) { p.realm++; p.layer = 1; p.exp = 0; p.fails = 0; return "up"; }
   p.fails++;
   if (p.realm >= R.TRIBULATION_FROM && !has(p, FLAG.SUMMONED) && rng.int(100) < R.TRIBULATION_DEATH_PCT) return "death";
   if (!hasFx(p, "noRest")) p.rest = R.BREAK_REST[p.realm]!;

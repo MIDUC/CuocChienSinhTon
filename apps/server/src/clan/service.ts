@@ -6,7 +6,7 @@ import { integer, object, text } from "../game/validation.js";
 import type { ActionResult, ClanAction } from "./actions.js";
 import { prepare, type Seat } from "./army.js";
 import { ROWS, type BattleSetup } from "./battle.js";
-import { BUILDINGS, GOODS, GRADES, PATHS, TRAITS, VOCATIONS } from "./catalog.js";
+import { BUILDINGS, GOODS, GRADES, PATHS, PILLS, TRAITS, VOCATIONS } from "./catalog.js";
 import { newClan } from "./clan.js";
 import { decode, encode } from "./codec.js";
 import { PEOPLE_FILTERS, PEOPLE_SORTS, catchUp, clanView, markSeen, peopleView, perform, personView, runYears, type ClanView, type StoredClan } from "./play.js";
@@ -109,6 +109,8 @@ export function parseAction(input: unknown): ClanAction {
     case "buyGold": return { type: o.type, count: count(R.GOLD_PER_DAY) };
     case "buyStone": return { type: o.type, count: count() };
     case "buy": case "sell": return { type: o.type, good: good(), count: count() };
+    case "brew": return { type: o.type, cell: cell(o.cell), pill: integer(o.pill, -1, PILLS.length - 1) };
+    case "pill": return { type: o.type, id: id(), pill: integer(o.pill, 0, PILLS.length - 1), count: count(R.MAX_PILLS) };
     case "fight": return { type: o.type, ...parseTeam(o) };
     case "daily": case "quest": return { type: o.type, index: integer(o.index, 0, 30) };
   }

@@ -7,8 +7,9 @@
 import { bestTeam, prepare, soldiers, teamMax, type Seat } from "./clan/army.js";
 import { fight } from "./clan/battle.js";
 import { STAGES, chapterOf } from "./clan/stages.js";
+import { cannotTake, lacking } from "./clan/alchemy.js";
 import { act, type ClanAction } from "./clan/actions.js";
-import { B, BUILDINGS, PATHS, REALMS, RICE, STONE, TIER_NAMES, WOOD, isHome } from "./clan/catalog.js";
+import { B, BUILDINGS, FURNACES, PATHS, PILLS, REALMS, RICE, STONE, TIER_NAMES, WOOD, isHome } from "./clan/catalog.js";
 import { COUNTERS, families, foodNeed, nextTier, newClan, pathsLeft, person, stepYear, sumOf, type Clan, type YearLog } from "./clan/clan.js";
 import { realmCap, tried, yearsLeft } from "./clan/cultivate.js";
 import { allowed, pinned } from "./clan/gacha.js";
@@ -17,7 +18,7 @@ import { FLAG, KNOWN, ageOf, has, isMaxed, rootKind, suits, type Person } from "
 import { dailyQuests, quests } from "./clan/quests.js";
 import * as R from "./clan/rules.js";
 
-const blankLog = (): YearLog => ({ births: 0, deaths: 0, starved: 0, settlers: 0, weddings: 0, built: 0, fed: 100, events: [] });
+const blankLog = (): YearLog => ({ births: 0, deaths: 0, starved: 0, settlers: 0, weddings: 0, built: 0, fed: 100, pills: 0, burst: 0, events: [] });
 const speedOf = (p: Person) => p.apt * R.ROOT_SPEED[rootKind(p.roots)]!;
 
 /** Một lần vào game. */
@@ -68,6 +69,7 @@ function buildUp(t: Clan, go: (a: ClanAction) => unknown): void {
     const key = ({ c }: { c: number }) => { const b = BUILDINGS.get(cellId(c))!; return (b.makes === RICE ? (hungry > 0 ? -10 : 0) : b.makes === WOOD || b.makes === STONE ? -5 : b.path ? 1 : 3) + cellLevel(c) * 2; };
     for (const { at } of rows.sort((a, b) => key(a) - key(b)).slice(0, 6)) go({ type: "upgrade", cells: [at] });
   }
+  for (const id of [B.pillHall, B.pillRoom, B.herbGarden]) put(id, Math.max(0, (id === B.pillRoom ? Math.max(1, t.tier - 1) : 1) - have(id)));
   if (t.queue.length < 20) for (const key of [...t.cards.keys()]) { const b = BUILDINGS.get(key >> 3)!; if (!isHome(b) && b.makes !== RICE && allowed(t, b) && free.length > 15) put(b.id, 1); }
 }
 function tend(t: Clan, go: (a: ClanAction) => unknown): void {
@@ -87,8 +89,20 @@ function tend(t: Clan, go: (a: ClanAction) => unknown): void {
   const value = (p: Person) => (short ? (p.realm < short ? 1e7 : 0) : 0) + p.realm * 1e6 + (yearsLeft(t, p) > 40 || p.realm > 2 ? 5e5 : 0) + speedOf(p) + p.layer * 500, pick = able.sort((a, b) => value(b) - value(a))[0];
   if (!pick) return;
   if (!t.secluded.includes(pick.id)) { for (const id of t.secluded) go({ type: "seclude", id, on: false }); go({ type: "seclude", id: pick.id, on: true }); }
+  brewFor(t, pick, go);
   for (const trait of [...t.traitCards]) go({ type: "trait", id: pick.id, trait });
   for (const [k, years] of R.SPEED_YEARS.entries()) while (t.speed[k] && person(t, pick.id)) if (!go({ type: "speed", id: pick.id, years, count: 1 })) break;
+}
+
+/** Đan Phòng luyện đan kinh nghiệm cho người đang được dồn, Đan Các luyện đan đột phá; có viên nào uống viên đó. */
+function brewFor(t: Clan, pick: Person, go: (a: ClanAction) => unknown): void {
+  const sites = t.cells.flatMap((c, cell) => c && FURNACES.has(cellId(c)) && cellId(c) !== B.pillWater ? [{ cell, id: cellId(c) }] : []), hall = sites.find((s) => s.id === B.pillHall);
+  if (hall && !t.brews.some((b) => b.cell === hall.cell)) for (const b of t.brews.slice(R.ALCHEMISTS[t.tier]! - 1)) go({ type: "brew", cell: b.cell, pill: -1 });
+  sites.sort((a, b) => b.id - a.id).forEach(({ cell, id }) => {
+    go({ type: "brew", cell, pill: PILLS.findIndex((x) => x.at === id && (x.kind === "break" || (x.kind === "exp" && x.realm === Math.min(4, pick.realm)))) });
+  });
+  for (const b of t.brews) for (const [good, count] of lacking(t, PILLS[b.pill]!)) go({ type: "buy", good, count: count * 2 });
+  PILLS.forEach((x, pill) => { if (t.pills[pill] && (x.kind !== "exp" || x.realm === pick.realm) && !cannotTake(pick, x)) go({ type: "pill", id: pick.id, pill, count: t.pills[pill]! }); });
 }
 
 const quantile = (list: number[], q: number) => [...list].sort((a, b) => a - b)[Math.floor(q * (list.length - 1))]!;
@@ -98,7 +112,7 @@ function main(): void {
   const tiers = TIER_NAMES.map((): number[] => []), realms = REALMS.map((): number[] => []), bosses = Array.from({ length: R.CHAPTERS }, (): number[] => []), ready = TIER_NAMES.map((): number[] => []), pops: number[][] = []; let fights = 0, wins = 0, low = 1e9, raids = 0, hunger = 0;
   for (let s = 0; s < runs; s++) {
     const t = newClan(sweep ? s + 1 : Number(args[0] ?? 1)), row: number[] = [];
-    if (!sweep) console.log("Ngày | Cấp | Dân/Nhà/Gia đình | No | Lúa/Gỗ/Đá | Bạc/Vàng | Dân tâm | Ô có công trình | Chờ xây | LK/TC/KĐ/NA/HT | Lượt quay | Ải | Lính | Sách");
+    if (!sweep) console.log("Ngày | Cấp | Dân/Nhà/Gia đình | No | Lúa/Gỗ/Đá | Bạc/Vàng | Dân tâm | Ô có công trình | Chờ xây | LK/TC/KĐ/NA/HT | Lượt quay | Ải | Lính | Sách | Đan đã luyện");
     let tier = 0, top = 0, boss = 0, able = 0;
     for (let y = 0; y < days * R.YEARS_PER_DAY; y++) {
       if (y % 3 === 0) visit(t);
@@ -110,7 +124,7 @@ function main(): void {
       for (const m = Math.max(...t.people.map((p) => p.realm)); top < m;) realms[++top]!.push(t.year);
       if (t.year % R.YEARS_PER_DAY === 0) {
         const d = t.year / R.YEARS_PER_DAY; row[d] = t.people.length;
-        if (!sweep) { const n = REALMS.map((_, r) => t.people.filter((p) => p.realm === r).length), u = (g: number) => Math.floor(t.goods[g]! / R.CENT); console.log([d, TIER_NAMES[t.tier], `${t.people.length}/${sumOf(t).homes}/${families(t)}`, log.fed, `${u(RICE)}/${u(WOOD)}/${u(STONE)}`, `${Math.floor(t.silver / R.CENT)}/${t.gold}`, t.morale, `${t.cells.filter(Boolean).length}/${t.cells.length}`, t.queue.length, n.slice(1).join("/"), t.counters[1], t.stage, soldiers(t), t.books.length].join(" | ")); }
+        if (!sweep) { const n = REALMS.map((_, r) => t.people.filter((p) => p.realm === r).length), u = (g: number) => Math.floor(t.goods[g]! / R.CENT); console.log([d, TIER_NAMES[t.tier], `${t.people.length}/${sumOf(t).homes}/${families(t)}`, log.fed, `${u(RICE)}/${u(WOOD)}/${u(STONE)}`, `${Math.floor(t.silver / R.CENT)}/${t.gold}`, t.morale, `${t.cells.filter(Boolean).length}/${t.cells.length}`, t.queue.length, n.slice(1).join("/"), t.counters[1], t.stage, soldiers(t), t.books.length, t.counters[COUNTERS.indexOf("pills")]].join(" | ")); }
       }
     }
     pops.push(row); fights += t.counters[COUNTERS.indexOf("fights")]!; wins += t.counters[COUNTERS.indexOf("stages")]!;

@@ -124,9 +124,7 @@ export const ROOT_BREAK = [0, 10, 5, 0, -5, -10] as const;
 /** Kinh nghiệm tầng n cần n × mức này. Vị trí là cảnh giới. */
 export const EXP_UNIT = [0, 250, 1500, 6000, 30000] as const;
 export const LAYERS = 10;
-export const SECLUSION_SLOTS = 1, SECLUSION_PCT = 300;
-/** Tạm bù khi bế quan vì chưa có đan. Có luyện đan thì đưa về 0. */
-export const NO_PILL_PCT = 200;
+export const SECLUSION_SLOTS = 1, SECLUSION_PCT = 350;
 /** Bế quan tốn linh thạch mỗi năm theo cảnh giới, đủ thì cộng bấy nhiêu %. */
 export const STONES = [0, 10, 20, 40, 80] as const, STONE_PCT = 200;
 export const BREAK_PCT = [0, 60, 40, 30, 20] as const; // từ cảnh giới này lên cảnh giới sau
@@ -139,6 +137,15 @@ export const COMMON_MAX_REALM = 2, COMMON_FREE_APT = 100;
 export const SIGN_FROM = 6, WAY_FROM = 12, WAY_AUTO = 16, WAY_GUESS_PCT = 40;
 export const ELDER_REALM = 2, ELDER_FINDS = 3;
 export const LATE_AGE = 30;
+
+// ── Luyện đan ──
+/** Số đan sư, cũng là số lò chạy cùng lúc, theo cấp bộ lạc. */
+export const ALCHEMISTS = [0, 1, 2, 3, 4] as const;
+/** Tỉ lệ thành công theo cảnh giới đan sư; mỗi cấp lò và mỗi phẩm lò cộng thêm. */
+export const BREW_PCT = [0, 70, 80, 90, 95, 95] as const, BREW_LEVEL_ADD = 3, BREW_GRADE_ADD = 2, BREW_MAX = 98;
+export const BREW_REFUND_PCT = 50; // hỏng lò thì lấy lại nửa nguyên liệu
+export const PILL_EXP_PCT = 1, PILL_APT = 5, PILL_LIFE = 30, PILL_BREAK = 10;
+export const MAX_PILLS = 1000;
 
 // ── Ghim ──
 export const PINS = [5, 10, 15, 20, 25] as const;

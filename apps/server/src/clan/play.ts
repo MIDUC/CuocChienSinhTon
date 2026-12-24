@@ -1,7 +1,8 @@
 /** Phần chơi không đụng DB hay Node: tính bù, dữ liệu màn hình. Điều người chơi chưa biết (hệ hợp, tên thể chất, tư chất chưa đo) không bao giờ có trong dữ liệu trả về. */
 import { MAX_CATCHUP_TICKS, TICK_MS } from "@gameque/shared";
 import { GameError } from "../game/model.js";
-import { ARMS, ATTRS, BUILDINGS, GOODS, HERO_GRADES, PATHS, REALMS, ROOTS, SPIRIT_STONE, TIER_NAMES, TRAITS, VOCATIONS, isHome } from "./catalog.js";
+import { ARMS, ATTRS, BUILDINGS, FURNACES, GOODS, HERO_GRADES, PATHS, PILLS, REALMS, ROOTS, SPIRIT_STONE, TIER_NAMES, TRAITS, VOCATIONS, isHome } from "./catalog.js";
+import { alchemistOf, brewChance, brewSlots, cannotTake, lacking } from "./alchemy.js";
 import { armoury, cannotFight, muster, seatOf, soldiers } from "./army.js";
 import { act, type ActionResult, type ClanAction } from "./actions.js";
 import { EVENTS, families, foodNeed, handsOf, lodgers, nextTier, pathsLeft, person, raidPct, stepYear, storeCap, sumOf, type Clan, type YearLog } from "./clan.js";
@@ -19,7 +20,7 @@ export const YEAR_MS = R.TICKS_PER_YEAR * TICK_MS;
 export const MAX_CATCHUP_YEARS = Math.floor(MAX_CATCHUP_TICKS / R.TICKS_PER_YEAR);
 export interface StoredClan { name: string; clan: Clan; report: Report; lastYearAt: number; version: number }
 
-const blankLog = (): YearLog => ({ births: 0, deaths: 0, starved: 0, settlers: 0, weddings: 0, built: 0, fed: 100, events: [] });
+const blankLog = (): YearLog => ({ births: 0, deaths: 0, starved: 0, settlers: 0, weddings: 0, built: 0, fed: 100, pills: 0, burst: 0, events: [] });
 export function runYears(s: StoredClan, years: number): void { for (let k = 0; k < years; k++) record(s.report, s.clan, stepYear(s.clan)); }
 /** Tính những năm đã trôi; vắng quá 7 ngày thật thì phần dư bị bỏ. Trả về số năm vừa tính. */
 export function catchUp(s: StoredClan, now: number): number {
@@ -65,6 +66,8 @@ export function personView(t: Clan, id: number) {
     cultivation: active ? { layer: p.layer, exp: p.exp, need: expNeed(p), ready: isMaxed(p), canRise: p.realm < realmCap(p), fails: p.fails,
       // Tốc độ và tỉ lệ sẽ lộ ra có đúng hệ hay không nên chỉ báo khi đã biết hệ hợp.
       perYear: sure ? yearExp(p, { speed: placeBonus(sum, "speed", p.way, ways), closed, stonePct: closed ? R.STONE_PCT : 0 }) : null, chance: sure ? breakChance(p, placeBonus(sum, "breaks", p.way, ways)) : null } : null,
+    /** Đan trong kho uống được ngay, và số Phá Cảnh Đan đã uống sẵn. */
+    pills: PILLS.flatMap((x, k) => t.pills[k] && !cannotTake(p, x) ? [k] : []), aid: p.aid,
     // Tuổi thọ còn lại chỉ là ước chừng: người ghim thì biết còn khoảng mấy chục năm.
     lifeLeft: !p.realm ? null : lifeOf(p) >= R.IMMORTAL ? "Không chết già" : `Khoảng ${Math.max(10, Math.round((lifeOf(p) - row.age) / 10) * 10)} năm`,
   };
@@ -89,6 +92,7 @@ export function peopleView(t: Clan, q: PeopleQuery) {
 }
 
 // ── Màn hình chính ──
+const furnaces = (t: Clan): number[] => t.cells.flatMap((c, at) => c && FURNACES.has(cellId(c)) ? [at] : []);
 const units = (n: number) => Math.floor(n / R.CENT);
 /** Những việc đang chờ người chơi, việc gấp trước. Mã để màn hình biết mở chỗ nào. */
 function todo(t: Clan) {
@@ -107,6 +111,12 @@ function todo(t: Clan) {
   if (t.homeChests || t.tradeChests) add("chest", `Có ${t.homeChests + t.tradeChests} rương chưa mở.`);
   if (t.freePulls) add("pull", `Còn ${t.freePulls} lượt quay miễn phí.`);
   if (!t.secluded.length && t.people.some((p) => p.realm > 0 && p.way >= 0)) add("seclude", "Chỗ bế quan đang trống.");
+  const idle = furnaces(t).filter((at) => !t.brews.some((b) => b.cell === at));
+  if (idle.length && t.brews.length < brewSlots(t)) add("brew", "Có lò đan chưa luyện gì. Chọn loại đan để luyện.");
+  if (t.brews.some((b) => !alchemistOf(t, b.cell))) add("brew", "Lò đan thiếu đan sư. Cần một người đã tu luyện, không bế quan.");
+  else if (t.brews.some((b) => b.left < 0 && lacking(t, PILLS[b.pill]!).length)) add("brew", "Lò đan thiếu nguyên liệu.");
+  const eater = t.people.find((p) => t.secluded.includes(p.id) && PILLS.some((x, k) => x.kind === "exp" && t.pills[k]! > 0 && x.realm === p.realm && !cannotTake(p, x)));
+  if (eater) add("pill", `Có đan kinh nghiệm hợp với ${nm(eater)}.`, eater.id);
   if ([...quests(t), ...dailyQuests(t)].some((q) => q.done && !q.claimed)) add("reward", "Có thưởng nhiệm vụ chưa nhận.");
   if (next && !next.trial && next.pop >= next.popNeed && next.have >= next.need) add("stage", `Thắng ải thăng cấp để lên ${TIER_NAMES[t.tier + 1]}.`);
   else if (t.stage === 0) add("stage", "Cử một đội đi đánh ải đầu tiên.");
@@ -135,10 +145,17 @@ export function clanView(s: StoredClan, now: number) {
     army: { soldiers: soldiers(t), armoury: armoury(t, sum), hurt: t.people.reduce((n, p) => n + (p.hurt ? 1 : 0), 0), stage: t.stage, open: Math.min(STAGES, (t.tier + 1) * R.STAGES_PER_CHAPTER), replaysLeft: R.REPLAYS_PER_DAY - t.replays, retreat: t.retreat, books: t.books,
       /** Đội lần trước, bỏ người chưa ra trận được. */
       team: t.team.flatMap((s) => { const p = person(t, s.id)!; return cannotFight(t, p) ? [] : [{ ...personRow(t, p), ...seatOf(t, p, m), row: s.row }]; }) },
+    alchemy: {
+      slots: brewSlots(t), pills: t.pills,
+      furnaces: furnaces(t).map((cell) => {
+        const b = t.brews.find((x) => x.cell === cell), who = alchemistOf(t, cell);
+        return { cell, id: cellId(t.cells[cell]!), alchemist: who ? personRow(t, who) : null, chance: who ? brewChance(t, cell, who) : 0, brew: b ? { pill: b.pill, left: b.left } : null, lacking: b && b.left < 0 ? lacking(t, PILLS[b.pill]!).map(([good, count]) => ({ good, count })) : [] };
+      }),
+    },
     quests: quests(t), daily: dailyQuests(t), todo: todo(t),
     report: x.toYear > x.fromYear ? {
       years: x.toYear - x.fromYear, fromYear: x.fromYear, toYear: x.toYear, population: { from: x.fromPop, to: t.people.length }, tier: { from: TIER_NAMES[x.fromTier]!, to: TIER_NAMES[t.tier]! },
-      births: x.births, deaths: x.deaths, starved: x.starved, settlers: x.settlers, weddings: x.weddings, built: x.built, hungryYears: x.hungryYears,
+      births: x.births, deaths: x.deaths, starved: x.starved, settlers: x.settlers, weddings: x.weddings, built: x.built, pills: x.pills, burst: x.burst, hungryYears: x.hungryYears,
       change: { food: units(t.goods[0]!) - units(x.fromFood), wood: units(t.goods[1]!) - units(x.fromWood), stone: units(t.goods[2]!) - units(x.fromStone), silver: units(t.silver) - units(x.fromSilver), gold: t.gold - x.fromGold },
       events: s.report.events.map((e) => ({ year: e.year, kind: EVENTS[e.kind]!, id: e.id || null, text: eventText(t.seed, e) })),
     } : null,

@@ -13,7 +13,7 @@ import * as R from "../src/clan/rules.js";
 import { startReport } from "../src/clan/report.js";
 import { STAGES, foePower, foesOf, isBoss } from "../src/clan/stages.js";
 
-const log = (): YearLog => ({ births: 0, deaths: 0, starved: 0, settlers: 0, weddings: 0, built: 0, fed: 100, events: [] });
+const log = (): YearLog => ({ births: 0, deaths: 0, starved: 0, settlers: 0, weddings: 0, built: 0, fed: 100, pills: 0, burst: 0, events: [] });
 const go = (t: Clan, a: ClanAction, l = log()) => act(t, a, l);
 const man = (path: number, realm = 0, layer = realm ? 5 : 0, more: Partial<Parameters<typeof makeFighter>[0]> = {}): Fighter =>
   makeFighter({ name: "Thử", attrs: Array(7).fill(50), path, realm, layer, roots: 31, arts: [...ARTS.values()], ...more });

@@ -16,6 +16,7 @@ Game chính. Luật và API ở `apps/server/src/clan/`, màn hình ở `apps/cl
 | `fighters.ts` | Chỉ số, chiêu, chỗ đứng của một người khi ra trận; sức hiển thị |
 | `stages.ts` | 5 chương × 10 ải và địch từng ải |
 | `army.ts` | Lính, công pháp của bộ lạc, đội đi ải, thương vong, phần thưởng |
+| `alchemy.ts` | Luyện đan: lò, đan sư, mẻ đan, uống đan. Công thức là `PILLS` trong `catalog.ts` |
 | `gacha.ts`, `quests.ts` | Quay chung, rương, nhiệm vụ |
 | `actions.ts` | Mọi thao tác của người chơi |
 | `codec.ts` | Trạng thái ↔ dãy byte lưu trong DB |
@@ -26,7 +27,7 @@ Dữ liệu công trình, thể chất, công pháp: sửa `cong-trinh-chon.csv`
 
 ## Một năm (2 giờ thật)
 
-Xếp người quản lý, lính luyện, dưỡng thương → sản xuất → xây → cướp → ăn → chết → sinh → cưới → người mới đến → tu luyện → phát hiện hệ hợp → dân tâm → rương → lên cấp. Vắng tối đa bù 7 ngày thật.
+Xếp người quản lý → luyện đan → sản xuất → xây → cướp → ăn → chết → sinh → cưới → người mới đến → tu luyện → phát hiện hệ hợp → dưỡng thương, lính luyện → dân tâm → rương → lên cấp. Vắng tối đa bù 7 ngày thật.
 
 ## Trận đánh và ải
 
@@ -39,6 +40,15 @@ Xếp người quản lý, lính luyện, dưỡng thương → sản xuất →
 
 **Đề xuất, Duc chưa duyệt** (sửa trong `rules.ts`): máu gấp 3 so với kế hoạch (`HP_PER_BODY = 30`), tự lui mặc định 50% (`RETREAT_DEFAULT`), 30% chết khi gục (`FALL_DEATH_PCT`), số người mỗi đội 5/8/10/12/15 (`TEAM_MAX`), mức thưởng ải.
 
+## Luyện đan
+
+- Đan Phòng luyện đan kinh nghiệm bốn cảnh giới, Tẩy Tủy (+5 tư chất), Diên Thọ (+30 năm). Đan Các luyện Phá Cảnh Đan (+10% cho lần đột phá kế tiếp). Lò Thủy Đan luyện Hồi Xuân Đan (lành vết thương; loại này mình thêm, kế hoạch chưa có). Lò Hắc Đan và Lò Hỏa Đan vẫn làm "đan thường" để bán.
+- Người chơi chọn loại đan cho từng lò, lò luyện tiếp loại đó tới khi đổi. Nguyên liệu lấy từ kho trước các xưởng khác.
+- Đan sư là người quản lý lò, phải đã tu luyện và không bế quan. Số lò chạy cùng lúc là 1/2/3/4 từ Bộ lạc tới Tiên triều. Thành công 70/80/90/95% theo cảnh giới đan sư, lò cao cấp và phẩm tốt cộng thêm, Hộ Đan Trận giảm nửa số lần hỏng. Hỏng thì lấy lại nửa nguyên liệu.
+- Uống không giới hạn. Đan kinh nghiệm loại cao không dùng được cho người cảnh giới thấp. Tư chất nhờ đan không truyền cho con (`aptUp`).
+- Nhiệm vụ tặng thẻ Đan Phòng và Vườn Linh Dược khi lên Bộ lạc, thẻ Đan Các khi lên Đại bộ lạc.
+- Khoản bù khi chưa có đan đã bỏ. Để Kim Đan đầu tiên vẫn quanh ngày 15, bế quan tăng từ +300% lên +350% (`SECLUSION_PCT`), đang là đề xuất.
+
 ## Chạy thử
 
 - `pnpm sim:bo-lac 1 60`: xem bộ lạc seed 1 trong 60 ngày thật.
@@ -47,14 +57,15 @@ Xếp người quản lý, lính luyện, dưỡng thương → sản xuất →
 | Mốc (ngày thật) | Sớm nhất | Giữa | Muộn nhất |
 |---|---|---|---|
 | Bộ lạc | 0,8 | 1,4 | 2,7 |
-| Đại bộ lạc | 5,4 | 5,9 | 7,3 |
-| Tông tộc | 11,8 | 15,3 | 35,3 |
-| Tiên triều | 20,1 | 27,8 | 64,1 |
-| Trúc Cơ đầu tiên | 1,1 | 2,2 | 3,1 |
-| Kim Đan đầu tiên | 11,3 | 18,2 | 64,1 |
-| Nguyên Anh đầu tiên | 36,1 | 43,8 | 62,5 (11/12) |
+| Đại bộ lạc | 5,6 | 6,2 | 7,6 |
+| Tông tộc | 11,9 | 13,7 | 23,3 |
+| Tiên triều | 20,2 | 21,8 | 31,1 |
+| Trúc Cơ đầu tiên | 1,4 | 2,5 | 4,1 |
+| Kim Đan đầu tiên | 10,3 | 14,4 | 28,1 |
+| Nguyên Anh đầu tiên | 23,1 | 32,3 | 48,6 |
+| Hóa Thần đầu tiên | 57,1 | 59,8 | 73,1 (7/12) |
 
-Dân ở mức giữa: ngày 3 có 105, ngày 7 có 248, ngày 14 có 715, ngày 21 có 1.344, ngày 32 có 2.812, ngày 45 có 3.759, ngày 60 có 5.000. Mỗi bộ lạc đánh khoảng 247 trận, thắng mới 46 ải. Chưa bộ lạc nào có Hóa Thần hay qua hết chương 5 sau 75 ngày.
+Dân ở mức giữa: ngày 3 có 106, ngày 7 có 233, ngày 14 có 752, ngày 21 có 1.614, ngày 32 có 2.847, ngày 45 có 3.714, ngày 60 có 4.987. Mỗi bộ lạc đánh khoảng 252 trận, thắng mới 48 ải.
 
 Đo với 5.000 dân: lưu khoảng 300 KB, tính bù 7 ngày mất 0,8 giây, dữ liệu một lần mở game khoảng 9 KB sau khi nén.
 
@@ -84,9 +95,8 @@ Hệ hợp, tên thể chất, tư chất chưa đo **không bao giờ** có tro
 
 ## Đang tạm
 
-- Chưa có đan nên bế quan được cộng thêm `NO_PILL_PCT`. Có luyện đan thì đưa về 0.
 - Phần trang bị trong quay chung (4%) tạm nhập vào thẻ công trình.
-- Chưa có: luyện đan, bảo vật, chọn sách và thuần thục công pháp, binh khí giáp trang bị, chợ đen, Tín Ngưỡng, tác dụng riêng của Thần phẩm. Công trình của các phần đó chưa ra trong quay.
+- Chưa có: bảo vật, chọn sách và thuần thục công pháp, binh khí giáp trang bị, chợ đen, Tín Ngưỡng, tác dụng riêng của Thần phẩm. Công trình của các phần đó chưa ra trong quay.
 - Trận đánh chưa có: đại chiến và thủ nhà (cướp vẫn tính theo tỉ lệ), trận pháp, rút quân giữa trận. Tâm pháp chưa cộng tốc độ tu.
 - Người que trong trận vẽ bằng nét, chưa dùng ảnh thật.
 - Thiên kiếp từ Trúc Cơ lên Kim Đan trở đi: đột phá hỏng có 10% chết, trừ nhân vật quay ra (`TRIBULATION_*`).

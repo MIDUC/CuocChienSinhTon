@@ -14,7 +14,7 @@ import * as R from "../src/clan/rules.js";
 import { record, startReport } from "../src/clan/report.js";
 import { visit } from "../src/sim-bo-lac.js";
 
-const log = (): YearLog => ({ births: 0, deaths: 0, starved: 0, settlers: 0, weddings: 0, built: 0, fed: 100, events: [] });
+const log = (): YearLog => ({ births: 0, deaths: 0, starved: 0, settlers: 0, weddings: 0, built: 0, fed: 100, pills: 0, burst: 0, events: [] });
 const go = (t: Clan, a: ClanAction) => act(t, a, log());
 const play = (seed: number, years: number): Clan => { const t = newClan(seed); for (let y = 0; y < years; y++) { if (y % 3 === 0) visit(t); stepYear(t); } return t; };
 /** Ô trống hợp với công trình. */

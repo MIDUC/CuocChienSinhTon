@@ -40,7 +40,7 @@ const buildings = table("design/bo-lac/cong-trinh-chon.csv").map((r): BuildingRo
   if (site === undefined) bad(`địa hình lạ: ${r["Xây ở"]}`);
   if (tier < 0) bad(`cấp lạ: ${r["Cấp mở"]}`);
   const path = r["Hệ tu"] === "Mọi hệ" ? "all" : r["Hệ tu"]!.split(", ").filter(Boolean).map((x) => { const i = PATHS.indexOf(x as never); if (i < 0) bad(`hệ tu lạ: ${x}`); return i; });
-  const good = (name: string) => { const i = GOODS.findIndex((g) => g.name === name); if (i < 0) bad(`hàng lạ: ${name}`); return i; };
+  const good = (name: string) => { const i = GOODS.findIndex((g) => g.name === name || g.name === `${name} thường`); if (i < 0) bad(`hàng lạ: ${name}`); return i; };
   const needs = [r["Nguyên liệu 1"]!, r["Nguyên liệu 2"]!].filter(Boolean).map(good), out = r["Làm ra"]!;
   // Chỗ tu đầu tiên của mỗi hệ mở ngay từ Thôn trại, để hệ nào cũng chọn được từ đầu.
   if (effect === "cho_tu" && path !== "all" && path.length === 1 && !first.has(r["Hệ tu"]!)) { first.add(r["Hệ tu"]!); tier = 0; }

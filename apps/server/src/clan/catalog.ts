@@ -18,7 +18,7 @@ export const HERO_GRADES = ["Dị Nhân", "Tinh Anh", "Truyền Thuyết", "Th�
 export const GOODS = ([
   ["Lúa", 10], ["Gỗ", 10], ["Đá", 10], ["Rau quả", 10], ["Thịt cá", 10], ["Chè", 12], ["Bông, len", 12], ["Kén tằm", 20], ["Da sống", 12], ["Da thuộc", 30], ["Đất sét", 10], ["Than", 10], ["Quặng", 12], ["Tre", 10],
   ["Dược liệu", 10], ["Linh dược", 60], ["Linh thạch", 10], ["Châu báu", 100], ["Bột", 25], ["Rượu", 30], ["Món ăn", 30], ["Gia vị, hương liệu", 20], ["Vải", 35], ["Lụa", 60], ["Gạch ngói", 30], ["Gốm", 30], ["Thép", 40],
-  ["Binh khí", 90], ["Đồ thủ công", 45], ["Giấy", 30], ["Sách", 80], ["Thuốc", 30], ["Đan", 150], ["Pháp khí, bùa", 120],
+  ["Binh khí", 90], ["Đồ thủ công", 45], ["Giấy", 30], ["Sách", 80], ["Thuốc", 30], ["Đan thường", 150], ["Pháp khí, bùa", 120],
 ] as const).map(([name, price]) => ({ name, price }));
 export const RICE = 0, WOOD = 1, STONE = 2, SPIRIT_STONE = 16;
 /** Nguyên liệu luyện đan thường, ra từ quay chung. */
@@ -72,11 +72,26 @@ export const ARM_BEATS = [-1, -1, 5, 4, 2, 3] as const;
 /** Trại nào luyện binh chủng nào; trại không có trong danh sách thì luyện lính tay không. */
 export const TRAINS: ReadonlyMap<number, number> = new Map([[651, 4], [659, 4], [652, 2], [655, 1], [672, 1], [804, 1], [905, 1], [656, 3], [676, 3], [768, 3], [83, 5], [658, 5], [673, 5], [681, 5], [958, 5], [966, 5]]);
 
-export const BUILDINGS: ReadonlyMap<number, BuildingRow> = new Map((buildingRows as BuildingRow[]).map((b) => [b.id, b]));
 export const TRAITS: ReadonlyMap<number, TraitRow> = new Map((traitRows as TraitRow[]).map((t) => [t.id, t]));
 
 /** Các công trình code gọi thẳng theo mã. */
-export const B = { house: 6, stoneHouse: 7, floatHouse: 11, garden: 23, mansion: 28, apartment: 29, field: 39, terrace: 46, logging: 145, quarry: 182, store: 469, chief: 577, meter: 571 } as const;
+export const B = { house: 6, stoneHouse: 7, floatHouse: 11, garden: 23, mansion: 28, apartment: 29, field: 39, terrace: 46, logging: 145, quarry: 182, store: 469, chief: 577, meter: 571, pillRoom: 994, pillWater: 1001, pillHall: 1010, pillShield: 1017, herbGarden: 999 } as const;
+/** Lò luyện đan có tên: chạy theo mẻ (`alchemy.ts`), không làm hàng như xưởng thường. Lò Hắc Đan và Lò Hỏa Đan vẫn làm đan thường để bán. */
+export const FURNACES: ReadonlySet<number> = new Set([B.pillRoom, B.pillWater, B.pillHall]);
+export const BUILDINGS: ReadonlyMap<number, BuildingRow> = new Map((buildingRows as BuildingRow[]).map((b) => [b.id, FURNACES.has(b.id) ? { ...b, needs: undefined, makes: undefined, silver: undefined } : b]));
+/** years: số năm một mẻ (1 năm = 2 giờ thật). realm: cảnh giới của đan kinh nghiệm. */
+export interface PillRow { name: string; kind: "exp" | "apt" | "life" | "break" | "heal"; at: number; needs: readonly (readonly [good: number, n: number])[]; years: number; realm?: number; note: string }
+/** Vị trí được lưu trong DB: chỉ thêm vào cuối. Công thức theo kế hoạch, còn là đề xuất. */
+export const PILLS: readonly PillRow[] = [
+  { name: "Tụ Khí Đan", kind: "exp", realm: 1, at: B.pillRoom, needs: [[15, 1], [14, 3]], years: 2, note: "Thêm 1% kinh nghiệm Luyện Khí" },
+  { name: "Ngưng Nguyên Đan", kind: "exp", realm: 2, at: B.pillRoom, needs: [[15, 2], [16, 2]], years: 4, note: "Thêm 1% kinh nghiệm Trúc Cơ" },
+  { name: "Kim Nguyên Đan", kind: "exp", realm: 3, at: B.pillRoom, needs: [[15, 4], [16, 5]], years: 6, note: "Thêm 1% kinh nghiệm Kim Đan" },
+  { name: "Anh Nguyên Đan", kind: "exp", realm: 4, at: B.pillRoom, needs: [[15, 8], [16, 10]], years: 12, note: "Thêm 1% kinh nghiệm Nguyên Anh" },
+  { name: "Tẩy Tủy Đan", kind: "apt", at: B.pillRoom, needs: [[15, 5], [17, 1]], years: 12, note: "Tư chất +5 mãi mãi, không truyền cho con" },
+  { name: "Diên Thọ Đan", kind: "life", at: B.pillRoom, needs: [[15, 3], [14, 5]], years: 6, note: "Sống thêm 30 năm" },
+  { name: "Phá Cảnh Đan", kind: "break", at: B.pillHall, needs: [[15, 3], [16, 5]], years: 6, note: "Lần đột phá kế tiếp +10%" },
+  { name: "Hồi Xuân Đan", kind: "heal", at: B.pillWater, needs: [[15, 1], [14, 2]], years: 2, note: "Lành ngay vết thương trong trận" },
+];
 /** Nhà ở: số gia đình mỗi cái. */
 export const HOMES: ReadonlyMap<number, number> = new Map([...BUILDINGS.values()].filter((b) => b.effect === "cho_o" || b.id === B.garden || b.id === B.mansion).map((b) => [b.id, b.id === B.apartment ? 8 : 1]));
 /** Tác dụng đã có trong game. Công trình làm ra hàng hoặc bạc thì luôn mở; còn lại chờ hệ thống của nó. */

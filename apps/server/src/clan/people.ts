@@ -46,6 +46,10 @@ export interface Person {
   drill: number; arm: number;
   /** Số năm còn phải dưỡng thương, chưa ra trận được. */
   hurt: number;
+  /** Phần tư chất nhờ đan, không truyền cho con. */
+  aptUp: number;
+  /** Số Phá Cảnh Đan đã uống, dùng cho lần đột phá kế tiếp. */
+  aid: number;
 }
 
 export const has = (p: Person, flag: number): boolean => (p.flags & flag) !== 0;
@@ -148,7 +152,7 @@ export const rollAttrs = (rng: Rng): number[] => ATTRS.map(() => rng.range(...R.
 /** Con ở khoảng giữa cha mẹ. */
 const childAttr = (rng: Rng, a: number, b: number): number => Math.max(1, ((a + b) >> 1) + rng.range(-R.ATTR_DRIFT, R.ATTR_DRIFT));
 
-const blank = (id: number, born: number, sex: number): Person => ({ id, sex, born, life: 60, anc: Array<number>(14).fill(0), spouse: 0, family: 0, kids: 0, kidGoal: 0, nextKid: 0, surname: 0, roots: 0, apt: R.APT_MEAN, voc: [], gift: 0, way: -1, traits: [], realm: 0, layer: 0, exp: 0, rest: 0, fails: 0, hero: 0, known: 0, flags: 0, attrs: [], drill: 0, arm: 0, hurt: 0 });
+const blank = (id: number, born: number, sex: number): Person => ({ id, sex, born, life: 60, anc: Array<number>(14).fill(0), spouse: 0, family: 0, kids: 0, kidGoal: 0, nextKid: 0, surname: 0, roots: 0, apt: R.APT_MEAN, voc: [], gift: 0, way: -1, traits: [], realm: 0, layer: 0, exp: 0, rest: 0, fails: 0, hero: 0, known: 0, flags: 0, attrs: [], drill: 0, arm: 0, hurt: 0, aptUp: 0, aid: 0 });
 /** Một nửa số người nghiêng về các hệ bộ lạc đã chọn, để công trình không bị bỏ không. */
 const rollGift = (rng: Rng, chosen: readonly number[]): number => chosen.length && rng.int(2) ? rng.pick(chosen) : rng.int(PATHS.length);
 
@@ -173,7 +177,7 @@ export function child(rng: Rng, id: number, year: number, f: Person, m: Person, 
   p.anc = [f.id, m.id, f.anc[0]!, f.anc[1]!, m.anc[0]!, m.anc[1]!, ...f.anc.slice(2, 6), ...m.anc.slice(2, 6)];
   p.life = rng.int(100) < frailPct ? rng.int(R.FRAIL_PCT) : rng.range(R.LIFE_MIN, R.LIFE_MAX);
   p.surname = f.surname; p.family = m.family;
-  p.apt = childApt(rng, f.apt, m.apt); p.voc = VOCATIONS.map((_, k) => childVoc(rng, f.voc[k]!, m.voc[k]!));
+  p.apt = childApt(rng, f.apt - f.aptUp, m.apt - m.aptUp); p.voc = VOCATIONS.map((_, k) => childVoc(rng, f.voc[k]!, m.voc[k]!));
   p.roots = childRoots(rng, f.roots, m.roots); p.gift = rollGift(rng, chosen);
   p.attrs = ATTRS.map((_, k) => childAttr(rng, f.attrs[k]!, m.attrs[k]!));
   if (p.roots) p.traits = childTraits(rng, f, m);

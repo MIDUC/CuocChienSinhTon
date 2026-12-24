@@ -295,10 +295,10 @@ function produce(t: Clan, rng: Rng, hands: Hands, sites: Site[], sum: Tally, log
 }
 
 /** Bên gọi sao chép mảng ô một lần trước khi hoàn tất cả lượt. */
-export function finishBuilding(t: Clan, q: { cell: number; id: number; grade: number; level: number }, log: YearLog): void {
+export function finishBuilding(t: Clan, q: { cell: number; id: number; grade: number; level: number }, log: YearLog, facing?: number): void {
   const old = t.cells[q.cell]!;
   if (old && q.level === 1) addCard(t, cellId(old), cellGrade(old));
-  t.cells[q.cell] = pack(q.id, q.grade, q.level, cellFacing(old));
+  t.cells[q.cell] = pack(q.id, q.grade, q.level, facing ?? cellFacing(old));
   if (q.level === 1) t.runs[q.cell] = isHome(BUILDINGS.get(q.id)!) ? 100 : 0;
   log.built++; count(t, "built");
 }

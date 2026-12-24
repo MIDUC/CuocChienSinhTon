@@ -51,7 +51,7 @@ const grade = (g: number) => `<i class="grade g${g}">${GRADES[g]}</i>`;
 export async function play(src: Source): Promise<void> {
   document.body.append(root);
   let v: ClanView, map: ClanMap, testTools = false, busy = false, tab: Tab | undefined, picked = -1, seenYear = -1, timer = 0, toastTimer = 0;
-  let brush: { id: number; grade: number } | undefined, moving = -1, wrecking = false, shown = PAGE, filter = { text: "", group: "", terrain: "" };
+  let brush: { id: number; grade: number; facing: number } | undefined, moving = -1, wrecking = false, shown = PAGE, filter = { text: "", group: "", terrain: "" };
   let people: PeopleQuery = { filter: "all", sort: "id", voc: 0, page: 0 }, after: (() => void) | undefined;
 
   function toast(text: string) { const t = root.querySelector<HTMLElement>(".toast"); if (!t) return; t.textContent = text; t.classList.add("on"); clearTimeout(toastTimer); toastTimer = window.setTimeout(() => t.classList.remove("on"), 3600); }
@@ -93,14 +93,15 @@ export async function play(src: Source): Promise<void> {
   async function start(first: ClanView) {
     v = first;
     await loadIllustrations();
-    root.innerHTML = `<div class="map"><div class="zoom"><button id="out" aria-label="Thu nhỏ">−</button><button id="in" aria-label="Phóng to">+</button></div></div>
+    root.innerHTML = `<div class="map"><div class="zoom"><button id="center-village" aria-label="Căn giữa làng" title="Căn giữa làng">⌖</button><button id="out" aria-label="Thu nhỏ">−</button><button id="in" aria-label="Phóng to">+</button></div></div>
       <header><div class="who"><h1></h1><span id="when"></span></div><div class="res"></div>${testTools ? `<div class="skip"><span>Tua thử</span>${[1, 4, 12].map((n) => `<button data-skip="${n}">${n} năm</button>`).join("")}</div>` : ""}<button id="leave">${src.trial ? "Chơi lại" : "Thoát"}</button></header>
       <section class="goal"></section><nav>${Object.entries(TABS).map(([k, t], i) => `<button data-tab="${k}">${icon(i)}${t}</button>`).join("")}</nav>
       <aside hidden><div class="head"><h2></h2><button id="close" aria-label="Đóng bảng">×</button></div><div class="body"></div></aside>
       <div class="card" hidden></div><div class="bar" hidden></div><dialog></dialog><div class="toast" role="status"></div>`;
     root.classList.add("playing");
-    map = new ClanMap($(".map"), { tap, paint: (cells) => void place(cells) }); await map.init();
+    map = new ClanMap($(".map"), { tap, preview, limit: () => brush ? stock(brush.id, brush.grade) : 0, paint: (cells) => void place(cells) }); await map.init();
     Object.assign(window, { __map: map });
+    $("#center-village").onclick = () => map.fit();
     $("#in").onclick = () => map.zoomBy(1.35); $("#out").onclick = () => map.zoomBy(1 / 1.35);
     $("#close").onclick = () => { tab = undefined; panel(); };
     $("#leave").onclick = () => src.trial ? confirmReset() : void signOut().then(() => location.reload());
@@ -153,19 +154,39 @@ export async function play(src: Source): Promise<void> {
     card();
   }
   function choose(id: number, g: number) {
-    const b = BUILDINGS.get(id)!, at = picked >= 0 && can(b)(picked) ? picked : -1; hideCard(); brush = { id, grade: g }; map.setMode("place", id, can(b)); bar();
+    const b = BUILDINGS.get(id)!, at = picked >= 0 && can(b)(picked) ? picked : -1; hideCard(); brush = { id, grade: g, facing: 0 }; map.setMode("place", id, can(b)); bar();
     if (at >= 0) void place([at]);
   }
   const price = (b: BuildingRow, level: number) => { const c = costOf(b, level); return `${num(c.wood)} gỗ${c.stone ? `, ${num(c.stone)} đá` : ""}${level > 1 ? `, ${num(c.work)} công` : ""}`; };
   async function place(cells: number[]) {
     if (!brush) return; const { id, grade: g } = brush, n = Math.min(cells.length, stock(id, g)), b = BUILDINGS.get(id)!;
-    await act({ type: "place", id, grade: g, cells: cells.slice(0, n) }, n < cells.length ? `Kho chỉ còn ${n} thẻ, đã đặt ${n} ô.` : `Đã đặt ${n > 1 ? `${n} ` : ""}${b.name}.`);
+    await act({ type: "place", id, grade: g, facing: brush.facing, cells: cells.slice(0, n) }, n < cells.length ? `Kho chỉ còn ${n} thẻ, đã đặt ${n} ô.` : `Đã đặt ${n > 1 ? `${n} ` : ""}${b.name}.`);
+  }
+  function preview(count: number): boolean {
+    if (!brush) return false;
+    const cost = costOf(BUILDINGS.get(brush.id)!, 1), n = count || 1;
+    const wood = cost.wood * n, stone = cost.stone * n;
+    const ok = wood <= v.goods[WOOD]!.have && stone <= v.goods[STONE]!.have;
+    const line = root.querySelector<HTMLElement>("#estimate");
+    if (line) {
+      line.classList.toggle("bad", !ok);
+      line.textContent = `${count ? n + " ô" : "Mỗi ô"} · ${num(wood)} gỗ · ${num(stone)} đá${ok ? "" : " · Thiếu vật liệu"}`;
+    }
+    return ok;
   }
   function bar() {
     const el = $(".bar"), show = !!brush || moving >= 0; el.hidden = !show; root.classList.toggle("placing", show); if (!show) return;
     const b = BUILDINGS.get(brush ? brush.id : cellId(v.land.cells[moving]!))!;
-    el.innerHTML = brush ? `<div><b>${esc(b.name)}</b><small>Còn ${stock(brush.id, brush.grade)} thẻ · ${price(b, 1)} mỗi cái. ${siteText(b)}. Chạm hoặc quét lên ô sáng.</small></div><button class="main">Xong</button>` : `<div><b>Dời ${esc(b.name)}</b><small>Chạm ô mới. Ô đã có công trình thì hai cái đổi chỗ.</small></div><button>Thôi</button>`;
-    on(el, "button", stop);
+    el.innerHTML = brush ? `<img class="painted" alt="" src="${map.icon(b.id, 1, brush.facing)}" style="transform:scaleX(${brush.facing % 2 ? -1 : 1})"><div><b>${esc(b.name)} ×${stock(brush.id, brush.grade)}</b><small id="estimate"></small></div><button id="turn" aria-label="Xoay trước khi đặt">↻ Xoay</button><button class="main">Xong</button>` : `<div><b>Dời ${esc(b.name)}</b><small>Chạm ô mới. Ô đã có công trình thì hai cái đổi chỗ.</small></div><button>Thôi</button>`;
+    on(el, "button:not(#turn)", stop);
+    if (brush) {
+      preview(0);
+      on(el, "#turn", () => {
+        if (!brush) return;
+        brush.facing = (brush.facing + 1) % 4;
+        bar(); map.turnPreview(brush.facing);
+      });
+    }
   }
   function card() {
     const el = $(".card"), cell = picked >= 0 ? v.land.cells[picked] ?? 0 : 0, q = picked >= 0 ? queued(picked) : undefined; el.hidden = !cell && !q; if (!cell && !q) return;
@@ -206,17 +227,19 @@ export async function play(src: Source): Promise<void> {
   // Xây
   const all = [...BUILDINGS.values()], groups = [...new Set(all.map((b) => b.group))];
   function buildShell(body: HTMLElement) {
-    body.innerHTML = `<div id="queue"></div><h3>Thẻ trong kho</h3><div class="row"><select id="terrain" aria-label="Địa hình"><option value="">Mọi địa hình</option>${TERRAINS.map((t, k) => `<option value="${k}"${filter.terrain === String(k) ? " selected" : ""}>Hợp ${t.toLowerCase()}</option>`).join("")}</select><select id="group" aria-label="Ngành"><option value="">Mọi ngành</option>${groups.map((g) => `<option${g === filter.group ? " selected" : ""}>${esc(g)}</option>`).join("")}</select></div><div class="list"></div><button id="fuse">Ghép 3 thẻ thừa lấy 1 thẻ khác</button>`;
-    const change = () => { filter = { text: "", group: $<HTMLSelectElement>("#group").value, terrain: $<HTMLSelectElement>("#terrain").value }; shown = PAGE; buildList(); };
-    $("#group").onchange = change; $("#terrain").onchange = change; on(body, "#fuse", () => fuse());
+    body.innerHTML = `<div id="queue"></div><h3>Thẻ trong kho</h3><input type="search" id="find-card" aria-label="Tìm thẻ công trình" placeholder="Tìm tên, ngành hoặc sản phẩm…" value="${esc(filter.text)}"><div class="row"><select id="terrain" aria-label="Địa hình"><option value="">Mọi địa hình</option>${TERRAINS.map((t, k) => `<option value="${k}"${filter.terrain === String(k) ? " selected" : ""}>Hợp ${t.toLowerCase()}</option>`).join("")}</select><select id="group" aria-label="Ngành"><option value="">Mọi ngành</option>${groups.map((g) => `<option${g === filter.group ? " selected" : ""}>${esc(g)}</option>`).join("")}</select></div><div class="list"></div><button id="fuse">Ghép 3 thẻ thừa lấy 1 thẻ khác</button>`;
+    const change = () => { filter = { text: $<HTMLInputElement>("#find-card").value, group: $<HTMLSelectElement>("#group").value, terrain: $<HTMLSelectElement>("#terrain").value }; shown = PAGE; buildList(); };
+    $("#find-card").oninput = change; $("#group").onchange = change; $("#terrain").onchange = change; on(body, "#fuse", () => fuse());
   }
   function buildList() {
     const q = v.queue, first = q[0], g = (k: number) => v.goods[k]!.have;
     let wait = ""; if (first && first.left < 0) { const c = costOf(BUILDINGS.get(first.id)!, first.level); if (c.wood > g(WOOD) || c.stone > g(STONE)) wait = `Việc đầu tiên đang chờ thêm ${[c.wood > g(WOOD) && `${num(c.wood - g(WOOD))} gỗ`, c.stone > g(STONE) && `${num(c.stone - g(STONE))} đá`].filter(Boolean).join(", ")}.`; }
     $("#queue").innerHTML = q.length ? `<h3>Hàng chờ: ${q.length} việc</h3><p>${v.hands.build} thợ làm được khoảng ${num(v.hands.build * R.BUILD_OUT)} công mỗi năm. ${wait}</p>${q.slice(0, 5).map((x) => `<button class="line" data-cell="${x.cell}"><span>${esc(BUILDINGS.get(x.id)!.name)}<small>${x.level > 1 ? `Nâng lên cấp ${x.level}` : "Xây mới"}</small></span><em>${num(x.left < 0 ? costOf(BUILDINGS.get(x.id)!, x.level).work : x.left)} công</em></button>`).join("")}` : "<p>Chọn thẻ rồi chạm hoặc quét lên đất. Đủ gỗ và đá là đặt được ngay.</p>";
     on($("#queue"), "[data-cell]", (b) => { stop(); picked = Number(b.dataset.cell); map.setMode("tap", picked); if (innerWidth <= 760) { tab = undefined; panel(); } card(); });
-    const list = v.cards.map((c) => ({ ...c, b: BUILDINGS.get(c.id)! })).filter(({ b }) => (!filter.group || b.group === filter.group) && (!filter.terrain || fits(b, Number(filter.terrain)))).sort((a, z) => (v.paths.open.length ? 0 : Number(z.b.effect === "cho_tu") - Number(a.b.effect === "cho_tu")) || Number(isHome(z.b)) - Number(isHome(a.b)) || Number(z.b.makes === RICE) - Number(a.b.makes === RICE) || z.grade - a.grade || a.id - z.id);
-    $(".list").innerHTML = (list.slice(0, shown).map(({ b, count, grade: g }) => { const locked = b.tier > v.tier.index; return `<button class="item" data-id="${b.id}" data-grade="${g}"${locked ? " disabled" : ""}><img alt="" src="${map.icon(b.id, 1)}"><span><b>${esc(b.name)}</b>${g ? ` ${grade(g)}` : ""}<small class="does">${esc(does(b))}</small><small>${locked ? `Mở ở ${TIER_NAMES[b.tier]}` : siteText(b)}</small></span><em>×${count}</em></button>`; }).join("") || "<p>Không có thẻ nào hợp. Mở rương hoặc quay ở bảng Quay để có thêm thẻ.</p>") + (list.length > shown ? `<button id="more">Xem thêm ${list.length - shown} loại</button>` : "");
+    const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replaceAll("đ", "d");
+    const query = fold(filter.text.trim());
+    const list = v.cards.map((c) => ({ ...c, b: BUILDINGS.get(c.id)! })).filter(({ b }) => (!query || fold(b.name + " " + b.group + " " + does(b)).includes(query)) && (!filter.group || b.group === filter.group) && (!filter.terrain || fits(b, Number(filter.terrain)))).sort((a, z) => (v.paths.open.length ? 0 : Number(z.b.effect === "cho_tu") - Number(a.b.effect === "cho_tu")) || Number(isHome(z.b)) - Number(isHome(a.b)) || Number(z.b.makes === RICE) - Number(a.b.makes === RICE) || z.grade - a.grade || a.id - z.id);
+    $(".list").innerHTML = (list.slice(0, shown).map(({ b, count, grade: g }) => { const locked = b.tier > v.tier.index; return `<button class="item" data-id="${b.id}" data-grade="${g}"${locked ? " disabled" : ""}><img alt="" src="${map.icon(b.id, 1)}"><span><b>${esc(b.name)}</b>${g ? ` ${grade(g)}` : ""}<small class="does">${esc(does(b))}</small><small>${locked ? `Mở ở ${TIER_NAMES[b.tier]}` : siteText(b)}</small></span><em>×${count}</em></button>`; }).join("") || (filter.text ? "<p>Không tìm thấy thẻ phù hợp.</p>" : "<p>Không có thẻ nào hợp. Mở rương hoặc quay ở bảng Quay để có thêm thẻ.</p>")) + (list.length > shown ? `<button id="more">Xem thêm ${list.length - shown} loại</button>` : "");
     on($(".list"), ".item:not(:disabled)", (b) => choose(Number(b.dataset.id), Number(b.dataset.grade))); on($(".list"), "#more", () => { shown += PAGE; buildList(); });
   }
   function fuse(g = 0, use = new Map<number, number>(), want = 0) {

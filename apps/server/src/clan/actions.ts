@@ -13,7 +13,7 @@ import { dailyQuests, quests } from "./quests.js";
 import * as R from "./rules.js";
 
 export type ClanAction =
-  | { type: "place"; id: number; grade: number; cells: number[] } | { type: "upgrade"; cells: number[] } | { type: "rotate"; cell: number } | { type: "move"; from: number; to: number } | { type: "demolish"; cells: number[] }
+  | { type: "place"; facing?: number; id: number; grade: number; cells: number[] } | { type: "upgrade"; cells: number[] } | { type: "rotate"; cell: number } | { type: "move"; from: number; to: number } | { type: "demolish"; cells: number[] }
   | { type: "cancel"; cell: number } | { type: "reorder"; cell: number; to: number } | { type: "keeper"; cell: number; id: number }
   | { type: "fuse"; cards: { id: number; grade: number; count: number }[]; want: number }
   | { type: "jobs"; jobs: Jobs | null } | { type: "settings"; doors?: boolean; autoStone?: boolean; autoRice?: boolean }
@@ -36,7 +36,7 @@ const waiting = (t: Clan, at: number) => t.queue.some((q) => q.cell === at);
 const spend = (t: Clan, silver: number) => { if (t.silver < silver) fail(`Chưa đủ bạc: cần ${Math.ceil(silver / R.CENT)}, đang có ${Math.floor(t.silver / R.CENT)}.`); t.silver -= silver; };
 const distinct = (cells: readonly number[]) => { if (!cells.length || new Set(cells).size !== cells.length) fail("Danh sách ô bị trống hoặc trùng."); };
 
-function place(t: Clan, id: number, grade: number, cells: number[], log: YearLog): void {
+function place(t: Clan, id: number, grade: number, cells: number[], log: YearLog, facing?: number): void {
   const b = BUILDINGS.get(id) ?? fail("Không có công trình này."); distinct(cells);
   if (b.tier > t.tier) fail(`Cần lên ${TIER_NAMES[b.tier]} để xây ${b.name}.`);
   if ((t.cards.get(id * 8 + grade) ?? 0) < cells.length) fail(`Trong kho không đủ thẻ ${b.name}.`);
@@ -55,7 +55,7 @@ function place(t: Clan, id: number, grade: number, cells: number[], log: YearLog
   t.goods[WOOD] = t.goods[WOOD]! - wood * R.CENT;
   t.goods[STONE] = t.goods[STONE]! - stone * R.CENT;
   t.cells = t.cells.slice();
-  for (const cell of cells) finishBuilding(t, { cell, id, grade, level: 1 }, log);
+  for (const cell of cells) finishBuilding(t, { cell, id, grade, level: 1 }, log, facing);
 }
 function upgrade(t: Clan, cells: number[]): void {
   distinct(cells);
@@ -172,7 +172,7 @@ function useTrait(t: Clan, p: Person, trait: number): void {
 /** Sự kiện sinh ra ngay lúc bấm được ghi vào `log`, để cộng vào báo cáo như chuyện trong năm. */
 export function act(t: Clan, a: ClanAction, log: YearLog): ActionResult {
   switch (a.type) {
-    case "place": place(t, a.id, a.grade, a.cells, log); return {};
+    case "place": place(t, a.id, a.grade, a.cells, log, a.facing); return {};
     case "upgrade": upgrade(t, a.cells); return {};
     case "rotate": {
       inside(t, a.cell);

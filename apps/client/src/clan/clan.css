@@ -114,3 +114,13 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 }
 .tribe .loot .painted,.tribe p .painted{width:23px;height:23px;margin-right:3px}.tribe .man .villager{width:26px}
 .tribe dt .painted{width:19px;height:19px;margin-right:3px}
+.tribe #find-card{width:100%;margin-bottom:9px}
+.tribe #turn{white-space:nowrap}
+.tribe #estimate{font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+  .tribe .bar{gap:5px;padding:7px}
+  .tribe .bar button{padding:5px 8px;font-size:14px}
+  .tribe .bar b{font-size:14px}
+  .tribe .bar small{font-size:12px}
+  .tribe.placing .zoom{bottom:114px}
+}

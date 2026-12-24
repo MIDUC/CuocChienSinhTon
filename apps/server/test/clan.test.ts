@@ -118,12 +118,13 @@ describe("công trình", () => {
     const c = costOf(BUILDINGS.get(B.field)!, 1), cards = t.cards.get(B.field * 8)!;
     t.goods[WOOD] = 2 * c.wood * R.CENT - 1;
     t.goods[STONE] = 2 * c.stone * R.CENT;
-    const a = { type: "place", id: B.field, grade: 0, cells } as const;
+    const a = { type: "place", id: B.field, grade: 0, facing: 3, cells } as const;
     expect(() => act(t, a, events)).toThrow("Không đủ vật liệu");
     expect(cells.map(k => t.cells[k])).toEqual([0, 0]);
     expect(t.cards.get(B.field * 8)).toBe(cards);
     t.goods[WOOD] = t.goods[WOOD]! + 1;
     act(t, a, events);
+    expect(cells.map(k => cellFacing(t.cells[k]!))).toEqual([3,3]);
     expect(cells.map(k => cellId(t.cells[k]!))).toEqual([B.field, B.field]);
     expect([t.goods[WOOD], t.goods[STONE], events.built, t.cards.get(B.field * 8)]).toEqual([0,0,2,cards-2]);
     expect(stepYear(t).built).toBe(0);

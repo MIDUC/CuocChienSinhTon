@@ -18,7 +18,7 @@ const SIZE = .18;
 interface Visit { k: number; cell: number; i: number; j: number; field: boolean }
 interface Baked { tex: Texture; x: number; y: number; scale: number }
 interface Walker { look: Look; box: Container; i: number; j: number; ti: number; tj: number; visit?: Visit; route?: [number,number][]; elapsed: number; duration: number; t: number; pace: number; rest: number; rng: Rng }
-export interface MapEvents { tap: (cell: number) => void; paint: (cells: number[]) => void }
+export interface MapEvents { limit: () => number; preview: (count: number) => boolean; tap: (cell: number) => void; paint: (cells: number[]) => void }
 
 export class ClanMap {
   private app = new Application(); private root = new Container(); private ground = new Container(); private river = new Container(); private patches = new Container(); private alerts = new Graphics(); private marks = new Graphics(); private things = new Container();
@@ -27,6 +27,8 @@ export class ClanMap {
   private water = new Set<string>();
   private wet = (i: number,j: number) => this.water.has(i + "," + j);
   private landKey = ""; private patchKey = ""; private crowdKey = ""; private pointers = new Map<number, { x: number; y: number }>(); private moved = 0; private ready = false;
+  private previewLayer = new Container();
+  private facing = 0;
   private brush?: { id: number; stroke: Set<number>; painting: boolean; hover: number }; private picked = -1; private mode: "tap" | "place" | "move" = "tap";
   private calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
   constructor(private host: HTMLElement, private on: MapEvents) {}
@@ -34,7 +36,7 @@ export class ClanMap {
   async init(): Promise<void> {
     await this.app.init({ resizeTo: this.host, backgroundAlpha: 0, antialias: true, resolution: Math.min(devicePixelRatio, 2), autoDensity: true, preference: "webgl" });
     this.host.prepend(this.app.canvas); this.things.sortableChildren = true;
-    this.root.addChild(this.ground, this.river, this.patches, this.marks, this.things, this.alerts); this.app.stage.addChild(this.root); this.app.ticker.maxFPS = 30;
+    this.root.addChild(this.ground, this.river, this.patches, this.marks, this.things, this.previewLayer, this.alerts); this.app.stage.addChild(this.root); this.app.ticker.maxFPS = 30;
     this.app.ticker.add((t) => this.walk(Math.min(100, t.deltaMS)));
     for (const b of BUILDINGS.values()) { const url = pictureOf(b.id); if (url) await this.loadPicture(b.id, url); }
     await loadPortraits();
@@ -73,7 +75,7 @@ export class ClanMap {
   }
   /** Chọn cách chạm: xem ô, đặt công trình `id`, hoặc chọn chỗ mới cho ô `from`. */
   setMode(mode: "tap" | "place" | "move", value = -1, free: (k: number) => boolean = (k) => !this.cells[k]): void {
-    this.free = free;
+    this.facing = 0; this.free = free;
     this.mode = mode; this.brush = mode === "place" ? { id: value, stroke: new Set(), painting: false, hover: -1 } : undefined;
     this.picked = mode === "place" ? -1 : value; this.host.dataset.mode = mode; this.drawMarks();
   }
@@ -147,13 +149,27 @@ export class ClanMap {
     v.land.cells.forEach((cell, k) => { if (!cell || v.land.runs[k] || isHome(BUILDINGS.get(cellId(cell))!)) return; const [i, j] = cellXY(k), [x, y] = point(i + .5, j + .5); g.circle(x + 5, y - 12, 2.6).fill(0xd8432f).stroke({ color: 0xffffff, width: .6 }).rect(x + 4.6, y - 13.5, .8, 1.9).fill(0xffffff).circle(x + 5, y - 10.7, .45).fill(0xffffff); });
     for (const q of v.queue) if (q.level > 1) { const [i, j] = cellXY(q.cell), [x, y] = point(i + .5, j + .5); g.poly([x - 5, y - 15, x - 2.4, y - 11.8, x - 4, y - 11.8, x - 4, y - 9.4, x - 6, y - 9.4, x - 6, y - 11.8, x - 7.6, y - 11.8]).fill(0xf0b73a).stroke({ color: 0x3b4466, width: .5 }); }
   }
+  turnPreview(facing: number) { this.facing = facing; this.drawMarks(); }
+
   private drawMarks(): void {
+    for (const item of this.previewLayer.removeChildren()) item.destroy();
     const g = this.marks; g.clear();
     const quad = (k: number) => { const [i, j] = cellXY(k); return [...point(i, j), ...point(i + 1, j), ...point(i + 1, j + 1), ...point(i, j + 1)]; };
     if (this.mode !== "tap") for (let k = 0; k < this.cells.length; k++) if (this.free(k)) g.poly(quad(k)).fill({ color: 0xffffff, alpha: .16 }).stroke({ color: 0xffffff, width: .5, alpha: .7 });
     if (this.brush) {
-      if (this.brush.hover >= 0) g.poly(quad(this.brush.hover)).fill({ color: !this.free(this.brush.hover) ? 0xff6b5a : 0xffd54a, alpha: .6 });
-      for (const k of this.brush.stroke) g.poly(quad(k)).fill({ color: 0xffd54a, alpha: .85 });
+      const { hover, stroke, id } = this.brush;
+      const cells = stroke.size ? [...stroke] : hover >= 0 && this.free(hover) ? [hover] : [];
+      const valid = this.on.preview(cells.length);
+      if (hover >= 0 && !this.free(hover)) g.poly(quad(hover)).fill({ color: 0xff6b5a, alpha: .6 });
+      const b = this.building(id, 1, this.facing);
+      for (const k of cells) {
+        const [i,j] = cellXY(k), s = this.place(b, ...point(i+.5,j+.5));
+        if (this.facing % 2) { s.anchor.x = 1; s.scale.x *= -1; }
+        s.alpha = .76;
+        if (!valid) s.tint = 0xff7566;
+        this.previewLayer.addChild(s);
+        g.poly(quad(k)).fill({ color: valid ? 0xffdf70 : 0xff6b5a, alpha: .8 });
+      }
     }
     if (this.picked >= 0) g.poly(quad(this.picked)).fill({ color: 0xffd54a, alpha: .55 }).stroke({ color: 0xffffff, width: 1.2 });
   }
@@ -291,7 +307,10 @@ export class ClanMap {
   private controls(): void {
     const c = this.app.canvas, at = (e: { clientX: number; clientY: number }) => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
     const spread = () => { const [a, b] = [...this.pointers.values()]; return a && b ? { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : undefined; };
-    const paint = (k: number) => { const b = this.brush; if (b && k >= 0 && this.free(k) && b.stroke.size < 100) { b.stroke.add(k); this.drawMarks(); } };
+    const paint = (k: number) => { const b = this.brush; if (b && k >= 0 && this.free(k) && !b.stroke.has(k) && b.stroke.size < Math.min(100, this.on.limit())) { b.stroke.add(k); this.drawMarks(); } };
+    c.addEventListener("pointerleave", () => {
+      if (this.brush && !this.brush.painting) { this.brush.hover = -1; this.drawMarks(); }
+    });
     c.addEventListener("wheel", (e) => { e.preventDefault(); const p = at(e); this.zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12, p.x, p.y); }, { passive: false });
     c.addEventListener("pointerdown", (e) => {
       if (!this.pointers.size) this.moved = 0;
@@ -311,7 +330,7 @@ export class ClanMap {
     });
     c.addEventListener("pointerup", (e) => {
       if (!this.pointers.delete(e.pointerId) || this.pointers.size) return;
-      if (this.brush?.painting) { const cells = [...this.brush.stroke]; this.brush.painting = false; this.brush.stroke.clear(); this.drawMarks(); if (cells.length) this.on.paint(cells); return; }
+      if (this.brush?.painting) { const cells = [...this.brush.stroke]; this.brush.hover = -1; this.brush.painting = false; this.brush.stroke.clear(); this.drawMarks(); if (cells.length) this.on.paint(cells); return; }
       if (this.moved <= 8) this.on.tap(this.hit(at(e)));
     });
     c.addEventListener("pointercancel", (e) => { this.pointers.delete(e.pointerId); if (this.brush) { this.brush.painting = false; this.brush.stroke.clear(); this.drawMarks(); } });

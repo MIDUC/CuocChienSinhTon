@@ -2,6 +2,13 @@
 
 Game chính. Luật và API ở `apps/server/src/clan/`, màn hình ở `apps/client/src/clan/`. Bản sinh vật cũ mở bằng `?sinh-vat`. Bản bộ lạc đầu tiên (tính dân theo nhóm) đã bỏ; hai bảng `game_tribes`, `game_tribe_named` còn trong DB nhưng không dùng.
 
+## Xây làng
+
+- Mở **Xây** để tìm thẻ theo tên, ngành hoặc sản phẩm. Có thể gõ không dấu và lọc theo địa hình.
+- Chọn thẻ rồi bấm **Xoay** để đặt hướng cho cả lượt. Khi rê chuột hoặc quét, hình mờ và thanh chi phí cho biết các ô đã chọn. Ô không hợp địa hình bị bỏ qua. Quét tối đa 100 ô và không vượt số thẻ.
+- Đủ gỗ, đá và thẻ thì các công trình mới xuất hiện ngay. Nếu thiếu vật liệu cho cả lượt, game giữ nguyên kho và bản đồ. Công trình sản xuất vẫn theo nhịp phân người và tính sản lượng mỗi năm.
+- Nâng cấp và các việc đã xếp hàng trong bản lưu cũ vẫn theo hàng chờ. Dời và nâng cấp giữ hướng công trình. Nút ⌖ đưa bản đồ về giữa làng.
+
 ## Các file
 
 | File | Việc |

@@ -63,7 +63,7 @@ describe("ải", () => {
     const t = strong(); t.goods = t.goods.map(() => 1e7); t.stage = 9; expect(isBoss(9)).toBe(true); expect(nextTier(t)!.trial).toBe(false);
     while (t.stage < 10) { for (const p of t.people) p.hurt = 0; go(t, { type: "fight", stage: 9, team: bestTeam(t, 5), retreat: 50 }); } expect(nextTier(t)!.trial).toBe(true);
   });
-  it("gục thì khoảng 30% chết và dọn sạch khỏi bộ lạc, nhân vật quay ra không chết", () => {
+  it("gục thì khoảng 40% chết và dọn sạch khỏi bộ lạc, nhân vật quay ra không chết", () => {
     let dead = 0, down = 0;
     for (let seed = 0; seed < 40; seed++) {
       const t = newClan(seed); t.tier = 4; t.stage = 45; const team = bestTeam(t, 5), hero = t.people.find((p) => p.id === team[0]!.id)!; hero.flags |= FLAG.SUMMONED; const l = log(), before = t.people.length, { losses } = go(t, { type: "fight", stage: 45, team, retreat: 0 }, l)!.battle!;
@@ -71,7 +71,7 @@ describe("ải", () => {
       expect([t.people.length, l.deaths]).toEqual([before - gone.length, gone.length]); for (const x of gone) expect(t.people.some((p) => p.id === x.id || p.spouse === x.id)).toBe(false);
       stepYear(t);
     }
-    expect(dead / (dead + down)).toBeGreaterThan(0.15); expect(dead / (dead + down)).toBeLessThan(0.35);
+    expect(dead / (dead + down)).toBeGreaterThan(0.22); expect(dead / (dead + down)).toBeLessThan(0.42);
   });
 });
 

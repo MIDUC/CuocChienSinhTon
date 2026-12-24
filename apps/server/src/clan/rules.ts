@@ -143,7 +143,8 @@ export const STONES = [0, 10, 20, 40, 80] as const, STONE_PCT = 50;
 export const BREAK_PCT = [0, 60, 40, 30, 20] as const; // từ cảnh giới này lên cảnh giới sau
 export const BREAK_REST = [0, 3, 18, 60, 180] as const; // số năm nghỉ khi hỏng
 export const BREAK_FAIL_ADD = 10, BREAK_MAX = 95;
-export const TRIBULATION_FROM = 2, TRIBULATION_DEATH_PCT = 10;
+/** Thiên kiếp: từ cảnh giới này, mỗi lần đột phá hỏng có bấy nhiêu % chết. Duc muốn chết nhiều hơn một chút: 10 lên 15, đề xuất. */
+export const TRIBULATION_FROM = 2, TRIBULATION_DEATH_PCT = 15;
 export const WRONG_SPEED_PCT = 50, WRONG_BREAK = -20, WRONG_MAX_REALM = 2, BURN_PCT = 20, BURN_REST = 3, BURN_LOSS_PCT = 20;
 /** Dân thường tự tu cao nhất tới Trúc Cơ, trừ thiên linh căn hoặc tư chất từ mức này. */
 export const COMMON_MAX_REALM = 2, COMMON_FREE_APT = 100;
@@ -264,7 +265,7 @@ export const STAGE_GOLD = [20, 30, 40, 50, 60] as const, STAGE_STONES = [10, 25,
 export const BOSS_TIMES = 3, REPLAY_DIV = 4, REPLAY_BOOK_PCT = 25;
 /** Phẩm sách theo chương; ải thứ 10 cao hơn một phẩm. */
 export const STAGE_BOOK = [1, 1, 2, 2, 3] as const;
-/** Gục trong ải: % chết thật, còn lại dưỡng thương. Nhân vật quay ra không chết. ĐỀ XUẤT. */
-export const FALL_DEATH_PCT = 30;
+/** Gục trong ải: % chết thật, còn lại dưỡng thương. Nhân vật quay ra không chết. Duc muốn chết nhiều hơn một chút: 30 lên 40, đề xuất. */
+export const FALL_DEATH_PCT = 40;
 /** Số năm dưỡng thương khi phải lui, khi gục, và khi nhân vật quay ra gục. */
 export const HURT_YEARS = 1, FALL_YEARS = 3, HERO_FALL_YEARS = 1;

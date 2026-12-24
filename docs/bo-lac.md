@@ -31,23 +31,30 @@ Dữ liệu công trình, thể chất, công pháp: sửa `cong-trinh-chon.csv`
 
 Xếp người quản lý → luyện đan → sản xuất → xây → cướp → ăn → chết → sinh → cưới → người mới đến → tu luyện → phát hiện hệ hợp → dưỡng thương, lính luyện → dân tâm → rương → lên cấp. Vắng tối đa bù 7 ngày thật.
 
+## Dân theo số nhà
+
+- Mỗi gia đình cần một nhà riêng: hết nhà trống thì không ai cưới được, nên không có thêm gia đình sinh con. Người ngoài đến ở nhờ, mỗi nhà nhận một người.
+- Ngừng dựng nhà từ ngày 14: dân chững ở khoảng 4,5 người mỗi nhà (267 nhà thì khoảng 1.200 dân) suốt 56 ngày. Dựng tiếp thì hai tuần sau tăng hơn gấp đôi. Trần theo cấp vẫn áp dụng.
+- Mất gần hết dân vẫn hồi được: còn 6 người ở ngày 2 thì 7 ngày sau có 197; còn 60 ở ngày 10 thì 7 ngày sau có 485.
+
 ## Trận đánh và ải
 
 - Xếp đội, chọn hàng (trước, giữa, sau, sát thủ), rồi hai bên tự đánh, không điều quân. Mỗi người có chiêu nào hồi xong thì dùng chiêu mạnh nhất trước. Công không hơn thủ thì không mất máu.
-- Máu còn dưới mức đã chọn (30%, 50% hoặc không lui) thì người đó lui, nghỉ 1 năm. Gục thì 30% chết thật, còn lại nghỉ 3 năm. Nhân vật quay ra không chết.
+- Máu còn dưới mức đã chọn (30%, 50% hoặc không lui) thì người đó lui, nghỉ 1 năm. Gục thì 40% chết thật, còn lại nghỉ 3 năm. Nhân vật quay ra không chết.
 - Máy chủ tính trận một lần và gửi chỉ số hai bên kèm seed; máy người chơi chạy lại đúng trận đó để chiếu, và tự đánh thử 20 lần để báo % thắng. Vì vậy chỉ số ra trận (đã gồm thể chất) có trong gói `/api/clan/scout` và kết quả trận; sức hiện trên màn hình thì không tính thể chất khi chưa biết hệ hợp.
 - Ải thứ 10 của mỗi chương là ải thăng cấp: chưa thắng thì chưa lên cấp (`TIER_NEEDS_TRIAL`). Thắng lần đầu được vàng, bạc, linh thạch, dược liệu và một cuốn công pháp. Đánh lại 3 lần mỗi ngày, thưởng ít hơn.
 - Người đúng hệ, đủ cảnh giới và linh căn thì tự học công pháp của bộ lạc. Phẩm Phàm có sẵn.
 - Trại luyện nhận người lớn không linh căn, nhiều nhất 20% số người lớn. Mỗi năm mạnh thêm một ít.
 
-**Đề xuất, Duc chưa duyệt** (sửa trong `rules.ts`): máu gấp 3 so với kế hoạch (`HP_PER_BODY = 30`), tự lui mặc định 50% (`RETREAT_DEFAULT`), 30% chết khi gục (`FALL_DEATH_PCT`), số người mỗi đội 5/8/10/12/15 (`TEAM_MAX`), mức thưởng ải.
+**Đề xuất, Duc chưa duyệt** (sửa trong `rules.ts`): máu gấp 3 so với kế hoạch (`HP_PER_BODY = 30`), tự lui mặc định 50% (`RETREAT_DEFAULT`), 40% chết khi gục (`FALL_DEATH_PCT`), số người mỗi đội 5/8/10/12/15 (`TEAM_MAX`), mức thưởng ải.
 
 ## Tốc độ tu
 
 - **Duc chốt 24/12:** người chỉ số trung bình đi hết Luyện Khí mất 20 năm, Trúc Cơ thêm 70 năm, Kim Đan thêm 180 năm. Thiên tài nhanh hơn. Mốc "Kim Đan đầu tiên quanh ngày 15" không còn dùng.
 - Cách hiểu đang dùng: tính lúc tu bình thường, không bế quan, không đan, không công trình cộng tốc độ. Trung bình là tư chất 75, tứ linh căn, tâm pháp Phàm phẩm, tức 57 kinh nghiệm mỗi năm.
 - **Đề xuất:** Nguyên Anh 1.500 năm; bế quan +50% và linh thạch thêm +50% (`SECLUSION_PCT`, `STONE_PCT`), tức là nhanh gấp đôi. Mức cũ +350% và +200% làm Kim Đan tới trong khoảng hai ngày.
-- Tuổi thọ đủ: người trung bình đầy tầng 10 ở khoảng 33, 105 và 285 tuổi nếu không hỏng đột phá, còn tuổi thọ là 100–130, 200–230, 700–730. Thử 3.000 người trung bình, có tính hỏng và nghỉ: 89% lên Kim Đan (giữa 123 tuổi), 74% lên Nguyên Anh (373 tuổi), 55% lên Hóa Thần (2.209 tuổi). Chỉ 4% chết già, 40% chết vì thiên kiếp.
+- Tuổi thọ đủ: người trung bình đầy tầng 10 ở khoảng 33, 105 và 285 tuổi nếu không hỏng đột phá, còn tuổi thọ là 100–130, 200–230, 700–730. Thử 3.000 người trung bình, có tính hỏng và nghỉ: 83% lên Kim Đan (giữa 123 tuổi), 65% lên Nguyên Anh (373 tuổi), 43% lên Hóa Thần (2.209 tuổi). 3% chết già, 54% chết vì thiên kiếp.
+- Thiên kiếp: từ Trúc Cơ, mỗi lần đột phá hỏng có 15% chết (`TRIBULATION_DEATH_PCT`). Duc muốn chết nhiều hơn một chút nên tăng từ 10%, cùng lúc chết khi gục trong trận tăng từ 30% lên 40%. Hai con số là đề xuất. Mỗi bộ lạc trong 45 ngày mất khoảng 11 người vì thiên kiếp (trước là 7) và 3 người trong trận (trước là 2).
 - Bộ lạc lưu từ trước được đổi kinh nghiệm theo tỉ lệ (bản lưu 5), giữ nguyên cảnh giới và tầng.
 
 ## Luyện đan
@@ -84,14 +91,14 @@ Xếp người quản lý → luyện đan → sản xuất → xây → cướp
 |---|---|---|---|
 | Bộ lạc | 0,8 | 1,4 | 2,7 |
 | Đại bộ lạc | 5,2 | 6,0 | 6,3 |
-| Tông tộc | 10,6 | 12,5 | 14,1 |
-| Tiên triều | 19,1 | 19,9 | 22,8 |
+| Tông tộc | 10,6 | 12,5 | 14,0 |
+| Tiên triều | 19,1 | 19,9 | 22,3 |
 | Trúc Cơ đầu tiên | 1,1 | 1,3 | 2,1 |
 | Kim Đan đầu tiên | 2,2 | 3,9 | 5,3 |
 | Nguyên Anh đầu tiên | 6,6 | 8,1 | 11,1 |
-| Hóa Thần đầu tiên | 23,8 | 28,1 | 33,8 |
+| Hóa Thần đầu tiên | 23,8 | 28,6 | 33,6 |
 
-Dân ở mức giữa: ngày 3 có 107, ngày 7 có 245, ngày 14 có 774, ngày 21 có 1.728, ngày 32 có 3.039, ngày 45 có 3.968, ngày 60 có 5.000. Mỗi bộ lạc đánh khoảng 229 trận, qua đủ 50 ải ở khoảng ngày 21. Máy chơi thử có viết sách nhưng không dùng chợ đen.
+Dân ở mức giữa: ngày 3 có 107, ngày 7 có 245, ngày 14 có 774, ngày 21 có 1.718, ngày 32 có 3.027, ngày 45 có 3.984, ngày 60 có 5.000. Mỗi bộ lạc đánh khoảng 228 trận, qua đủ 50 ải ở khoảng ngày 21. Máy chơi thử có viết sách nhưng không dùng chợ đen.
 
 Đo với 5.000 dân: lưu khoảng 300 KB, tính bù 7 ngày mất 0,8 giây, dữ liệu một lần mở game khoảng 9 KB sau khi nén.
 
@@ -128,5 +135,5 @@ Hệ hợp, tên thể chất, tư chất chưa đo **không bao giờ** có tro
 - Trận đánh chưa có: đại chiến và thủ nhà (cướp vẫn tính theo tỉ lệ), trận pháp, rút quân giữa trận. Tác dụng phụ của tâm pháp như thêm chí mạng chưa có.
 - Bản chơi thử không có người chơi khác nên chợ đen chỉ có thương nhân và không treo lệnh được.
 - Người que trong trận vẽ bằng nét, chưa dùng ảnh thật.
-- Thiên kiếp từ Trúc Cơ lên Kim Đan trở đi: đột phá hỏng có 10% chết, trừ nhân vật quay ra (`TRIBULATION_*`).
+- Thiên kiếp từ Trúc Cơ lên Kim Đan trở đi: đột phá hỏng có 15% chết, trừ nhân vật quay ra (`TRIBULATION_*`).
 - Khác bảng của Duc: chung cư mở từ Đại bộ lạc (bảng ghi Tông tộc); mỗi hệ có một chỗ tu mở ngay từ Thôn trại.

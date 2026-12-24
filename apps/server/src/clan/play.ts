@@ -67,7 +67,7 @@ export function personView(t: Clan, id: number) {
     signs: p.roots && row.age >= R.SIGN_FROM && !row.pathKnown ? signsOf(p) : [], traitCount: seen ? p.traits.length : null,
     traits: p.traits.filter((x) => row.pathKnown || x & 1).map((x) => ({ ...card(x >> 1), given: (x & 1) === 1 })),
     suits: row.pathKnown ? PATHS.map((_, k) => k).filter((k) => suits(p, k)) : null, tried: PATHS.map((_, k) => k).filter((k) => tried(p, k)), hold: has(p, FLAG.HOLD), manual: has(p, FLAG.MANUAL),
-    cultivation: active ? { layer: p.layer, exp: p.exp, need: expNeed(p), ready: isMaxed(p), canRise: p.realm < realmCap(p), fails: p.fails,
+    cultivation: active ? { layer: p.layer, exp: p.exp, need: expNeed(p), ready: isMaxed(p), canRise: p.realm < realmCap(p), fails: p.fails, /** % chết nếu đột phá hỏng. */ deathPct: p.realm >= R.TRIBULATION_FROM && !has(p, FLAG.SUMMONED) ? R.TRIBULATION_DEATH_PCT : 0,
       // Tốc độ và tỉ lệ sẽ lộ ra có đúng hệ hay không nên chỉ báo khi đã biết hệ hợp.
       perYear: sure ? yearExp(p, { speed: placeBonus(sum, "speed", p.way, ways), closed, stonePct: closed ? R.STONE_PCT : 0, art: heartExp(p, m.books) }) : null, chance: sure ? breakChance(p, placeBonus(sum, "breaks", p.way, ways)) : null } : null,
     /** Đan trong kho uống được ngay, và số Phá Cảnh Đan đã uống sẵn. */

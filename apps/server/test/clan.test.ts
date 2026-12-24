@@ -2,7 +2,7 @@ import { Rng } from "@gameque/shared";
 import { describe, expect, it } from "vitest";
 import { act, type ClanAction } from "../src/clan/actions.js";
 import { B, BUILDINGS, FIRST_SITE, PATHS, RICE, STONE, TRAITS, WOOD, isHome } from "../src/clan/catalog.js";
-import { families, newClan, stepYear, sumOf, type Clan, type YearLog } from "../src/clan/clan.js";
+import { byId, families, newClan, remove, stepYear, sumOf, type Clan, type YearLog } from "../src/clan/clan.js";
 import { decode, encode } from "../src/clan/codec.js";
 import { heartExp, library } from "../src/clan/books.js";
 import { breakChance, yearExp } from "../src/clan/cultivate.js";
@@ -172,4 +172,10 @@ describe("dữ liệu màn hình", () => {
     expect(mid[3]).toBeGreaterThan(1400); star.forEach((n, k) => expect(n).toBeLessThan(mid[k]! / 2)); shut.forEach((n, k) => expect(n).toBeLessThanOrEqual(mid[k]! / 2 + 2));
     let age = R.WAY_AUTO, life = R.LIFE_MIN; mid.forEach((n, k) => { age += n; life += R.LIFE_BONUS[k + 1]!; expect(age).toBeLessThan(life); });
   });
+  it("dân phụ thuộc số nhà: ngừng dựng nhà thì dân chững lại, dựng tiếp thì tăng tiếp; mất gần hết dân vẫn đông lại được", () => {
+    const run = (t: Clan, days: number, build: boolean) => { for (let y = 0; y < days * R.YEARS_PER_DAY; y++) { if (y % 3 === 0) visit(t); if (!build) t.queue = t.queue.filter((q) => !isHome(BUILDINGS.get(q.id)!)); stepYear(t); } return t.people.length; };
+    const start = play(2, 14 * R.YEARS_PER_DAY), still = decode(encode(start, startReport(start))).clan, homes = sumOf(still).homes, full = run(still, 10, false), later = run(still, 10, false);
+    expect(sumOf(still).homes).toBe(homes); expect(Math.abs(later - full)).toBeLessThan(full * 0.2); expect(later).toBeLessThan(homes * 6); expect(run(start, 20, true)).toBeGreaterThan(later * 2);
+    const few = play(3, 24); remove(few, new Set(few.people.slice(6).map((p) => p.id)), byId(few)); expect(few.people).toHaveLength(6); expect(run(few, 10, true)).toBeGreaterThan(150);
+  }, 60000);
 });

@@ -6,16 +6,18 @@ import { BUILDINGS, isHome } from "../../../server/src/clan/catalog.js";
 import { cellId, cellLevel, pack } from "../../../server/src/clan/land.js";
 import type { ClanView } from "../../../server/src/clan/play.js";
 import { CELL_HH, CELL_HW } from "../render/plots.js";
-import { drawTerrainGrid } from "../render/terrain.js";
+import { landscape, patch } from "./landscape.js";
+import { buildingArt, house, houseUrl } from "./illustrations.js";
 import { loadPortraits, walkerTexture } from "./portraits.js";
-import { drawCell, drawGround, flies, person, pictureOf } from "./art.js";
+import { drawCell, flies, person, pictureOf } from "./art.js";
 import { SIDE, cellAt, cellXY, crowd, landTiles, nameSeed, type Look } from "./layout.js";
 
 /** Tọa độ bản đồ của góc ô nhỏ. */
 const point = (i: number, j: number): [number, number] => [(i - j) * CELL_HW, (i + j) * CELL_HH];
-const DIRS: readonly [number, number][] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const SIZE = .18;
+interface Visit { k: number; cell: number; i: number; j: number; field: boolean }
 interface Baked { tex: Texture; x: number; y: number; scale: number }
-interface Walker { look: Look; box: Container; i: number; j: number; ti: number; tj: number; dir: number; t: number; pace: number; rest: number; rng: Rng }
+interface Walker { look: Look; box: Container; i: number; j: number; ti: number; tj: number; visit?: Visit; elapsed: number; duration: number; t: number; pace: number; rest: number; rng: Rng }
 export interface MapEvents { tap: (cell: number) => void; paint: (cells: number[]) => void }
 
 export class ClanMap {
@@ -63,7 +65,7 @@ export class ClanMap {
   }
   /** Ảnh nhỏ của công trình cho danh sách xây, chụp một lần rồi nhớ. */
   icon(id: number, level: number): string {
-    const url = pictureOf(id), key = `${id}:${level}`; if (url) return url;
+    const url = pictureOf(id) ?? houseUrl(buildingArt(BUILDINGS.get(id)!)), key = `${id}:${level}`; if (url) return url;
     let icon = this.icons.get(key);
     if (!icon) { const s = new Sprite(this.building(id, level).tex); icon = (this.app.renderer.extract.canvas({ target: s, resolution: 5 }) as HTMLCanvasElement).toDataURL(); s.destroy(); this.icons.set(key, icon); }
     return icon;
@@ -80,7 +82,13 @@ export class ClanMap {
     return b;
   }
   private building(id: number, level: number): Baked {
-    return this.cache.get(`pic:${id}`) ?? this.bake(`cell:${id}:${level}`, () => { const g = new Graphics(), b = BUILDINGS.get(id); if (b) drawCell(g, b, level); return g; });
+    const own = this.cache.get(`pic:${id}`); if (own) return own;
+    const tex = house(buildingArt(BUILDINGS.get(id)!));
+    if (!tex) return this.bake(`cell:${id}:${level}`, () => {
+      const g = new Graphics(); drawCell(g, BUILDINGS.get(id)!, level); return g;
+    });
+    const scale = CELL_HW * (1.65 + Math.min(level, 5) * .036) / tex.width;
+    return { tex, scale, x: -tex.width * scale / 2, y: CELL_HH * .87 - tex.height * scale };
   }
   private place(b: Baked, x: number, y: number): Sprite { const s = new Sprite(b.tex); s.scale.set(b.scale); s.position.set(x + b.x, y + b.y); s.zIndex = y; return s; }
 
@@ -90,8 +98,8 @@ export class ClanMap {
     const tiles = landTiles(this.parcels, seed), xs: number[] = [], ys: number[] = [];
     for (const t of tiles) {
       const [x, y] = point((t.x + .5) * SIDE, (t.y + .5) * SIDE);
-      const s = this.place(this.bake(`land:${season}:${t.terrain}:${t.variant}`, () => { const g = new Graphics(); drawTerrainGrid(g, t.terrain, season, t.variant); return g; }, new Rectangle(-110, -130, 220, 210), 2), x, y);
-      if (t.parcel < 0) s.tint = 0xa9b8c4; else { xs.push(x); ys.push(y); }
+      const s = this.place(this.bake(`land:${season}:${t.terrain}:${t.variant}:${t.parcel >= 0}`, () => landscape(t.terrain, t.parcel >= 0, season, t.variant), new Rectangle(-103, -90, 206, 145), 4), x, y);
+      if (t.parcel < 0) s.alpha = .78; else { xs.push(x); ys.push(y); }
       this.ground.addChild(s);
     }
     this.span = { x0: Math.min(...xs) - 100, x1: Math.max(...xs) + 100, y0: Math.min(...ys) - 62, y1: Math.max(...ys) + 56 };
@@ -103,7 +111,7 @@ export class ClanMap {
     v.land.parcels.forEach((p, n) => p.terrain.forEach((kind, c) => {
       const k = n * 100 + c, vein = p.veins.includes(c), built = !!v.land.cells[k]; if (!kind && !vein) return;
       const [i, j] = cellXY(k), look = k % 4;
-      this.patches.addChild(this.place(this.bake(`patch:${kind}:${vein}:${built}:${look}`, () => { const g = new Graphics(); drawGround(g, kind as 0 | 1 | 2, vein, built, look); return g; }), ...point(i + .5, j + .5)));
+      this.patches.addChild(this.place(this.bake(`patch:${kind}:${vein}:${built}:${look}`, () => patch(kind, vein, built, look)), ...point(i + .5, j + .5)));
     }));
   }
   /** Chỉ thay sprite của ô vừa đổi, nên đặt một công trình không dựng lại cả làng. Việc đang chờ xây thì hiện mờ, lưu bằng số âm. */
@@ -147,36 +155,88 @@ export class ClanMap {
       const rng = new Rng((seed + Math.imul(++k, 0x9e3779b1)) >>> 0), [px, py] = rng.pick(this.parcels) as [number, number], i = px * SIDE + 1 + rng.int(9), j = py * SIDE + 1 + rng.int(9);
       const body = look === "child" ? undefined : walkerTexture(seed + k, look === "elder");
       const b = this.bake(`person:${look}:${body?.uid ?? 0}`, () => person(look, body), undefined, 8), art = new Sprite(b.tex), box = new Container();
-      art.position.set(b.x, b.y); box.addChild(art); box.scale.set(.62); this.things.addChild(box);
-      const w: Walker = { look, box, i, j, ti: i, tj: j, dir: rng.int(4), t: 1, pace: 1100 + rng.int(900), rest: rng.int(3000), rng };
+      art.position.set(b.x, b.y); box.addChild(art); box.scale.set(SIZE); this.things.addChild(box);
+      const w: Walker = { look, box, i, j, ti: i, tj: j, elapsed: 0, duration: 0, t: 1, pace: 1650 + rng.int(950), rest: rng.int(2200), rng };
       this.walkers.push(w); this.put(w, 0);
     }
   }
+  /** Đi trong mảnh đang sống. Đường nằm trên mép các ô, kể cả giữa hai ô đã xây. */
+  private destination(w: Walker): Visit {
+    const px = Math.floor(w.i / SIDE) * SIDE, py = Math.floor(w.j / SIDE) * SIDE;
+    const start = cellAt(this.parcels, px, py);
+    const places: Visit[] = [], fields: Visit[] = [];
+    for (let k = start; k < start + 100; k++) {
+      const cell = this.cells[k]; if (!cell) continue;
+      const b = BUILDINGS.get(cellId(cell))!, field = b.group === "Trồng trọt" && !/kho|phân/i.test(b.name);
+      if (field ? w.look !== "farm" : !isHome(b) && (w.look === "child" || b.site === 2)) continue;
+      const [x, y] = cellXY(k);
+      const site = { k, cell, field, i: Math.min(x + 1, px + 9), j: Math.min(y + 1, py + 9) };
+      (field ? fields : places).push(site);
+    }
+    if (fields.length && w.rng.int(4)) return w.rng.pick(fields);
+    if (places.length && w.rng.int(3)) return w.rng.pick(places);
+    return { i: px + 1 + w.rng.int(9), j: py + 1 + w.rng.int(9), k: -1, field: false, cell: 0 };
+  }
+
+  private visit(w: Walker, site: Visit, ms: number) {
+    const [x, y] = cellXY(site.k);
+    w.elapsed += ms;
+    const f = Math.min(1, w.elapsed / 950, Math.max(0, (w.duration - w.elapsed) / 950));
+    const work = f === 1 && site.field;
+    const a = w.i + (x + (site.field ? .55 : .78) - w.i) * f;
+    const b = w.j + (y + (site.field ? .55 : .78) - w.j) * f;
+    const [sx, sy] = point(a,b);
+    w.box.position.set(sx,sy);
+    w.box.zIndex = Math.max(sy, point(x+.5,y+.5)[1]+.1);
+    w.box.alpha = site.field ? 1 : Math.min(1, (1-f)*4);
+    w.box.rotation = work ? Math.sign(w.box.scale.x) * .22 * (1 - Math.cos(w.elapsed / 240)) : 0;
+    w.box.scale.x = (a-b < w.i-w.j ? -SIZE : SIZE) * (w.elapsed > w.duration / 2 ? -1 : 1);
+    if (w.elapsed >= w.duration) {
+      w.duration = 0; w.visit = undefined; w.rest = 400;
+    }
+  }
+
   private walk(ms: number): void {
     if (this.calm) return;
     const now = performance.now();
     for (const w of this.walkers) {
       if (w.rest > 0) { w.rest -= ms; continue; }
+      if (w.duration && w.visit) {
+        if (this.cells[w.visit.k] !== w.visit.cell) w.elapsed = w.duration;
+        this.visit(w, w.visit, ms); continue;
+      }
       w.t += ms / (flies(w.look) ? w.pace * .5 : w.pace);
       if (w.t >= 1) {
         w.i = w.ti; w.j = w.tj; w.t = 0;
-        // Thích đi thẳng; hết đường thì rẽ, thỉnh thoảng đứng lại.
-        if (w.rng.int(100) < 12) w.rest = 600 + w.rng.int(2600);
-        if (w.rng.int(100) < 25) w.dir = w.rng.int(4);
-        for (let n = 0; n < 4; n++, w.dir = (w.dir + 1) % 4) { const [a, b] = DIRS[w.dir]!; if (this.onRoad(w.i + a, w.j + b)) { w.ti = w.i + a; w.tj = w.j + b; break; } }
+        const target = w.visit ??= this.destination(w);
+        const di = target.i - w.i, dj = target.j - w.j;
+        if (!di && !dj) {
+          if (target.k >= 0 && this.cells[target.k] === target.cell && !flies(w.look)) {
+            w.duration = 4800 + w.rng.int(5400); w.elapsed = 0;
+          } else { w.visit = undefined; w.rest = 600 + w.rng.int(1600); }
+          w.t = 1;
+        } else if (di && (!dj || Math.abs(di) >= Math.abs(dj))) w.ti += Math.sign(di);
+        else w.tj += Math.sign(dj);
       }
       this.put(w, now);
     }
   }
   private put(w: Walker, now: number): void {
     const moving = w.rest <= 0 && (w.ti !== w.i || w.tj !== w.j), [x, y] = point(w.i + (w.ti - w.i) * w.t, w.j + (w.tj - w.j) * w.t), fly = flies(w.look);
-    w.box.position.set(x, fly ? y - 22 + Math.sin(now / 500 + w.pace) * 1.5 : y - (moving ? Math.abs(Math.sin(now / 130 + w.pace)) * .8 : 0));
+    w.box.position.set(x, fly ? y - 9 + Math.sin(now / 500 + w.pace) * .5 : y - (moving ? Math.abs(Math.sin(now / 130 + w.pace)) * .18 : 0));
     w.box.zIndex = fly ? y + 40 : y;
-    const dx = (w.ti - w.i) - (w.tj - w.j); if (dx) w.box.scale.x = dx > 0 ? .62 : -.62;
+    const dx = (w.ti - w.i) - (w.tj - w.j); if (dx) w.box.scale.x = dx > 0 ? SIZE : -SIZE;
   }
 
   /** Phần khung bị thanh và bảng che, để căn làng vào chỗ còn thấy. */
   inset = { top: 0, right: 0, bottom: 0 };
+  setPanel(open: boolean) {
+    const right = open && innerWidth > 760 ? 380 : 0;
+    if (this.inset.right === right) return;
+    this.x += (right - this.inset.right) / (2 * this.zoom);
+    this.inset.right = right;
+    this.view();
+  }
   fit(): void {
     const s = this.span, i = this.inset, w = this.app.screen.width - i.right, h = this.app.screen.height - i.top - i.bottom;
     this.zoom = this.clamp(Math.min(w / (s.x1 - s.x0), h / (s.y1 - s.y0)));

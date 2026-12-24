@@ -1,4 +1,5 @@
 /** Nhiệm vụ: mỗi ngày ba việc, và vài mốc đầu game. Thứ tự được lưu trong DB: chỉ thêm vào cuối. */
+import { soldiers } from "./army.js";
 import { COUNTERS, type Clan, type Counter } from "./clan.js";
 import * as R from "./rules.js";
 
@@ -20,4 +21,6 @@ export const quests = (t: Clan): Quest[] => ([
   ["Qua bảy ngày", t.year >= R.YEARS_PER_DAY * 7, { pulls: 5 }],
   ["Lên Đại bộ lạc", t.tier >= 2, { gold: 500 }],
   ["Có người lên Kim Đan", realm(t, 3), { gold: 1000 }],
+  ["Thắng ải đầu tiên", total(t, "stages") >= 1, { gold: 100 }],
+  ["Có 4 lính", soldiers(t) >= 4, { gold: 100 }],
 ] as [string, boolean, Reward][]).map(([name, done, reward], i) => ({ name, done, claimed: (t.questClaimed & (1 << i)) !== 0, reward }));

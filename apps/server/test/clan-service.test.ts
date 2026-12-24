@@ -48,8 +48,14 @@ describe("bộ lạc từng người qua API", () => {
     expect((await call(`/api/clan/person/${list.people[0].id}`, token)).body.person).toMatchObject({ rooted: true, apt: null, suits: null });
     expect((await call("/api/clan/person/99999", token)).status).toBe(404); expect((await call("/api/clan/people?filter=la", token)).status).toBe(400);
   });
+  it("xem trước đội địch không đổi gì, đánh ải thì có kết quả, sai đội thì báo", async () => {
+    now = start; const { token } = await player("clan_ai", 25), before = (await call("/api/clan", token)).body.clan, team = (await call("/api/clan/people?filter=fighters&sort=power", token)).body.people.slice(0, 5).map((p: any) => ({ id: p.id, row: p.row }));
+    const look = await call("/api/clan/scout", token, { stage: 0, team, retreat: 50 }); expect(look.body.setup.mine).toHaveLength(5); expect(look.body.setup.foes.length).toBeGreaterThan(0); expect((await call("/api/clan", token)).body.clan.version).toBe(before.version);
+    expect((await call("/api/clan/scout", token, { stage: 1, team, retreat: 50 })).status).toBe(400); expect((await call("/api/clan/scout", undefined, { stage: 0, team, retreat: 50 })).status).toBe(401);
+    const { body } = await act(token, { type: "fight", stage: 0, team, retreat: 50 }); expect(body.result.battle).toMatchObject({ stage: 0, first: true }); expect(body.clan.army.stage).toBe(body.result.battle.win ? 1 : 0); expect(body.clan.army.team.map((p: any) => p.id)).toEqual(expect.arrayContaining(team.filter((x: any) => !body.result.battle.losses.some((l: any) => l.id === x.id)).map((x: any) => x.id)));
+  });
   it("từ chối dữ liệu sai kiểu", () => {
-    for (const bad of [null, {}, { type: "x" }, { type: "place", id: 6, grade: 9, cells: [1] }, { type: "place", id: 99999, grade: 0, cells: [1] }, { type: "upgrade", cells: [1.5] }, { type: "pull", times: 11 }, { type: "sell", good: 0, count: -5 }, { type: "fuse", want: 6, cards: [{ id: 6, grade: 0, count: -1 }] }, { type: "seclude", id: 1 }])
+    for (const bad of [null, {}, { type: "x" }, { type: "place", id: 6, grade: 9, cells: [1] }, { type: "place", id: 99999, grade: 0, cells: [1] }, { type: "upgrade", cells: [1.5] }, { type: "pull", times: 11 }, { type: "sell", good: 0, count: -5 }, { type: "fuse", want: 6, cards: [{ id: 6, grade: 0, count: -1 }] }, { type: "seclude", id: 1 }, { type: "fight", stage: 0, team: [{ id: 1, row: 4 }], retreat: 50 }, { type: "fight", stage: 0, team: [{ id: 1, row: 0 }], retreat: 40 }, { type: "fight", stage: 50, team: [], retreat: 0 }, { type: "fight", stage: 0, team: Array.from({ length: 99 }, (_, id) => ({ id, row: 0 })), retreat: 0 }])
       expect(() => parseAction(bad)).toThrow();
   });
 });

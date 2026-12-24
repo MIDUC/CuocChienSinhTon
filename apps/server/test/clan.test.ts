@@ -146,9 +146,10 @@ describe("quay chung", () => {
 describe("dữ liệu màn hình", () => {
   it("không lộ hệ hợp, tên thể chất, tư chất, seed khi người chơi chưa biết", () => {
     const t = play(12, 40), s: StoredClan = { name: "Lạc Việt", clan: t, report: startReport(t), lastYearAt: 0, version: 1 }, p = t.people.find((x) => x.roots && !x.hero)!;
-    p.known = 0; p.traits = [...TRAITS.values()].slice(0, 2).map((x) => x.id * 2); p.realm = 2; p.layer = 3; p.exp = 5; p.born = t.year - 20; p.apt = 137;
+    p.known = 0; p.way = Math.max(0, p.way); p.hurt = p.rest = 0; p.traits = [...TRAITS.values()].slice(0, 2).map((x) => x.id * 2); p.realm = 2; p.layer = 3; p.exp = 5; p.born = t.year - 20; p.apt = 137;
     const text = JSON.stringify(personView(t, p.id)); for (const x of [...TRAITS.values()].slice(0, 2)) expect(text).not.toContain(`"${x.name}"`);
     expect(personView(t, p.id)).toMatchObject({ rooted: true, root: null, apt: null, roots: null, suits: null, traits: [], traitCount: null, cultivation: { perYear: null, chance: null } }); expect(text).not.toContain("gift");
+    const shown = personView(t, p.id).power, kept = p.traits; p.traits = []; expect(personView(t, p.id).power).toBe(shown); p.traits = kept;
     p.known = KNOWN.MEASURED; expect(personView(t, p.id)).toMatchObject({ apt: 137, suits: null, traitCount: 2, traits: [] });
     p.known |= KNOWN.PATH; expect(personView(t, p.id).suits).toContain(p.gift); expect(personView(t, p.id).traits).toHaveLength(2);
     const view = JSON.stringify(clanView(s, 0)); expect(view).not.toContain('"seed"'); expect(view).not.toContain('"gift"');

@@ -1,10 +1,10 @@
 /** Từng người dân: sinh ra, giống cha mẹ, họ hàng, tuổi thọ, thể chất. Hàm thuần, chỉ dùng số nguyên và Rng. */
 import { Rng } from "@gameque/shared";
-import { PATHS, REALMS, ROOTS, TRAITS, VOCATIONS, type TraitFx, type TraitRow } from "./catalog.js";
+import { ATTRS, PATHS, REALMS, ROOTS, TRAITS, VOCATIONS, type TraitFx, type TraitRow } from "./catalog.js";
 import * as R from "./rules.js";
 
 /** Cờ lưu trong DB: chỉ thêm bit mới. */
-export const FLAG = { PINNED: 1, HOLD: 2, MANUAL: 4, SUMMONED: 8, REBORN: 16, LATE: 32 } as const;
+export const FLAG = { PINNED: 1, HOLD: 2, MANUAL: 4, SUMMONED: 8, REBORN: 16, LATE: 32, SOLDIER: 64 } as const;
 /** Điều người chơi đã biết: đã đo linh căn, đã biết hệ hợp. Từ bit 2 là các hệ đã tu thử mà không hợp. */
 export const KNOWN = { MEASURED: 1, PATH: 2 } as const, TRIED_SHIFT = 2;
 
@@ -40,6 +40,12 @@ export interface Person {
   hero: number;
   known: number;
   flags: number;
+  /** Bảy thuộc tính gốc theo ATTRS, chưa cộng phần của tầng tu và huấn luyện. */
+  attrs: number[];
+  /** Mức huấn luyện, và binh chủng theo ARMS. */
+  drill: number; arm: number;
+  /** Số năm còn phải dưỡng thương, chưa ra trận được. */
+  hurt: number;
 }
 
 export const has = (p: Person, flag: number): boolean => (p.flags & flag) !== 0;
@@ -113,7 +119,7 @@ export const rollCardTrait = (rng: Rng): number => rollTrait(rng, [], (t) => t.k
 export const suits = (p: Person, way: number): boolean => way >= 0 && (way === p.gift || p.traits.some((x) => { const t = TRAITS.get(x >> 1)!; return t.path === way || !!t.fx.anyPath; }));
 /** Thể chất đang có tác dụng: loại chung luôn có, loại của hệ thì phải đang tu đúng hệ đó. */
 export const activeFx = (p: Person): TraitFx[] => p.traits.map((x) => TRAITS.get(x >> 1)!).filter((t) => t.path < 0 || t.path === p.way).map((t) => t.fx);
-export const sumFx = (fx: readonly TraitFx[], key: "apt" | "exp" | "expLow" | "expHigh" | "break" | "breakHigh" | "life" | "stone" | "leak" | "spouseExp" | "inherit"): number => fx.reduce((n, f) => n + (f[key] ?? 0), 0);
+export const sumFx = (fx: readonly TraitFx[], key: "apt" | "exp" | "expLow" | "expHigh" | "break" | "breakHigh" | "life" | "stone" | "leak" | "spouseExp" | "inherit" | "dmg" | "hp" | "def" | "eva" | "haste"): number => fx.reduce((n, f) => n + (f[key] ?? 0), 0);
 export const hasFx = (p: Person, key: "noMarry" | "noRest" | "noBurn" | "anyPath" | "wrongOk" | "late" | "rebirth"): boolean => p.traits.length > 0 && activeFx(p).some((f) => f[key]);
 
 // ── Tuổi thọ ──
@@ -137,7 +143,12 @@ export function nameOf(seed: number, id: number, sex: number, surname: number): 
   return `${SURNAMES[surname % SURNAMES.length]} ${rng.pick(MIDDLE[s])} ${rng.pick(GIVEN[s])}`;
 }
 
-const blank = (id: number, born: number, sex: number): Person => ({ id, sex, born, life: 60, anc: Array<number>(14).fill(0), spouse: 0, family: 0, kids: 0, kidGoal: 0, nextKid: 0, surname: 0, roots: 0, apt: R.APT_MEAN, voc: [], gift: 0, way: -1, traits: [], realm: 0, layer: 0, exp: 0, rest: 0, fails: 0, hero: 0, known: 0, flags: 0 });
+/** Bảy thuộc tính của người mới. */
+export const rollAttrs = (rng: Rng): number[] => ATTRS.map(() => rng.range(...R.ATTR_NEWCOMER));
+/** Con ở khoảng giữa cha mẹ. */
+const childAttr = (rng: Rng, a: number, b: number): number => Math.max(1, ((a + b) >> 1) + rng.range(-R.ATTR_DRIFT, R.ATTR_DRIFT));
+
+const blank = (id: number, born: number, sex: number): Person => ({ id, sex, born, life: 60, anc: Array<number>(14).fill(0), spouse: 0, family: 0, kids: 0, kidGoal: 0, nextKid: 0, surname: 0, roots: 0, apt: R.APT_MEAN, voc: [], gift: 0, way: -1, traits: [], realm: 0, layer: 0, exp: 0, rest: 0, fails: 0, hero: 0, known: 0, flags: 0, attrs: [], drill: 0, arm: 0, hurt: 0 });
 /** Một nửa số người nghiêng về các hệ bộ lạc đã chọn, để công trình không bị bỏ không. */
 const rollGift = (rng: Rng, chosen: readonly number[]): number => chosen.length && rng.int(2) ? rng.pick(chosen) : rng.int(PATHS.length);
 
@@ -146,14 +157,14 @@ export function newcomer(rng: Rng, id: number, year: number, chosen: readonly nu
   p.life = rng.range(R.LIFE_MIN, R.LIFE_MAX); p.surname = rng.int(SURNAMES.length);
   p.apt = rollApt(rng); p.voc = VOCATIONS.map(() => rng.range(...R.VOC_NEWCOMER));
   if (rng.int(100) < (opt.rootPct ?? R.SETTLER_ROOT_PCT)) { p.roots = rollRoots(rng); p.traits = rollTraits(rng); }
-  p.gift = rollGift(rng, chosen);
+  p.gift = rollGift(rng, chosen); p.attrs = rollAttrs(rng);
   return p;
 }
 /** Nhân vật quay ra: bậc 0–3 theo HERO_GRADES. Luôn có linh căn và đã ở Luyện Khí, nhưng chưa chọn hệ. */
 export function newHero(rng: Rng, id: number, year: number, chosen: readonly number[], grade: number): Person {
   const p = newcomer(rng, id, year, chosen, { rootPct: 0 });
   p.roots = rollRoots(rng, weighted(rng, R.HERO_ROOTS[grade]!)); p.traits = rollTraits(rng);
-  p.apt += R.HERO_APT[grade]!; p.hero = grade + 1; p.known = KNOWN.MEASURED; setFlag(p, FLAG.SUMMONED, true);
+  p.apt += R.HERO_APT[grade]!; p.attrs = p.attrs.map((n) => n + R.HERO_ATTR[grade]!); p.hero = grade + 1; p.known = KNOWN.MEASURED; setFlag(p, FLAG.SUMMONED, true);
   p.realm = 1; p.layer = 1; p.exp = Math.floor((expToFill(1) * R.HERO_EXP_PCT[grade]!) / 100); climb(p);
   return p;
 }
@@ -164,6 +175,7 @@ export function child(rng: Rng, id: number, year: number, f: Person, m: Person, 
   p.surname = f.surname; p.family = m.family;
   p.apt = childApt(rng, f.apt, m.apt); p.voc = VOCATIONS.map((_, k) => childVoc(rng, f.voc[k]!, m.voc[k]!));
   p.roots = childRoots(rng, f.roots, m.roots); p.gift = rollGift(rng, chosen);
+  p.attrs = ATTRS.map((_, k) => childAttr(rng, f.attrs[k]!, m.attrs[k]!));
   if (p.roots) p.traits = childTraits(rng, f, m);
   return p;
 }

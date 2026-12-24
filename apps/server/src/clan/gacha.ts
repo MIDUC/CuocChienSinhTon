@@ -8,7 +8,7 @@ import * as R from "./rules.js";
 
 export type Prize =
   | { kind: "goods"; good: number; count: number } | { kind: "silver"; count: number } | { kind: "building"; id: number; grade: number }
-  | { kind: "hero"; id: number; grade: number } | { kind: "speed"; years: number } | { kind: "trait"; id: number };
+  | { kind: "hero"; id: number; grade: number } | { kind: "speed"; years: number } | { kind: "trait"; id: number } | { kind: "gold"; count: number } | { kind: "book"; id: number };
 
 /** Công trình cơ bản ra từ rương dân sinh, không nằm trong quay chung. */
 /** Xếp theo TERRAINS: đồng bằng, nước, núi. */

@@ -1,5 +1,7 @@
 /** Hai nguồn chơi cùng một giao diện: máy chủ thật, và bản chơi thử chạy ngay trong trình duyệt bằng đúng code mô phỏng. */
 import type { ActionResult, ClanAction } from "../../../server/src/clan/actions.js";
+import { prepare, type Seat } from "../../../server/src/clan/army.js";
+import type { BattleSetup } from "../../../server/src/clan/battle.js";
 import { newClan } from "../../../server/src/clan/clan.js";
 import { decode, encode } from "../../../server/src/clan/codec.js";
 import { catchUp, clanView, markSeen, peopleView, perform, personView, runYears, type ClanView, type PeopleQuery, type StoredClan } from "../../../server/src/clan/play.js";
@@ -17,6 +19,8 @@ export interface Source {
   act(action: ClanAction): Promise<{ clan: ClanView; result: ActionResult | null }>;
   people(q: PeopleQuery): Promise<PeopleView>;
   person(id: number): Promise<PersonView>;
+  /** Chỉ số hai bên để đánh thử trước, không đổi gì. */
+  scout(stage: number, team: Seat[], retreat: number): Promise<BattleSetup>;
   seen(year: number): Promise<ClanView>;
   skip(years: number): Promise<ClanView>;
 }
@@ -25,6 +29,7 @@ const once = () => ({ requestId: crypto.randomUUID() });
 export const remote: Source = {
   trial: false, load: () => api("/clan"), create: async (name) => (await api("/clan", { name })).clan, act: (action) => api("/clan/act", { ...once(), action }),
   people: (q) => api(`/clan/people?${new URLSearchParams({ filter: q.filter, sort: q.sort, voc: String(q.voc), page: String(q.page) })}`), person: async (id) => (await api(`/clan/person/${id}`)).person,
+  scout: async (stage, team, retreat) => (await api("/clan/scout", { stage, team, retreat })).setup,
   seen: async (year) => (await api("/clan/seen", { year })).clan, skip: async (years) => (await api("/clan/skip", { ...once(), years })).clan,
 };
 
@@ -52,6 +57,7 @@ export function local(store?: Store, clock: () => number = Date.now): Source & {
     create: async (name) => { const now = clock(), clan = newClan((nameSeed(name) ^ now) >>> 0); s = { name: name.trim(), clan, lastYearAt: now, report: startReport(clan), version: 0 }; run(() => {}); return view(); },
     act: async (action) => { const result = run((s) => perform(s, action)); return { clan: view(), result }; },
     people: async (q) => run((s) => peopleView(s.clan, q), false), person: async (id) => run((s) => personView(s.clan, id), false),
+    scout: async (stage, team, retreat) => run((s) => prepare(s.clan, stage, team, retreat, 0), false),
     seen: async (year) => { run((s) => markSeen(s, year)); return view(); }, skip: async (years) => { run((s) => runYears(s, years)); return view(); },
     reset: () => { s = undefined; try { store?.removeItem(KEY); } catch { /* bị chặn */ } },
   };

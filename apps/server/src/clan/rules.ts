@@ -18,8 +18,8 @@ export const TIERS = [
   { cap: 5000, parcels: 10, realm: 3, need: 1, cost: 8000 },
 ] as const;
 export const TIER_POP_PCT = 80;
-/** Bật khi có trận đánh: phải thắng ải thăng cấp. Hiện đủ ba điều kiện kia thì tự lên cấp. */
-export const TIER_NEEDS_TRIAL = false;
+/** Phải thắng ải thứ 10 của chương mới lên cấp. Tắt đi thì chỉ cần đủ dân, người tu, gỗ đá. */
+export const TIER_NEEDS_TRIAL = true;
 export const PATHS_PER_TIER = 2;
 
 // ── Khởi đầu ──
@@ -90,6 +90,8 @@ export const SAME_KIND_FULL = 5, SAME_KIND_PCT = 50, NEAR_SAME_PCT = 5, NEAR_CLA
 export const SET_KINDS = 5, SET_PCT = 10;
 /** Mức thưởng tối đa khi phục vụ đủ người, %. */
 export const MAX_BONUS = { dan_tam: 20, tu_vong: 50, sinh: 20, phong_thu: 80, xay: 40, san_luong: 40, che_bien: 30, buon_ban: 30, dot_pha: 10, toc_do_tu: 60 } as const;
+/** Xưởng binh khí giáp trụ: lính ra trận được cộng tối đa bấy nhiêu % công và thủ. */
+export const ARMOURY_PCT = 30;
 /** Công trình tu luyện phục vụ người tu, ít người hơn nhiều so với cả bộ lạc. */
 export const TU_SERVE_DIV = 4;
 export const FIRST_SLOTS = [6, 8, 10, 12, 15] as const, MAIN_SLOTS = [12, 18, 30, 45, 60] as const;
@@ -143,7 +145,7 @@ export const PINS = [5, 10, 15, 20, 25] as const;
 
 // ── Quay chung (Duc chốt: không giới hạn lượt, 70% vật phẩm trắng, thẻ tăng tốc 1 và 5 năm) ──
 export const PULL_GOLD = 100, PULL_ITEMS = 5, MAX_PULLS = 10;
-/** Phần nghìn mỗi món: hàng, bạc, nguyên liệu đan, thẻ công trình, nhân vật, thẻ 1 năm, thẻ 5 năm, thẻ thể chất. Trang bị (40) tạm gộp vào thẻ công trình tới khi có trận đánh. */
+/** Phần nghìn mỗi món: hàng, bạc, nguyên liệu đan, thẻ công trình, nhân vật, thẻ 1 năm, thẻ 5 năm, thẻ thể chất. Trang bị (40) tạm gộp vào thẻ công trình tới khi có binh khí, giáp, pháp bảo. */
 export const PULL_PERMILLE = [450, 150, 100, 190, 50, 40, 10, 10] as const;
 export const WHITE_VALUE = [30, 75, 150, 250, 350] as const;
 export const GRADE_PERMILLE = [600, 250, 110, 35, 5] as const;
@@ -164,3 +166,77 @@ export const FUSE_CARDS = 3;
 
 export const MAX_QUEUE = 200, MAX_PROPOSALS = 20, MAX_EVENTS = 30;
 export const DAILY_GOLD = 50;
+
+// ── Thuộc tính ──
+export const ATTR_NEWCOMER = [20, 70] as const, ATTR_DRIFT = 8;
+/** Nhân vật quay ra được cộng vào mọi thuộc tính theo bậc. */
+export const HERO_ATTR = [0, 5, 10, 20] as const;
+/** Mỗi tầng cộng cho thuộc tính chính, phụ, còn lại; dòng cuối là cộng một lần khi lên Hóa Thần. */
+export const LAYER_ATTR = [[0, 0, 0], [5, 3, 1], [10, 6, 2], [15, 9, 3], [20, 12, 4], [250, 150, 50]] as const;
+
+// ── Chỉ số trong trận ──
+/** ĐỀ XUẤT, Duc chưa duyệt: máu mỗi điểm Thể phách. Mức cũ là 10, khi đó cao thủ đánh nhau chỉ 2–4 giây. */
+export const HP_PER_BODY = 30;
+/** Công, ×100: Căn cốt × 2; Họa, Vu dùng Nhãn lực × 1,5, Âm Luật × 1,2; Nho, Ngự Thú dùng Tâm cảnh × 1,5; Phật dùng Thể phách × 1; lấy số cao hơn. */
+export const ATK_BONE = 200, ATK_OTHER = 150, ATK_BODY = 100, ATK_SOUND = 120;
+export const SUIT_ROOT_PCT = 10;
+export const HIT_MIN = 5; // trúng = chính xác / né (Duc chốt)
+/** Thân pháp n thì nhanh thêm n / (n + 500). */
+export const HASTE_HALF = 500;
+/** Tâm cảnh n thì bị khống chế ngắn đi n / (n + 550). */
+export const CALM_HALF = 550;
+/** Tầm đánh theo hệ, 100 là một bước chân. */
+export const MELEE = 120, PATH_RANGE = [600, 120, 120, 120, 500, 800, 120, 600, 500, 600] as const;
+/** Mỗi đòn của cao thủ trúng bấy nhiêu người theo cảnh giới, nhưng chỉ lan sang người thấp cảnh giới hơn: cao thủ bên kia thì cản được. */
+export const SPLASH = [1, 1, 2, 4, 8, 16] as const, SPLASH_REACH = 300;
+/** Đạo ra đòn chậm bằng một nửa. */
+export const ATTACK_MS = [2000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000] as const;
+/** Hệ Thể: mất hết máu thì đánh đau thêm bấy nhiêu %. */
+export const RAGE_PCT = 50;
+/** Đòn thường của Vu: % công, bỏ qua thủ. */
+export const POISON_PCT = 40;
+/** Ma dựng xác: số xác điều khiển cùng lúc theo cảnh giới, bao lâu dựng một xác, sức của xác so với lúc sống. */
+export const CORPSES = [0, 1, 2, 3, 5, 8] as const, CORPSE_MS = 3000, CORPSE_PCT = 70;
+/** Thú đi cùng Ngự Thú: % công, thủ, máu của chủ. Chủ có thú thì tự đánh yếu hơn. */
+export const PET = [100, 100, 80] as const, PET_OWNER_PCT = 60;
+/** Vật gọi ra bằng chiêu: % công, thủ, máu của người gọi. */
+export const CALLED = [60, 80, 40] as const;
+/** Đốt, độc: cả thời gian mất thêm bấy nhiêu % công, bỏ qua thủ. */
+export const BURN_ATK_PCT = 40;
+/** Chiêu đánh nhiều người trúng tối đa bấy nhiêu người; chiêu phủ sân thì tới MANY_ALL. */
+export const MANY = 4, MANY_ALL = 40;
+/** Dưới bấy nhiêu % máu thì tự lui (Duc chốt 30). Người chơi đổi được mức này khi đi ải. */
+export const RETREAT_PCT = 30, RETREATS = [0, 30, 50] as const;
+/** Đi ải để sẵn mức 50. ĐỀ XUẤT. */
+export const RETREAT_DEFAULT = 50;
+export const BATTLE_MS = 180000, STEP_MS = 200;
+/** Bước chân mỗi giây, ×100. */
+export const WALK = 250;
+/** Kết trận: tối đa bấy nhiêu người cùng đánh một mục tiêu thì cộng công lại rồi mới trừ thủ một lần. Chỉ lính luyện đủ mức này mới biết. */
+export const RANK_MAX = 20, RANK_DRILL = 10;
+export const SNEAK_TIMES = 2; // sát thủ: đòn đầu gấp đôi, ẩn thân tới lúc đó
+
+// ── Lính ──
+/** Huấn luyện thêm tối đa 20 Thể phách và 10 Căn cốt. */
+export const DRILL_MAX = 20, DRILL_STEP = 4, DRILL_VOC = 25;
+export const TRAIN_SLOTS = [4, 6, 10, 14, 20] as const;
+export const SOLDIER_FROM = 16, SOLDIER_TO = 45, SOLDIER_END = 55, SOLDIER_MAX_PCT = 20;
+/** Theo ARMS: cộng công, cộng thủ, tầm đánh, chạy nhanh thêm %. */
+export const ARM_STATS = [[5, 0, 120, 0], [25, 0, 120, 0], [15, 5, 180, 0], [0, 25, 120, 0], [5, 0, 700, 0], [15, 5, 120, 60]] as const;
+export const ARM_BEATS_PCT = 50;
+
+// ── Ải ──
+export const CHAPTERS = 5, STAGES_PER_CHAPTER = 10;
+/** Số người tối đa đi ải theo chương. */
+export const TEAM_MAX = [5, 8, 10, 12, 15] as const;
+/** Số lần đánh lại ải đã thắng để lấy thưởng, mỗi ngày thật. */
+export const REPLAYS_PER_DAY = 3;
+/** Thưởng lần đầu theo chương; ải thứ 10 gấp ba. Đánh lại được một phần tư, không có vàng. */
+export const STAGE_GOLD = [20, 30, 40, 50, 60] as const, STAGE_STONES = [10, 25, 50, 100, 200] as const, STAGE_HERBS = [10, 20, 40, 60, 100] as const, STAGE_SILVER = [50, 150, 400, 1000, 2500] as const;
+export const BOSS_TIMES = 3, REPLAY_DIV = 4, REPLAY_BOOK_PCT = 25;
+/** Phẩm sách theo chương; ải thứ 10 cao hơn một phẩm. */
+export const STAGE_BOOK = [1, 1, 2, 2, 3] as const;
+/** Gục trong ải: % chết thật, còn lại dưỡng thương. Nhân vật quay ra không chết. ĐỀ XUẤT. */
+export const FALL_DEATH_PCT = 30;
+/** Số năm dưỡng thương khi phải lui, khi gục, và khi nhân vật quay ra gục. */
+export const HURT_YEARS = 1, FALL_YEARS = 3, HERO_FALL_YEARS = 1;

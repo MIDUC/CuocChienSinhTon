@@ -4,6 +4,7 @@
  */
 import { Rng } from "@gameque/shared";
 import { B, BUILDINGS, GOODS, PATHS, RICE, STONE, WOOD, isHome, vocationOf, type BuildingRow } from "./catalog.js";
+import { healYear, soldiers, trainYear } from "./army.js";
 import { afterCultivate, cultivateYear, discover } from "./cultivate.js";
 import { cellGrade, cellId, cellLevel, costOf, pack, strengths, tally, terrainAt, type Tally } from "./land.js";
 import { FLAG, activeFx, ageOf, child, has, hasFx, lifeOf, newcomer, related, setFlag, type Person } from "./people.js";
@@ -15,7 +16,7 @@ export interface Jobs { farm: number; gather: number; build: number; guard: numb
 export interface QueueItem { cell: number; id: number; grade: number; level: number; left: number }
 
 /** Bộ đếm lưu trong DB: chỉ thêm vào cuối. */
-export const COUNTERS = ["built", "pulls", "homeChests", "weddings", "raids", "breakthroughs"] as const;
+export const COUNTERS = ["built", "pulls", "homeChests", "weddings", "raids", "breakthroughs", "fights", "stages"] as const;
 export type Counter = (typeof COUNTERS)[number];
 
 export interface Clan {
@@ -50,10 +51,18 @@ export interface Clan {
   goldBought: number; dailyClaimed: number; dayStart: number[];
   questClaimed: number;
   counters: number[];
+  /** Số ải đã thắng, cũng là mã ải đang chờ đánh. */
+  stage: number;
+  /** Số lần đánh lại ải trong ngày. */
+  replays: number;
+  /** Đội dùng lần trước và mức máu tự lui. */
+  team: { id: number; row: number }[]; retreat: number;
+  /** Mã các cuốn công pháp bộ lạc có, ngoài phẩm Phàm. */
+  books: number[];
 }
 
 /** Loại sự kiện lưu trong DB: chỉ thêm vào cuối. */
-export const EVENTS = ["tier", "realm", "death", "failed", "hunger", "drought", "raid", "wedding", "genius", "sign", "found", "lapse"] as const;
+export const EVENTS = ["tier", "realm", "death", "failed", "hunger", "drought", "raid", "wedding", "genius", "sign", "found", "lapse", "fallen", "stage"] as const;
 export type EventKind = (typeof EVENTS)[number];
 export interface ClanEvent { kind: EventKind; /** Người liên quan và số kèm theo. */ who?: Person; n: number }
 export interface YearLog { births: number; deaths: number; starved: number; settlers: number; weddings: number; built: number; fed: number; events: ClanEvent[] }
@@ -79,6 +88,7 @@ export function newClan(seed: number): Clan {
     seed: s, year: 0, tier: 0, nextId: 1, nextFamily: 1, people: [], cells: Array<number>(size).fill(0), runs: Array<number>(size).fill(0), keepers: Array<number>(size).fill(0), queue: [], cards: new Map(),
     goods: GOODS.map(() => 0), silver: R.START_SILVER * R.CENT, gold: 0, morale: R.MORALE_START, paths: [], secluded: [], proposals: [], doors: true, autoStone: true, autoRice: true,
     freePulls: 1, pity: R.PITY.map(() => 0), speed: R.SPEED_YEARS.map(() => 0), traitCards: [], homeChests: 1, tradeChests: 0, nonce: 0, goldBought: 0, dailyClaimed: 0, dayStart: COUNTERS.map(() => 0), questClaimed: 0, counters: COUNTERS.map(() => 0),
+    stage: 0, replays: 0, team: [], retreat: R.RETREAT_DEFAULT, books: [],
   };
   t.goods[RICE] = R.START_FOOD * R.CENT; t.goods[WOOD] = R.START_WOOD * R.CENT; t.goods[STONE] = R.START_STONE * R.CENT;
   const rng = stream(t, 0x1b873593), families: number[] = [];
@@ -214,7 +224,8 @@ export const workforce = (t: Clan): number => t.people.reduce((n, p) => n + (isA
 export function handsOf(t: Clan, sites: readonly Site[] = sitesOf(t)): Hands {
   const all = workforce(t), j = t.jobs;
   if (j) { const farm = share(all, j.farm), build = share(all, j.build), guard = share(all, j.guard); return { all, farm, build, guard, gather: all - farm - build - guard }; }
-  const guard = Math.ceil((all * R.GUARD_SAFE) / 100), need = foodNeed(t), years = t.goods[RICE]!, crew = crewSum(sites, RICE, R.FIELD_CREW);
+  // Lính cũng là người canh gác, và không làm việc khác.
+  const guard = Math.min(all, Math.max(Math.ceil((all * R.GUARD_SAFE) / 100), soldiers(t))), need = foodNeed(t), years = t.goods[RICE]!, crew = crewSum(sites, RICE, R.FIELD_CREW);
   const goal = years < need ? 140 : years < need * 2 ? 115 : 90, each = Math.floor((R.FIELD_OUT[0] * R.CENT) / R.FIELD_CREW[0]);
   const farm = Math.min(all - guard, crew, Math.ceil(share(need, goal) / each)), rest = all - guard - farm;
   const todo = t.queue.reduce((n, q) => n + (q.left < 0 ? costOf(BUILDINGS.get(q.id)!, q.level).work : q.left), 0);
@@ -344,6 +355,7 @@ export function stepYear(t: Clan): YearLog {
   // 6. Tu luyện, phát hiện
   cultivateYear(t, sum, log);
   discover(t, sum, log);
+  healYear(t); trainYear(t);
   afterCultivate(t);
   // 7. Dân tâm
   const goal = Math.max(0, Math.min(100, moraleGoal(t, sum, log.fed)));
@@ -352,7 +364,7 @@ export function stepYear(t: Clan): YearLog {
   // 8. Rương, ngày mới, lên cấp
   if (year % R.HOME_CHEST_YEARS === 0) t.homeChests = Math.min(R.HOME_CHEST_MAX, t.homeChests + 1);
   if (year % R.TRADE_CHEST_YEARS === 0) t.tradeChests = Math.min(R.TRADE_CHEST_MAX, t.tradeChests + 1);
-  if (year % R.YEARS_PER_DAY === 0) { t.goldBought = 0; t.dailyClaimed = 0; t.dayStart = [...t.counters]; }
+  if (year % R.YEARS_PER_DAY === 0) { t.goldBought = 0; t.dailyClaimed = 0; t.replays = 0; t.dayStart = [...t.counters]; }
   tierUp(t, log);
   return log;
 }
@@ -367,6 +379,7 @@ export function remove(t: Clan, gone: ReadonlySet<number>, alive: ReadonlyMap<nu
   t.people = t.people.filter((p) => !gone.has(p.id));
   t.secluded = t.secluded.filter((id) => !gone.has(id));
   t.proposals = t.proposals.filter((x) => !x.some((id) => gone.has(id)));
+  t.team = t.team.filter((s) => !gone.has(s.id));
   t.keepers = t.keepers.map((id) => gone.has(id) ? 0 : id);
 }
 /** Dân tâm quá thấp thì mỗi năm 2% dân bỏ đi. */
@@ -388,15 +401,15 @@ function settlers(t: Clan, homes: number, cap: number, log: YearLog): void {
   for (let room = homes - lodgers(t); n > 0 && room > 0 && t.people.length < cap; n--, room--) { t.people.push(newcomer(rng, t.nextId++, t.year, t.paths)); log.settlers++; }
 }
 
-export interface TierCheck { pop: number; popNeed: number; realm: number; have: number; need: number; cost: number }
+export interface TierCheck { pop: number; popNeed: number; realm: number; have: number; need: number; cost: number; /** Đã thắng ải thăng cấp chưa. */ trial: boolean }
 /** Điều kiện lên cấp tiếp theo; undefined khi đã ở cấp cuối. */
 export function nextTier(t: Clan): TierCheck | undefined {
   const next = R.TIERS[t.tier + 1];
-  return next && { pop: t.people.length, popNeed: Math.ceil((R.TIERS[t.tier]!.cap * R.TIER_POP_PCT) / 100), realm: next.realm, have: t.people.reduce((n, p) => n + (p.realm >= next.realm ? 1 : 0), 0), need: next.need, cost: next.cost };
+  return next && { pop: t.people.length, popNeed: Math.ceil((R.TIERS[t.tier]!.cap * R.TIER_POP_PCT) / 100), realm: next.realm, have: t.people.reduce((n, p) => n + (p.realm >= next.realm ? 1 : 0), 0), need: next.need, cost: next.cost, trial: !R.TIER_NEEDS_TRIAL || t.stage >= (t.tier + 1) * R.STAGES_PER_CHAPTER };
 }
 function tierUp(t: Clan, log: YearLog): void {
   const c = nextTier(t);
-  if (!c || R.TIER_NEEDS_TRIAL || c.pop < c.popNeed || c.have < c.need || t.goods[WOOD]! < c.cost * R.CENT || t.goods[STONE]! < c.cost * R.CENT) return;
+  if (!c || !c.trial || c.pop < c.popNeed || c.have < c.need || t.goods[WOOD]! < c.cost * R.CENT || t.goods[STONE]! < c.cost * R.CENT) return;
   t.goods[WOOD] = t.goods[WOOD]! - c.cost * R.CENT; t.goods[STONE] = t.goods[STONE]! - c.cost * R.CENT;
   t.tier++;
   const more = Array<number>(R.TIERS[t.tier]!.parcels * R.PARCEL_CELLS - t.cells.length).fill(0);

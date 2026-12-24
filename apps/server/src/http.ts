@@ -83,6 +83,7 @@ export function gameServer(db:Database,executor:Executor,opt:Options={}){
       if(path==="/api/auth/logout"){await db.query("DELETE FROM game_sessions WHERE token_hash=$1",[tokenHash(token(req)!)]);res.setHeader("set-cookie",cookie("",0));send(200,{ok:true});return;}
       if(path==="/api/clan"){send(200,{clan:await clans.create(id,input,now)});return;}
       if(path==="/api/clan/act"){send(200,await clans.act(id,uuid(input.requestId),input.action,now));return;}
+      if(path==="/api/clan/scout"){send(200,{setup:await clans.scout(id,input,now)});return;}
       if(path==="/api/clan/seen"){send(200,{clan:await clans.seen(id,input,now)});return;}
       if(path==="/api/clan/skip"&&opt.testTools){send(200,{clan:await clans.skip(id,uuid(input.requestId),input,now)});return;}
       if(path==="/api/command"){send(200,await service.transact(id,uuid(input.requestId),command(input.command),now));return;}

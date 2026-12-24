@@ -4,11 +4,14 @@ import type { Database, Sql } from "../db.js";
 import { GameError } from "../game/model.js";
 import { integer, object, text } from "../game/validation.js";
 import type { ActionResult, ClanAction } from "./actions.js";
+import { prepare, type Seat } from "./army.js";
+import { ROWS, type BattleSetup } from "./battle.js";
 import { BUILDINGS, GOODS, GRADES, PATHS, TRAITS, VOCATIONS } from "./catalog.js";
 import { newClan } from "./clan.js";
 import { decode, encode } from "./codec.js";
 import { PEOPLE_FILTERS, PEOPLE_SORTS, catchUp, clanView, markSeen, peopleView, perform, personView, runYears, type ClanView, type StoredClan } from "./play.js";
 import { startReport } from "./report.js";
+import { STAGES } from "./stages.js";
 import * as R from "./rules.js";
 
 export async function loadClan(sql: Sql, account: string): Promise<StoredClan | undefined> {
@@ -53,6 +56,8 @@ export class ClanService {
     return this.read(account, now, (s) => peopleView(s.clan, q));
   }
   person(account: string, id: unknown, now: number) { const n = integer(Number(id)); return this.read(account, now, (s) => personView(s.clan, n)); }
+  /** Chỉ số hai bên để máy người chơi tự đánh thử, đỡ việc cho máy chủ. */
+  scout(account: string, input: unknown, now: number): Promise<BattleSetup> { const q = parseTeam(object(input)); return this.read(account, now, (s) => prepare(s.clan, q.stage, q.team, q.retreat, 0)); }
   seen(account: string, input: unknown, now: number): Promise<ClanView> { const year = integer(object(input).year, 0); return this.change(account, now, (s) => markSeen(s, year), (s) => clanView(s, now)); }
   /** Chỉ gọi được khi máy chủ bật công cụ chơi thử. */
   skip(account: string, requestId: string, input: unknown, now: number): Promise<ClanView> {
@@ -65,7 +70,13 @@ async function fresh(tx: Sql, account: string, requestId: string, now: number): 
   return (await tx.query("INSERT INTO game_commands(account_id,id,created_at) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING id", [account, requestId, now])).rows.length > 0;
 }
 
-const MAX_CELL = R.TIERS.at(-1)!.parcels * R.PARCEL_CELLS - 1, MAX_COUNT = 100000;
+const MAX_TEAM = Math.max(...R.TEAM_MAX), MAX_CELL = R.TIERS.at(-1)!.parcels * R.PARCEL_CELLS - 1, MAX_COUNT = 100000;
+/** Đội đi ải gửi lên: ai đứng hàng nào. */
+function parseTeam(o: Record<string, unknown>): { stage: number; team: Seat[]; retreat: number } {
+  if (!Array.isArray(o.team) || o.team.length > MAX_TEAM) throw new GameError(`Đội có tối đa ${MAX_TEAM} người.`);
+  if (!(R.RETREATS as readonly unknown[]).includes(o.retreat)) throw new GameError("Mức tự lui không hợp lệ.");
+  return { stage: integer(o.stage, 0, STAGES - 1), retreat: o.retreat as number, team: o.team.map((x) => { const s = object(x); return { id: integer(s.id), row: integer(s.row, 0, ROWS.length - 1) }; }) };
+}
 /** Đọc thao tác từ dữ liệu gửi lên: chỉ giữ đúng các trường đã biết, số nào cũng có giới hạn. */
 export function parseAction(input: unknown): ClanAction {
   const o = object(input), id = () => integer(o.id), on = () => { if (typeof o.on !== "boolean") throw new GameError("Thiếu lựa chọn bật hay tắt."); return o.on; };
@@ -98,6 +109,7 @@ export function parseAction(input: unknown): ClanAction {
     case "buyGold": return { type: o.type, count: count(R.GOLD_PER_DAY) };
     case "buyStone": return { type: o.type, count: count() };
     case "buy": case "sell": return { type: o.type, good: good(), count: count() };
+    case "fight": return { type: o.type, ...parseTeam(o) };
     case "daily": case "quest": return { type: o.type, index: integer(o.index, 0, 30) };
   }
   throw new GameError("Thao tác không hợp lệ.");

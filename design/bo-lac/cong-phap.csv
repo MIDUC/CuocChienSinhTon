@@ -1,0 +1,201 @@
+Mã,Hệ,Công pháp,Loại,Phẩm,Linh căn cần có,Kiểu,Công dụng,Sức mạnh (% công),Hồi chiêu (giây)
+CP001,Đạo,Dưỡng Khí Quyết,Tâm pháp,Phàm,Không cần,Luôn có tác dụng,Công +3%. Kinh nghiệm +3%,,
+CP002,Đạo,Thái Cực Tâm Kinh,Tâm pháp,Huyền,Không cần,Luôn có tác dụng,"Công +6%, ra chiêu nhanh hơn 5%. Kinh nghiệm +5%",,
+CP003,Đạo,Ngũ Lôi Chính Pháp,Tâm pháp,Địa,Lôi hoặc Hỏa,Luôn có tác dụng,"Công +10%, chiêu lôi và hỏa mạnh thêm 10%. Kinh nghiệm +8%",,
+CP004,Đạo,Đạo Đức Chân Kinh,Tâm pháp,Thiên,Không cần,Luôn có tác dụng,"Công +15%, ra chiêu nhanh hơn 15%. Kinh nghiệm +12%",,
+CP005,Đạo,Chưởng Tâm Lôi,Chiêu thức,Phàm,Không cần,Đánh một người,Phóng một tia sét nhỏ từ lòng bàn tay,120%,6
+CP006,Đạo,Phất Trần Quét,Chiêu thức,Hoàng,Không cần,Đánh nhiều người,Vung phất trần đẩy lùi hàng địch đứng trước,90%,9
+CP007,Đạo,Vạn Châm Phù,Chiêu thức,Hoàng,Kim,Đánh nhiều người,"Tung bùa hóa kim châm, bỏ qua 20% thủ",90%,9
+CP008,Đạo,Khô Mộc Phùng Xuân,Chiêu thức,Hoàng,Mộc,Cứu người,Hồi máu cho đồng đội yếu nhất bằng 150% công,,9
+CP009,Đạo,Huyền Thủy Trận,Chiêu thức,Huyền,Thủy,Khống chế,Vòng nước làm địch đánh chậm 30% trong 5 giây,95%,12
+CP010,Đạo,Tam Muội Chân Hỏa,Chiêu thức,Địa,Hỏa,Đánh nhiều người,"Biển lửa, địch cháy thêm 5 giây",144%,16
+CP011,Đạo,Hậu Thổ Phù,Chiêu thức,Huyền,Thổ,Tăng sức đồng đội,"Dán bùa cho hàng trước, thủ +25% trong 8 giây",,12
+CP012,Đạo,Thiên Lôi Dẫn,Chiêu thức,Địa,Lôi,Đánh nhiều người,"Gọi sét đánh lan, 20% làm choáng 1 giây",144%,16
+CP013,Đạo,Băng Phong Phù,Chiêu thức,Huyền,Băng,Khống chế,Đóng băng một nhóm địch 2 giây,95%,12
+CP014,Đạo,Nhiếp Hồn Phù,Chiêu thức,Huyền,Âm,Đánh một người,"Hút máu, hồi cho mình nửa số sát thương",190%,12
+CP015,Đạo,Thuần Dương Kiếm Khí,Chiêu thức,Huyền,Dương,Đánh nhiều người,"Đánh Ma, quỷ và xác mạnh thêm 50%",114%,12
+CP016,Đạo,Đạp Vân Bộ,Bộ pháp,Phàm,Không cần,Luôn có tác dụng,"Né +8%, giữ khoảng cách với địch",,
+CP017,Đạo,Súc Địa Thành Thốn,Bộ pháp,Huyền,Không cần,Luôn có tác dụng,"Né +15%, bị áp sát thì dịch ra xa, 10 giây một lần",,
+CP018,Đạo,Bát Quái Trận Đồ,Tuyệt kỹ,Địa,Không cần,Đánh nhiều người,"Trận đồ phủ sân trong 6 giây, địch bên trong đánh chậm 20%",216%,60
+CP019,Đạo,Cửu Thiên Thần Lôi,Tuyệt kỹ,Thiên,Lôi,Đánh nhiều người,"Chín đạo sét đánh cả sân, mỗi đạo có thể làm choáng",270%,60
+CP020,Đạo,Phần Thiên Chử Hải,Tuyệt kỹ,Thiên,Hỏa,Đánh nhiều người,"Lửa cháy khắp sân, địch cháy thêm 10 giây",270%,60
+CP021,Phật,Tọa Thiền Quyết,Tâm pháp,Phàm,Không cần,Luôn có tác dụng,Máu +4%. Kinh nghiệm +3%,,
+CP022,Phật,Bồ Đề Tâm Kinh,Tâm pháp,Huyền,Không cần,Luôn có tác dụng,"Máu +8%, thủ +5%. Kinh nghiệm +5%",,
+CP023,Phật,Kim Cang Kinh,Tâm pháp,Địa,Dương hoặc Thổ,Luôn có tác dụng,"Máu +12%, thủ +12%. Kinh nghiệm +8%",,
+CP024,Phật,Như Lai Tâm Ấn,Tâm pháp,Thiên,Không cần,Luôn có tác dụng,"Máu +20%, thủ +15%, khiên che mạnh thêm 20%. Kinh nghiệm +12%",,
+CP025,Phật,La Hán Quyền,Chiêu thức,Phàm,Không cần,Đánh một người,"Đấm thẳng, kéo địch quay sang đánh mình 3 giây",120%,6
+CP026,Phật,Niệm Phật Hộ Thân,Chiêu thức,Hoàng,Không cần,Tăng sức đồng đội,Tạo khiên cho mình bằng 10% máu,,9
+CP027,Phật,Hàng Ma Xử,Chiêu thức,Huyền,Kim,Đánh một người,"Đập chùy, bỏ qua 20% thủ",190%,12
+CP028,Phật,Cam Lộ Chú,Chiêu thức,Huyền,Mộc,Cứu người,"Hồi máu cho cả hàng bằng 80% công, kèm 2% máu của mình",,12
+CP029,Phật,Thanh Tâm Thủy,Chiêu thức,Hoàng,Thủy,Tăng sức đồng đội,Xóa một hiệu ứng xấu cho cả đội,,9
+CP030,Phật,Nghiệp Hỏa,Chiêu thức,Hoàng,Hỏa,Đánh nhiều người,Địch nào vừa đánh đồng đội thì cháy thêm 5 giây,90%,9
+CP031,Phật,Bất Động Minh Vương,Chiêu thức,Địa,Thổ,Tăng sức đồng đội,Thủ +50% trong 6 giây và kéo cả hàng địch đánh mình,,16
+CP032,Phật,Sư Tử Hống,Chiêu thức,Huyền,Lôi,Khống chế,"Tiếng gầm làm choáng hàng trước 1,5 giây",95%,12
+CP033,Phật,Hàn Ngọc Liên Đài,Chiêu thức,Huyền,Băng,Tăng sức đồng đội,"Khiên băng cho một đồng đội, ai đánh vào bị chậm 30%",,12
+CP034,Phật,Độ Hồn Chú,Chiêu thức,Huyền,Âm,Cứu người,"Đồng đội vừa gục không bị địch biến thành xác, và hồi máu cho cả đội bằng 60% công",,12
+CP035,Phật,Phật Quang Phổ Chiếu,Chiêu thức,Địa,Dương,Đánh nhiều người,"Đánh Ma, quỷ và xác mạnh gấp đôi",144%,16
+CP036,Phật,Liên Hoa Bộ,Bộ pháp,Phàm,Không cần,Luôn có tác dụng,"Né +5%, chạy tới che đồng đội nhanh hơn 20%",,
+CP037,Phật,Nhất Vi Độ Giang,Bộ pháp,Huyền,Không cần,Luôn có tác dụng,"Né +8%, lao tới che đồng đội sắp gục, 12 giây một lần",,
+CP038,Phật,Kim Chung Tráo,Tuyệt kỹ,Địa,Không cần,Tăng sức đồng đội,Cả đội nhận khiên bằng 15% máu của người tung,,60
+CP039,Phật,Đại Nhật Như Lai,Tuyệt kỹ,Thiên,Dương,Đánh nhiều người,"Mặt trời vàng, mạnh gấp đôi với Ma, quỷ, xác và hồi 15% máu cả đội",270%,60
+CP040,Phật,Tu Di Sơn Ấn,Tuyệt kỹ,Thiên,Thổ,Tăng sức đồng đội,"Dựng núi chắn, cả đội giảm 40% sát thương trong 8 giây",,60
+CP041,Kiếm,Dưỡng Kiếm Quyết,Tâm pháp,Phàm,Không cần,Luôn có tác dụng,Công +4%. Kinh nghiệm +3%,,
+CP042,Kiếm,Kiếm Tâm Thông Minh,Tâm pháp,Huyền,Không cần,Luôn có tác dụng,"Công +8%, chính xác +5%. Kinh nghiệm +5%",,
+CP043,Kiếm,Canh Kim Kiếm Kinh,Tâm pháp,Địa,Kim hoặc Lôi,Luôn có tác dụng,"Công +12%, bỏ qua 10% thủ. Kinh nghiệm +8%",,
+CP044,Kiếm,Vô Thượng Kiếm Điển,Tâm pháp,Thiên,Không cần,Luôn có tác dụng,"Công +20%, chí mạng +10%. Kinh nghiệm +12%",,
+CP045,Kiếm,Nhất Tự Trảm,Chiêu thức,Phàm,Không cần,Đánh một người,Chém một nhát thẳng,120%,6
+CP046,Kiếm,Liên Hoàn Tam Kiếm,Chiêu thức,Hoàng,Không cần,Đánh một người,"Chém ba nhát liền, mỗi nhát tính trúng riêng",150%,9
+CP047,Kiếm,Phá Giáp Kiếm,Chiêu thức,Địa,Kim,Đánh một người,Nhát đâm bỏ qua 50% thủ,240%,16
+CP048,Kiếm,Thanh Đằng Kiếm,Chiêu thức,Hoàng,Mộc,Đánh một người,Hồi cho mình 30% số sát thương,150%,9
+CP049,Kiếm,Lưu Thủy Kiếm,Chiêu thức,Huyền,Thủy,Đánh một người,Địch trúng đòn đánh chậm 30% trong 4 giây,190%,12
+CP050,Kiếm,Xích Diễm Trảm,Chiêu thức,Huyền,Hỏa,Đánh nhiều người,"Đường kiếm lửa, địch cháy thêm 5 giây",114%,12
+CP051,Kiếm,Trọng Kiếm,Chiêu thức,Hoàng,Thổ,Đánh một người,"Nhát chém nặng, mình được thủ +20% trong 5 giây",150%,9
+CP052,Kiếm,Bôn Lôi Kiếm,Chiêu thức,Địa,Lôi,Đánh nhiều người,"Sét chạy từ người này sang người kia, 20% làm choáng 1 giây",144%,16
+CP053,Kiếm,Hàn Sương Kiếm,Chiêu thức,Huyền,Băng,Khống chế,Đóng băng người bị chém 2 giây,95%,12
+CP054,Kiếm,Ám Ảnh Kiếm,Chiêu thức,Huyền,Âm,Đánh một người,"Đánh lén người đứng sau, hút nửa số sát thương thành máu",190%,12
+CP055,Kiếm,Liệt Dương Kiếm,Chiêu thức,Huyền,Dương,Đánh một người,"Đánh Ma, quỷ và xác mạnh thêm 50%",190%,12
+CP056,Kiếm,Khinh Thân Thuật,Bộ pháp,Phàm,Không cần,Luôn có tác dụng,"Né +10%, chạy nhanh hơn 10%",,
+CP057,Kiếm,Vô Ảnh Bộ,Bộ pháp,Huyền,Không cần,Luôn có tác dụng,"Né +18%, đầu trận lướt ra sau lưng địch",,
+CP058,Kiếm,Vạn Kiếm Quy Tông,Tuyệt kỹ,Địa,Không cần,Đánh nhiều người,Mưa kiếm rơi khắp sân,216%,60
+CP059,Kiếm,Nhất Kiếm Khai Thiên,Tuyệt kỹ,Thiên,Kim,Đánh một người,"Một nhát vào người mạnh nhất bên địch, bỏ qua toàn bộ thủ",450%,60
+CP060,Kiếm,Lôi Đình Kiếm Vực,Tuyệt kỹ,Thiên,Lôi,Đánh nhiều người,"Sân đầy kiếm sét trong 6 giây, địch bị choáng ngắt quãng",270%,60
+CP061,Ma,Hấp Sát Quyết,Tâm pháp,Phàm,Không cần,Luôn có tác dụng,"Công +3%, máu +2%. Kinh nghiệm +3%",,
+CP062,Ma,Huyết Hải Tâm Kinh,Tâm pháp,Huyền,Không cần,Luôn có tác dụng,"Công +6%, đánh hồi 5% máu. Kinh nghiệm +5%",,
+CP063,Ma,Thiên Ma Công,Tâm pháp,Địa,Âm hoặc Hỏa,Luôn có tác dụng,"Công +10%, xác mạnh thêm 15%. Kinh nghiệm +8%",,
+CP064,Ma,Bất Diệt Ma Điển,Tâm pháp,Thiên,Không cần,Luôn có tác dụng,"Công +15%, điều khiển thêm 1 xác, xác mạnh thêm 20%. Kinh nghiệm +12%",,
+CP065,Ma,Hắc Sát Trảo,Chiêu thức,Phàm,Không cần,Đánh một người,"Cào một cái, địch chết vì chiêu này chắc chắn thành xác",120%,6
+CP066,Ma,Dẫn Thi Thuật,Chiêu thức,Hoàng,Không cần,Gọi ra,"Dựng dậy một xác gần nhất, kể cả xác quân mình",,9
+CP067,Ma,Thiết Thi Công,Chiêu thức,Hoàng,Kim,Tăng sức đồng đội,Xác được thủ +40% trong 8 giây,,9
+CP068,Ma,Thi Hoa,Chiêu thức,Huyền,Mộc,Gọi ra,"Xác gục mọc hoa độc, địch đứng gần mất máu 5 giây",,12
+CP069,Ma,Hắc Thủy,Chiêu thức,Hoàng,Thủy,Đánh nhiều người,"Vũng nước đen, địch đánh chậm 25% trong 5 giây",90%,9
+CP070,Ma,Thi Bạo,Chiêu thức,Địa,Hỏa,Đánh nhiều người,"Cho một xác nổ tung, địch xung quanh cháy thêm 5 giây",144%,16
+CP071,Ma,Mộ Địa,Chiêu thức,Huyền,Thổ,Gọi ra,"Đầu trận gọi sẵn một xác đất, đỡ yếu lúc chưa có người gục",,12
+CP072,Ma,Huyết Lôi,Chiêu thức,Huyền,Lôi,Đánh nhiều người,"Sét đỏ đánh lan, 20% làm choáng 1 giây",114%,12
+CP073,Ma,Băng Thi Tỏa,Chiêu thức,Huyền,Băng,Khống chế,Xác ôm chặt một địch và đóng băng 2 giây,95%,12
+CP074,Ma,Phệ Hồn Trảo,Chiêu thức,Địa,Âm,Đánh một người,Hút toàn bộ số sát thương thành máu,240%,16
+CP075,Ma,Nghịch Dương Chỉ,Chiêu thức,Huyền,Dương,Đánh một người,Địch trúng đòn được hồi máu ít đi một nửa trong 8 giây,190%,12
+CP076,Ma,Quỷ Ảnh Bộ,Bộ pháp,Phàm,Không cần,Luôn có tác dụng,"Né +8%, xác chạy nhanh hơn 15%",,
+CP077,Ma,Huyết Độn,Bộ pháp,Huyền,Không cần,Luôn có tác dụng,"Né +12%, sắp gục thì hóa máu bay ra sau, một lần mỗi trận",,
+CP078,Ma,Vạn Thi Triều Bái,Tuyệt kỹ,Địa,Không cần,Gọi ra,Mọi xác trên sân đứng dậy theo mình trong 15 giây,,60
+CP079,Ma,Cửu U Thôn Thiên,Tuyệt kỹ,Thiên,Âm,Đánh nhiều người,"Hút máu cả sân, chia cho mình và các xác",270%,60
+CP080,Ma,Địa Ngục Hỏa,Tuyệt kỹ,Thiên,Hỏa,Đánh nhiều người,"Lửa đen phủ sân, địch chết trong lửa thành xác ngay",270%,60
+CP081,Nho,Tĩnh Tâm Quyết,Tâm pháp,Phàm,Không cần,Luôn có tác dụng,Mọi buff mạnh thêm 3%. Kinh nghiệm +3%,,
+CP082,Nho,Tứ Thư Tâm Đắc,Tâm pháp,Huyền,Không cần,Luôn có tác dụng,"Buff mạnh thêm 7%, kéo dài thêm 1 giây. Kinh nghiệm +5%",,
+CP083,Nho,Hạo Nhiên Chính Khí,Tâm pháp,Địa,Dương hoặc Mộc,Luôn có tác dụng,"Buff mạnh thêm 12%, đứng gần đồng đội thì cả hai kháng khống chế +15%. Kinh nghiệm +8%",,
+CP084,Nho,Thánh Nhân Tâm Pháp,Tâm pháp,Thiên,Không cần,Luôn có tác dụng,"Buff mạnh thêm 20%, kéo dài thêm 3 giây. Kinh nghiệm +12%",,
+CP085,Nho,Bút Đao,Chiêu thức,Phàm,Không cần,Đánh một người,Viết một nét thành lưỡi đao,120%,6
+CP086,Nho,Khích Lệ,Chiêu thức,Hoàng,Không cần,Tăng sức đồng đội,"Đọc thơ, cả hàng công +15% trong 8 giây",,9
+CP087,Nho,Kim Thạch Chi Ngôn,Chiêu thức,Huyền,Kim,Tăng sức đồng đội,Cả hàng bỏ qua thêm 15% thủ trong 8 giây,,12
+CP088,Nho,Xuân Phong Hóa Vũ,Chiêu thức,Địa,Mộc,Cứu người,"Hồi máu dần cho cả đội, tổng bằng 120% công",,16
+CP089,Nho,Thượng Thiện Nhược Thủy,Chiêu thức,Huyền,Thủy,Tăng sức đồng đội,Xóa mọi hiệu ứng xấu cho một đồng đội,,12
+CP090,Nho,Nhiệt Huyết Ca,Chiêu thức,Hoàng,Hỏa,Tăng sức đồng đội,Một đồng đội đánh nhanh hơn 30% trong 6 giây,,9
+CP091,Nho,Trung Nghĩa Bia,Chiêu thức,Hoàng,Thổ,Tăng sức đồng đội,Cả hàng trước thủ +25% trong 8 giây,,9
+CP092,Nho,Nhất Ngôn Kinh Lôi,Chiêu thức,Huyền,Lôi,Khống chế,"Quát một tiếng, địch mạnh nhất choáng 2 giây",95%,12
+CP093,Nho,Lãnh Nhãn Bàng Quan,Chiêu thức,Huyền,Băng,Khống chế,Địch bị nhìn không dùng được chiêu trong 3 giây,95%,12
+CP094,Nho,Sát Thân Thành Nhân,Chiêu thức,Huyền,Âm,Tăng sức đồng đội,Người ít máu nhất hàng trước không gục trong 3 giây,,12
+CP095,Nho,Hạo Khí Trường Tồn,Chiêu thức,Địa,Dương,Tăng sức đồng đội,"Cả đội đánh Ma, quỷ và xác mạnh thêm 40% trong 8 giây",,16
+CP096,Nho,Quân Tử Bộ,Bộ pháp,Phàm,Không cần,Luôn có tác dụng,"Né +5%, giữ khoảng cách với địch",,
+CP097,Nho,Đạp Tuyết Tầm Mai,Bộ pháp,Huyền,Không cần,Luôn có tác dụng,"Né +10%, tự lùi về cạnh đồng đội có thủ cao nhất",,
+CP098,Nho,Vạn Quyển Thư Sơn,Tuyệt kỹ,Địa,Không cần,Tăng sức đồng đội,Cả đội công và thủ +25% trong 10 giây,,60
+CP099,Nho,Chính Khí Ca,Tuyệt kỹ,Thiên,Dương,Tăng sức đồng đội,"Cả đội công +40%, không bị khống chế trong 8 giây",,60
+CP100,Nho,Vạn Vật Sinh Trưởng,Tuyệt kỹ,Thiên,Mộc,Cứu người,"Hồi 30% máu cho cả đội, xóa mọi hiệu ứng xấu",,60
+CP101,Họa,Luyện Bút Quyết,Tâm pháp,Phàm,Không cần,Luôn có tác dụng,Chính xác +4%. Kinh nghiệm +3%,,
+CP102,Họa,Đan Thanh Tâm Kinh,Tâm pháp,Huyền,Không cần,Luôn có tác dụng,"Chính xác +8%, đánh xa mạnh thêm 5%. Kinh nghiệm +5%",,
+CP103,Họa,Sơn Thủy Đồ Giải,Tâm pháp,Địa,Thủy hoặc Mộc,Luôn có tác dụng,"Chính xác +12%, khống chế lâu hơn 15%. Kinh nghiệm +8%",,
+CP104,Họa,Họa Thánh Chân Truyền,Tâm pháp,Thiên,Không cần,Luôn có tác dụng,"Chính xác +20%, hình vẽ tồn tại lâu hơn 30%. Kinh nghiệm +12%",,
+CP105,Họa,Phi Mặc,Chiêu thức,Phàm,Không cần,Đánh một người,Vẩy một giọt mực trúng địch ở xa,120%,6
+CP106,Họa,Vẽ Đất Làm Lao,Chiêu thức,Hoàng,Không cần,Khống chế,"Vẽ vòng tròn, địch bên trong không đi được 3 giây",75%,9
+CP107,Họa,Kim Tuyến Đồ,Chiêu thức,Hoàng,Kim,Đánh nhiều người,"Vẽ dây vàng cắt ngang hàng địch, bỏ qua 20% thủ",90%,9
+CP108,Họa,Đằng La Đồ,Chiêu thức,Địa,Mộc,Khống chế,Dây leo từ tranh mọc ra trói một nhóm địch 2 giây,120%,16
+CP109,Họa,Mặc Hải,Chiêu thức,Địa,Thủy,Đánh nhiều người,"Sóng mực tràn qua, địch đánh chậm 30% trong 5 giây",144%,16
+CP110,Họa,Hỏa Điểu Đồ,Chiêu thức,Hoàng,Hỏa,Đánh nhiều người,"Đàn chim lửa bay tới, địch cháy thêm 5 giây",90%,9
+CP111,Họa,Thạch Tường Đồ,Chiêu thức,Huyền,Thổ,Gọi ra,Vẽ một bức tường đá chắn địch áp sát trong 6 giây,,12
+CP112,Họa,Điểm Nhãn Lôi Long,Chiêu thức,Huyền,Lôi,Đánh một người,"Chấm mắt cho rồng, rồng sét lao vào một người, 30% làm choáng 1 giây",190%,12
+CP113,Họa,Tuyết Cảnh Đồ,Chiêu thức,Huyền,Băng,Khống chế,"Kéo một nhóm địch vào tranh tuyết, đóng băng 2 giây",95%,12
+CP114,Họa,Quỷ Diện Đồ,Chiêu thức,Huyền,Âm,Gọi ra,"Vẽ mặt quỷ hút máu một địch trong 6 giây, chuyển cho người vẽ",,12
+CP115,Họa,Triêu Dương Đồ,Chiêu thức,Huyền,Dương,Tăng sức đồng đội,"Vẽ mặt trời, cả đội chính xác +20% trong 8 giây",,12
+CP116,Họa,Lưu Vân Bút Pháp,Bộ pháp,Phàm,Không cần,Luôn có tác dụng,"Né +8%, giữ khoảng cách với địch",,
+CP117,Họa,Họa Trung Du,Bộ pháp,Huyền,Không cần,Luôn có tác dụng,"Né +12%, bị áp sát thì chui vào tranh rồi hiện ra phía sau, 12 giây một lần",,
+CP118,Họa,Bách Thú Họa Quyển,Tuyệt kỹ,Địa,Không cần,Gọi ra,Mở tranh thả năm con thú mực đánh trong 12 giây,,60
+CP119,Họa,Thanh Minh Thượng Hà,Tuyệt kỹ,Thiên,Thủy,Khống chế,"Cả sân thành dòng sông, địch trôi về cuối sân và đánh chậm 40% trong 6 giây",225%,60
+CP120,Họa,Vạn Lý Lâm Hải,Tuyệt kỹ,Thiên,Mộc,Khống chế,"Rừng mọc khắp sân, địch bị trói 3 giây, đồng đội hồi 10% máu",225%,60
+CP121,Thể,Thô Thiết Công,Tâm pháp,Phàm,Không cần,Luôn có tác dụng,"Máu +3%, công +2%. Kinh nghiệm +3%",,
+CP122,Thể,Thiết Bố Sam,Tâm pháp,Huyền,Không cần,Luôn có tác dụng,"Máu +6%, thủ +6%. Kinh nghiệm +5%",,
+CP123,Thể,Kim Cương Bất Hoại,Tâm pháp,Địa,Thổ hoặc Kim,Luôn có tác dụng,"Máu +10%, thủ +10%, bị khống chế ngắn đi 20%. Kinh nghiệm +8%",,
+CP124,Thể,Man Hoang Bá Thể,Tâm pháp,Thiên,Không cần,Luôn có tác dụng,"Máu +15%, công +10%, dưới nửa máu thì sát thương +20%. Kinh nghiệm +12%",,
+CP125,Thể,Băng Quyền,Chiêu thức,Phàm,Không cần,Đánh một người,"Đấm một cú, máu càng thấp càng đau",120%,6
+CP126,Thể,Phản Chấn,Chiêu thức,Hoàng,Không cần,Đánh một người,Nhận đòn rồi trả lại nửa số sát thương vừa nhận,150%,9
+CP127,Thể,Phá Sơn Quyền,Chiêu thức,Địa,Kim,Đánh một người,"Đấm vỡ giáp, địch mất 25% thủ trong 6 giây",240%,16
+CP128,Thể,Hồi Xuân Kình,Chiêu thức,Hoàng,Mộc,Tăng sức đồng đội,Tự hồi 12% máu khi dưới nửa máu,,9
+CP129,Thể,Triều Tịch Quyền,Chiêu thức,Hoàng,Thủy,Đánh một người,"Đấm liên tục, mỗi cú trúng làm địch đánh chậm thêm 5%",150%,9
+CP130,Thể,Nhiên Huyết Quyền,Chiêu thức,Huyền,Hỏa,Đánh một người,Đốt 5% máu của mình để đấm mạnh thêm 40%,190%,12
+CP131,Thể,Địa Liệt,Chiêu thức,Địa,Thổ,Đánh nhiều người,"Giậm đất, địch xung quanh ngã 1 giây",144%,16
+CP132,Thể,Lôi Thể Xung,Chiêu thức,Huyền,Lôi,Đánh một người,"Lao thẳng vào địch, 30% làm choáng 1 giây",190%,12
+CP133,Thể,Hàn Thiết Thân,Chiêu thức,Huyền,Băng,Tăng sức đồng đội,"Thủ +40% trong 6 giây, ai đánh vào bị chậm 20%",,12
+CP134,Thể,Huyết Ẩm Quyền,Chiêu thức,Huyền,Âm,Đánh một người,Hồi cho mình nửa số sát thương,190%,12
+CP135,Thể,Thuần Dương Quyền,Chiêu thức,Huyền,Dương,Đánh một người,"Đánh Ma, quỷ và xác mạnh thêm 50%",190%,12
+CP136,Thể,Man Ngưu Xung,Bộ pháp,Phàm,Không cần,Luôn có tác dụng,"Né +5%, chạy nhanh hơn 15% khi lao vào địch",,
+CP137,Thể,Bá Vương Bộ,Bộ pháp,Huyền,Không cần,Luôn có tác dụng,"Né +8%, đang chạy thì không bị khống chế",,
+CP138,Thể,Bá Vương Cử Đỉnh,Tuyệt kỹ,Địa,Không cần,Đánh một người,"Dồn hết sức vào một cú, dưới 30% máu thì mạnh gấp đôi",360%,60
+CP139,Thể,Thiên Băng Địa Liệt,Tuyệt kỹ,Thiên,Thổ,Đánh nhiều người,"Đất nứt cả sân, mọi địch ngã 2 giây",270%,60
+CP140,Thể,Toái Tinh Quyền,Tuyệt kỹ,Thiên,Kim,Đánh một người,"Một cú bỏ qua toàn bộ thủ, làm người bên cạnh bị thương lây",450%,60
+CP141,Âm Luật,Thính Phong Quyết,Tâm pháp,Phàm,Không cần,Luôn có tác dụng,Chính xác +4%. Kinh nghiệm +3%,,
+CP142,Âm Luật,Cung Thương Tâm Phổ,Tâm pháp,Huyền,Không cần,Luôn có tác dụng,"Chính xác +7%, làm chậm lâu hơn 10%. Kinh nghiệm +5%",,
+CP143,Âm Luật,Hàn Giang Cầm Phổ,Tâm pháp,Địa,Thủy hoặc Băng,Luôn có tác dụng,"Chính xác +10%, làm choáng và đóng băng lâu hơn 15%. Kinh nghiệm +8%",,
+CP144,Âm Luật,Đại Âm Hi Thanh,Tâm pháp,Thiên,Không cần,Luôn có tác dụng,"Chính xác +15%, mọi khống chế lâu hơn 25%. Kinh nghiệm +12%",,
+CP145,Âm Luật,Tạp Âm,Chiêu thức,Phàm,Không cần,Đánh nhiều người,Tiếng chói tai trúng cả hàng trước,72%,6
+CP146,Âm Luật,Ru Ngủ Khúc,Chiêu thức,Hoàng,Không cần,Khống chế,"Hai địch ngủ 2 giây, bị đánh thì tỉnh",75%,9
+CP147,Âm Luật,Kim Qua Thiết Mã,Chiêu thức,Hoàng,Kim,Đánh nhiều người,"Tiếng gươm giáo, bỏ qua 20% thủ",90%,9
+CP148,Âm Luật,Bách Điểu Triều Phụng,Chiêu thức,Huyền,Mộc,Cứu người,"Cả đội hồi máu dần trong 6 giây, tổng bằng 100% công",,12
+CP149,Âm Luật,Cao Sơn Lưu Thủy,Chiêu thức,Địa,Thủy,Khống chế,Mọi địch đánh chậm 35% trong 6 giây,120%,16
+CP150,Âm Luật,Phá Trận Nhạc,Chiêu thức,Huyền,Hỏa,Tăng sức đồng đội,Cả đội đánh nhanh hơn 15% trong 8 giây,,12
+CP151,Âm Luật,Cổ Chung Thanh,Chiêu thức,Hoàng,Thổ,Tăng sức đồng đội,"Tiếng chuông lớn, cả hàng trước thủ +20% trong 8 giây",,9
+CP152,Âm Luật,Lôi Cổ,Chiêu thức,Huyền,Lôi,Khống chế,"Trống sét, địch trong vùng choáng 1 giây",95%,12
+CP153,Âm Luật,Hàn Nguyệt Khúc,Chiêu thức,Địa,Băng,Khống chế,"Đóng băng một nhóm địch 2,5 giây",120%,16
+CP154,Âm Luật,Oán Phụ Ngâm,Chiêu thức,Huyền,Âm,Đánh nhiều người,"Hút máu cả hàng địch, chia cho đồng đội",114%,12
+CP155,Âm Luật,Tẩy Tâm Khúc,Chiêu thức,Huyền,Dương,Đánh nhiều người,"Đánh Ma, quỷ và xác mạnh thêm 50%, làm xác đứng yên 2 giây",114%,12
+CP156,Âm Luật,Đạp Ca Hành,Bộ pháp,Phàm,Không cần,Luôn có tác dụng,"Né +6%, vừa đi vừa đàn được",,
+CP157,Âm Luật,Dư Âm Bộ,Bộ pháp,Huyền,Không cần,Luôn có tác dụng,"Né +12%, để lại bóng tiếng đàn làm chậm địch đuổi theo",,
+CP158,Âm Luật,Thập Diện Mai Phục,Tuyệt kỹ,Địa,Không cần,Khống chế,Cả sân địch choáng 2 giây,180%,60
+CP159,Âm Luật,Thương Hải Nhất Thanh Tiếu,Tuyệt kỹ,Thiên,Thủy,Khống chế,"Sóng âm quét ba lần, mỗi lần làm địch chậm thêm 20%",225%,60
+CP160,Âm Luật,Tuyệt Đối Tĩnh Lặng,Tuyệt kỹ,Thiên,Băng,Khống chế,"Cả sân im bặt, địch bị đóng băng và không dùng được chiêu 3 giây",225%,60
+CP161,Ngự Thú,Thuần Thú Quyết,Tâm pháp,Phàm,Không cần,Luôn có tác dụng,Thú công +4%. Kinh nghiệm +3%,,
+CP162,Ngự Thú,Linh Thú Đồng Tâm,Tâm pháp,Huyền,Không cần,Luôn có tác dụng,Thú máu và công +8%. Kinh nghiệm +5%,,
+CP163,Ngự Thú,Vạn Thú Quy Nguyên,Tâm pháp,Địa,Mộc hoặc Thổ,Luôn có tác dụng,"Thú máu và công +13%, thú gần chủ thì hồi máu dần. Kinh nghiệm +8%",,
+CP164,Ngự Thú,Thần Thú Huyết Khế,Tâm pháp,Thiên,Không cần,Luôn có tác dụng,"Thú máu và công +20%, thú gục thì sống lại một lần với 30% máu. Kinh nghiệm +12%",,
+CP165,Ngự Thú,Thú Trảo,Chiêu thức,Phàm,Không cần,Đánh một người,Thú cào một địch,120%,6
+CP166,Ngự Thú,Hiệu Lệnh,Chiêu thức,Hoàng,Không cần,Tăng sức đồng đội,Thú đánh nhanh hơn 25% trong 8 giây,,9
+CP167,Ngự Thú,Thiết Trảo,Chiêu thức,Huyền,Kim,Đánh một người,"Thú mọc vuốt sắt, bỏ qua 40% thủ",190%,12
+CP168,Ngự Thú,Linh Thảo Nuôi Thú,Chiêu thức,Địa,Mộc,Cứu người,Hồi 25% máu cho thú hoặc đồng đội yếu nhất,,16
+CP169,Ngự Thú,Thủy Xà Quấn,Chiêu thức,Hoàng,Thủy,Gọi ra,"Gọi rắn nước quấn một địch, địch đánh chậm 40% trong 5 giây",,9
+CP170,Ngự Thú,Hỏa Hồ Vũ,Chiêu thức,Hoàng,Hỏa,Đánh nhiều người,"Cáo lửa chạy qua hàng địch, địch cháy thêm 5 giây",90%,9
+CP171,Ngự Thú,Quy Giáp Hộ Chủ,Chiêu thức,Địa,Thổ,Tăng sức đồng đội,"Thú che cho chủ, nhận thay nửa sát thương trong 8 giây",,16
+CP172,Ngự Thú,Lôi Ưng Kích,Chiêu thức,Huyền,Lôi,Đánh một người,"Đại bàng sét lao xuống, 30% làm choáng 1 giây",190%,12
+CP173,Ngự Thú,Băng Lang Vây,Chiêu thức,Huyền,Băng,Khống chế,"Bầy sói băng vây một nhóm địch, đóng băng 1,5 giây",95%,12
+CP174,Ngự Thú,Huyết Bức,Chiêu thức,Huyền,Âm,Gọi ra,"Thả đàn dơi hút máu trong 6 giây, chuyển cho thú",,12
+CP175,Ngự Thú,Kim Ô Khiếu,Chiêu thức,Huyền,Dương,Đánh nhiều người,"Chim lửa vàng gáy, đánh Ma, quỷ và xác mạnh thêm 50%",114%,12
+CP176,Ngự Thú,Kỵ Thú Hành,Bộ pháp,Phàm,Không cần,Luôn có tác dụng,"Né +8%, cưỡi thú chạy nhanh hơn 20%",,
+CP177,Ngự Thú,Nhân Thú Hợp Nhất,Bộ pháp,Huyền,Không cần,Luôn có tác dụng,"Né +12%, thú gục thì chủ chạy về cuối đội",,
+CP178,Ngự Thú,Bách Thú Bôn Đằng,Tuyệt kỹ,Địa,Không cần,Đánh nhiều người,"Bầy thú chạy tràn qua sân, địch ngã 1 giây",216%,60
+CP179,Ngự Thú,Triệu Hồi Mộc Linh,Tuyệt kỹ,Thiên,Mộc,Gọi ra,"Gọi một linh thú rừng khổng lồ đánh trong 15 giây, mỗi đòn hồi máu cho đội",,60
+CP180,Ngự Thú,Triệu Hồi Huyền Vũ,Tuyệt kỹ,Thiên,Thổ,Gọi ra,"Gọi rùa đá chắn cho cả đội trong 12 giây, giảm 35% sát thương",,60
+CP181,Vu,Bái Vu Quyết,Tâm pháp,Phàm,Không cần,Luôn có tác dụng,Độc mạnh thêm 4%. Kinh nghiệm +3%,,
+CP182,Vu,Cổ Trùng Bí Lục,Tâm pháp,Huyền,Không cần,Luôn có tác dụng,"Độc mạnh thêm 8%, ngấm nhanh hơn 5%. Kinh nghiệm +5%",,
+CP183,Vu,Cửu U Vu Kinh,Tâm pháp,Địa,Âm hoặc Băng,Luôn có tác dụng,Độc và nguyền rủa mạnh thêm 13%. Kinh nghiệm +8%,,
+CP184,Vu,Thập Nhị Vu Thần Quyết,Tâm pháp,Thiên,Không cần,Luôn có tác dụng,"Độc và nguyền rủa mạnh thêm 20%, kéo dài thêm 3 giây. Kinh nghiệm +12%",,
+CP185,Vu,Độc Châm,Chiêu thức,Phàm,Không cần,Đánh một người,"Địch dính độc 6 giây, độc bỏ qua thủ",120%,6
+CP186,Vu,Yểm Bùa,Chiêu thức,Hoàng,Không cần,Khống chế,Địch bị yểm công -20% trong 8 giây,75%,9
+CP187,Vu,Kim Tàm Cổ,Chiêu thức,Huyền,Kim,Đánh một người,"Thả sâu vàng, địch mất 20% thủ và dính độc 6 giây",190%,12
+CP188,Vu,Độc Vụ,Chiêu thức,Hoàng,Mộc,Đánh nhiều người,"Sương độc phủ một vùng 6 giây, bỏ qua thủ",90%,9
+CP189,Vu,Hủ Thủy,Chiêu thức,Huyền,Thủy,Đánh nhiều người,Nước thối làm địch đánh chậm 25% và được hồi máu ít đi 30%,114%,12
+CP190,Vu,Hỏa Cổ,Chiêu thức,Huyền,Hỏa,Đánh một người,"Độc lửa, càng để lâu càng đau, trong 8 giây",190%,12
+CP191,Vu,Vật Tổ,Chiêu thức,Hoàng,Thổ,Gọi ra,"Dựng cột tổ, địch đứng gần dính độc nhẹ trong 10 giây",,9
+CP192,Vu,Lôi Chú,Chiêu thức,Huyền,Lôi,Đánh nhiều người,"Địch nào dùng chiêu thì bị sét đánh, trong 6 giây",114%,12
+CP193,Vu,Hàn Độc Chú,Chiêu thức,Địa,Băng,Khống chế,"Độc lạnh, ngấm đủ 4 giây thì đóng băng 2 giây",120%,16
+CP194,Vu,Hút Hồn Chú,Chiêu thức,Địa,Âm,Đánh nhiều người,"Nguyền một nhóm địch mất máu dần, chuyển cho người yếu nhất đội",144%,16
+CP195,Vu,Phá Tà Chú,Chiêu thức,Huyền,Dương,Đánh một người,"Xóa một buff của địch, đánh Ma, quỷ và xác mạnh thêm 50%",190%,12
+CP196,Vu,Vu Vũ,Bộ pháp,Phàm,Không cần,Luôn có tác dụng,"Né +6%, ai đánh gần dính độc nhẹ",,
+CP197,Vu,Ảnh Độn Vu Bộ,Bộ pháp,Huyền,Không cần,Luôn có tác dụng,"Né +12%, bị áp sát thì để lại hình nộm chịu đòn thay, 12 giây một lần",,
+CP198,Vu,Vạn Độc Quy Nguyên,Tuyệt kỹ,Địa,Không cần,Đánh nhiều người,"Mọi độc trên sân phát tác cùng lúc, bỏ qua thủ",216%,60
+CP199,Vu,Diệt Hồn Đại Chú,Tuyệt kỹ,Thiên,Âm,Đánh nhiều người,"Cả sân bị nguyền, ai chết thì lời nguyền lan sang người bên cạnh",270%,60
+CP200,Vu,Cực Hàn Vu Trận,Tuyệt kỹ,Thiên,Băng,Khống chế,"Cả sân dính độc lạnh, sau 3 giây đóng băng 2 giây",225%,60

@@ -1,6 +1,7 @@
 /** Mọi thao tác của người chơi. Sai điều kiện thì báo lỗi và không đổi gì; đúng thì đổi trạng thái và trả kết quả để màn hình diễn. */
 import { GameError } from "../game/model.js";
 import { B, BUILDINGS, FIRST_SITE, GOODS, PATHS, SPIRIT_STONE, TERRAINS, TIER_NAMES, TRAITS, isHome } from "./catalog.js";
+import { runStage, type Seat, type StageResult } from "./army.js";
 import { actionRng, addCard, bonusOf, byId, canKeep, canWed, families, gain, pathsLeft, person, remove, storeCap, sumOf, wed, type Clan, type Jobs, type YearLog } from "./clan.js";
 import { peopleByWay, placeBonus, realmCap, report, speedUp, trial, tried, tryBreak, yearsLeft, type BreakResult } from "./cultivate.js";
 import { addHero, allowed, openHomeChest, openTradeChest, pinned, pull, type Prize } from "./gacha.js";
@@ -19,8 +20,9 @@ export type ClanAction =
   | { type: "pin"; id: number; on: boolean } | { type: "wed"; a: number; b: number } | { type: "proposal"; a: number; b: number; accept: boolean } | { type: "dismiss"; id: number }
   | { type: "pull"; times: number } | { type: "homeChest" } | { type: "tradeChest"; good: number } | { type: "speed"; id: number; years: number; count: number } | { type: "trait"; id: number; trait: number }
   | { type: "buyGold"; count: number } | { type: "buyStone"; count: number } | { type: "buy"; good: number; count: number } | { type: "sell"; good: number; count: number }
-  | { type: "daily"; index: number } | { type: "quest"; index: number };
-export interface ActionResult { prizes?: Prize[][]; match?: boolean; broke?: BreakResult }
+  | { type: "daily"; index: number } | { type: "quest"; index: number }
+  | { type: "fight"; stage: number; team: Seat[]; retreat: number };
+export interface ActionResult { prizes?: Prize[][]; match?: boolean; broke?: BreakResult; battle?: StageResult }
 
 const fail = (why: string): never => { throw new GameError(why); };
 const who = (t: Clan, id: number): Person => person(t, id) ?? fail("Không tìm thấy người này trong bộ lạc.");
@@ -211,6 +213,7 @@ export function act(t: Clan, a: ClanAction, log: YearLog): ActionResult {
       const g = GOODS[a.good] ?? fail("Không có món hàng này."); if (t.goods[a.good]! < a.count * R.CENT) fail("Trong kho không đủ hàng.");
       t.goods[a.good] = t.goods[a.good]! - a.count * R.CENT; t.silver += a.count * g.price * R.STORE_SELL_PCT; return {};
     }
+    case "fight": { const r = runStage(t, a.stage, a.team, a.retreat, log); return { battle: r.battle, prizes: [r.prizes] }; }
     case "daily": {
       const q = dailyQuests(t)[a.index] ?? fail("Không có nhiệm vụ này."); if (q.claimed) fail("Đã nhận thưởng rồi."); if (!q.done) fail("Chưa xong nhiệm vụ.");
       t.dailyClaimed |= 1 << a.index; t.gold += R.DAILY_GOLD; return {};

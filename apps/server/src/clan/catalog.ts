@@ -1,5 +1,6 @@
-/** Kiểu dữ liệu và danh sách tĩnh của bộ lạc. Công trình và thể chất là dữ liệu sinh từ bảng của Duc bằng `pnpm bo-lac`. */
+/** Kiểu dữ liệu và danh sách tĩnh của bộ lạc. Công trình, thể chất và công pháp là dữ liệu sinh từ bảng của Duc bằng `pnpm bo-lac`. */
 import buildingRows from "../../../../config/clan-buildings.json" with { type: "json" };
+import artRows from "../../../../config/clan-arts.json" with { type: "json" };
 import traitRows from "../../../../config/clan-traits.json" with { type: "json" };
 
 export const TIER_NAMES = ["Thôn trại", "Bộ lạc", "Đại bộ lạc", "Tông tộc", "Tiên triều"] as const;
@@ -32,13 +33,44 @@ export type EffectKey = keyof typeof EFFECTS;
 /** path: các hệ được lợi, "all" là mọi hệ. needs, makes: vị trí trong GOODS. site: 1 đồng bằng, 2 nước, 3 núi, bỏ trống là mọi nơi. */
 export interface BuildingRow { id: number; name: string; group: string; tier: number; effect: EffectKey; path?: "all" | number[]; needs?: number[]; makes?: number; silver?: true; site?: 1 | 2 | 3; note: string }
 
-/** Phần thể chất có tác dụng ngoài trận đánh. Số là %, riêng apt là điểm tư chất và maxKids là số con. */
+/** Số là %; dmg, hp, def, eva, haste là phần trong trận. Riêng apt là điểm tư chất và maxKids là số con. */
 export interface TraitFx {
   apt?: number; exp?: number; expLow?: number; expHigh?: number; break?: number; breakHigh?: number; life?: number; stone?: number; leak?: number;
   spouseExp?: number; inherit?: number; maxKids?: number; noMarry?: true; noRest?: true; noBurn?: true; anyPath?: true; wrongOk?: true; late?: true; rebirth?: true;
+  dmg?: number; hp?: number; def?: number; eva?: number; haste?: number;
 }
 /** path −1 là loại chung; kind: 0 tốt, 1 được và mất, 2 xấu; weight: phần vạn mỗi lần ra một thể chất. */
 export interface TraitRow { id: number; name: string; path: number; kind: 0 | 1 | 2; holy?: true; weight: number; fx: TraitFx; note: string; sign: string }
+
+// ── Công pháp ──
+export const ART_KINDS = ["Tâm pháp", "Chiêu thức", "Bộ pháp", "Tuyệt kỹ"] as const;
+export const ART_GRADES = ["Phàm", "Hoàng", "Huyền", "Địa", "Thiên"] as const;
+/**
+ * Tác dụng đã đọc ra số. Số là %, thời gian là mili giây.
+ * Tâm pháp, bộ pháp: atk, hp, def, acc, eva, haste, pierce, leech, pet luôn có tác dụng; exp chờ hệ thống công pháp.
+ * Chiêu: atk, def, acc, haste, pierce, guard kéo dài `ms`; all là cả đội mình hoặc cả sân địch.
+ */
+export interface ArtFx {
+  atk?: number; hp?: number; def?: number; acc?: number; eva?: number; haste?: number; pierce?: number; leech?: number; pet?: number; exp?: number; ms?: number; all?: true; self?: true;
+  stun?: number; stunPct?: number; slow?: number; slowMs?: number; burn?: number; evil?: number; weak?: number; weakMs?: number; crack?: number; crackMs?: number; boost?: number;
+  shield?: number; guard?: number; healPct?: number; healHp?: number; cleanse?: true; taunt?: true; raise?: number; summon?: number;
+}
+/** kind theo ART_KINDS, grade theo ART_GRADES; roots: bit linh căn, có một trong số đó là học được; pct: % sức một đòn; cd: giây. */
+export interface ArtRow { id: number; name: string; path: number; kind: number; grade: number; roots?: number; type?: "one" | "many" | "control" | "buff" | "heal" | "summon"; pct?: number; cd?: number; fx: ArtFx; note: string }
+export const ARTS: ReadonlyMap<number, ArtRow> = new Map((artRows as ArtRow[]).map((a) => [a.id, a]));
+
+// ── Trận đánh ──
+/** Bảy thuộc tính, lưu trong DB theo thứ tự này: chỉ thêm vào cuối. */
+export const ATTRS = ["Căn cốt", "Thể phách", "Thân pháp", "Nhãn lực", "Ngộ tính", "Tâm cảnh", "Phúc duyên"] as const;
+/** Thuộc tính chính và phụ của từng hệ, theo PATHS. */
+export const PATH_ATTRS = [[0, 4], [1, 5], [0, 2], [0, 1], [5, 4], [3, 4], [0, 1], [3, 5], [5, 2], [3, 6]] as const;
+/** Linh căn hợp hệ, sức đánh +10%. */
+export const PATH_ROOTS: readonly number[] = [["Lôi", "Hỏa"], ["Dương", "Thổ"], ["Kim", "Lôi"], ["Âm", "Hỏa"], ["Dương", "Mộc"], ["Thủy", "Mộc"], ["Thổ", "Kim"], ["Thủy", "Băng"], ["Mộc", "Thổ"], ["Âm", "Băng"]].map((l) => l.reduce((n, x) => n | (1 << ROOTS.indexOf(x as never)), 0));
+/** Binh chủng, lưu trong DB: chỉ thêm vào cuối. Khiên khắc cung, cung khắc giáo, giáo khắc kỵ, kỵ khắc khiên. */
+export const ARMS = ["Tay không", "Đao", "Giáo", "Khiên", "Cung", "Kỵ binh"] as const;
+export const ARM_BEATS = [-1, -1, 5, 4, 2, 3] as const;
+/** Trại nào luyện binh chủng nào; trại không có trong danh sách thì luyện lính tay không. */
+export const TRAINS: ReadonlyMap<number, number> = new Map([[651, 4], [659, 4], [652, 2], [655, 1], [672, 1], [804, 1], [905, 1], [656, 3], [676, 3], [768, 3], [83, 5], [658, 5], [673, 5], [681, 5], [958, 5], [966, 5]]);
 
 export const BUILDINGS: ReadonlyMap<number, BuildingRow> = new Map((buildingRows as BuildingRow[]).map((b) => [b.id, b]));
 export const TRAITS: ReadonlyMap<number, TraitRow> = new Map((traitRows as TraitRow[]).map((t) => [t.id, t]));
@@ -48,7 +80,7 @@ export const B = { house: 6, stoneHouse: 7, floatHouse: 11, garden: 23, mansion:
 /** Nhà ở: số gia đình mỗi cái. */
 export const HOMES: ReadonlyMap<number, number> = new Map([...BUILDINGS.values()].filter((b) => b.effect === "cho_o" || b.id === B.garden || b.id === B.mansion).map((b) => [b.id, b.id === B.apartment ? 8 : 1]));
 /** Tác dụng đã có trong game. Công trình làm ra hàng hoặc bạc thì luôn mở; còn lại chờ hệ thống của nó. */
-const LIVE = new Set<EffectKey>(["cho_o", "dan_tam", "buon_ban", "san_luong", "kho", "tu_vong", "xay", "toc_do_tu", "cho_tu", "sinh", "dot_pha", "phong_thu", "che_bien"]);
+const LIVE = new Set<EffectKey>(["cho_o", "dan_tam", "buon_ban", "san_luong", "kho", "tu_vong", "xay", "toc_do_tu", "cho_tu", "sinh", "dot_pha", "phong_thu", "che_bien", "huan_luyen", "chi_so_linh"]);
 export const isOpen = (b: BuildingRow): boolean => LIVE.has(b.effect) || b.makes !== undefined || !!b.silver || b.id === B.meter;
 export const isHome = (b: BuildingRow): boolean => HOMES.has(b.id);
 /** Chỗ tu đầu tiên của từng hệ. */

@@ -1,0 +1,83 @@
+/**
+ * Lưu bộ lạc thành một dãy byte: mọi trạng thái là số nguyên, ghi kiểu độ dài thay đổi nên 5.000 dân chỉ tốn vài trăm KB.
+ * Đổi cấu trúc thì tăng VERSION và đọc được bản cũ. Không đổi thứ tự các trường đã phát hành.
+ */
+import { GOODS, VOCATIONS } from "./catalog.js";
+import { COUNTERS, type Clan } from "./clan.js";
+import type { Person } from "./people.js";
+import { REPORT_FIELDS, type Report } from "./report.js";
+import * as R from "./rules.js";
+
+const VERSION = 1;
+
+class Writer {
+  private buf = new Uint8Array(1 << 14); private at = 0;
+  /** Số nguyên an toàn bất kỳ, âm hay dương. Dùng phép chia vì số có thể vượt 32 bit. */
+  int(n: number): void {
+    if (!Number.isSafeInteger(n)) throw new Error(`Không lưu được số ${n}`);
+    let x = n < 0 ? -n * 2 - 1 : n * 2;
+    if (this.at + 10 > this.buf.length) { const next = new Uint8Array(this.buf.length * 2); next.set(this.buf); this.buf = next; }
+    while (x >= 128) { this.buf[this.at++] = (x % 128) | 128; x = Math.floor(x / 128); }
+    this.buf[this.at++] = x;
+  }
+  list(a: readonly number[]): void { this.int(a.length); for (const n of a) this.int(n); }
+  done(): Uint8Array { return this.buf.slice(0, this.at); }
+}
+class Reader {
+  private at = 0;
+  constructor(private readonly buf: Uint8Array) {}
+  int(): number {
+    let x = 0, k = 1;
+    for (;;) { const b = this.buf[this.at++]; if (b === undefined) throw new Error("Dữ liệu bộ lạc bị cụt"); x += (b & 127) * k; if (b < 128) break; k *= 128; }
+    return x % 2 ? -(x + 1) / 2 : x / 2;
+  }
+  list(): number[] { return Array.from({ length: this.int() }, () => this.int()); }
+  /** Mảng theo danh sách tĩnh có thể dài thêm ở bản sau. */
+  fit(length: number): number[] { const a = this.list(); while (a.length < length) a.push(0); return a; }
+}
+
+function writePerson(w: Writer, p: Person, before: number): void {
+  w.int(p.id - before); w.int(p.sex + p.hero * 2); w.int(p.born); w.int(p.life);
+  // Tổ tiên ghi theo khoảng cách tới mã của mình cho ngắn; 0 là không rõ.
+  if (p.anc[0]) { w.int(1); for (const a of p.anc) w.int(a && p.id - a); } else w.int(0);
+  for (const n of [p.spouse && p.id - p.spouse, p.family, p.kids, p.kidGoal, p.nextKid && p.nextKid - p.born, p.surname, p.roots, p.apt, ...p.voc, p.gift, p.way, p.flags, p.known]) w.int(n);
+  w.list(p.traits);
+  if (p.roots) { for (const n of [p.realm, p.layer, p.exp, p.rest, p.fails]) w.int(n); }
+}
+function readPerson(r: Reader, before: number): Person {
+  const id = before + r.int(), kind = r.int(), born = r.int(), life = r.int(), anc = Array<number>(14).fill(0);
+  if (r.int()) for (let i = 0; i < 14; i++) { const d = r.int(); anc[i] = d && id - d; }
+  const mate = r.int(), family = r.int(), kids = r.int(), kidGoal = r.int(), next = r.int(), surname = r.int(), roots = r.int(), apt = r.int(), voc = VOCATIONS.map(() => r.int());
+  const p: Person = { id, sex: kind % 2, hero: Math.floor(kind / 2), born, life, anc, spouse: mate && id - mate, family, kids, kidGoal, nextKid: next && next + born, surname, roots, apt, voc, gift: r.int(), way: r.int(), flags: r.int(), known: r.int(), traits: r.list(), realm: 0, layer: 0, exp: 0, rest: 0, fails: 0 };
+  if (roots) { p.realm = r.int(); p.layer = r.int(); p.exp = r.int(); p.rest = r.int(); p.fails = r.int(); }
+  return p;
+}
+
+export function encode(t: Clan, report: Report): Uint8Array {
+  const w = new Writer();
+  for (const n of [VERSION, t.seed, t.year, t.tier, t.nextId, t.nextFamily, t.silver, t.gold, t.morale, Number(t.doors) + Number(t.autoStone) * 2 + Number(t.autoRice) * 4, t.freePulls, t.homeChests, t.tradeChests, t.nonce, t.goldBought, t.dailyClaimed, t.questClaimed]) w.int(n);
+  for (const a of [t.cells, t.runs, t.keepers, t.queue.flatMap((q) => [q.cell, q.id, q.grade, q.level, q.left]), [...t.cards].flat(), t.goods, t.paths, t.secluded, t.proposals.flat(), t.jobs ? [t.jobs.farm, t.jobs.gather, t.jobs.build, t.jobs.guard] : [], t.pity, t.speed, t.traitCards, t.dayStart, t.counters]) w.list(a);
+  w.list(REPORT_FIELDS.map((k) => report.totals[k])); w.list(report.events.flatMap((e) => [e.year, e.kind, e.id, e.sex, e.surname, e.n]));
+  w.int(t.people.length); let before = 0;
+  for (const p of t.people) { writePerson(w, p, before); before = p.id; }
+  return w.done();
+}
+
+const chunk = (a: number[], n: number): number[][] => Array.from({ length: Math.floor(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
+export function decode(bytes: Uint8Array): { clan: Clan; report: Report } {
+  const r = new Reader(bytes), version = r.int();
+  if (version !== VERSION) throw new Error(`Chưa đọc được dữ liệu bộ lạc bản ${version}`);
+  const seed = r.int(), year = r.int(), tier = r.int(), nextId = r.int(), nextFamily = r.int(), silver = r.int(), gold = r.int(), morale = r.int(), bits = r.int();
+  const freePulls = r.int(), homeChests = r.int(), tradeChests = r.int(), nonce = r.int(), goldBought = r.int(), dailyClaimed = r.int(), questClaimed = r.int();
+  const cells = r.list(), runs = r.list(), keepers = r.list(), queue = chunk(r.list(), 5).map(([cell, id, grade, level, left]) => ({ cell: cell!, id: id!, grade: grade!, level: level!, left: left! }));
+  const cards = new Map(chunk(r.list(), 2) as [number, number][]), goods = r.fit(GOODS.length), paths = r.list(), secluded = r.list(), proposals = chunk(r.list(), 2) as [number, number][], [farm, gather, build, guard] = r.list();
+  const pity = r.fit(R.PITY.length), speed = r.fit(R.SPEED_YEARS.length), traitCards = r.list(), dayStart = r.fit(COUNTERS.length), counters = r.fit(COUNTERS.length);
+  const totals = r.fit(REPORT_FIELDS.length), events = chunk(r.list(), 6).map(([y, kind, id, sex, surname, n]) => ({ year: y!, kind: kind!, id: id!, sex: sex!, surname: surname!, n: n! }));
+  const people: Person[] = [], count = r.int(); let before = 0;
+  for (let k = 0; k < count; k++) { const p = readPerson(r, before); before = p.id; people.push(p); }
+  return {
+    clan: { seed, year, tier, nextId, nextFamily, people, cells, runs, keepers, queue, cards, goods, silver, gold, morale, paths, secluded, proposals, jobs: farm === undefined ? undefined : { farm, gather: gather!, build: build!, guard: guard! },
+      doors: (bits & 1) !== 0, autoStone: (bits & 2) !== 0, autoRice: (bits & 4) !== 0, freePulls, pity, speed, traitCards, homeChests, tradeChests, nonce, goldBought, dailyClaimed, dayStart, questClaimed, counters },
+    report: { totals: Object.fromEntries(REPORT_FIELDS.map((k, i) => [k, totals[i]!])) as Report["totals"], events },
+  };
+}

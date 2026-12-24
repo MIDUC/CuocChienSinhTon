@@ -1,0 +1,118 @@
+/** Đất: địa hình từng ô, linh mạch, và sức của công trình. Ô thứ k thuộc mảnh floor(k/100); cột k % 10, hàng floor(k/10) % 10. */
+import { Rng } from "@gameque/shared";
+import { neighbours } from "../tribe/land.js";
+import { B, BUILDINGS, FIRST_SITE, HOMES, PATHS, isHome, type BuildingRow, type EffectKey } from "./catalog.js";
+import * as R from "./rules.js";
+
+export { neighbours, parcelAt } from "../tribe/land.js";
+
+/** Mỗi ô lưu một số: 0 trống, còn lại là mã × 64 + phẩm × 8 + cấp (1–5). */
+export const pack = (id: number, grade: number, level: number): number => id * 64 + grade * 8 + level;
+export const cellId = (cell: number): number => cell >> 6;
+export const cellGrade = (cell: number): number => (cell >> 3) & 7;
+export const cellLevel = (cell: number): number => cell & 7;
+const share = (n: number, pct: number) => Math.floor((n * pct) / 100);
+
+export interface Parcel { terrain: readonly number[]; veins: readonly number[] }
+const known = new Map<string, Parcel>();
+/** Địa hình suy ra từ seed nên không cần lưu: khoảng 60% đồng bằng, 20% nước, 20% núi, và 3–5 ô linh mạch. */
+export function parcelOf(seed: number, n: number): Parcel {
+  const key = `${seed}:${n}`, old = known.get(key);
+  if (old) return old;
+  const rng = new Rng((seed ^ Math.imul(n + 1, 0x632be5ab)) >>> 0), terrain = Array<number>(R.PARCEL_CELLS).fill(0);
+  // Nước và núi mọc thành cụm từ vài ô gốc.
+  for (const kind of [1, 2]) {
+    let left = rng.range(17, 23), guard = 0;
+    while (left > 0 && guard++ < 2000) {
+      const at = rng.int(R.PARCEL_CELLS), x = at % 10, y = Math.floor(at / 10);
+      if (terrain[at]) continue;
+      const beside = [x > 0 && at - 1, x < 9 && at + 1, y > 0 && at - 10, y < 9 && at + 10].some((k) => k !== false && terrain[k] === kind);
+      if (beside || rng.int(40) === 0) { terrain[at] = kind; left--; }
+    }
+  }
+  const veins: number[] = [], count = rng.range(3, 5);
+  while (veins.length < count) { const at = rng.int(R.PARCEL_CELLS); if (terrain[at] !== 1 && !veins.includes(at)) veins.push(at); }
+  const out = { terrain, veins: veins.sort((a, b) => a - b) };
+  if (known.size > 2000) known.clear();
+  known.set(key, out);
+  return out;
+}
+export const terrainAt = (seed: number, at: number): number => parcelOf(seed, Math.floor(at / R.PARCEL_CELLS)).terrain[at % R.PARCEL_CELLS]!;
+export const isVein = (seed: number, at: number): boolean => parcelOf(seed, Math.floor(at / R.PARCEL_CELLS)).veins.includes(at % R.PARCEL_CELLS);
+export const fits = (b: BuildingRow, terrain: number): boolean => !b.site || b.site === terrain + 1;
+
+const MA = PATHS.indexOf("Ma"), HOLY = [PATHS.indexOf("Phật"), PATHS.indexOf("Nho")];
+const onPath = (b: BuildingRow, p: number) => Array.isArray(b.path) && b.path.includes(p);
+const clash = (a: BuildingRow, b: BuildingRow) => onPath(a, MA) && HOLY.some((p) => onPath(b, p));
+/** % thưởng hoặc phạt vì các ô kề. */
+export function nearPct(cells: readonly number[], at: number, b: BuildingRow): number {
+  let pct = 0;
+  for (const k of neighbours(at)) {
+    const other = cells[k] ? BUILDINGS.get(cellId(cells[k]!)) : undefined;
+    if (!other) continue;
+    if (clash(b, other) || clash(other, b)) pct -= R.NEAR_CLASH_PCT; else if (other.group === b.group) pct += R.NEAR_SAME_PCT;
+  }
+  return pct;
+}
+/** Vị trí ô → % sức nhờ phẩm, ô kề, bộ công trình và trùng loại. Nhà ở và ruộng không bị giảm vì trùng loại. */
+export function strengths(cells: readonly number[]): number[] {
+  const out = Array<number>(cells.length).fill(0), same = new Map<number, number[]>(), kinds = new Map<string, Set<number>>();
+  const setKey = (at: number, b: BuildingRow) => `${Math.floor(at / R.PARCEL_CELLS)}:${b.group}`;
+  cells.forEach((cell, at) => {
+    const b = cell ? BUILDINGS.get(cellId(cell)) : undefined;
+    if (!b) return;
+    const key = setKey(at, b), set = kinds.get(key); if (set) set.add(b.id); else kinds.set(key, new Set([b.id]));
+  });
+  cells.forEach((cell, at) => {
+    const b = cell ? BUILDINGS.get(cellId(cell)) : undefined;
+    if (!b) return;
+    out[at] = share(R.GRADE_PCT[cellGrade(cell)]!, Math.max(25, 100 + nearPct(cells, at, b) + (kinds.get(setKey(at, b))!.size >= R.SET_KINDS ? R.SET_PCT : 0)));
+    if (isHome(b) || b.id === B.field || b.id === B.terrace) return;
+    const list = same.get(b.id); if (list) list.push(at); else same.set(b.id, [at]);
+  });
+  const rank = (at: number) => out[at]! * R.SCALE[cellLevel(cells[at]!) - 1]!;
+  for (const list of same.values()) if (list.length > R.SAME_KIND_FULL) list.sort((a, b) => rank(b) - rank(a) || a - b).slice(R.SAME_KIND_FULL).forEach((at) => { out[at] = share(out[at]!, R.SAME_KIND_PCT); });
+  return out;
+}
+
+export interface Tally {
+  /** Số gia đình ở được. */
+  homes: number;
+  /** Số người từng tác dụng phục vụ được. Công trình tu luyện tính riêng ở `speed`. */
+  served: Partial<Record<EffectKey, number>>;
+  /** Theo hệ; phần tử cuối là loại dùng cho mọi hệ. */
+  slots: number[]; speed: number[]; breaks: number[];
+  /** Hệ nào có chỗ tu đang chạy. */
+  open: boolean[];
+  tuSites: number; mansions: number; meters: number;
+}
+/** Cộng tác dụng của cả bộ lạc. `runs` là % đang chạy của từng ô: chưa có người quản lý hoặc thiếu hàng thì 0. */
+export function tally(seed: number, cells: readonly number[], runs: readonly number[], power: readonly number[] = strengths(cells)): Tally {
+  const zero = () => Array<number>(PATHS.length + 1).fill(0);
+  const out: Tally = { homes: 0, served: {}, slots: zero(), speed: zero(), breaks: zero(), open: PATHS.map(() => false), tuSites: 0, mansions: 0, meters: 0 };
+  cells.forEach((cell, at) => {
+    const b = cell ? BUILDINGS.get(cellId(cell)) : undefined;
+    if (!b) return;
+    out.homes += HOMES.get(b.id) ?? 0;
+    if (b.id === B.mansion) out.mansions++;
+    if (b.id === B.garden) { out.served.dan_tam = (out.served.dan_tam ?? 0) + R.SERVE[0]!; return; }
+    if (isHome(b)) return;
+    if (b.path) out.tuSites++;
+    const level = cellLevel(cell) - 1, pct = share(power[at]!, runs[at] ?? 0), paths = b.path === "all" ? [PATHS.length] : b.path ?? [];
+    if (!pct) return;
+    if (b.id === B.meter) out.meters++;
+    if (b.effect === "cho_tu") {
+      const n = share((b.path !== "all" && FIRST_SITE.includes(b.id) ? R.FIRST_SLOTS : R.MAIN_SLOTS)[level]! * (isVein(seed, at) ? R.VEIN_TIMES : 1), pct);
+      for (const p of paths) { out.slots[p]! += n; if (p < PATHS.length) out.open[p] = true; }
+    } else if (b.effect === "toc_do_tu" || b.effect === "dot_pha") {
+      const list = b.effect === "toc_do_tu" ? out.speed : out.breaks;
+      for (const p of paths) list[p]! += share(Math.floor(R.SERVE[level]! / R.TU_SERVE_DIV) * (isVein(seed, at) ? R.VEIN_TIMES : 1), pct);
+    } else out.served[b.effect] = (out.served[b.effect] ?? 0) + share(R.SERVE[level]!, pct);
+  });
+  return out;
+}
+/** Gỗ, đá, công để đưa công trình lên cấp `level` (1 là xây mới). */
+export function costOf(b: BuildingRow, level: number): { wood: number; stone: number; work: number } {
+  const [wood, stone, work] = isHome(b) ? R.HOME_COST : R.COST[level - 1]!, k = b.id === B.apartment ? R.APARTMENT_COST_TIMES : 1;
+  return { wood: wood * k, stone: stone * k, work: work * k };
+}

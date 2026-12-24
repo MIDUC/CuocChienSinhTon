@@ -8,6 +8,7 @@
     "sim": "tsx src/sim.ts",
     "sim:quet": "tsx src/sim-quet.ts",
     "sim:bo-lac": "tsx src/sim-bo-lac.ts",
+    "sim:clan": "tsx src/sim-clan.ts",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit"
   },

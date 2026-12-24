@@ -1,0 +1,104 @@
+/** Lưu, nạp, tính bù và nhận thao tác của người chơi. */
+import { randomBytes } from "node:crypto";
+import type { Database, Sql } from "../db.js";
+import { GameError } from "../game/model.js";
+import { integer, object, text } from "../game/validation.js";
+import type { ActionResult, ClanAction } from "./actions.js";
+import { BUILDINGS, GOODS, GRADES, PATHS, TRAITS, VOCATIONS } from "./catalog.js";
+import { newClan } from "./clan.js";
+import { decode, encode } from "./codec.js";
+import { PEOPLE_FILTERS, PEOPLE_SORTS, catchUp, clanView, markSeen, peopleView, perform, personView, runYears, type ClanView, type StoredClan } from "./play.js";
+import { startReport } from "./report.js";
+import * as R from "./rules.js";
+
+export async function loadClan(sql: Sql, account: string): Promise<StoredClan | undefined> {
+  const row = (await sql.query("SELECT name,last_year_at,version,state FROM game_clans WHERE account_id=$1 FOR UPDATE", [account])).rows[0];
+  return row && { ...decode(row.state as Uint8Array), name: row.name, lastYearAt: Number(row.last_year_at), version: row.version };
+}
+const saveClan = (sql: Sql, account: string, s: StoredClan) => sql.query("UPDATE game_clans SET year=$2,last_year_at=$3,tier=$4,population=$5,version=$6,state=$7 WHERE account_id=$1",
+  [account, s.clan.year, s.lastYearAt, s.clan.tier, s.clan.people.length, ++s.version, Buffer.from(encode(s.clan, s.report))]);
+
+export class ClanService {
+  constructor(private readonly db: Database) {}
+
+  /** Khóa dòng, tính bù, làm việc, rồi mới lưu: hai yêu cầu cùng lúc không tính một năm hai lần. Lỗi thì cả giao dịch bị bỏ. `run` trả về true nếu có đổi gì. */
+  private change<T>(account: string, now: number, run: (s: StoredClan, tx: Sql) => boolean | Promise<boolean>, view: (s: StoredClan) => T): Promise<T> {
+    return this.db.transaction(async (tx) => {
+      const s = await loadClan(tx, account); if (!s) throw new GameError("Bạn chưa lập bộ lạc.", 404);
+      const years = catchUp(s, now), changed = await run(s, tx);
+      if (years || changed) await saveClan(tx, account, s);
+      return view(s);
+    });
+  }
+  private read<T>(account: string, now: number, view: (s: StoredClan) => T): Promise<T> { return this.change(account, now, () => false, view); }
+
+  async state(account: string, now: number): Promise<ClanView | null> {
+    if (!(await this.db.query("SELECT 1 FROM game_clans WHERE account_id=$1", [account])).rows.length) return null;
+    return this.read(account, now, (s) => clanView(s, now));
+  }
+  async create(account: string, input: unknown, now: number, seed = randomBytes(4).readUInt32LE()): Promise<ClanView> {
+    const name = text(object(input).name, 2, 40), clan = newClan(seed), s: StoredClan = { name, clan, report: startReport(clan), lastYearAt: now, version: 1 };
+    const made = await this.db.query("INSERT INTO game_clans(account_id,name,year,last_year_at,tier,population,version,state) VALUES($1,$2,0,$3,0,$4,1,$5) ON CONFLICT DO NOTHING RETURNING account_id", [account, name, now, clan.people.length, Buffer.from(encode(clan, s.report))]);
+    if (!made.rows.length) throw new GameError("Tài khoản này đã có bộ lạc.", 409);
+    return clanView(s, now);
+  }
+  /** Mỗi mã yêu cầu chỉ chạy một lần, nên gửi lại khi mất mạng không quay hay tiêu hai lần. */
+  act(account: string, requestId: string, input: unknown, now: number): Promise<{ clan: ClanView; result: ActionResult | null; duplicate: boolean }> {
+    const action = parseAction(input); let result: ActionResult | null = null;
+    return this.change(account, now, async (s, tx) => { if (!await fresh(tx, account, requestId, now)) return false; result = perform(s, action); return true; }, (s) => ({ clan: clanView(s, now), result, duplicate: !result }));
+  }
+  people(account: string, query: URLSearchParams, now: number) {
+    const one = <T extends string>(key: string, list: readonly T[]): T => { const v = query.get(key) ?? list[0]!; if (!list.includes(v as T)) throw new GameError("Cách lọc danh sách không hợp lệ."); return v as T; };
+    const num = (key: string, max: number) => integer(Number(query.get(key) ?? 0), 0, max), q = { filter: one("filter", PEOPLE_FILTERS), sort: one("sort", PEOPLE_SORTS), voc: num("voc", VOCATIONS.length - 1), page: num("page", 1000) };
+    return this.read(account, now, (s) => peopleView(s.clan, q));
+  }
+  person(account: string, id: unknown, now: number) { const n = integer(Number(id)); return this.read(account, now, (s) => personView(s.clan, n)); }
+  seen(account: string, input: unknown, now: number): Promise<ClanView> { const year = integer(object(input).year, 0); return this.change(account, now, (s) => markSeen(s, year), (s) => clanView(s, now)); }
+  /** Chỉ gọi được khi máy chủ bật công cụ chơi thử. */
+  skip(account: string, requestId: string, input: unknown, now: number): Promise<ClanView> {
+    const years = integer(object(input).years, 1, 84);
+    return this.change(account, now, async (s, tx) => { if (!await fresh(tx, account, requestId, now)) return false; runYears(s, years); return true; }, (s) => clanView(s, now));
+  }
+}
+/** true nếu yêu cầu này chưa từng được xử lý. */
+async function fresh(tx: Sql, account: string, requestId: string, now: number): Promise<boolean> {
+  return (await tx.query("INSERT INTO game_commands(account_id,id,created_at) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING id", [account, requestId, now])).rows.length > 0;
+}
+
+const MAX_CELL = R.TIERS.at(-1)!.parcels * R.PARCEL_CELLS - 1, MAX_COUNT = 100000;
+/** Đọc thao tác từ dữ liệu gửi lên: chỉ giữ đúng các trường đã biết, số nào cũng có giới hạn. */
+export function parseAction(input: unknown): ClanAction {
+  const o = object(input), id = () => integer(o.id), on = () => { if (typeof o.on !== "boolean") throw new GameError("Thiếu lựa chọn bật hay tắt."); return o.on; };
+  const list = <T>(v: unknown, max: number, read: (x: unknown) => T): T[] => { if (!Array.isArray(v) || !v.length || v.length > max) throw new GameError(`Chọn từ 1 đến ${max} mục.`); return v.map(read); };
+  const cell = (v: unknown) => integer(v, 0, MAX_CELL), cells = () => list(o.cells, R.PARCEL_CELLS, cell), count = (max = MAX_COUNT) => integer(o.count, 1, max);
+  const known = (v: unknown, has: (n: number) => boolean, what: string) => { const n = integer(v); if (!has(n)) throw new GameError(`Không có ${what} này.`); return n; };
+  const building = (v: unknown) => known(v, (n) => BUILDINGS.has(n), "công trình"), grade = (v: unknown) => integer(v, 0, GRADES.length - 1), path = (v: unknown) => integer(v, 0, PATHS.length - 1), good = () => integer(o.good, 0, GOODS.length - 1);
+  const flag = (v: unknown) => { if (v !== undefined && typeof v !== "boolean") throw new GameError("Cài đặt không hợp lệ."); return v; };
+  switch (o.type) {
+    case "place": return { type: o.type, id: building(o.id), grade: grade(o.grade), cells: cells() };
+    case "upgrade": case "demolish": return { type: o.type, cells: cells() };
+    case "move": return { type: o.type, from: cell(o.from), to: cell(o.to) };
+    case "cancel": return { type: o.type, cell: cell(o.cell) };
+    case "reorder": return { type: o.type, cell: cell(o.cell), to: integer(o.to, 0, R.MAX_QUEUE) };
+    case "keeper": return { type: o.type, cell: cell(o.cell), id: integer(o.id, 0) };
+    case "fuse": return { type: o.type, want: building(o.want), cards: list(o.cards, R.FUSE_CARDS, (v) => { const c = object(v); return { id: building(c.id), grade: grade(c.grade), count: integer(c.count, 1, R.FUSE_CARDS) }; }) };
+    case "jobs": { if (o.jobs === null) return { type: o.type, jobs: null }; const j = object(o.jobs), pct = (v: unknown) => integer(v, 0, 100); return { type: o.type, jobs: { farm: pct(j.farm), gather: pct(j.gather), build: pct(j.build), guard: pct(j.guard) } }; }
+    case "settings": return { type: o.type, doors: flag(o.doors), autoStone: flag(o.autoStone), autoRice: flag(o.autoRice) };
+    case "paths": return { type: o.type, paths: list(o.paths, PATHS.length, path) };
+    case "way": case "trial": return { type: o.type, id: id(), way: path(o.way) };
+    case "hold": case "seclude": case "manual": case "pin": return { type: o.type, id: id(), on: on() };
+    case "break": case "dismiss": return { type: o.type, id: id() };
+    case "wed": return { type: o.type, a: integer(o.a), b: integer(o.b) };
+    case "proposal": if (typeof o.accept !== "boolean") throw new GameError("Thiếu câu trả lời cho lời xin cưới."); return { type: o.type, a: integer(o.a), b: integer(o.b), accept: o.accept };
+    case "pull": return { type: o.type, times: integer(o.times, 1, R.MAX_PULLS) };
+    case "homeChest": return { type: o.type };
+    case "tradeChest": return { type: o.type, good: good() };
+    case "speed": return { type: o.type, id: id(), years: integer(o.years), count: count(100) };
+    case "trait": return { type: o.type, id: id(), trait: known(o.trait, (n) => TRAITS.has(n), "thể chất") };
+    case "buyGold": return { type: o.type, count: count(R.GOLD_PER_DAY) };
+    case "buyStone": return { type: o.type, count: count() };
+    case "buy": case "sell": return { type: o.type, good: good(), count: count() };
+    case "daily": case "quest": return { type: o.type, index: integer(o.index, 0, 30) };
+  }
+  throw new GameError("Thao tác không hợp lệ.");
+}

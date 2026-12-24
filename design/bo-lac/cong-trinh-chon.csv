@@ -1,0 +1,380 @@
+Mã,Tên,Nhóm ngành,Hệ tu,Cấp mở,Chức năng,Tác dụng chính,Nguyên liệu 1,Nguyên liệu 2,Làm ra,Ra bạc và ít vàng,Xây ở
+BL0006,Nhà Gỗ Tròn,Nhà ở,,Thôn trại,"Chỗ ở cho dân, xây trên đồng bằng.",Chỗ ở,,,,Không,Đồng bằng
+BL0007,Nhà Đá Cuội,Nhà ở,,Thôn trại,"Chỗ ở cho dân, xây trên núi.",Chỗ ở,,,,Không,Núi
+BL0011,Nhà Bè Nổi,Nhà ở,,Thôn trại,"Chỗ ở cho dân, xây trên mặt nước.",Chỗ ở,,,,Không,Trên nước
+BL0023,Biệt Viện Hồ Sen,Nhà ở,,Tông tộc,Vừa ở được vừa tăng dân tâm.,Dân tâm,,,,Không,Mọi nơi
+BL0028,Phủ Phú Hộ,Nhà ở,,Tông tộc,"Dân giàu ở, đóng thêm tiền thuế.",Buôn bán,,,,Không,Mọi nơi
+BL0029,Chung Cư Gỗ Chín Tầng,Nhà ở,,Tông tộc,Chứa nhiều dân nhất trên một ô.,Chỗ ở,,,,Không,Mọi nơi
+BL0039,Ruộng Lúa Nước,Trồng trọt,,Thôn trại,Nguồn lúa chính ở đồng bằng. Làm ra lúa.,Sản lượng,,,Lúa,Có,Đồng bằng
+BL0040,Vườn Rau,Trồng trọt,,Thôn trại,Nguồn rau quả chính. Làm ra rau quả.,Sản lượng,,,Rau quả,Có,Mọi nơi
+BL0046,Ruộng Bậc Thang,Trồng trọt,,Bộ lạc,Trồng được lúa trên núi. Làm ra lúa.,Sản lượng,,,Lúa,Có,Núi
+BL0048,Đồi Chè,Trồng trọt,,Bộ lạc,Nơi duy nhất trồng chè. Làm ra chè.,Sản lượng,,,Chè,Có,Núi
+BL0052,Ruộng Bông,Trồng trọt,,Đại bộ lạc,"Nơi trồng bông cho xưởng dệt. Làm ra bông, len.",Sản lượng,,,"Bông, len",Có,Đồng bằng
+BL0053,Vườn Ớt Gia Vị,Trồng trọt,,Đại bộ lạc,"Nguồn gia vị chính. Làm ra gia vị, hương liệu.",Sản lượng,,,"Gia vị, hương liệu",Có,Mọi nơi
+BL0058,Đầm Sen,Trồng trọt,,Tông tộc,Trồng được rau quả trên mặt nước. Làm ra rau quả.,Sản lượng,,,Rau quả,Có,Trên nước
+BL0061,Kho Giống,Trồng trọt,,Tông tộc,Mất mùa thì năm sau hồi lại ngay.,Sức chứa kho,,,,Không,Mọi nơi
+BL0062,Hố Ủ Phân,Trồng trọt,,Tông tộc,Ruộng vườn cùng mảnh đất ra nhiều hơn.,Sản lượng,,,,Không,Mọi nơi
+BL0067,Ruộng Linh Mễ,Trồng trọt,,Tiên triều,"Ra lúa, người tu ăn vào tu nhanh hơn. Làm ra lúa.",Sản lượng,,,Lúa,Có,Mọi nơi
+BL0070,Nhà Kính Bốn Mùa,Trồng trọt,,Tiên triều,Vẫn ra rau quả giữa mùa đông. Làm ra rau quả.,Sản lượng,,,Rau quả,Có,Mọi nơi
+BL0072,Bàn Đào Viên,Trồng trọt,,Tiên triều,Người tu và nhân vật đặc biệt sống lâu hơn.,Giảm tử vong,,,,Không,Mọi nơi
+BL0073,Chuồng Gà,Chăn nuôi,,Thôn trại,"Nguồn thịt rẻ, không tốn lúa nuôi. Làm ra thịt cá.",Sản lượng,,,Thịt cá,Có,Mọi nơi
+BL0075,Chuồng Lợn,Chăn nuôi,,Thôn trại,Ra nhiều thịt hơn chuồng gà nhưng phải cho ăn lúa. Làm ra thịt cá từ lúa.,Sản lượng,Lúa,,Thịt cá,Có,Mọi nơi
+BL0077,Chuồng Trâu,Chăn nuôi,,Bộ lạc,"Trâu kéo cày, mỗi ruộng cần ít người làm hơn.",Sản lượng,,,,Không,Mọi nơi
+BL0079,Tổ Ong,Chăn nuôi,,Bộ lạc,"Ra mật, không tốn người làm. Làm ra gia vị, hương liệu.",Sản lượng,,,"Gia vị, hương liệu",Có,Mọi nơi
+BL0081,Bãi Chăn Cừu,Chăn nuôi,,Bộ lạc,"Nơi nuôi cừu lấy len. Làm ra bông, len.",Sản lượng,,,"Bông, len",Có,Đồng bằng
+BL0083,Trại Ngựa,Chăn nuôi,,Bộ lạc,Có trại này mới luyện được kỵ binh.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0084,Nhà Nuôi Tằm,Chăn nuôi,,Bộ lạc,Nơi nuôi tằm lấy kén. Làm ra kén tằm.,Sản lượng,,,Kén tằm,Có,Mọi nơi
+BL0092,Trạm Thú Y,Chăn nuôi,,Đại bộ lạc,Vật nuôi không bị dịch.,Phòng tai họa,,,,Không,Mọi nơi
+BL0109,Trại Thợ Săn,"Săn bắt, thủy sản, hái lượm",,Thôn trại,Nguồn da thú. Làm ra da sống.,Sản lượng,,,Da sống,Có,Mọi nơi
+BL0111,Bến Cá Nhỏ,"Săn bắt, thủy sản, hái lượm",,Thôn trại,"Đánh cá, nguồn thịt cá ở vùng nước. Làm ra thịt cá.",Sản lượng,,,Thịt cá,Có,Trên nước
+BL0112,Chòi Hái Lượm,"Săn bắt, thủy sản, hái lượm",,Bộ lạc,Vẫn có đồ ăn rừng khi ruộng mất mùa. Làm ra rau quả.,Sản lượng,,,Rau quả,Có,Mọi nơi
+BL0131,Hang Tổ Yến,"Săn bắt, thủy sản, hái lượm",,Tông tộc,"Yến sào bán đắt, không cần nguyên liệu. Ra bạc mỗi năm.",Buôn bán,,,Bạc,Có,Núi
+BL0132,Trại Mò Ngọc,"Săn bắt, thủy sản, hái lượm",,Tông tộc,"Mò ngọc trai, nguồn châu báu ở vùng nước. Làm ra châu báu.",Sản lượng,,,Châu báu,Có,Trên nước
+BL0133,Xưởng Nước Mắm,"Săn bắt, thủy sản, hái lượm",,Tông tộc,"Biến cá dư thành gia vị. Làm ra gia vị, hương liệu từ thịt cá.",Chế biến,Thịt cá,,"Gia vị, hương liệu",Có,Trên nước
+BL0135,Nhà Săn Thú Dữ,"Săn bắt, thủy sản, hái lượm",,Tông tộc,Thú dữ không vào làng giết dân.,Giảm tử vong,,,,Không,Mọi nơi
+BL0137,Trại Săn Yêu Thú,"Săn bắt, thủy sản, hái lượm",,Tông tộc,"Săn yêu thú lấy linh dược, không cần vườn. Làm ra linh dược.",Sản lượng,,,Linh dược,Có,Mọi nơi
+BL0143,Trạm Tầm Bảo,"Săn bắt, thủy sản, hái lượm",,Tiên triều,Mỗi năm có cơ hội tìm ra thẻ công trình hoặc báu vật.,Thám hiểm,,,,Không,Mọi nơi
+BL0145,Bãi Đốn Gỗ,Lâm nghiệp và nghề mộc,,Thôn trại,Nguồn gỗ chính. Làm ra gỗ.,Sản lượng,,,Gỗ,Có,Mọi nơi
+BL0146,Lán Chẻ Củi,Lâm nghiệp và nghề mộc,,Thôn trại,"Sưởi mùa đông, dân không chết rét. Cần gỗ.",Giảm tử vong,Gỗ,,,Không,Mọi nơi
+BL0147,Vườn Ươm Cây,Lâm nghiệp và nghề mộc,,Thôn trại,Các bãi gỗ ra nhiều gỗ hơn.,Sản lượng,,,,Không,Mọi nơi
+BL0148,Rừng Tre,Lâm nghiệp và nghề mộc,,Bộ lạc,Nơi duy nhất trồng tre. Làm ra tre.,Sản lượng,,,Tre,Có,Mọi nơi
+BL0150,Xưởng Mộc,Lâm nghiệp và nghề mộc,,Bộ lạc,Đóng đồ gỗ để bán. Làm ra đồ thủ công từ gỗ.,Chế biến,Gỗ,,Đồ thủ công,Có,Mọi nơi
+BL0153,Xưởng Đan Tre,Lâm nghiệp và nghề mộc,,Bộ lạc,Đan đồ tre để bán. Làm ra đồ thủ công từ tre.,Chế biến,Tre,,Đồ thủ công,Có,Mọi nơi
+BL0155,Xưởng Cưa Nước,Lâm nghiệp và nghề mộc,,Bộ lạc,Xây công trình tốn ít gỗ hơn.,Tốc độ xây,,,,Không,Trên nước
+BL0157,Xưởng Làm Xe,Lâm nghiệp và nghề mộc,,Đại bộ lạc,Thương đội chở được nhiều hàng hơn. Cần gỗ.,Đi lại,Gỗ,,,Không,Mọi nơi
+BL0160,Xưởng Cung Nỏ,Lâm nghiệp và nghề mộc,,Đại bộ lạc,Cung thủ và lính nỏ mạnh hơn. Làm ra binh khí từ gỗ và thép.,Chỉ số lính,Gỗ,Thép,Binh khí,Có,Mọi nơi
+BL0163,Xưởng Đóng Thuyền,Lâm nghiệp và nghề mộc,,Đại bộ lạc,Có xưởng này quân và thương đội mới đi được đường nước. Cần gỗ và vải.,Đi lại,Gỗ,Vải,,Không,Trên nước
+BL0177,Xưởng Mộc Nhân,Lâm nghiệp và nghề mộc,,Tiên triều,"Người gỗ làm việc thay dân, xưởng cần ít người hơn.",Sản lượng,,,,Không,Mọi nơi
+BL0178,Xưởng Phi Thuyền,Lâm nghiệp và nghề mộc,,Tiên triều,Quân bay qua được núi và sông. Cần gỗ và linh thạch.,Đi lại,Gỗ,Linh thạch,,Không,Mọi nơi
+BL0182,Mỏ Đá Lộ Thiên,Khai đá và mỏ,,Thôn trại,Nguồn đá chính. Làm ra đá.,Sản lượng,,,Đá,Có,Núi
+BL0183,Hố Đất Sét,Khai đá và mỏ,,Thôn trại,Nơi duy nhất ra đất sét. Làm ra đất sét.,Sản lượng,,,Đất sét,Có,Mọi nơi
+BL0188,Mỏ Muối,Khai đá và mỏ,,Bộ lạc,"Nguồn gia vị ở vùng núi. Làm ra gia vị, hương liệu.",Chế biến,,,"Gia vị, hương liệu",Có,Núi
+BL0190,Mỏ Sắt,Khai đá và mỏ,,Bộ lạc,Nguồn quặng chính. Làm ra quặng.,Sản lượng,,,Quặng,Có,Núi
+BL0191,Mỏ Than Đá,Khai đá và mỏ,,Bộ lạc,"Đào than, không tốn gỗ. Làm ra than.",Sản lượng,,,Than,Có,Núi
+BL0193,Tời Kéo Quặng,Khai đá và mỏ,,Đại bộ lạc,Các mỏ cùng mảnh đất đào nhanh hơn.,Sản lượng,,,,Không,Núi
+BL0199,Mỏ Bạc,Khai đá và mỏ,,Đại bộ lạc,Nhiều bạc nhất trong các mỏ. Ra bạc mỗi năm.,Buôn bán,,,Bạc,Có,Núi
+BL0202,Nhà Thợ Mỏ,Khai đá và mỏ,,Tông tộc,Thợ mỏ không chết vì sập hầm.,Giảm tử vong,,,,Không,Núi
+BL0203,Mỏ Vàng,Khai đá và mỏ,,Tông tộc,Cơ hội ra vàng cao nhất trong các mỏ. Ra bạc mỗi năm.,Buôn bán,,,Bạc,Có,Núi
+BL0206,Mỏ Ngọc Bích,Khai đá và mỏ,,Đại bộ lạc,Nguồn châu báu ở vùng núi. Làm ra châu báu.,Sản lượng,,,Châu báu,Có,Núi
+BL0210,Mỏ Linh Thạch Hạ,Khai đá và mỏ,,Tông tộc,Nguồn linh thạch chính. Làm ra linh thạch.,Sản lượng,,,Linh thạch,Có,Núi
+BL0218,Lò Rèn Làng,Luyện kim và rèn,,Bộ lạc,"Rèn cuốc cày, cả bộ lạc gặt nhanh hơn. Cần quặng.",Sản lượng,Quặng,,,Không,Mọi nơi
+BL0222,Lò Nung Than Củi,Luyện kim và rèn,,Bộ lạc,Đốt gỗ thành than khi không có mỏ than. Làm ra than từ gỗ.,Chế biến,Gỗ,,Than,Có,Mọi nơi
+BL0227,Xưởng Đúc Đồng,Luyện kim và rèn,,Bộ lạc,Đúc đồ đồng để bán. Làm ra đồ thủ công từ thép.,Chế biến,Thép,,Đồ thủ công,Có,Mọi nơi
+BL0228,Lò Luyện Thép,Luyện kim và rèn,,Bộ lạc,Nguồn thép duy nhất. Làm ra thép từ quặng và than.,Chế biến,Quặng,Than,Thép,Có,Mọi nơi
+BL0229,Xưởng Kiếm,Luyện kim và rèn,,Bộ lạc,Lính kiếm và lính đao đánh đau hơn. Làm ra binh khí từ thép.,Chỉ số lính,Thép,,Binh khí,Có,Mọi nơi
+BL0231,Xưởng Thương Giáo,Luyện kim và rèn,,Bộ lạc,Lính giáo mạnh hơn khi gặp kỵ binh. Làm ra binh khí từ thép và gỗ.,Chỉ số lính,Thép,Gỗ,Binh khí,Có,Mọi nơi
+BL0232,Xưởng Giáp Sắt,Luyện kim và rèn,,Đại bộ lạc,Lính mất ít máu hơn khi trúng đòn. Làm ra binh khí từ thép.,Chỉ số lính,Thép,,Binh khí,Có,Mọi nơi
+BL0233,Xưởng Khiên,Luyện kim và rèn,,Bộ lạc,Lính khiên đỡ được nhiều đòn hơn. Làm ra binh khí từ thép và gỗ.,Chỉ số lính,Thép,Gỗ,Binh khí,Có,Mọi nơi
+BL0235,Xưởng Kim Hoàn,Luyện kim và rèn,,Đại bộ lạc,"Trang sức bán cho nhà giàu. Dùng châu báu, ra bạc mỗi năm.",Buôn bán,Châu báu,,Bạc,Có,Mọi nơi
+BL0237,Xưởng Khóa Cơ Quan,Luyện kim và rèn,,Đại bộ lạc,Kho không bị trộm. Cần thép.,Phòng tai họa,Thép,,,Không,Mọi nơi
+BL0239,Lò Đúc Tiền,Luyện kim và rèn,,Tông tộc,"Đúc tiền, nhiều bạc hơn các xưởng khác. Dùng thép, ra bạc mỗi năm.",Buôn bán,Thép,,Bạc,Có,Mọi nơi
+BL0246,Thiết Tượng Hội,Luyện kim và rèn,,Tông tộc,Mọi lò rèn làm nhanh hơn.,Chế biến,,,,Không,Mọi nơi
+BL0252,Thần Binh Các,Luyện kim và rèn,,Tiên triều,Nhân vật đặc biệt đánh mạnh hơn nhờ vũ khí quý. Cần binh khí.,Nhân vật,Binh khí,,,Không,Mọi nơi
+BL0256,Lò Gạch,"Gốm, gạch, vật liệu",,Bộ lạc,Nguồn gạch ngói duy nhất. Làm ra gạch ngói từ đất sét và than.,Chế biến,Đất sét,Than,Gạch ngói,Có,Mọi nơi
+BL0257,Lò Ngói,"Gốm, gạch, vật liệu",,Bộ lạc,"Lợp ngói, nhà cửa khó cháy. Cần gạch ngói.",Phòng tai họa,Gạch ngói,,,Không,Mọi nơi
+BL0260,Trạm Trộn Vữa,"Gốm, gạch, vật liệu",,Bộ lạc,Xây mọi công trình nhanh hơn. Cần đá.,Tốc độ xây,Đá,,,Không,Mọi nơi
+BL0262,Lò Gốm Men,"Gốm, gạch, vật liệu",,Bộ lạc,Nguồn đồ gốm duy nhất. Làm ra gốm từ đất sét và than.,Chế biến,Đất sét,Than,Gốm,Có,Mọi nơi
+BL0263,Xưởng Thủy Tinh,"Gốm, gạch, vật liệu",,Bộ lạc,Thổi kính và chai lọ để bán. Làm ra đồ thủ công từ đá và than.,Chế biến,Đá,Than,Đồ thủ công,Có,Mọi nơi
+BL0265,Xưởng Lát Đường,"Gốm, gạch, vật liệu",,Đại bộ lạc,Hàng từ xưởng về kho nhanh hơn. Cần đá.,Đi lại,Đá,,,Không,Mọi nơi
+BL0268,Xưởng Điêu Khắc Đá,"Gốm, gạch, vật liệu",,Đại bộ lạc,"Tạc tượng đá, làm đẹp mảnh đất. Làm ra đồ thủ công từ đá.",Trang trí,Đá,,Đồ thủ công,Có,Mọi nơi
+BL0282,Trường Thợ Xây,"Gốm, gạch, vật liệu",,Tông tộc,Công trình cấp Tông tộc trở lên xây nhanh hơn.,Tốc độ xây,,,,Không,Mọi nơi
+BL0288,Bổ Thiên Lô,"Gốm, gạch, vật liệu",,Tiên triều,Công trình hỏng sau trận tự sửa lại.,Phòng tai họa,,,,Không,Mọi nơi
+BL0291,Lán Thuộc Da,Dệt may và da,,Bộ lạc,Thuộc da sống thành da dùng được. Làm ra da thuộc từ da sống.,Chế biến,Da sống,,Da thuộc,Có,Mọi nơi
+BL0292,Tiệm May,Dệt may và da,,Bộ lạc,"May quần áo, dân mặc ấm và vui hơn. Dùng vải, ra bạc mỗi năm.",Dân tâm,Vải,,Bạc,Có,Mọi nơi
+BL0293,Xưởng Giày Dép,Dệt may và da,,Bộ lạc,"Lính hành quân nhanh hơn. Dùng da thuộc, ra bạc mỗi năm.",Đi lại,Da thuộc,,Bạc,Có,Mọi nơi
+BL0296,Xưởng Bông Vải,Dệt may và da,,Bộ lạc,"Dệt bông thành vải. Làm ra vải từ bông, len.",Chế biến,"Bông, len",,Vải,Có,Mọi nơi
+BL0298,Xưởng Lụa,Dệt may và da,,Bộ lạc,Dệt kén tằm thành lụa. Làm ra lụa từ kén tằm.,Chế biến,Kén tằm,,Lụa,Có,Mọi nơi
+BL0299,Xưởng Thêu,Dệt may và da,,Bộ lạc,"Thêu lụa bán cho nhà giàu. Dùng lụa, ra bạc mỗi năm.",Buôn bán,Lụa,,Bạc,Có,Mọi nơi
+BL0303,Xưởng Cờ Phướn,Dệt may và da,,Đại bộ lạc,Lính khó bỏ chạy giữa trận. Cần vải.,Chỉ số lính,Vải,,,Không,Mọi nơi
+BL0304,Xưởng Yên Cương,Dệt may và da,,Đại bộ lạc,Kỵ binh mạnh hơn. Cần da thuộc.,Chỉ số lính,Da thuộc,,,Không,Mọi nơi
+BL0316,Xưởng Pháp Y,Dệt may và da,Mọi hệ,Tông tộc,Người tu ra trận mất ít máu hơn. Cần lụa và linh thạch.,Chỉ số lính,Lụa,Linh thạch,,Không,Mọi nơi
+BL0327,Lò Hun Khói,Chế biến thực phẩm,,Thôn trại,Hun thịt cá thành món để lâu. Làm ra món ăn từ thịt cá.,Chế biến,Thịt cá,,Món ăn,Có,Mọi nơi
+BL0329,Vại Muối Dưa,Chế biến thực phẩm,,Bộ lạc,"Muối rau quả ăn qua mùa đông. Làm ra món ăn từ rau quả và gia vị, hương liệu.",Chế biến,Rau quả,"Gia vị, hương liệu",Món ăn,Có,Mọi nơi
+BL0330,Lò Bánh,Chế biến thực phẩm,,Bộ lạc,Làm bánh từ bột. Làm ra món ăn từ bột.,Chế biến,Bột,,Món ăn,Có,Mọi nơi
+BL0331,Xưởng Ép Dầu,Chế biến thực phẩm,,Bộ lạc,"Ép rau quả thành dầu ăn, dầu đèn. Làm ra gia vị, hương liệu từ rau quả.",Chế biến,Rau quả,,"Gia vị, hương liệu",Có,Mọi nơi
+BL0334,Cối Xay Gió,Chế biến thực phẩm,,Bộ lạc,Xay lúa thành bột ở đồng bằng. Làm ra bột từ lúa.,Chế biến,Lúa,,Bột,Có,Đồng bằng
+BL0335,Cối Xay Nước,Chế biến thực phẩm,,Bộ lạc,Xay lúa thành bột ở vùng nước. Làm ra bột từ lúa.,Chế biến,Lúa,,Bột,Có,Trên nước
+BL0341,Xưởng Bánh Chưng,Chế biến thực phẩm,,Đại bộ lạc,Dịp Tết dân tâm tăng mạnh. Làm ra món ăn từ lúa và thịt cá.,Dân tâm,Lúa,Thịt cá,Món ăn,Có,Mọi nơi
+BL0342,Xưởng Lương Khô,Chế biến thực phẩm,,Đại bộ lạc,Quân viễn chinh đi xa hơn mà không đói. Cần bột.,Chỉ số lính,Bột,,,Không,Mọi nơi
+BL0352,Ngự Trù Phòng,Chế biến thực phẩm,,Tông tộc,"Nhân vật đặc biệt ăn ngon, đánh khỏe hơn. Làm ra món ăn từ thịt cá và rau quả.",Nhân vật,Thịt cá,Rau quả,Món ăn,Có,Mọi nơi
+BL0355,Xưởng Linh Thực,Chế biến thực phẩm,Mọi hệ,Tiên triều,Người tu ăn vào thì tu nhanh hơn. Cần lúa và linh dược.,Tốc độ tu,Lúa,Linh dược,,Không,Mọi nơi
+BL0356,Lò Ích Cốc Đan,Chế biến thực phẩm,Mọi hệ,Tiên triều,Người tu không còn ăn lúa của kho. Cần lúa và linh dược.,Chỗ tu,Lúa,Linh dược,,Không,Mọi nơi
+BL0362,Quán Cháo,Quán xá và vui chơi,,Thôn trại,"Dân nghèo đỡ đói, ít ốm. Dùng lúa, ra bạc mỗi năm.",Dân tâm,Lúa,,Bạc,Có,Mọi nơi
+BL0363,Lò Rượu Gạo,Quán xá và vui chơi,,Bộ lạc,Nấu rượu cho quán rượu. Làm ra rượu từ lúa.,Chế biến,Lúa,,Rượu,Có,Mọi nơi
+BL0364,Quán Rượu,Quán xá và vui chơi,,Bộ lạc,"Dân uống rượu, vui hơn. Dùng rượu, ra bạc mỗi năm.",Dân tâm,Rượu,,Bạc,Có,Mọi nơi
+BL0365,Quán Trà,Quán xá và vui chơi,,Bộ lạc,"Dân uống trà, bớt cãi nhau. Dùng chè, ra bạc mỗi năm.",Dân tâm,Chè,,Bạc,Có,Mọi nơi
+BL0366,Quán Mì,Quán xá và vui chơi,,Bộ lạc,"Thợ ăn no, xưởng cùng mảnh đất làm nhanh hơn. Dùng bột, ra bạc mỗi năm.",Chế biến,Bột,,Bạc,Có,Mọi nơi
+BL0367,Nhà Tắm Công Cộng,Quán xá và vui chơi,,Bộ lạc,"Dân tắm rửa sạch, ít bệnh. Dùng than, ra bạc mỗi năm.",Giảm tử vong,Than,,Bạc,Có,Mọi nơi
+BL0368,Quán Nướng,Quán xá và vui chơi,,Bộ lạc,"Lính ăn thịt nướng, hăng hơn khi ra trận. Dùng thịt cá, ra bạc mỗi năm.",Chỉ số lính,Thịt cá,,Bạc,Có,Mọi nơi
+BL0370,Nhà Trọ,Quán xá và vui chơi,,Bộ lạc,"Khách buôn ở lại, thương đội lạ ghé nhiều hơn. Dùng món ăn, ra bạc mỗi năm.",Buôn bán,Món ăn,,Bạc,Có,Mọi nơi
+BL0372,Hí Viện,Quán xá và vui chơi,,Đại bộ lạc,Dân tâm tăng mạnh. Ra bạc mỗi năm.,Dân tâm,,,Bạc,Có,Mọi nơi
+BL0375,Suối Nước Nóng,Quán xá và vui chơi,,Đại bộ lạc,Lính bị thương hồi nhanh hơn. Ra bạc mỗi năm.,Giảm tử vong,,,Bạc,Có,Núi
+BL0376,Hầm Rượu Nho,Quán xá và vui chơi,,Đại bộ lạc,"Ủ rượu từ trái cây, không tốn lúa. Làm ra rượu từ rau quả.",Chế biến,Rau quả,,Rượu,Có,Mọi nơi
+BL0378,Sòng Xúc Xắc,Quán xá và vui chơi,,Đại bộ lạc,Thu được nhiều nhưng dân tâm giảm nhẹ. Ra bạc mỗi năm.,Buôn bán,,,Bạc,Có,Mọi nơi
+BL0379,Vườn Cảnh,Quán xá và vui chơi,,Đại bộ lạc,"Làm đẹp, dân tâm cùng mảnh đất tăng nhẹ.",Trang trí,,,,Không,Mọi nơi
+BL0384,Thuyền Hoa,Quán xá và vui chơi,,Tông tộc,"Quán vui chơi trên nước, khách giàu trả nhiều bạc. Dùng rượu, ra bạc mỗi năm.",Dân tâm,Rượu,,Bạc,Có,Trên nước
+BL0385,Đường Đua Thuyền Rồng,Quán xá và vui chơi,,Tông tộc,"Mỗi mùa hè mở hội đua thuyền, dân tâm tăng.",Dân tâm,,,,Không,Trên nước
+BL0387,Đại Tửu Quán,Quán xá và vui chơi,,Tông tộc,"Mỗi năm có cơ hội có nhân vật đặc biệt tự đến. Dùng rượu và món ăn, ra bạc mỗi năm.",Triệu hồi,Rượu,Món ăn,Bạc,Có,Mọi nơi
+BL0388,Vườn Thú,Quán xá và vui chơi,,Tông tộc,"Càng nuôi nhiều thú thì khách càng đông. Dùng thịt cá, ra bạc mỗi năm.",Dân tâm,Thịt cá,,Bạc,Có,Mọi nơi
+BL0392,Tiên Tửu Phường,Quán xá và vui chơi,,Tiên triều,"Lính uống trước trận, đánh mạnh hơn trong trận đó. Cần rượu và linh dược.",Chỉ số lính,Rượu,Linh dược,,Không,Mọi nơi
+BL0394,Đèn Hoa Đăng Đài,Quán xá và vui chơi,,Tiên triều,"Sau khi nhiều người chết, dân tâm hồi lại nhanh. Cần đồ thủ công.",Dân tâm,Đồ thủ công,,,Không,Mọi nơi
+BL0398,Sạp Rau,Chợ và buôn bán,,Thôn trại,Bán rau quả dư. Ra bạc mỗi năm.,Buôn bán,Rau quả,,Bạc,Có,Mọi nơi
+BL0399,Sạp Cá,Chợ và buôn bán,,Bộ lạc,Bán thịt cá dư. Ra bạc mỗi năm.,Buôn bán,Thịt cá,,Bạc,Có,Mọi nơi
+BL0400,Sạp Vải,Chợ và buôn bán,,Bộ lạc,"Tiệm vải, bán vải dư. Dùng vải, ra bạc mỗi năm.",Buôn bán,Vải,,Bạc,Có,Mọi nơi
+BL0401,Sạp Gốm,Chợ và buôn bán,,Bộ lạc,Bán đồ gốm. Ra bạc mỗi năm.,Buôn bán,Gốm,,Bạc,Có,Mọi nơi
+BL0402,Tiệm Tạp Hóa,Chợ và buôn bán,,Bộ lạc,Bán đồ thủ công. Ra bạc mỗi năm.,Buôn bán,Đồ thủ công,,Bạc,Có,Mọi nơi
+BL0404,Hiệu Cầm Đồ,Chợ và buôn bán,,Bộ lạc,"Thiếu bạc thì vay được, trả dần. Ra bạc mỗi năm.",Buôn bán,,,Bạc,Có,Mọi nơi
+BL0405,Chợ Phiên,Chợ và buôn bán,,Bộ lạc,"Đổi thẳng hàng này lấy hàng kia, không cần bạc.",Buôn bán,,,,Không,Mọi nơi
+BL0406,Chợ Lương,Chợ và buôn bán,,Bộ lạc,Bán lúa dư. Ra bạc mỗi năm.,Buôn bán,Lúa,,Bạc,Có,Mọi nơi
+BL0407,Tiệm Vũ Khí,Chợ và buôn bán,,Bộ lạc,Bán binh khí dư. Ra bạc mỗi năm.,Buôn bán,Binh khí,,Bạc,Có,Mọi nơi
+BL0408,Tiệm Sách,Chợ và buôn bán,,Đại bộ lạc,Bán sách. Ra bạc mỗi năm.,Buôn bán,Sách,,Bạc,Có,Mọi nơi
+BL0411,Tiền Trang,Chợ và buôn bán,,Đại bộ lạc,"Gửi bạc vào, mỗi năm sinh lời. Ra bạc mỗi năm.",Buôn bán,,,Bạc,Có,Mọi nơi
+BL0413,Chợ Đêm,Chợ và buôn bán,,Đại bộ lạc,Bán món ăn ban đêm. Ra bạc mỗi năm.,Buôn bán,Món ăn,,Bạc,Có,Mọi nơi
+BL0414,Chợ Nổi,Chợ và buôn bán,,Đại bộ lạc,Bán cả rau quả lẫn thịt cá trên mặt nước. Ra bạc mỗi năm.,Buôn bán,Rau quả,Thịt cá,Bạc,Có,Trên nước
+BL0415,Trạm Thương Đoàn,Chợ và buôn bán,,Đại bộ lạc,Gửi được đoàn buôn đi bộ lạc xa.,Buôn bán,,,,Không,Mọi nơi
+BL0416,Thương Hội,Chợ và buôn bán,,Đại bộ lạc,Mọi sạp và tiệm bán được giá hơn.,Buôn bán,,,,Không,Mọi nơi
+BL0417,Nhà Đấu Giá,Chợ và buôn bán,,Tông tộc,Bán thẻ công trình thừa lấy bạc.,Buôn bán,,,,Không,Mọi nơi
+BL0419,Chợ Gia Vị,Chợ và buôn bán,,Tông tộc,"Bán gia vị, hương liệu. Ra bạc mỗi năm.",Buôn bán,"Gia vị, hương liệu",,Bạc,Có,Mọi nơi
+BL0427,Chợ Linh Thạch,Chợ và buôn bán,,Tiên triều,Đổi bạc ra linh thạch được lợi hơn.,Buôn bán,,,,Không,Mọi nơi
+BL0428,Chợ Linh Dược,Chợ và buôn bán,,Tiên triều,Bán linh dược. Ra bạc mỗi năm.,Buôn bán,Linh dược,,Bạc,Có,Mọi nơi
+BL0430,Tụ Bảo Các,Chợ và buôn bán,,Tiên triều,Bán pháp khí và bùa. Ra bạc mỗi năm.,Buôn bán,"Pháp khí, bùa",,Bạc,Có,Mọi nơi
+BL0434,Xưởng Nhang,Thủ công và nghề lạ,,Bộ lạc,"Nơi thờ cúng sinh thêm Tín Ngưỡng. Cần gia vị, hương liệu.",Tín Ngưỡng,"Gia vị, hương liệu",,,Không,Mọi nơi
+BL0439,Xưởng Giấy,Thủ công và nghề lạ,,Bộ lạc,Nguồn giấy duy nhất. Làm ra giấy từ tre.,Chế biến,Tre,,Giấy,Có,Mọi nơi
+BL0441,Xưởng Bút Lông,Thủ công và nghề lạ,"Nho, Họa",Bộ lạc,Người tu nho và tu họa tu nhanh hơn. Cần tre và than.,Tốc độ tu,Tre,Than,,Không,Mọi nơi
+BL0442,Xưởng Đèn Lồng,Thủ công và nghề lạ,,Bộ lạc,"Làm đèn cho phố, dân vui hơn. Làm ra đồ thủ công từ giấy và tre.",Dân tâm,Giấy,Tre,Đồ thủ công,Có,Mọi nơi
+BL0445,Xưởng Nhạc Cụ,Thủ công và nghề lạ,,Đại bộ lạc,Làm đàn và trống để bán. Làm ra đồ thủ công từ gỗ và da sống.,Chế biến,Gỗ,Da sống,Đồ thủ công,Có,Mọi nơi
+BL0447,Xưởng In Mộc Bản,Thủ công và nghề lạ,,Bộ lạc,Nguồn sách duy nhất. Làm ra sách từ giấy.,Chế biến,Giấy,,Sách,Có,Mọi nơi
+BL0451,Xưởng Pháo Hoa,Thủ công và nghề lạ,,Đại bộ lạc,"Thắng trận hay có hội thì bắn pháo, dân tâm tăng thêm. Làm ra đồ thủ công từ giấy và quặng.",Dân tâm,Giấy,Quặng,Đồ thủ công,Có,Mọi nơi
+BL0452,Xưởng Thuốc Nổ,Thủ công và nghề lạ,,Đại bộ lạc,Làm thuốc nổ cho đại bác và phá thành. Làm ra binh khí từ quặng và than.,Chỉ số lính,Quặng,Than,Binh khí,Có,Mọi nơi
+BL0462,Bách Công Phường,Thủ công và nghề lạ,,Tông tộc,"Mọi xưởng thủ công, mộc và dệt làm nhanh hơn.",Chế biến,,,,Không,Mọi nơi
+BL0469,Kho Lều,"Kho bãi, giao thông, thủy lợi",,Thôn trại,"Kho nhỏ lúc đầu, chứa mọi thứ một ít.",Sức chứa kho,,,,Không,Mọi nơi
+BL0470,Vựa Thóc,"Kho bãi, giao thông, thủy lợi",,Thôn trại,Chứa lúa.,Sức chứa kho,,,,Không,Mọi nơi
+BL0471,Kho Gỗ Đá,"Kho bãi, giao thông, thủy lợi",,Thôn trại,"Chứa gỗ, đá và quặng.",Sức chứa kho,,,,Không,Mọi nơi
+BL0472,Giếng Làng,"Kho bãi, giao thông, thủy lợi",,Bộ lạc,"Có nước sạch, dân sống khỏe hơn.",Giảm tử vong,,,,Không,Mọi nơi
+BL0473,Mương Dẫn Nước,"Kho bãi, giao thông, thủy lợi",,Bộ lạc,Ruộng không bị hạn.,Phòng tai họa,,,,Không,Mọi nơi
+BL0479,Kho Lạnh Hầm Băng,"Kho bãi, giao thông, thủy lợi",,Bộ lạc,"Chứa thịt cá, rau quả, món ăn, không bị hỏng.",Sức chứa kho,,,,Không,Mọi nơi
+BL0481,Cầu Đá Vòm,"Kho bãi, giao thông, thủy lợi",,Đại bộ lạc,Đi bộ và xe qua được sông.,Đi lại,,,,Không,Trên nước
+BL0482,Cống Điều Tiết,"Kho bãi, giao thông, thủy lợi",,Đại bộ lạc,Mùa mưa không bị lụt.,Phòng tai họa,,,,Không,Trên nước
+BL0484,Kho Vũ Khí,"Kho bãi, giao thông, thủy lợi",,Đại bộ lạc,Chứa binh khí.,Sức chứa kho,,,,Không,Mọi nơi
+BL0485,Hải Đăng Nhỏ,"Kho bãi, giao thông, thủy lợi",,Đại bộ lạc,Thuyền không bị đắm.,Phòng tai họa,,,,Không,Trên nước
+BL0486,Bến Cảng,"Kho bãi, giao thông, thủy lợi",,Đại bộ lạc,"Tàu xứ lạ cập bến, bán hàng hiếm. Ra bạc mỗi năm.",Buôn bán,,,Bạc,Có,Trên nước
+BL0488,Hệ Thống Cống Ngầm,"Kho bãi, giao thông, thủy lợi",,Đại bộ lạc,Ngừa dịch bệnh từ rác bẩn.,Phòng tai họa,,,,Không,Mọi nơi
+BL0489,Kho Tổng,"Kho bãi, giao thông, thủy lợi",,Đại bộ lạc,"Kho lớn, chứa mọi loại hàng.",Sức chứa kho,,,,Không,Mọi nơi
+BL0491,Bưu Cục,"Kho bãi, giao thông, thủy lợi",,Tông tộc,Tin tức và lệnh đến các mảnh đất nhanh hơn.,Đi lại,,,,Không,Mọi nơi
+BL0495,Kho Dự Trữ Đói,"Kho bãi, giao thông, thủy lợi",,Tông tộc,Năm mất mùa dân không chết đói.,Giảm tử vong,,,,Không,Mọi nơi
+BL0496,Quốc Khố,"Kho bãi, giao thông, thủy lợi",,Tông tộc,Bị cướp cũng không mất bạc và vàng.,Phòng tai họa,,,,Không,Mọi nơi
+BL0499,Kho Linh Thạch,"Kho bãi, giao thông, thủy lợi",,Tiên triều,Chứa linh thạch.,Sức chứa kho,,,,Không,Mọi nơi
+BL0500,Linh Dược Khố,"Kho bãi, giao thông, thủy lợi",,Tiên triều,Chứa linh dược và đan.,Sức chứa kho,,,,Không,Mọi nơi
+BL0501,Truyền Tống Trận,"Kho bãi, giao thông, thủy lợi",,Tiên triều,Đưa quân tới mảnh đất khác ngay lập tức. Cần linh thạch.,Đi lại,Linh thạch,,,Không,Mọi nơi
+BL0502,Càn Khôn Khố,"Kho bãi, giao thông, thủy lợi",,Tiên triều,Mọi kho chứa được nhiều hơn.,Sức chứa kho,,,,Không,Mọi nơi
+BL0505,Lều Thầy Lang,Y dược và vệ sinh,,Thôn trại,Chữa bệnh thường cho dân. Cần dược liệu.,Giảm tử vong,Dược liệu,,,Không,Mọi nơi
+BL0506,Vườn Thuốc Nam,Y dược và vệ sinh,,Thôn trại,Nguồn dược liệu. Làm ra dược liệu.,Sản lượng,,,Dược liệu,Có,Mọi nơi
+BL0507,Nhà Đỡ Đẻ,Y dược và vệ sinh,,Thôn trại,Trẻ sinh ra sống nhiều hơn.,Tăng sinh,,,,Không,Mọi nơi
+BL0510,Tiệm Thuốc Bắc,Y dược và vệ sinh,,Bộ lạc,Bán thuốc cho dân. Ra bạc mỗi năm.,Giảm tử vong,Thuốc,,Bạc,Có,Mọi nơi
+BL0512,Nhà Cách Ly,Y dược và vệ sinh,,Bộ lạc,Có dịch thì chặn không cho lan.,Phòng tai họa,,,,Không,Mọi nơi
+BL0515,Nhà Thương,Y dược và vệ sinh,,Bộ lạc,Chữa được bệnh nặng. Cần thuốc.,Giảm tử vong,Thuốc,,,Không,Mọi nơi
+BL0517,Lò Sắc Thuốc,Y dược và vệ sinh,,Bộ lạc,Sắc dược liệu thành thuốc. Làm ra thuốc từ dược liệu.,Chế biến,Dược liệu,,Thuốc,Có,Mọi nơi
+BL0519,Trạm Cứu Thương Trận,Y dược và vệ sinh,,Đại bộ lạc,Lính bị thương nặng ít chết hơn. Cần thuốc.,Giảm tử vong,Thuốc,,,Không,Mọi nơi
+BL0520,Nghĩa Trang,Y dược và vệ sinh,,Đại bộ lạc,"Người chết được chôn cất, dân tâm ít giảm.",Dân tâm,,,,Không,Mọi nơi
+BL0522,Nhà Dưỡng Sinh,Y dược và vệ sinh,,Đại bộ lạc,Dân già sống lâu hơn.,Giảm tử vong,,,,Không,Mọi nơi
+BL0527,Trường Thầy Thuốc,Y dược và vệ sinh,,Tông tộc,Mọi nhà chữa bệnh làm tốt hơn.,Giảm tử vong,,,,Không,Mọi nơi
+BL0533,Viện Kinh Mạch,Y dược và vệ sinh,Mọi hệ,Tông tộc,Đột phá thất bại thì ít bị tẩu hỏa hơn. Cần đan.,Tỉ lệ đột phá,Đan,,,Không,Mọi nơi
+BL0535,Hồi Xuân Đường,Y dược và vệ sinh,,Tiên triều,Nhân vật đặc biệt bị thương hồi nhanh. Cần thuốc và linh dược.,Nhân vật,Thuốc,Linh dược,,Không,Mọi nơi
+BL0540,Trường Sinh Cung,Y dược và vệ sinh,,Tiên triều,Cả bộ lạc tăng tuổi thọ. Cần đan.,Giảm tử vong,Đan,,,Không,Mọi nơi
+BL0546,Trường Làng,Giáo dục và học thuật,,Bộ lạc,"Trẻ được đi học, lớn lên làm việc giỏi hơn.",Sản lượng,,,,Không,Mọi nơi
+BL0549,Trường Thợ,Giáo dục và học thuật,,Bộ lạc,Thợ lên tay nghề nhanh hơn.,Chế biến,,,,Không,Mọi nơi
+BL0550,Thư Viện,Giáo dục và học thuật,,Bộ lạc,Dân đổi nghề mà không mất tay nghề cũ. Cần sách.,Sản lượng,Sách,,,Không,Mọi nơi
+BL0552,Đài Thiên Văn,Giáo dục và học thuật,,Đại bộ lạc,Biết trước thiên tai và mất mùa một năm.,Phòng tai họa,,,,Không,Mọi nơi
+BL0553,Viện Bản Đồ,Giáo dục và học thuật,,Đại bộ lạc,Thương đội và quân dò được mảnh đất xa hơn.,Thám hiểm,,,,Không,Mọi nơi
+BL0557,Bảo Tàng Bộ Lạc,Giáo dục và học thuật,,Đại bộ lạc,Càng nhiều chiến công thì dân tâm càng cao.,Dân tâm,,,,Không,Mọi nơi
+BL0568,Đại Học Viện,Giáo dục và học thuật,,Tông tộc,Mọi nghề đều làm ra nhiều hơn. Cần sách.,Sản lượng,Sách,,,Không,Mọi nơi
+BL0571,Trắc Linh Đài,Giáo dục và học thuật,Mọi hệ,Bộ lạc,"Đo ra linh căn, mức tư chất, và có thể chất hay không. Chưa biết hợp hệ nào.",Tư chất,,,,Không,Mọi nơi
+BL0572,Công Pháp Các,Giáo dục và học thuật,Mọi hệ,Tiên triều,Mọi công pháp lên mức thuần thục nhanh hơn 20%.,Chỗ tu,,,,Không,Mọi nơi
+BL0577,Lều Tộc Trưởng,Hành chính và luật lệ,,Thôn trại,"Nhà chính lúc đầu, có nó mới lập được bộ lạc.",Dân tâm,,,,Không,Mọi nơi
+BL0580,Đình Làng,Hành chính và luật lệ,,Bộ lạc,"Dân họp làng, các gia tộc hòa thuận.",Dân tâm,,,,Không,Mọi nơi
+BL0584,Trạm Thu Thuế,Hành chính và luật lệ,,Bộ lạc,Thu thêm thuế từ mọi chợ và tiệm.,Buôn bán,,,,Không,Mọi nơi
+BL0586,Nha Môn,Hành chính và luật lệ,,Bộ lạc,"Xử kiện, dân bất mãn thì dịu lại.",Dân tâm,,,,Không,Mọi nơi
+BL0587,Sở Hộ Tịch,Hành chính và luật lệ,,Bộ lạc,Nhận người tị nạn vào làm dân.,Tăng sinh,,,,Không,Mọi nơi
+BL0590,Đội Cứu Hỏa,Hành chính và luật lệ,,Đại bộ lạc,"Nhà cháy được dập nhanh, không lan.",Phòng tai họa,,,,Không,Mọi nơi
+BL0591,Sở Tuần Tra,Hành chính và luật lệ,,Đại bộ lạc,Phố xá ít trộm cắp.,Phòng tai họa,,,,Không,Mọi nơi
+BL0594,Ngục Đá,Hành chính và luật lệ,,Đại bộ lạc,"Giam tù binh, có cơ hội chiêu hàng họ.",Phòng thủ,,,,Không,Mọi nơi
+BL0595,Sứ Quán,Hành chính và luật lệ,,Đại bộ lạc,"Kết giao với bộ lạc khác, ít bị họ đánh.",Buôn bán,,,,Không,Mọi nơi
+BL0598,Sở Mật Thám,Hành chính và luật lệ,,Tông tộc,Biết trước bộ lạc nào sắp đánh mình.,Do thám,,,,Không,Mọi nơi
+BL0599,Sở Hôn Nhân,Hành chính và luật lệ,,Tông tộc,"Dân cưới nhiều hơn, sinh nhiều con hơn.",Tăng sinh,,,,Không,Mọi nơi
+BL0600,Tháp Chuông Giờ,Hành chính và luật lệ,,Tông tộc,"Dân làm việc đều giờ, ít người ngồi không.",Sản lượng,,,,Không,Mọi nơi
+BL0603,Sở Tuyển Quân,Hành chính và luật lệ,,Tông tộc,Tuyển dân thành lính nhanh hơn.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0606,Khải Hoàn Môn,Hành chính và luật lệ,,Tiên triều,Mỗi lần thắng trận dân tâm tăng.,Dân tâm,,,,Không,Mọi nơi
+BL0609,Hoàng Thành,Hành chính và luật lệ,,Tiên triều,"Nhà chính cuối cùng, có nó mới lên Tiên triều.",Dân tâm,,,,Không,Mọi nơi
+BL0610,Vọng Thiên Đài,Hành chính và luật lệ,,Tiên triều,Nhìn rõ mọi mảnh đất trong vùng.,Do thám,,,,Không,Mọi nơi
+BL0613,Bàn Thờ Đá,Tín ngưỡng Tổ Linh và lễ tục,,Thôn trại,"Sinh Tín Ngưỡng, bậc nhỏ.",Tín Ngưỡng,,,,Không,Mọi nơi
+BL0622,Miếu Thần Nông,Tín ngưỡng Tổ Linh và lễ tục,,Bộ lạc,Cơ hội được mùa lớn cao hơn.,Sản lượng,,,,Không,Mọi nơi
+BL0623,Miếu Thần Tài,Tín ngưỡng Tổ Linh và lễ tục,,Bộ lạc,Tăng cơ hội ra vàng của công trình sản xuất.,Buôn bán,,,,Không,Mọi nơi
+BL0626,Từ Đường,Tín ngưỡng Tổ Linh và lễ tục,,Đại bộ lạc,"Gia tộc cúng tổ, người cùng họ giúp nhau làm nhanh hơn.",Tín Ngưỡng,,,,Không,Mọi nơi
+BL0628,Đàn Cầu Mưa,Tín ngưỡng Tổ Linh và lễ tục,,Đại bộ lạc,Đang hạn thì gọi được mưa.,Phòng tai họa,,,,Không,Mọi nơi
+BL0633,Miếu Chiến Thần,Tín ngưỡng Tổ Linh và lễ tục,,Đại bộ lạc,Lính bớt sợ khi quân ít hơn địch.,Chỉ số lính,,,,Không,Mọi nơi
+BL0635,Nhà Lễ Hội,Tín ngưỡng Tổ Linh và lễ tục,,Tông tộc,"Mỗi năm mở một hội lớn, dân tâm tăng. Cần món ăn.",Dân tâm,Món ăn,,,Không,Mọi nơi
+BL0638,Lăng Mộ Anh Hùng,Tín ngưỡng Tổ Linh và lễ tục,,Tông tộc,Nhân vật đặc biệt chết đi vẫn để lại chút sức mạnh.,Tín Ngưỡng,,,,Không,Mọi nơi
+BL0640,Đại Đền Tổ Linh,Tín ngưỡng Tổ Linh và lễ tục,,Tông tộc,"Sinh Tín Ngưỡng, bậc lớn.",Tín Ngưỡng,,,,Không,Mọi nơi
+BL0649,Bãi Tập Gậy,Quân sự và luyện lính,,Thôn trại,Luyện dân thành lính thường.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0651,Bãi Bắn Cung,Quân sự và luyện lính,,Thôn trại,Luyện cung thủ.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0652,Trại Giáo Binh,Quân sự và luyện lính,,Bộ lạc,Luyện lính giáo. Cần binh khí.,Huấn luyện lính,Binh khí,,,Không,Mọi nơi
+BL0654,Nhà Lính,Quân sự và luyện lính,,Bộ lạc,Chỗ ở riêng cho lính.,Chỗ ở,,,,Không,Mọi nơi
+BL0655,Trại Đao Thủ,Quân sự và luyện lính,,Bộ lạc,Luyện lính đao. Cần binh khí.,Huấn luyện lính,Binh khí,,,Không,Mọi nơi
+BL0656,Trại Khiên Binh,Quân sự và luyện lính,,Bộ lạc,Luyện lính khiên. Cần binh khí.,Huấn luyện lính,Binh khí,,,Không,Mọi nơi
+BL0658,Trại Kỵ Binh,Quân sự và luyện lính,,Bộ lạc,"Luyện kỵ binh, cần có Trại Ngựa. Cần binh khí.",Huấn luyện lính,Binh khí,,,Không,Mọi nơi
+BL0659,Trại Nỏ,Quân sự và luyện lính,,Bộ lạc,Luyện lính nỏ. Cần binh khí.,Huấn luyện lính,Binh khí,,,Không,Mọi nơi
+BL0660,Trại Trinh Sát,Quân sự và luyện lính,,Bộ lạc,Biết số quân và loại quân của địch.,Do thám,,,,Không,Mọi nơi
+BL0661,Trại Công Binh,Quân sự và luyện lính,,Đại bộ lạc,"Lính bắc cầu, phá cổng và tường địch.",Huấn luyện lính,,,,Không,Mọi nơi
+BL0663,Diễn Võ Trường,Quân sự và luyện lính,Thể,Đại bộ lạc,"Võ trường: người có tư chất Thể vào đây tu được, lính thường lên cấp nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.",Huấn luyện lính,,,,Không,Mọi nơi
+BL0664,Trại Thủy Quân,Quân sự và luyện lính,,Đại bộ lạc,Luyện lính đánh trên sông. Cần binh khí.,Huấn luyện lính,Binh khí,,,Không,Trên nước
+BL0668,Trại Máy Bắn Đá,Quân sự và luyện lính,,Đại bộ lạc,Luyện đội máy bắn đá để phá thành. Cần binh khí.,Huấn luyện lính,Binh khí,,,Không,Mọi nơi
+BL0671,Trại Pháo Binh,Quân sự và luyện lính,,Tông tộc,Luyện đội đại bác. Cần binh khí.,Huấn luyện lính,Binh khí,,,Không,Mọi nơi
+BL0672,Trại Thích Khách,Quân sự và luyện lính,,Tông tộc,"Luyện thích khách, hạ thẳng tướng địch. Cần binh khí.",Huấn luyện lính,Binh khí,,,Không,Mọi nơi
+BL0673,Trại Tượng Binh,Quân sự và luyện lính,,Tông tộc,"Luyện voi chiến, húc vỡ hàng địch.",Huấn luyện lính,,,,Không,Mọi nơi
+BL0675,Bộ Chỉ Huy,Quân sự và luyện lính,,Tông tộc,Ra trận được thêm một đội.,Chỉ số lính,,,,Không,Mọi nơi
+BL0676,Trại Cấm Vệ,Quân sự và luyện lính,,Tông tộc,Luyện lính giỏi chuyên giữ thành. Cần binh khí.,Huấn luyện lính,Binh khí,,,Không,Mọi nơi
+BL0678,Học Viện Chiến Tranh,Quân sự và luyện lính,,Tông tộc,Nhân vật dẫn quân giỏi hơn.,Nhân vật,,,,Không,Mọi nơi
+BL0679,Trại Tu Binh,Quân sự và luyện lính,Mọi hệ,Tiên triều,Người tu cấp thấp ra trận cùng lính thường.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0680,Trận Pháp Đường,Quân sự và luyện lính,,Tiên triều,Lính lập được trận hình.,Chỉ số lính,,,,Không,Mọi nơi
+BL0681,Trại Phi Kỵ,Quân sự và luyện lính,,Tiên triều,"Luyện lính bay, đánh qua tường.",Huấn luyện lính,,,,Không,Mọi nơi
+BL0685,Hàng Rào Cọc,Phòng thủ,,Thôn trại,"Rào gỗ rẻ, cản thú và cướp nhỏ.",Phòng thủ,,,,Không,Mọi nơi
+BL0687,Chòi Canh,Phòng thủ,,Thôn trại,Thấy địch tới sớm hơn.,Do thám,,,,Không,Mọi nơi
+BL0688,Bẫy Chông,Phòng thủ,,Bộ lạc,Địch giẫm vào thì mất máu.,Phòng thủ,,,,Không,Mọi nơi
+BL0694,Tường Đá,Phòng thủ,,Bộ lạc,Tường chắn quân bộ.,Phòng thủ,,,,Không,Mọi nơi
+BL0695,Cổng Thành Đá,Phòng thủ,,Bộ lạc,"Cổng chặn lối vào, dân mình vẫn đi lại được.",Phòng thủ,,,,Không,Mọi nơi
+BL0696,Tháp Cung Đá,Phòng thủ,,Bộ lạc,Bắn tên vào địch từ xa.,Phòng thủ,,,,Không,Mọi nơi
+BL0697,Hào Nước,Phòng thủ,,Đại bộ lạc,"Địch phải lội chậm, xe húc không qua được.",Phòng thủ,,,,Không,Mọi nơi
+BL0699,Lô Cốt,Phòng thủ,,Đại bộ lạc,"Lính đứng trong bắn ra, khó bị thương.",Phòng thủ,,,,Không,Mọi nơi
+BL0700,Bãi Đá Lăn,Phòng thủ,,Đại bộ lạc,Lăn đá đè địch dưới dốc.,Phòng thủ,,,,Không,Núi
+BL0701,Chảo Dầu Sôi,Phòng thủ,,Đại bộ lạc,Dội dầu vào địch leo tường.,Phòng thủ,,,,Không,Mọi nơi
+BL0702,Tháp Chuông Báo Động,Phòng thủ,,Đại bộ lạc,Có địch thì lính tập hợp nhanh.,Chỉ số lính,,,,Không,Mọi nơi
+BL0703,Tháp Đại Bác,Phòng thủ,,Đại bộ lạc,Bắn nổ một vùng rộng. Cần binh khí.,Phòng thủ,Binh khí,,,Không,Mọi nơi
+BL0706,Hầm Trú Dân,Phòng thủ,,Tông tộc,"Bị đánh thì dân trốn xuống, không chết.",Giảm tử vong,,,,Không,Mọi nơi
+BL0707,Mê Hồn Rừng,Phòng thủ,,Tông tộc,"Địch đi lạc, tới muộn.",Phòng thủ,,,,Không,Mọi nơi
+BL0708,Hỏa Long Tháp,Phòng thủ,,Tông tộc,Phun lửa đốt địch đứng gần.,Phòng thủ,,,,Không,Mọi nơi
+BL0713,Tháp Lôi Điện,Phòng thủ,,Tông tộc,Sét đánh lan qua nhiều tên địch.,Phòng thủ,,,,Không,Mọi nơi
+BL0714,Tháp Băng,Phòng thủ,,Tông tộc,"Làm địch đóng băng, đi chậm lại.",Phòng thủ,,,,Không,Mọi nơi
+BL0715,Hộ Thành Đại Trận,Phòng thủ,,Tiên triều,Dựng lá chắn che cả mảnh đất. Cần linh thạch.,Phòng thủ,Linh thạch,,,Không,Mọi nơi
+BL0717,Trấn Yêu Tháp,Phòng thủ,,Tiên triều,Yêu thú và quỷ không dám vào.,Phòng thủ,,,,Không,Mọi nơi
+BL0718,Kính Phản Pháp,Phòng thủ,,Tiên triều,Dội phép của người tu bên địch ngược lại.,Phòng thủ,,,,Không,Mọi nơi
+BL0719,Thạch Tượng Khổng Lồ,Phòng thủ,,Tiên triều,Tượng đá sống dậy đánh địch.,Phòng thủ,,,,Không,Mọi nơi
+BL0721,Thảo Am Tĩnh Tọa,Đạo tu,Đạo,Thôn trại,"Chỗ tu đầu tiên của hệ Đạo, ít chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0725,Nhà Ngoại Môn,Đạo tu,Mọi hệ,Bộ lạc,"Chỗ ở riêng cho người tu, hệ nào cũng ở được.",Chỗ ở,,,,Không,Mọi nơi
+BL0730,Đạo Quán Nhỏ,Đạo tu,Đạo,Đại bộ lạc,"Miếu đạo sĩ: người có tư chất Đạo vào đây tu được, nhiều chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0732,Hồ Tẩy Tủy,Đạo tu,Đạo,Đại bộ lạc,"Rửa gân cốt, tăng mức tư chất của người tu đạo. Chưa có ai tu thì vẫn tăng dân tâm.",Tư chất,,,,Không,Mọi nơi
+BL0733,Tháp Tụ Linh,Đạo tu,Đạo,Đại bộ lạc,Người tu đạo tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tốc độ tu,,,,Không,Mọi nơi
+BL0737,Hạc Lâu,Đạo tu,Đạo,Đại bộ lạc,"Người tu đạo cưỡi hạc, đi xa rất nhanh. Chưa có ai tu thì vẫn tăng dân tâm.",Đi lại,,,,Không,Mọi nơi
+BL0738,Động Bế Quan,Đạo tu,Đạo,Đại bộ lạc,Người tu đạo dễ đột phá hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tỉ lệ đột phá,,,,Không,Mọi nơi
+BL0742,Ngự Phong Đài,Đạo tu,Đạo,Tông tộc,"Người tu đạo bay lên đánh, lính bộ không chạm tới. Chưa có ai tu thì vẫn tăng dân tâm.",Chỉ số lính,,,,Không,Mọi nơi
+BL0752,Độ Kiếp Phong,Đạo tu,Đạo,Tiên triều,Người tu đạo qua thiên kiếp an toàn hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tỉ lệ đột phá,,,,Không,Mọi nơi
+BL0753,Tam Thanh Điện,Đạo tu,Đạo,Tiên triều,Mọi công trình hệ Đạo mạnh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Chỗ tu,,,,Không,Mọi nơi
+BL0757,Am Tranh Niệm Phật,Phật tu,Phật,Thôn trại,"Chỗ tu đầu tiên của hệ Phật, ít chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0764,Trai Đường,Phật tu,Phật,Bộ lạc,"Phát cơm chay, dân nghèo không chết đói. Cần rau quả. Chưa có ai tu thì vẫn tăng dân tâm.",Giảm tử vong,Rau quả,,,Không,Mọi nơi
+BL0766,Bảo Tháp Đá,Phật tu,Phật,Đại bộ lạc,Phật tháp: người tu phật tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tốc độ tu,,,,Không,Mọi nơi
+BL0768,La Hán Đường,Phật tu,Phật,Đại bộ lạc,Luyện võ tăng ra trận. Chưa có ai tu thì vẫn tăng dân tâm.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0770,Tàng Kinh Các,Phật tu,Mọi hệ,Đại bộ lạc,"Cất sách công pháp của cả bộ lạc, hệ nào cũng tới học được, học nhanh hơn 20%. Cần sách. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,Sách,,,Không,Mọi nơi
+BL0774,Chùa Một Cột,Phật tu,Phật,Đại bộ lạc,"Chùa: người có tư chất Phật vào đây tu được, nhiều chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0777,Tháp Xá Lợi,Phật tu,Phật,Tông tộc,Người tu phật dễ đột phá hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tỉ lệ đột phá,,,,Không,Mọi nơi
+BL0788,Đại Phật Tượng,Phật tu,Phật,Đại bộ lạc,"Tượng Phật: dân tâm tăng, bớt nổi loạn. Chưa có ai tu thì vẫn tăng dân tâm.",Dân tâm,,,,Không,Mọi nơi
+BL0790,Tu Di Sơn,Phật tu,Phật,Tiên triều,Mọi công trình hệ Phật mạnh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Chỗ tu,,,,Không,Mọi nơi
+BL0793,Hang Sát Khí,Ma tu,Ma,Thôn trại,"Chỗ tu đầu tiên của hệ Ma, ít chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0797,Quạ Đài,Ma tu,Ma,Bộ lạc,Thả quạ dò địch ban đêm. Chưa có ai tu thì vẫn tăng dân tâm.,Do thám,,,,Không,Mọi nơi
+BL0798,Huyết Trì Nhỏ,Ma tu,Ma,Bộ lạc,Người tu ma tu nhanh hơn. Cần thịt cá. Chưa có ai tu thì vẫn tăng dân tâm.,Tốc độ tu,Thịt cá,,,Không,Mọi nơi
+BL0800,Lò Hắc Đan,Ma tu,Ma,Bộ lạc,Luyện đan mạnh nhưng hại tuổi thọ. Làm ra đan từ linh dược. Chưa có ai tu thì vẫn tăng dân tâm.,Tỉ lệ đột phá,Linh dược,,Đan,Có,Mọi nơi
+BL0801,Đài Xích Hồn,Ma tu,Ma,Bộ lạc,Bắt hồn địch chết trận làm lính của mình. Chưa có ai tu thì vẫn tăng dân tâm.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0803,Ma Môn Viện,Ma tu,Ma,Đại bộ lạc,"Người có tư chất Ma vào đây tu được, nhiều chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0804,Trại Cuồng Chiến,Ma tu,Ma,Đại bộ lạc,Luyện lính đánh rất mạnh nhưng đỡ kém. Chưa có ai tu thì vẫn tăng dân tâm.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0805,Nhà Cổ Trùng,Ma tu,Ma,Đại bộ lạc,"Thả độc trùng, địch yếu dần. Chưa có ai tu thì vẫn tăng dân tâm.",Chỉ số lính,,,,Không,Mọi nơi
+BL0806,Huyết Tế Đài,Ma tu,Ma,Đại bộ lạc,Đốt lúa để lính mạnh hơn trong một trận. Cần lúa. Chưa có ai tu thì vẫn tăng dân tâm.,Chỉ số lính,Lúa,,,Không,Mọi nơi
+BL0808,Phòng Tâm Ma,Ma tu,Ma,Đại bộ lạc,"Người tu ma đột phá dễ hơn, thất bại thì bị thương. Chưa có ai tu thì vẫn tăng dân tâm.",Tỉ lệ đột phá,,,,Không,Mọi nơi
+BL0810,Tháp Sọ,Ma tu,Ma,Đại bộ lạc,Bộ lạc yếu hơn không dám đến cướp. Chưa có ai tu thì vẫn tăng dân tâm.,Phòng thủ,,,,Không,Mọi nơi
+BL0826,Ma Tôn Bảo Tọa,Ma tu,Ma,Tiên triều,Mọi công trình hệ Ma mạnh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Chỗ tu,,,,Không,Mọi nơi
+BL0829,Chòi Đọc Sách,Nho tu,Nho,Thôn trại,"Chỗ tu đầu tiên của hệ Nho, ít chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0836,Đình Luận Đạo,Nho tu,Nho,Bộ lạc,Người tu nho dễ đột phá hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tỉ lệ đột phá,,,,Không,Mọi nơi
+BL0838,Thư Viện Sơn Trường,Nho tu,Nho,Đại bộ lạc,Người tu Nho học công pháp nhanh hơn 30%. Cần sách. Chưa có ai tu thì vẫn tăng dân tâm.,Chỗ tu,Sách,,,Không,Mọi nơi
+BL0839,Khoa Trường,Nho tu,Nho,Đại bộ lạc,"Chọn người tu nho làm quan, mọi nghề ra nhiều hơn. Chưa có ai tu thì vẫn tăng dân tâm.",Sản lượng,,,,Không,Mọi nơi
+BL0841,Lễ Đường,Nho tu,Nho,Đại bộ lạc,"Dạy lễ nghĩa, dân ít phạm tội. Chưa có ai tu thì vẫn tăng dân tâm.",Dân tâm,,,,Không,Mọi nơi
+BL0843,Lầu Bình Thơ,Nho tu,Nho,Đại bộ lạc,Người tu nho đọc thơ thành phép khi ra trận. Chưa có ai tu thì vẫn tăng dân tâm.,Chỉ số lính,,,,Không,Mọi nơi
+BL0848,Khuê Văn Các,Nho tu,Nho,Đại bộ lạc,"Văn các: người có tư chất Nho vào đây tu được, nhiều chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0859,Hạo Nhiên Tháp,Nho tu,Nho,Tông tộc,Người tu nho tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tốc độ tu,,,,Không,Mọi nơi
+BL0863,Thánh Nhân Học Cung,Nho tu,Nho,Tiên triều,Mọi công trình hệ Nho mạnh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Chỗ tu,,,,Không,Mọi nơi
+BL0865,Hang Vẽ Tay,Họa tu,Họa,Thôn trại,"Chỗ tu đầu tiên của hệ Họa, ít chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0866,Lều Nghiền Màu,Họa tu,Họa,Bộ lạc,Người tu họa tu nhanh hơn. Cần đá. Chưa có ai tu thì vẫn tăng dân tâm.,Tốc độ tu,Đá,,,Không,Mọi nơi
+BL0872,Tường Bích Họa,Họa tu,Họa,Bộ lạc,"Vẽ tường cho phố, dân vui hơn. Chưa có ai tu thì vẫn tăng dân tâm.",Dân tâm,,,,Không,Mọi nơi
+BL0874,Họa Viện,Họa tu,Họa,Đại bộ lạc,"Người có tư chất Họa vào đây tu được, nhiều chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0876,Xưởng Bồi Tranh,Họa tu,Họa,Đại bộ lạc,Bồi tranh để bán. Làm ra đồ thủ công từ giấy và lụa. Chưa có ai tu thì vẫn tăng dân tâm.,Chế biến,Giấy,Lụa,Đồ thủ công,Có,Mọi nơi
+BL0880,Xưởng Phù Họa,Họa tu,Họa,Đại bộ lạc,"Vẽ bùa cho lính mang theo. Làm ra pháp khí, bùa từ giấy. Chưa có ai tu thì vẫn tăng dân tâm.",Chỉ số lính,Giấy,,"Pháp khí, bùa",Có,Mọi nơi
+BL0882,Thú Họa Viên,Họa tu,Họa,Đại bộ lạc,Thú trong tranh sống dậy đánh cùng quân. Chưa có ai tu thì vẫn tăng dân tâm.,Chỉ số lính,,,,Không,Mọi nơi
+BL0887,Họa Binh Doanh,Họa tu,Họa,Tông tộc,"Vẽ ra lính tranh, chết không mất dân. Chưa có ai tu thì vẫn tăng dân tâm.",Huấn luyện lính,,,,Không,Mọi nơi
+BL0888,Tranh Thế Thân,Họa tu,Họa,Tông tộc,Nhân vật đặc biệt thoát chết một lần. Chưa có ai tu thì vẫn tăng dân tâm.,Nhân vật,,,,Không,Mọi nơi
+BL0892,Vô Sắc Phòng,Họa tu,Họa,Tiên triều,Người tu họa dễ đột phá hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tỉ lệ đột phá,,,,Không,Mọi nơi
+BL0898,Họa Thánh Miếu,Họa tu,Họa,Tiên triều,Mọi công trình hệ Họa mạnh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Chỗ tu,,,,Không,Mọi nơi
+BL0901,Gốc Cây Luyện Kiếm,Kiếm tu,Kiếm,Bộ lạc,"Chỗ tu đầu tiên của hệ Kiếm, ít chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0902,Thác Trảm Thủy,Kiếm tu,Kiếm,Bộ lạc,Người tu kiếm tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tốc độ tu,,,,Không,Trên nước
+BL0905,Kiếm Bãi,Kiếm tu,Kiếm,Đại bộ lạc,Luyện lính kiếm. Chưa có ai tu thì vẫn tăng dân tâm.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0907,Phi Kiếm Đài,Kiếm tu,Kiếm,Đại bộ lạc,Người tu kiếm đánh từ xa bằng kiếm bay. Chưa có ai tu thì vẫn tăng dân tâm.,Chỉ số lính,,,,Không,Mọi nơi
+BL0909,Kiếm Các,Kiếm tu,Kiếm,Đại bộ lạc,"Người có tư chất Kiếm vào đây tu được, nhiều chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0911,Kiếm Trủng,Kiếm tu,Kiếm,Tông tộc,Người tu kiếm có cơ hội nhận danh kiếm. Chưa có ai tu thì vẫn tăng dân tâm.,Nhân vật,,,,Không,Mọi nơi
+BL0912,Kiếm Khí Trường Thành,Kiếm tu,Kiếm,Tông tộc,Kiếm khí chém địch đến gần tường. Chưa có ai tu thì vẫn tăng dân tâm.,Phòng thủ,,,,Không,Mọi nơi
+BL0913,Hàn Băng Kiếm Lao,Kiếm tu,Kiếm,Tông tộc,Người tu kiếm dễ đột phá hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tỉ lệ đột phá,,,,Không,Mọi nơi
+BL0917,Tru Tà Kiếm Điện,Kiếm tu,Kiếm,Tiên triều,Mọi công trình hệ Kiếm mạnh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Chỗ tu,,,,Không,Mọi nơi
+BL0919,Bãi Vác Đá,Thể tu,Thể,Bộ lạc,"Chỗ tu đầu tiên của hệ Thể, ít chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0920,Thùng Ngâm Thuốc,Thể tu,Thể,Bộ lạc,Người tu thể tu nhanh hơn. Cần dược liệu. Chưa có ai tu thì vẫn tăng dân tâm.,Tốc độ tu,Dược liệu,,,Không,Mọi nơi
+BL0930,Lò Rèn Thân,Thể tu,Thể,Tông tộc,Người tu thể dễ đột phá hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tỉ lệ đột phá,,,,Không,Mọi nơi
+BL0933,Đồng Bì Thiết Cốt Đường,Thể tu,Thể,Tiên triều,"Lính thường học được chút công phu, nhiều máu hơn. Chưa có ai tu thì vẫn tăng dân tâm.",Chỉ số lính,,,,Không,Mọi nơi
+BL0935,Bàn Sơn Điện,Thể tu,Thể,Tiên triều,Mọi công trình hệ Thể mạnh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Chỗ tu,,,,Không,Mọi nơi
+BL0937,Đá Kêu,Âm tu,Âm Luật,Bộ lạc,"Chỗ tu đầu tiên của hệ Âm Luật, ít chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0940,Trống Trận Đài,Âm tu,Âm Luật,Bộ lạc,"Đánh trống trận, lính đánh nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.",Chỉ số lính,,,,Không,Mọi nơi
+BL0941,Suối Đàn,Âm tu,Âm Luật,Đại bộ lạc,Người tu âm luật tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tốc độ tu,,,,Không,Trên nước
+BL0942,Cầm Thất,Âm tu,Âm Luật,Đại bộ lạc,"Người có tư chất Âm Luật vào đây tu được, nhiều chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0945,Ca Vũ Phường,Âm tu,Âm Luật,Đại bộ lạc,"Hát múa mỗi mùa, dân vui hơn. Chưa có ai tu thì vẫn tăng dân tâm.",Dân tâm,,,,Không,Mọi nơi
+BL0947,Tịnh Âm Thất,Âm tu,Âm Luật,Tông tộc,Người tu âm luật dễ đột phá hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tỉ lệ đột phá,,,,Không,Mọi nơi
+BL0948,Sát Âm Đài,Âm tu,Âm Luật,Tông tộc,Tiếng đàn làm địch choáng. Chưa có ai tu thì vẫn tăng dân tâm.,Chỉ số lính,,,,Không,Mọi nơi
+BL0953,Thiên Âm Các,Âm tu,Âm Luật,Tiên triều,Mọi công trình hệ Âm Luật mạnh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Chỗ tu,,,,Không,Mọi nơi
+BL0955,Ổ Thú Con,Ngự Thú,Ngự Thú,Bộ lạc,"Chỗ tu đầu tiên của hệ Ngự Thú, ít chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0958,Bãi Huấn Sói,Ngự Thú,Ngự Thú,Bộ lạc,Luyện bầy sói đi cùng quân. Chưa có ai tu thì vẫn tăng dân tâm.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0959,Hang Gấu,Ngự Thú,Ngự Thú,Đại bộ lạc,"Gấu canh làng, đánh kẻ cướp. Chưa có ai tu thì vẫn tăng dân tâm.",Phòng thủ,,,,Không,Núi
+BL0961,Ấp Linh Noãn,Ngự Thú,Ngự Thú,Đại bộ lạc,Ấp trứng ra linh thú. Chưa có ai tu thì vẫn tăng dân tâm.,Triệu hồi,,,,Không,Mọi nơi
+BL0963,Thú Hồn Bi,Ngự Thú,Ngự Thú,Đại bộ lạc,Người ngự thú tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tốc độ tu,,,,Không,Mọi nơi
+BL0964,Vạn Thú Viên,Ngự Thú,Ngự Thú,Tông tộc,"Người có tư chất Ngự Thú vào đây tu được, nhiều chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0965,Khế Ước Đàn,Ngự Thú,Ngự Thú,Tông tộc,Người ngự thú dễ đột phá hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tỉ lệ đột phá,,,,Không,Mọi nơi
+BL0966,Trại Hổ Kỵ,Ngự Thú,Ngự Thú,Tông tộc,Luyện lính cưỡi hổ. Chưa có ai tu thì vẫn tăng dân tâm.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0971,Bách Yêu Điện,Ngự Thú,Ngự Thú,Tiên triều,Mọi công trình hệ Ngự Thú mạnh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Chỗ tu,,,,Không,Mọi nơi
+BL0973,Lửa Trại Vu Sư,Vu tu,Vu,Bộ lạc,"Chỗ tu đầu tiên của hệ Vu, ít chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0974,Lều Bùa Chú,Vu tu,Vu,Bộ lạc,"Bùa hộ mệnh, dân ít gặp tai nạn. Chưa có ai tu thì vẫn tăng dân tâm.",Phòng tai họa,,,,Không,Mọi nơi
+BL0975,Vạc Phép,Vu tu,Vu,Bộ lạc,"Lính uống nước phép, tự hồi máu trong trận. Cần dược liệu. Chưa có ai tu thì vẫn tăng dân tâm.",Chỉ số lính,Dược liệu,,,Không,Mọi nơi
+BL0977,Cọc Lời Nguyền,Vu tu,Vu,Đại bộ lạc,"Nguyền địch, địch hay đánh trượt. Chưa có ai tu thì vẫn tăng dân tâm.",Chỉ số lính,,,,Không,Mọi nơi
+BL0979,Trống Da Thần,Vu tu,Vu,Đại bộ lạc,Người tu vu tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tốc độ tu,,,,Không,Mọi nơi
+BL0982,Đại Vu Lều,Vu tu,Vu,Tông tộc,"Người có tư chất Vu vào đây tu được, nhiều chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
+BL0985,Hồn Kiều,Vu tu,Vu,Tông tộc,Người tu vu dễ đột phá hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tỉ lệ đột phá,,,,Không,Mọi nơi
+BL0986,Triệu Linh Hố,Vu tu,Vu,Tông tộc,Gọi linh thể ra trận trong thời gian ngắn. Chưa có ai tu thì vẫn tăng dân tâm.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0989,Thập Nhị Vu Trụ,Vu tu,Vu,Tiên triều,Mọi công trình hệ Vu mạnh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Chỗ tu,,,,Không,Mọi nơi
+BL0991,Bãi Nhặt Linh Thạch,"Đan, khí, phù, trận, linh khí",,Thôn trại,Nhặt ít linh thạch lúc đầu. Làm ra linh thạch.,Sản lượng,,,Linh thạch,Có,Mọi nơi
+BL0994,Đan Phòng,"Đan, khí, phù, trận, linh khí",,Bộ lạc,"Luyện đan kinh nghiệm, Đan Tẩy Tủy tăng tư chất và đan tăng thọ. Làm ra đan từ linh dược và dược liệu, đan cao cấp cần thêm linh thạch hoặc châu báu. Cần một Luyện đan sư.",Chế biến,Linh dược,Dược liệu,Đan,Có,Mọi nơi
+BL0995,Phù Phòng,"Đan, khí, phù, trận, linh khí",,Bộ lạc,"Vẽ bùa cho người tu. Làm ra pháp khí, bùa từ giấy và dược liệu.",Chế biến,Giấy,Dược liệu,"Pháp khí, bùa",Có,Mọi nơi
+BL0997,Trận Kỳ Xưởng,"Đan, khí, phù, trận, linh khí",,Bộ lạc,"Làm cờ trận. Làm ra pháp khí, bùa từ vải và linh thạch.",Chế biến,Vải,Linh thạch,"Pháp khí, bùa",Có,Mọi nơi
+BL0999,Vườn Linh Dược,"Đan, khí, phù, trận, linh khí",,Bộ lạc,Nguồn linh dược chính. Làm ra linh dược.,Sản lượng,,,Linh dược,Có,Mọi nơi
+BL1000,Lò Hỏa Đan,"Đan, khí, phù, trận, linh khí",,Bộ lạc,Luyện đan tăng sức đánh cho người tu. Làm ra đan từ linh dược và than.,Chế biến,Linh dược,Than,Đan,Có,Mọi nơi
+BL1001,Lò Thủy Đan,"Đan, khí, phù, trận, linh khí",,Bộ lạc,Luyện đan chữa thương cho người tu. Làm ra đan từ linh dược.,Chế biến,Linh dược,,Đan,Có,Mọi nơi
+BL1006,Tụ Linh Trận,"Đan, khí, phù, trận, linh khí",Mọi hệ,Đại bộ lạc,Người tu hệ nào cũng tu nhanh hơn. Cần linh thạch. Chưa có ai tu thì vẫn tăng dân tâm.,Tốc độ tu,Linh thạch,,,Không,Mọi nơi
+BL1007,Xưởng Pháp Khí,"Đan, khí, phù, trận, linh khí",,Đại bộ lạc,"Làm pháp khí cho người tu. Làm ra pháp khí, bùa từ thép và linh thạch.",Chế biến,Thép,Linh thạch,"Pháp khí, bùa",Có,Mọi nơi
+BL1008,Xưởng Ngọc Giản,"Đan, khí, phù, trận, linh khí",Mọi hệ,Đại bộ lạc,Giúp cao thủ già viết lại công pháp thành sách nhanh gấp đôi. Cần châu báu.,Chỗ tu,Châu báu,,,Không,Mọi nơi
+BL1009,Trận Nhãn Tháp,"Đan, khí, phù, trận, linh khí",,Đại bộ lạc,Mọi trận pháp giữ đất mạnh hơn. Cần linh thạch.,Phòng thủ,Linh thạch,,,Không,Mọi nơi
+BL1010,Đan Các,"Đan, khí, phù, trận, linh khí",,Đại bộ lạc,Luyện đan dùng để đột phá. Làm ra đan từ linh dược và linh thạch.,Chế biến,Linh dược,Linh thạch,Đan,Có,Mọi nơi
+BL1014,Linh Dịch Trì,"Đan, khí, phù, trận, linh khí",,Tông tộc,Tu cùng một lượng mà tốn ít linh thạch hơn. Cần linh thạch.,Chế biến,Linh thạch,,,Không,Mọi nơi
+BL1017,Hộ Đan Trận,"Đan, khí, phù, trận, linh khí",,Tông tộc,Luyện đan ít bị nổ lò. Cần linh thạch.,Chế biến,Linh thạch,,,Không,Mọi nơi
+BL1027,Vòng Gọi Hồn,Triệu hồi và nhân vật đặc biệt,,Thôn trại,"Nơi quay, ra cả công trình lẫn nhân vật.",Triệu hồi,,,,Không,Mọi nơi
+BL1031,Thạch Anh Đài,Triệu hồi và nhân vật đặc biệt,,Bộ lạc,Tăng cơ hội ra nhân vật hiếm.,Triệu hồi,,,,Không,Mọi nơi
+BL1036,Đài Thiên Mệnh Quẻ,Triệu hồi và nhân vật đặc biệt,,Đại bộ lạc,Báo trước lần triệu hồi tới ra hệ nào.,Triệu hồi,,,,Không,Mọi nơi
+BL1037,Tinh Đồ Trận,Triệu hồi và nhân vật đặc biệt,Mọi hệ,Đại bộ lạc,Chọn được hệ tu của nhân vật sắp triệu hồi.,Triệu hồi,,,,Không,Mọi nơi
+BL1038,Nhà Kết Nghĩa,Triệu hồi và nhân vật đặc biệt,,Đại bộ lạc,Hai nhân vật kết nghĩa đánh cùng nhau thì mạnh hơn.,Nhân vật,,,,Không,Mọi nơi
+BL1039,Đường Truyền Thừa,Triệu hồi và nhân vật đặc biệt,,Đại bộ lạc,Nhân vật già truyền lại tuyệt học cho người trẻ.,Nhân vật,,,,Không,Mọi nơi
+BL1040,Mộ Vô Danh,Triệu hồi và nhân vật đặc biệt,,Đại bộ lạc,Triệu hồi riêng các tướng cổ.,Triệu hồi,,,,Không,Mọi nơi
+BL1043,Đài Thức Tỉnh,Triệu hồi và nhân vật đặc biệt,Mọi hệ,Đại bộ lạc,"Dân thường có cơ hội thức tỉnh linh căn, hoặc hiện ra thể chất đang ẩn.",Tư chất,,,,Không,Mọi nơi
+BL1044,Phủ Anh Hùng,Triệu hồi và nhân vật đặc biệt,,Đại bộ lạc,Chỗ ở riêng cho nhân vật đặc biệt.,Chỗ ở,,,,Không,Mọi nơi
+BL1045,Thất Tinh Đàn,Triệu hồi và nhân vật đặc biệt,,Tông tộc,"Triệu hồi ra bảy người, được chọn một.",Triệu hồi,,,,Không,Mọi nơi
+BL1046,Lò Đúc Hồn,Triệu hồi và nhân vật đặc biệt,,Tông tộc,Ghép nhân vật trùng thành nhân vật mạnh hơn.,Triệu hồi,,,,Không,Mọi nơi
+BL1047,Điện Kế Vị,Triệu hồi và nhân vật đặc biệt,,Tông tộc,Con của nhân vật đặc biệt dễ có tư chất tốt.,Tăng sinh,,,,Không,Mọi nơi
+BL1048,Gương Luân Hồi,Triệu hồi và nhân vật đặc biệt,,Tông tộc,Đổi hệ hợp và thể chất của một nhân vật đã có.,Tư chất,,,,Không,Mọi nơi
+BL1053,Hư Không Tế Đàn,Triệu hồi và nhân vật đặc biệt,,Tông tộc,"Triệu hồi bậc cao, tốn nhiều hơn nhưng ra người hiếm.",Triệu hồi,,,,Không,Mọi nơi
+BL1055,Phượng Hoàng Niết Bàn Đài,Triệu hồi và nhân vật đặc biệt,,Tiên triều,Nhân vật đặc biệt đã chết được sống lại một lần.,Nhân vật,,,,Không,Mọi nơi

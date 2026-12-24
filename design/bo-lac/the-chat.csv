@@ -1,0 +1,150 @@
+Mã,Thuộc hệ,Thể chất,Tốt hay xấu,Loại,Tỉ lệ mỗi lần ra một thể chất,Tác dụng,Dấu hiệu lúc nhỏ để người chơi đoán,Cách chữa
+TC01,Đạo,Đạo Tâm,Tốt,Tu nhanh,"1,10%",Mức tư chất +20 khi tu Đạo,Hay ngồi một mình ngắm mây,
+TC02,Đạo,Lôi Hỏa Thể,Tốt,Chiến đấu,"1,10%",Sát thương phép +20%,Sét đánh gần mà không sợ,
+TC03,Đạo,Thông Huyền Thể,Tốt,Đặc biệt,"0,70%",Ra chiêu nhanh hơn 20%,Đoán đúng việc sắp xảy ra,
+TC04,Đạo,Tiên Thiên Đạo Thể,Tốt,Thánh thể,"0,15%",Mức tư chất +30 khi tu Đạo. Phép đánh rộng thêm 30%,Lúc sinh ra trời nổi sấm,
+TC51,Đạo,Tử Phủ Thể,Tốt,Đặc biệt,"0,60%",Mana đầy sẵn khi vào trận,Nhìn nến lâu thì nến tự cháy sáng hơn,
+TC52,Đạo,Bát Quái Nhãn,Tốt,Đặc biệt,"0,60%",Né tăng 30%,Chơi trốn tìm luôn thắng,
+TC53,Đạo,Dẫn Lôi Thể,Được và mất,Được và mất,"0,50%","Phép sấm +35%, nhưng tự mất 3% máu mỗi lần ra chiêu",Trời mưa là tóc dựng đứng,
+TC54,Đạo,Tạp Niệm Thân,Xấu,Có hại,"0,75%",Tu Đạo thì kinh nghiệm -20%,Ngồi yên một lát là ngọ nguậy,Ở Thảo Am Tĩnh Tọa 5 năm
+TC05,Phật,Phật Tâm,Tốt,Tu nhanh,"1,10%",Mức tư chất +20 khi tu Phật,Không chịu ăn thịt,
+TC06,Phật,Kim Cang Thể,Tốt,Chiến đấu,"1,10%",Máu và giáp +20%,Ngã từ trên cao mà không trầy,
+TC07,Phật,Từ Bi Thể,Tốt,Đặc biệt,"0,70%",Khiên che thêm một đồng đội,Hay nhường phần ăn cho người khác,
+TC08,Phật,La Hán Kim Thân,Tốt,Thánh thể,"0,15%","Mức tư chất +30 khi tu Phật. Mỗi trận một lần, 3 lượt đầu không mất máu",Da ánh vàng khi nắng chiếu,
+TC55,Phật,Bồ Đề Căn,Tốt,Đặc biệt,"0,60%",Đột phá +10% khi tu Phật,Ngồi dưới gốc cây cả buổi không chán,
+TC56,Phật,Kim Liên Thể,Tốt,Đặc biệt,"0,60%",Hồi 2% máu mỗi lượt,Vết thương lành sau một đêm,
+TC57,Phật,Khổ Hạnh Thân,Được và mất,Được và mất,"0,50%","Máu +35%, nhưng sát thương -20%",Trời rét vẫn đi chân đất,
+TC58,Phật,Sát Nghiệp Thân,Xấu,Có hại,"0,75%","Tu Phật thì kinh nghiệm -20%, khiên yếu đi 20%",Hay bắt nạt con vật nhỏ,Ở Chùa Một Cột 5 năm
+TC09,Kiếm,Kiếm Tâm,Tốt,Tu nhanh,"1,10%",Mức tư chất +20 khi tu Kiếm,Cầm que là múa suốt ngày,
+TC10,Kiếm,Kiếm Thể,Tốt,Chiến đấu,"1,10%",Sát thương kiếm +20%,Đồ sắt để gần thì rung nhẹ,
+TC11,Kiếm,Vô Ảnh Thân,Tốt,Đặc biệt,"0,70%","Vượt qua hàng đầu, đánh thẳng người đứng sau",Đi không nghe tiếng chân,
+TC12,Kiếm,Tiên Thiên Kiếm Thai,Tốt,Thánh thể,"0,15%",Mức tư chất +30 khi tu Kiếm. Đòn đầu tiên luôn chí mạng,Lúc sinh ra kiếm trong làng đều kêu,
+TC59,Kiếm,Kiếm Cốt,Tốt,Đặc biệt,"0,60%",Chí mạng +12% khi tu Kiếm,"Xương tay cứng, đánh nhau không đau",
+TC60,Kiếm,Kiếm Nhãn,Tốt,Đặc biệt,"0,60%",Độ chính xác tăng 50%,Ném đá trúng chim đang bay,
+TC61,Kiếm,Tuyệt Tình Kiếm Thể,Được và mất,Được và mất,"0,50%","Sát thương kiếm +40%, nhưng không chịu cưới",Không chơi với ai,
+TC62,Kiếm,Run Tay,Xấu,Có hại,"0,75%",Tu Kiếm thì sát thương -25%,Cầm bát cơm hay đổ,Uống Đan Tráng Cốt
+TC13,Ma,Ma Tâm,Tốt,Tu nhanh,"1,10%",Mức tư chất +20 khi tu Ma,"Không sợ bóng tối, hay nói chuyện một mình",
+TC14,Ma,Thi Vương Thể,Tốt,Chiến đấu,"1,10%",Điều khiển thêm 2 xác,Quạ hay đậu gần,
+TC15,Ma,Huyết Sát Thể,Tốt,Đặc biệt,"0,70%","Vào trận có sẵn 1 xác, đỡ yếu lúc đầu",Thấy máu thì mắt đỏ,
+TC16,Ma,Thiên Ma Chân Thân,Tốt,Thánh thể,"0,15%","Mức tư chất +30 khi tu Ma. Xác giữ 80% sức lúc còn sống, bình thường 50%",Lúc sinh ra trăng đỏ,
+TC63,Ma,U Minh Thể,Tốt,Đặc biệt,"0,60%",Khi địch còn dưới nửa quân thì sát thương +25%,"Ngủ ngày, thức đêm",
+TC64,Ma,Phệ Hồn Thể,Tốt,Đặc biệt,"0,60%",Mỗi địch chết hồi 8% máu,Ở gần thì đèn tối đi,
+TC65,Ma,Nhập Ma Thể,Được và mất,Được và mất,"0,50%","Kinh nghiệm tu Ma +40%, nhưng tẩu hỏa dễ gấp đôi",Giận lên thì không nhận ra ai,
+TC66,Ma,Sợ Xác,Xấu,Có hại,"0,75%","Tu Ma thì điều khiển ít hơn 1 xác, kinh nghiệm -15%",Đi qua nghĩa địa là khóc,Trông Nghĩa Trang 5 năm
+TC17,Nho,Văn Tâm,Tốt,Tu nhanh,"1,10%",Mức tư chất +20 khi tu Nho,Nghe một lần là thuộc,
+TC18,Nho,Hạo Nhiên Thể,Tốt,Chiến đấu,"1,10%",Buff cho đồng đội mạnh hơn 20%,Nói gì người khác cũng nghe theo,
+TC19,Nho,Thanh Tâm Thể,Tốt,Đặc biệt,"0,70%",Mỗi lần xóa thêm 1 hiệu ứng xấu,Ở cạnh thì hết cáu giận,
+TC20,Nho,Thánh Hiền Cốt,Tốt,Thánh thể,"0,15%",Mức tư chất +30 khi tu Nho. Buff tới cả đội thay vì một hàng,Ba tuổi đã biết chữ,
+TC67,Nho,Cẩm Tú Khẩu,Tốt,Đặc biệt,"0,60%",Buff kéo dài thêm 1 lượt,Cãi nhau chưa thua ai,
+TC68,Nho,Quá Mục Bất Vong,Tốt,Đặc biệt,"0,60%",Học công pháp Nho nhanh gấp đôi,Nhìn qua là nhớ mặt chữ,
+TC69,Nho,Thư Si,Được và mất,Được và mất,"0,50%","Kinh nghiệm tu Nho +30%, nhưng máu -25%",Mải đọc quên ăn,
+TC70,Nho,Nói Lắp,Xấu,Có hại,"0,75%",Tu Nho thì buff yếu đi 25%,Năm tuổi vẫn nói chưa rõ,Uống Đan Khai Khiếu
+TC21,Họa,Họa Tâm,Tốt,Tu nhanh,"1,10%",Mức tư chất +20 khi tu Họa,Vẽ bậy khắp tường nhà,
+TC22,Họa,Linh Bút Thể,Tốt,Chiến đấu,"1,10%",Sát thương đánh xa +20%,"Vẽ con gà, gà thật chạy tới",
+TC23,Họa,Huyễn Mục,Tốt,Đặc biệt,"0,70%",Khống chế lâu hơn 30%,Nhìn vào mắt thì ngẩn người,
+TC24,Họa,Vạn Tượng Họa Thể,Tốt,Thánh thể,"0,15%",Mức tư chất +30 khi tu Họa. Vẽ được một bản sao của đồng đội mỗi trận,Bóng in trên đất có màu,
+TC71,Họa,Điểm Tinh Thủ,Tốt,Đặc biệt,"0,60%",Hình vẽ tồn tại thêm 1 lượt,"Vẽ mắt cho con rối, con rối chớp mắt",
+TC72,Họa,Sơn Hà Nhãn,Tốt,Đặc biệt,"0,60%",Đánh xa thêm một hàng,Nhớ rõ từng ngọn núi đã đi qua,
+TC73,Họa,Họa Cuồng,Được và mất,Được và mất,"0,50%","Sát thương +30%, nhưng cứ 5 lượt thì mải vẽ mất 1 lượt",Gọi mấy lần mới nghe,
+TC74,Họa,Mù Màu,Xấu,Có hại,"0,75%",Tu Họa thì khống chế ngắn đi 30%,Vẽ cỏ màu đỏ,Uống Đan Minh Mục
+TC25,Thể,Võ Tâm,Tốt,Tu nhanh,"1,10%",Mức tư chất +20 khi tu Thể,Vác nước không biết mệt,
+TC26,Thể,Man Ngưu Thể,Tốt,Chiến đấu,"1,10%","Khi dưới nửa máu, sát thương +30%","Khỏe hơn trẻ cùng tuổi, ăn gấp đôi",
+TC27,Thể,Bất Khuất Thể,Tốt,Đặc biệt,"0,70%",Thời gian bị khống chế giảm một nửa,Đau mấy cũng không khóc,
+TC28,Thể,Hoang Cổ Thánh Thể,Tốt,Thánh thể,"0,15%","Mức tư chất +30 khi tu Thể. Mỗi trận một lần, sắp gục thì còn 1 máu và đánh tiếp",Lúc sinh ra đất rung,
+TC75,Thể,Long Tượng Thể,Tốt,Đặc biệt,"0,60%","Sát thương tay không +15%, máu +10%",Bê được cối đá,
+TC76,Thể,Hoán Huyết Thể,Tốt,Đặc biệt,"0,60%",Mỗi khi mất 30% máu thì đánh nhanh hơn 10%,Chạy cả ngày mặt vẫn hồng,
+TC77,Thể,Cuồng Chiến Thể,Được và mất,Được và mất,"0,50%","Sát thương +35%, nhưng giáp -30%",Đánh nhau là không chịu dừng,
+TC78,Thể,Giòn Xương,Xấu,Có hại,"0,75%",Tu Thể thì máu và giáp -20%,Ngã nhẹ cũng gãy tay,Uống Đan Tráng Cốt
+TC29,Âm Luật,Nhạc Tâm,Tốt,Tu nhanh,"1,10%",Mức tư chất +20 khi tu Âm Luật,Nghe chim hót rồi hát lại y hệt,
+TC30,Âm Luật,Thiên Âm Thể,Tốt,Chiến đấu,"1,10%","Làm chậm, làm choáng thêm 20% thời gian",Hát thì cả làng dừng tay nghe,
+TC31,Âm Luật,Vang Vọng Thể,Tốt,Đặc biệt,"0,70%",Tiếng đàn tới thêm một hàng địch,Nói nhỏ mà ở xa vẫn nghe,
+TC32,Âm Luật,Thiên Lại Thánh Thể,Tốt,Thánh thể,"0,15%",Mức tư chất +30 khi tu Âm Luật. Sát thương âm thanh gấp đôi vào địch đang choáng,Tiếng khóc lúc sinh ra như tiếng đàn,
+TC79,Âm Luật,Tuyệt Đối Âm Cảm,Tốt,Đặc biệt,"0,60%",Chiêu âm thanh không bị kháng,Nghe tiếng chân biết ai đi tới,
+TC80,Âm Luật,Phượng Minh Thể,Tốt,Đặc biệt,"0,60%",Đồng đội nghe đàn hồi 3% máu mỗi lượt,Hát ru thì em bé ngủ ngay,
+TC81,Âm Luật,Ma Âm Thể,Được và mất,Được và mất,"0,50%","Choáng lâu hơn 40%, nhưng 10% lần làm chậm cả quân mình",Hét một tiếng cả nhà ù tai,
+TC82,Âm Luật,Điếc Một Tai,Xấu,Có hại,"0,75%",Tu Âm Luật thì kinh nghiệm -20%,Gọi bên trái không nghe,Uống Đan Khai Khiếu
+TC33,Ngự Thú,Thú Tâm,Tốt,Tu nhanh,"1,10%",Mức tư chất +20 khi tu Ngự Thú,Chó mèo cả làng đi theo,
+TC34,Ngự Thú,Thú Vương Thể,Tốt,Chiến đấu,"1,10%",Thú có máu và sát thương +20%,Thú dữ gặp thì cúi đầu,
+TC35,Ngự Thú,Song Linh Thể,Tốt,Đặc biệt,"0,70%",Mang được 2 thú ra trận,Nuôi con gì cũng sinh đôi,
+TC36,Ngự Thú,Vạn Thú Thánh Thể,Tốt,Thánh thể,"0,15%",Mức tư chất +30 khi tu Ngự Thú. Thú gục thì sống lại một lần với nửa máu,Lúc sinh ra chim thú kéo tới đầy sân,
+TC83,Ngự Thú,Thông Thú Ngữ,Tốt,Đặc biệt,"0,60%",Bắt thú thành công +20%,"Nói chuyện với gà, gà gật đầu",
+TC84,Ngự Thú,Nuôi Dưỡng Thể,Tốt,Đặc biệt,"0,60%",Thú lên cấp nhanh hơn 30%,Con gì nuôi cũng béo,
+TC85,Ngự Thú,Bán Thú Thể,Được và mất,Được và mất,"0,50%","Người và thú đều +25% sát thương, nhưng dân tâm quanh nhà -5","Tai hơi nhọn, răng nanh dài",
+TC86,Ngự Thú,Thú Ghét,Xấu,Có hại,"0,75%",Tu Ngự Thú thì thú yếu đi 25%,Chó thấy là sủa,Ở Vạn Thú Viên 5 năm
+TC37,Vu,Vu Tâm,Tốt,Tu nhanh,"1,10%",Mức tư chất +20 khi tu Vu,Hay kể giấc mơ rồi thành thật,
+TC38,Vu,Độc Thể,Tốt,Chiến đấu,"1,10%",Sát thương độc +20%,Rắn cắn không sao,
+TC39,Vu,Chú Nhãn,Tốt,Đặc biệt,"0,70%",Nguyền rủa ngấm nhanh hơn 30%,Nhìn ai thì người đó gặp xui,
+TC40,Vu,Cổ Thần Vu Thể,Tốt,Thánh thể,"0,15%",Mức tư chất +30 khi tu Vu. Địch chết vì độc thì độc lan sang tên bên cạnh,Lúc sinh ra cây quanh nhà héo rồi nở hoa,
+TC87,Vu,Cổ Trùng Thể,Tốt,Đặc biệt,"0,60%",Mang thêm 1 loại độc vào trận,Côn trùng bò lên tay không cắn,
+TC88,Vu,Thông Linh Thể,Tốt,Đặc biệt,"0,60%",Đồng đội gục vẫn giúp thêm 1 lượt,Nói chuyện với người đã mất,
+TC89,Vu,Huyết Chú Thể,Được và mất,Được và mất,"0,50%","Nguyền rủa +40%, nhưng mỗi lần dùng mất 5% máu",Hay chảy máu cam,
+TC90,Vu,Kỵ Độc,Xấu,Có hại,"0,75%",Tu Vu thì tự dính 20% độc của mình,Ăn đồ lạ là nổi mẩn,Uống Đan Giải Độc
+TC42,Chung,Tiên Thiên Linh Thể,Tốt,Tu nhanh,"0,76%",Mức tư chất +10 ở mọi hệ,"Ít ốm, hay cười",
+TC43,Chung,Đan Thể,Tốt,Đặc biệt,"0,76%",Mỗi viên Đan Tẩy Tủy cho +8 thay vì +5,Uống thuốc gì cũng khỏi nhanh,
+TC44,Chung,Trường Sinh Thể,Tốt,Đặc biệt,"0,76%","Tuổi thọ gấp đôi người thường, phần tuổi thọ cộng thêm khi đột phá cũng gấp đôi",Trông trẻ hơn tuổi,
+TC45,Chung,Tụ Linh Thể,Tốt,Đặc biệt,"0,76%",Tu tốn nửa số linh thạch,Cây cối quanh nhà xanh tốt,
+TC46,Chung,Bách Độc Bất Xâm,Tốt,Đặc biệt,"0,76%","Không trúng độc, không ốm vì dịch",Ăn nấm độc không sao,
+TC47,Chung,Thức Tỉnh Muộn,Tốt,Đặc biệt,"0,76%",Đo không ra. Tới 30 tuổi mới hiện một thể chất ngẫu nhiên của hệ mình hợp,Đo ra bình thường nhưng vẫn có dấu hiệu lạ,
+TC48,Chung,Tuyệt Mạch,Xấu,Có hại,"0,72%",Mức tư chất -20,"Hay ngất, tay chân lạnh","Uống đủ 10 Đan Tẩy Tủy, sau đó đổi thành Tiên Thiên Linh Thể"
+TC49,Chung,Thiên Sát Cô Tinh,Được và mất,Được và mất,"0,50%",Sát thương +20% nhưng không ai chịu cưới,Ở gần ai thì người đó gặp chuyện,
+TC50,Chung,Hỗn Độn Thể,Tốt,Thánh thể,"0,11%","Tu hệ nào cũng tính là đúng hệ, mức tư chất +10",Dấu hiệu của nhiều hệ cùng lúc,
+TC91,Chung,Thiên Tư Thông Tuệ,Tốt,Tu nhanh,"0,76%",Kinh nghiệm +10%,Học gì cũng nhanh,
+TC92,Chung,Linh Hải Rộng,Tốt,Tu nhanh,"0,76%",Kinh nghiệm +15% khi ngồi ở công trình tu luyện,Ngồi ở chỗ có linh khí thì ngủ rất ngon,
+TC93,Chung,Chu Thiên Thể,Tốt,Tu nhanh,"0,76%",Vẫn nhận nửa kinh nghiệm khi đi đánh trận,Vừa làm vừa hát không mệt,
+TC94,Chung,Hàn Tu Thể,Tốt,Tu nhanh,"0,76%","Kinh nghiệm +20% vào mùa thu, mùa đông",Trời lạnh là tỉnh táo,
+TC95,Chung,Bền Chí,Tốt,Đột phá,"0,76%",Đột phá hỏng không phải nghỉ,Ngã là đứng dậy ngay,
+TC96,Chung,Phá Cảnh Thể,Tốt,Đột phá,"0,76%",Đột phá +10%,Khóa nào cũng mở được,
+TC97,Chung,Độ Kiếp Thể,Tốt,Đột phá,"0,76%",Đột phá hỏng không bao giờ tẩu hỏa,Sốt cao mấy cũng qua,
+TC98,Chung,Đa Mạch Thể,Tốt,Đột phá,"0,76%","Tán công để đổi hệ thì giữ được nửa tu vi, thay vì mất hết",Làm hai việc một lúc,
+TC99,Chung,Thông Tuệ Tâm,Tốt,Công pháp,"0,76%",Học được 1 công pháp không đúng linh căn của mình,Hỏi gì cũng muốn biết,
+TC100,Chung,Ngũ Hành Điều Hòa,Tốt,Công pháp,"0,76%",Mọi công pháp mạnh thêm 10%,Trời nóng lạnh đều thấy dễ chịu,
+TC101,Chung,Đồng Bì Thiết Cốt,Tốt,Chiến đấu,"0,76%",Giáp +15%,Bị ong đốt không hề gì,
+TC102,Chung,Mãnh Hổ Huyết,Tốt,Chiến đấu,"0,76%",Sát thương +10%,Trẻ lớn hơn cũng phải sợ,
+TC103,Chung,Phong Hành Thể,Tốt,Chiến đấu,"0,76%",Đánh nhanh hơn 15%,Chạy nhanh nhất làng,
+TC104,Chung,Phượng Hoàng Huyết,Tốt,Chiến đấu,"0,76%","Mỗi trận một lần, gục thì sống lại với 30% máu",Rơi xuống sông vẫn sống về,
+TC105,Chung,Trấn Tà Thể,Tốt,Chiến đấu,"0,76%",Giảm 20% sát thương từ hệ Ma và Vu,Ma quỷ không dám lại gần,
+TC106,Chung,Hồi Xuân Thể,Tốt,Sinh hoạt,"0,76%",Hết thương sau trận nhanh gấp đôi,Trầy da sáng hôm sau đã lành,
+TC107,Chung,Phúc Tinh,Tốt,Sinh hoạt,"0,76%",Đi viễn chinh thêm 10% đồ mang về,Hay nhặt được đồ rơi,
+TC108,Chung,Thần Nông Thể,Tốt,Nghề,"0,76%","Quản lý ruộng, dược viên thì sản lượng +20%",Gieo hạt nào cũng nảy mầm,
+TC109,Chung,Thần Công Thủ,Tốt,Nghề,"0,76%","Quản lý xưởng rèn, xưởng mộc thì sản lượng +20%",Tháo đồ ra lắp lại được,
+TC110,Chung,Đan Tâm,Tốt,Nghề,"0,76%",Quản lý lò đan thì thêm 15% ra đan tốt,Phân biệt được từng loại lá thuốc,
+TC111,Chung,Vượng Tử Thể,Tốt,Gia đình,"0,76%",Tối đa 5 con thay vì 4,Trẻ con trong làng hay đi theo,
+TC112,Chung,Vượng Phu Ích Tử,Tốt,Gia đình,"0,76%",Vợ hoặc chồng nhận thêm 10% kinh nghiệm,Nhà có người này thì ít cãi nhau,
+TC113,Chung,Huyết Mạch Thuần,Tốt,Gia đình,"0,76%",Thể chất truyền cho con dễ gấp đôi,Giống cha mẹ như đúc,
+TC114,Chung,Thiên Quyến Chi Tử,Tốt,Thánh thể,"0,15%","Kinh nghiệm +25%, đột phá +10%",Lúc sinh ra có mây lành trên mái nhà,
+TC115,Chung,Bất Tử Huyết,Tốt,Thánh thể,"0,15%","Lần đầu chết già thì sống lại ở tuổi 20, giữ nguyên cảnh giới",Lớn chậm hơn trẻ cùng tuổi,
+TC116,Chung,Thiêu Thọ Thể,Được và mất,Được và mất,"0,50%","Kinh nghiệm +40%, nhưng tuổi thọ -30%",Mười tuổi đã có tóc bạc,
+TC117,Chung,Đốt Linh Thể,Được và mất,Được và mất,"0,50%","Kinh nghiệm +25%, nhưng tốn gấp đôi linh thạch",Cây gần giường hay héo,
+TC118,Chung,Thiên Đố Thể,Được và mất,Được và mất,"0,50%","Kinh nghiệm +30%, nhưng đột phá -15%",Giỏi mà hay gặp xui,
+TC119,Chung,Đại Khí Vãn Thành,Được và mất,Được và mất,"0,50%","Kinh nghiệm -20% ở Luyện Khí, +30% từ Trúc Cơ","Biết đi, biết nói đều chậm",
+TC120,Chung,Sớm Nở Chóng Tàn,Được và mất,Được và mất,"0,50%","Kinh nghiệm +50% ở Luyện Khí, -15% từ Trúc Cơ",Ba tuổi đã giỏi như trẻ mười tuổi,
+TC121,Chung,Thủy Tinh Thể,Được và mất,Được và mất,"0,50%","Sát thương +30%, máu -30%",Da mỏng nhìn thấy gân xanh,
+TC122,Chung,Quy Giáp Thể,Được và mất,Được và mất,"0,50%","Giáp +30%, đánh chậm hơn 20%",Làm gì cũng thong thả,
+TC123,Chung,Độc Hành Thể,Được và mất,Được và mất,"0,50%","Đi một mình +30% sức đánh, đứng cùng đội -10%",Chỉ thích chơi một mình,
+TC124,Chung,Tham Ăn,Được và mất,Được và mất,"0,50%","Máu +20%, ăn gấp ba lương thực",Ăn hết phần cả nhà,
+TC125,Chung,Kiêu Ngạo,Được và mất,Được và mất,"0,50%","Kinh nghiệm +15%, nhưng không nhận sư phụ",Không chịu nhận sai,
+TC126,Chung,Phong Lưu Mệnh,Được và mất,Được và mất,"0,50%","Con dễ có thể chất hơn 10%, nhưng dân tâm trong nhà -5",Đi đâu cũng có người mến,
+TC127,Chung,Âm Dương Đảo,Được và mất,Được và mất,"0,50%","Kinh nghiệm +40% vào mùa thu, đông, -20% vào mùa xuân, hè","Mùa hè lờ đờ, mùa đông chạy nhảy",
+TC128,Chung,Phản Phệ Thể,Được và mất,Được và mất,"0,50%","Dội lại 20% sát thương, nhưng được hồi máu ít đi một nửa",Ai đánh thì người đó cũng đau,
+TC129,Chung,Cấm Đan Thể,Được và mất,Được và mất,"0,50%","Kinh nghiệm +20%, nhưng uống đan không có tác dụng",Uống thuốc là nôn,
+TC130,Chung,Nghịch Mạch,Được và mất,Được và mất,"0,50%","Tu nhầm hệ không bị phạt, nhưng tu đúng hệ kinh nghiệm -10%","Thuận tay trái, làm gì cũng ngược",
+TC131,Chung,Tắc Kinh Mạch,Xấu,Tu chậm,"0,72%",Kinh nghiệm -15%,Hay tê tay chân,Chữa ở Viện Kinh Mạch 3 năm
+TC132,Chung,Rò Linh Khí,Xấu,Tu chậm,"0,72%",Mỗi năm mất 5% kinh nghiệm đang có trong tầng,Ngủ dậy vẫn mệt,Uống Đan Cố Bản
+TC133,Chung,Lười Biếng,Xấu,Tu chậm,"0,72%","Kinh nghiệm -10%, làm nghề chậm hơn 10%",Gọi mãi không dậy,Có sư phụ kèm 5 năm
+TC134,Chung,Đan Điền Nhỏ,Xấu,Tu chậm,"0,72%",Kinh nghiệm -25% từ Trúc Cơ trở lên,Ăn một chút đã no,"Uống Đan Khoách Hải, sau đó đổi thành Linh Hải Rộng"
+TC135,Chung,Phế Linh Thể,Xấu,Tu chậm,"0,15%",Kinh nghiệm -50%. Hiếm,Chỗ nào có linh khí là khó thở,"Uống đủ 10 Đan Tẩy Tủy, sau đó đổi thành Thiên Tư Thông Tuệ"
+TC136,Chung,Tâm Ma,Xấu,Đột phá,"0,72%",Đột phá -10%,Hay gặp ác mộng,Ở Thảo Am Tĩnh Tọa 5 năm
+TC137,Chung,Dễ Tẩu Hỏa,Xấu,Đột phá,"0,72%",Tẩu hỏa dễ gấp đôi,Hay lên cơn sốt,Chữa ở Viện Kinh Mạch 3 năm
+TC138,Chung,Thiên Phạt Thể,Xấu,Đột phá,"0,72%","Từ Kim Đan, đột phá -15%","Trời đang nắng, ra ngoài là mưa",Đeo bảo vật bậc Thiên
+TC139,Chung,Đãng Trí,Xấu,Công pháp,"0,72%",Công pháp lên mức thuần thục chậm hơn 30%,Quên đường về nhà,Uống Đan Khai Khiếu
+TC140,Chung,Linh Căn Lẫn,Xấu,Công pháp,"0,72%",Công pháp yếu đi 10%,"Chạm nước thì nước sôi, lúc khác lại lạnh",Uống Đan Tẩy Tủy lần đầu
+TC141,Chung,Ốm Yếu,Xấu,Chiến đấu,"0,72%",Máu -20%,Ốm vặt quanh năm,Chữa ở Viện Kinh Mạch 3 năm
+TC142,Chung,Chân Thọt,Xấu,Chiến đấu,"0,72%",Đánh chậm hơn 15%,Đi tập tễnh,Uống Đan Tráng Cốt
+TC143,Chung,Nhát Gan,Xấu,Chiến đấu,"0,72%",Dưới 30% máu thì bỏ chạy khỏi trận,Nghe sấm là chui gầm giường,Thắng 5 trận
+TC144,Chung,Dẫn Tà Thể,Xấu,Chiến đấu,"0,72%",Nhận thêm 20% sát thương từ hệ Ma và Vu,Đêm nào cũng nghe tiếng gõ cửa,Ở Chùa Một Cột 5 năm
+TC145,Chung,Đoản Mệnh,Xấu,Tuổi thọ,"0,72%",Tuổi thọ -25%,Mặt lúc nào cũng xanh,Uống Đan Diên Thọ
+TC146,Chung,Hàn Độc,Xấu,Tuổi thọ,"0,72%",Mỗi mùa đông nghỉ tu 3 tháng,Mùa hè vẫn đắp chăn,Uống Đan Giải Độc
+TC147,Chung,Sao Chổi,Xấu,Sinh hoạt,"0,72%",Đi viễn chinh ít đi 10% đồ mang về,Cầm gì cũng vỡ,Cúng ở Đại Đền Tổ Linh 5 năm
+TC148,Chung,Phá Của,Xấu,Sinh hoạt,"0,72%",Tốn thêm 50% linh thạch khi tu,Có đồng nào tiêu đồng ấy,Có sư phụ kèm 5 năm
+TC149,Chung,Hiếm Muộn,Xấu,Gia đình,"0,72%",Tối đa 1 con,Không thích chơi với trẻ con,Uống Đan Dưỡng Sinh
+TC150,Chung,Khắc Thân,Xấu,Gia đình,"0,72%",Người trong nhà -5% kinh nghiệm,Vào nhà nào nhà đó lục đục,Cho ở nhà riêng

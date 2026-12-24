@@ -7,7 +7,7 @@ import { decode, encode } from "../src/clan/codec.js";
 import { heartExp, library } from "../src/clan/books.js";
 import { breakChance, yearExp } from "../src/clan/cultivate.js";
 import { pull } from "../src/clan/gacha.js";
-import { cellId, cellLevel, fits, pack, terrainAt } from "../src/clan/land.js";
+import { cellFacing, cellId, cellLevel, fits, pack, terrainAt } from "../src/clan/land.js";
 import { FLAG, KNOWN, ageOf, child, climb, expToFill, isMaxed, newHero, newcomer, related, setFlag, type Person } from "../src/clan/people.js";
 import { clanView, peopleView, personView, type StoredClan } from "../src/clan/play.js";
 import { MAX_EVENTS } from "../src/clan/rules.js";
@@ -23,6 +23,21 @@ const spot = (t: Clan, id: number, skip = 0) => t.cells.map((_, at) => at).filte
 const rich = (t: Clan) => { t.goods = t.goods.map(() => 1e7); t.silver = 1e9; t.gold = 1e6; };
 
 describe("bộ lạc từng người", () => {
+  it("xoay bốn hướng, giữ hướng khi dời và khi đọc lại", () => {
+    const t = newClan(73), cell = t.cells.findIndex(Boolean), to = spot(t, B.house);
+    const before = t.cells[cell]!;
+    expect(() => go(t, { type: "rotate", cell: to })).toThrow();
+    go(t, { type: "rotate", cell });
+    go(t, { type: "move", from: cell, to });
+    const copy = decode(encode(t, startReport(t))).clan;
+    expect(copy.cells[cell]).toBe(0);
+    for (const facing of [1,2,3]) {
+      expect(cellFacing(copy.cells[to]!)).toBe(facing);
+      expect(cellId(copy.cells[to]!)).toBe(B.house);
+      go(copy, { type: "rotate", cell: to });
+    }
+    expect(copy.cells[to]).toBe(before);
+  });
   it("bắt đầu 20 người, 5 gia đình, 5 nhà, và có người để tu", () => {
     for (let seed = 0; seed < 30; seed++) {
       const t = newClan(seed);

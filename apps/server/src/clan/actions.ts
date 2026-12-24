@@ -7,13 +7,13 @@ import { runStage, type Seat, type StageResult } from "./army.js";
 import { actionRng, addCard, bonusOf, byId, canKeep, canWed, families, gain, pathsLeft, person, remove, storeCap, sumOf, wed, type Clan, type Jobs, type YearLog } from "./clan.js";
 import { peopleByWay, placeBonus, realmCap, report, speedUp, trial, tried, tryBreak, yearsLeft, type BreakResult } from "./cultivate.js";
 import { addHero, allowed, openHomeChest, openTradeChest, pinned, pull, type Prize } from "./gacha.js";
-import { cellGrade, cellId, cellLevel, costOf, fits, strengths, tally, terrainAt } from "./land.js";
+import { cellFacing, pack, cellGrade, cellId, cellLevel, costOf, fits, strengths, tally, terrainAt } from "./land.js";
 import { FLAG, KNOWN, ageOf, has, isMaxed, setFlag, type Person } from "./people.js";
 import { dailyQuests, quests } from "./quests.js";
 import * as R from "./rules.js";
 
 export type ClanAction =
-  | { type: "place"; id: number; grade: number; cells: number[] } | { type: "upgrade"; cells: number[] } | { type: "move"; from: number; to: number } | { type: "demolish"; cells: number[] }
+  | { type: "place"; id: number; grade: number; cells: number[] } | { type: "upgrade"; cells: number[] } | { type: "rotate"; cell: number } | { type: "move"; from: number; to: number } | { type: "demolish"; cells: number[] }
   | { type: "cancel"; cell: number } | { type: "reorder"; cell: number; to: number } | { type: "keeper"; cell: number; id: number }
   | { type: "fuse"; cards: { id: number; grade: number; count: number }[]; want: number }
   | { type: "jobs"; jobs: Jobs | null } | { type: "settings"; doors?: boolean; autoStone?: boolean; autoRice?: boolean }
@@ -168,6 +168,13 @@ export function act(t: Clan, a: ClanAction, log: YearLog): ActionResult {
   switch (a.type) {
     case "place": place(t, a.id, a.grade, a.cells); return {};
     case "upgrade": upgrade(t, a.cells); return {};
+    case "rotate": {
+      inside(t, a.cell);
+      const b = buildingAt(t, a.cell), old = t.cells[a.cell]!;
+      t.cells = t.cells.slice();
+      t.cells[a.cell] = pack(b.id, cellGrade(old), cellLevel(old), cellFacing(old) + 1);
+      return {};
+    }
     case "move": move(t, a.from, a.to); return {};
     case "demolish": demolish(t, a.cells); return {};
     case "cancel": cancel(t, a.cell); return {};

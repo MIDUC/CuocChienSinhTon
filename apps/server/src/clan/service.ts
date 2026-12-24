@@ -100,6 +100,7 @@ export function parseAction(input: unknown): ClanAction {
   switch (o.type) {
     case "place": return { type: o.type, id: building(o.id), grade: grade(o.grade), cells: cells() };
     case "upgrade": case "demolish": return { type: o.type, cells: cells() };
+    case "rotate": return { type: o.type, cell: cell(o.cell) };
     case "move": return { type: o.type, from: cell(o.from), to: cell(o.to) };
     case "cancel": return { type: o.type, cell: cell(o.cell) };
     case "reorder": return { type: o.type, cell: cell(o.cell), to: integer(o.to, 0, R.MAX_QUEUE) };

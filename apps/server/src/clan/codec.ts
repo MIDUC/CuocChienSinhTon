@@ -9,7 +9,8 @@ import { rollAttrs, type Person } from "./people.js";
 import { REPORT_FIELDS, type Report } from "./report.js";
 import * as R from "./rules.js";
 
-const VERSION = 5;
+// Bản 6 thêm hướng trong số nguyên của ô. Ô bản 1–5 mặc nhiên có hướng 0.
+const VERSION = 6;
 /** Trước bản 5 mỗi cảnh giới cần nhiều kinh nghiệm hơn: đổi theo tỉ lệ để người chơi giữ nguyên phần tầng đã tu. */
 const OLD_EXP_UNIT = [0, 250, 1500, 6000, 30000];
 

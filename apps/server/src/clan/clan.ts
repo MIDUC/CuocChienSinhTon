@@ -8,7 +8,7 @@ import { brewYear, reserved } from "./alchemy.js";
 import { writeYear } from "./books.js";
 import { healYear, soldiers, trainYear } from "./army.js";
 import { afterCultivate, cultivateYear, discover } from "./cultivate.js";
-import { cellGrade, cellId, cellLevel, costOf, pack, strengths, tally, terrainAt, type Tally } from "./land.js";
+import { cellFacing, cellGrade, cellId, cellLevel, costOf, pack, strengths, tally, terrainAt, type Tally } from "./land.js";
 import { FLAG, activeFx, ageOf, child, has, hasFx, lifeOf, newcomer, related, setFlag, type Person } from "./people.js";
 import * as R from "./rules.js";
 
@@ -307,7 +307,7 @@ function build(t: Clan, hands: Hands, sum: Tally, log: YearLog): void {
     if (q.left > 0) break;
     const old = t.cells[q.cell]!;
     if (old && q.level === 1) addCard(t, cellId(old), cellGrade(old)); // chung cư xây đè lên nhà: trả lại thẻ nhà cũ
-    t.cells = t.cells.slice(); t.cells[q.cell] = pack(q.id, q.grade, q.level); if (q.level === 1) t.runs[q.cell] = 0;
+    t.cells = t.cells.slice(); t.cells[q.cell] = pack(q.id, q.grade, q.level, q.level > 1 ? cellFacing(t.cells[q.cell]!) : 0); if (q.level === 1) t.runs[q.cell] = 0;
     t.queue.shift(); log.built++; count(t, "built");
   }
 }

@@ -24,9 +24,11 @@ const NEAR: readonly (readonly number[])[] = (() => {
 /** Các ô kề bốn hướng, tính cả ô của mảnh bên cạnh. */
 export const neighbours = (cell: number): readonly number[] => NEAR[cell] ?? [];
 
-/** Mỗi ô lưu một số: 0 trống, còn lại là mã × 64 + phẩm × 8 + cấp (1–5). */
-export const pack = (id: number, grade: number, level: number): number => id * 64 + grade * 8 + level;
-export const cellId = (cell: number): number => cell >> 6;
+/** Ô trống bằng 0. Giữ nguyên 24 bit thấp của bản cũ, hai bit tiếp theo lưu hướng. */
+const FACING = 1 << 24;
+export const cellFacing = (cell: number): number => (cell >>> 24) & 3;
+export const pack = (id: number, grade: number, level: number, facing = 0): number => (facing & 3) * FACING + id * 64 + grade * 8 + level;
+export const cellId = (cell: number): number => (cell & (FACING - 1)) >> 6;
 export const cellGrade = (cell: number): number => (cell >> 3) & 7;
 export const cellLevel = (cell: number): number => cell & 7;
 const share = (n: number, pct: number) => Math.floor((n * pct) / 100);

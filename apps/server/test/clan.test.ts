@@ -41,15 +41,16 @@ describe("bộ lạc từng người", () => {
     expect(() => decode(encode(t, rep).slice(0, 50))).toThrow();
   });
   it("giữ đúng quan hệ gia đình và các trần qua 20 ngày", () => {
-    const t = newClan(3);
+    // Gom lỗi rồi so một lần: gọi expect cho từng người mỗi năm chậm gấp nhiều lần phần mô phỏng.
+    const t = newClan(3), wrong: string[] = [], check = (ok: boolean, what: string) => { if (!ok) wrong.push(`năm ${t.year}: ${what}`); };
     for (let y = 0; y < 240; y++) {
       if (y % 3 === 0) visit(t); stepYear(t);
-      const ids = new Map(t.people.map((p) => [p.id, p])); expect(ids.size).toBe(t.people.length);
-      expect(t.people.length).toBeLessThanOrEqual(R.TIERS[t.tier]!.cap);
-      for (const p of t.people) if (p.spouse) { const s = ids.get(p.spouse)!; expect(s.spouse).toBe(p.id); expect(s.sex).not.toBe(p.sex); expect(related(p, s)).toBe(false); }
-      for (const n of [...t.goods, t.silver, t.gold]) expect(Number.isSafeInteger(n) && n >= 0).toBe(true);
-      const keepers = t.keepers.filter(Boolean); expect(new Set(keepers).size).toBe(keepers.length); for (const id of keepers) expect(ids.has(id)).toBe(true);
+      const ids = new Map(t.people.map((p) => [p.id, p])); check(ids.size === t.people.length, "trùng mã người"); check(t.people.length <= R.TIERS[t.tier]!.cap, "quá trần dân");
+      for (const p of t.people) if (p.spouse) { const s = ids.get(p.spouse); check(!!s && s.spouse === p.id && s.sex !== p.sex && !related(p, s), `vợ chồng ${p.id}`); }
+      check([...t.goods, t.silver, t.gold].every((n) => Number.isSafeInteger(n) && n >= 0), "hàng hoặc tiền âm");
+      const keepers = t.keepers.filter(Boolean); check(new Set(keepers).size === keepers.length && keepers.every((id) => ids.has(id)), "người quản lý");
     }
+    expect(wrong).toEqual([]);
   });
   it("cấm cưới trong 4 đời, đời thứ năm thì được", () => {
     const rng = new Rng(1); let id = 1; const fresh = (sex: number) => newcomer(rng, id++, 0, [], { age: 20, sex });

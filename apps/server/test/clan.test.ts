@@ -4,10 +4,11 @@ import { act, type ClanAction } from "../src/clan/actions.js";
 import { B, BUILDINGS, FIRST_SITE, PATHS, RICE, STONE, TRAITS, WOOD, isHome } from "../src/clan/catalog.js";
 import { families, newClan, stepYear, sumOf, type Clan, type YearLog } from "../src/clan/clan.js";
 import { decode, encode } from "../src/clan/codec.js";
-import { breakChance } from "../src/clan/cultivate.js";
+import { heartExp, library } from "../src/clan/books.js";
+import { breakChance, yearExp } from "../src/clan/cultivate.js";
 import { pull } from "../src/clan/gacha.js";
 import { cellId, cellLevel, fits, pack, terrainAt } from "../src/clan/land.js";
-import { FLAG, KNOWN, ageOf, child, expToFill, newHero, newcomer, related, setFlag, type Person } from "../src/clan/people.js";
+import { FLAG, KNOWN, ageOf, child, climb, expToFill, isMaxed, newHero, newcomer, related, setFlag, type Person } from "../src/clan/people.js";
 import { clanView, peopleView, personView, type StoredClan } from "../src/clan/play.js";
 import { MAX_EVENTS } from "../src/clan/rules.js";
 import * as R from "../src/clan/rules.js";
@@ -118,7 +119,7 @@ describe("tu luyện", () => {
     expect([ageOf(p, t.year), t.year, t.speed[1]]).toEqual([age + 5, year, 0]); expect(p.exp + (p.layer - 1) * R.EXP_UNIT[2]!).toBeGreaterThan(0);
     expect(() => go(t, { type: "speed", id: p.id, years: 5, count: 1 })).toThrow("Không đủ thẻ");
   });
-  it("cộng đủ kinh nghiệm mười tầng của một cảnh giới", () => { expect([1, 2, 3, 4].map(expToFill)).toEqual([13750, 82500, 330000, 1650000]); });
+  it("cộng đủ kinh nghiệm mười tầng của một cảnh giới", () => { expect([1, 2, 3, 4].map(expToFill)).toEqual([1155, 4015, 10285, 85525]); });
   it("một chỗ bế quan, thẻ thể chất không trùng", () => {
     const t = newClan(1), a = cultivator(t), b = cultivator(t); go(t, { type: "seclude", id: a.id, on: true });
     expect(() => go(t, { type: "seclude", id: b.id, on: true })).toThrow("đang có người");
@@ -162,4 +163,13 @@ describe("dữ liệu màn hình", () => {
     expect(rep.totals.fromPop + rep.totals.births + rep.totals.settlers - rep.totals.deaths).toBeLessThanOrEqual(t.people.length);
   });
   it("tên hệ và chỗ tu đầu tiên đủ cho cả mười hệ", () => { expect(FIRST_SITE).toHaveLength(PATHS.length); expect(FIRST_SITE.every((id) => BUILDINGS.has(id))).toBe(true); expect(RICE).toBe(0); });
+  it("người chỉ số trung bình đi hết ba cảnh giới đầu trong 20, 70, 180 năm; thiên tài nhanh hơn; đủ tuổi thọ", () => {
+    const years = (apt: number, roots: number, closed = false) => [1, 2, 3, 4].map((realm) => {
+      const t = newClan(1), p = t.people[0]!; Object.assign(p, { apt, roots, way: 0, gift: 0, traits: [], realm, layer: 1, exp: 0 }); t.paths = [0]; const art = heartExp(p, library(t));
+      let n = 0; while (!isMaxed(p)) { p.exp += yearExp(p, { speed: 0, closed, stonePct: closed ? R.STONE_PCT : 0, art }); climb(p); n++; } return n;
+    });
+    const mid = years(75, 15), star = years(120, 1), shut = years(75, 15, true); [20, 70, 180].forEach((n, k) => expect(Math.abs(mid[k]! - n)).toBeLessThanOrEqual(1));
+    expect(mid[3]).toBeGreaterThan(1400); star.forEach((n, k) => expect(n).toBeLessThan(mid[k]! / 2)); shut.forEach((n, k) => expect(n).toBeLessThanOrEqual(mid[k]! / 2 + 2));
+    let age = R.WAY_AUTO, life = R.LIFE_MIN; mid.forEach((n, k) => { age += n; life += R.LIFE_BONUS[k + 1]!; expect(age).toBeLessThan(life); });
+  });
 });

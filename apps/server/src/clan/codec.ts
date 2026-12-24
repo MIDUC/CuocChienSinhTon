@@ -9,7 +9,9 @@ import { rollAttrs, type Person } from "./people.js";
 import { REPORT_FIELDS, type Report } from "./report.js";
 import * as R from "./rules.js";
 
-const VERSION = 4;
+const VERSION = 5;
+/** Trước bản 5 mỗi cảnh giới cần nhiều kinh nghiệm hơn: đổi theo tỉ lệ để người chơi giữ nguyên phần tầng đã tu. */
+const OLD_EXP_UNIT = [0, 250, 1500, 6000, 30000];
 
 class Writer {
   private buf = new Uint8Array(1 << 14); private at = 0;
@@ -55,7 +57,7 @@ function readPerson(r: Reader, before: number, version: number, seed: number): P
   if (version < 2) p.attrs = rollAttrs(new Rng((seed ^ Math.imul(id, 0x2c1b3c6d)) >>> 0));
   else { p.attrs = ATTRS.map(() => r.int()); p.drill = r.int(); p.arm = r.int(); p.hurt = r.int(); }
   if (version >= 3) { p.aptUp = r.int(); p.aid = r.int(); }
-  if (roots) { p.realm = r.int(); p.layer = r.int(); p.exp = r.int(); p.rest = r.int(); p.fails = r.int(); if (version >= 4) { p.heart = r.int(); p.feet = r.int(); p.skills = r.list(); } }
+  if (roots) { p.realm = r.int(); p.layer = r.int(); p.exp = r.int(); p.rest = r.int(); p.fails = r.int(); if (version < 5) p.exp = Math.floor((p.exp * (R.EXP_UNIT[p.realm] ?? 0)) / (OLD_EXP_UNIT[p.realm] || 1)); if (version >= 4) { p.heart = r.int(); p.feet = r.int(); p.skills = r.list(); } }
   return p;
 }
 

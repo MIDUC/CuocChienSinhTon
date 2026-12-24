@@ -6,6 +6,7 @@ import { Battle, fight, type BattleSetup, type Fighter } from "../src/clan/battl
 import { ARTS, BUILDINGS, PATHS } from "../src/clan/catalog.js";
 import { newClan, nextTier, stepYear, type Clan, type YearLog } from "../src/clan/clan.js";
 import { decode, encode } from "../src/clan/codec.js";
+import { expNeed } from "../src/clan/people.js";
 import { canLearn, makeFighter, power } from "../src/clan/fighters.js";
 import { pack, terrainAt, fits } from "../src/clan/land.js";
 import { FLAG, has } from "../src/clan/people.js";
@@ -84,6 +85,8 @@ describe("lính và lưu trữ", () => {
   it("lưu rồi đọc lại giống hệt; đọc được bản lưu cũ và chơi tiếp được", () => {
     const t = strong(); go(t, { type: "paths", paths: [0] }); go(t, { type: "fight", stage: 0, team: bestTeam(t, 5), retreat: 30 }); expect(decode(encode(t, startReport(t))).clan).toEqual(t);
     const raw = Buffer.from(readFileSync(new URL("./fixtures/bo-lac-ban-1.b64", import.meta.url), "utf8"), "base64"), a = decode(raw), b = decode(raw); expect(a).toEqual(b);
+    // Bản cũ cần nhiều kinh nghiệm hơn: đổi theo tỉ lệ nên không ai vượt quá mức cần của tầng đang tu.
+    for (const p of a.clan.people) if (p.realm) expect(p.exp).toBeLessThanOrEqual(expNeed(p));
     expect(a.clan.stage).toBe(a.clan.tier * R.STAGES_PER_CHAPTER); expect(a.clan.people.every((p) => p.attrs.length === 7 && p.attrs.every((x) => x > 0))).toBe(true);
     for (let k = 0; k < 12; k++) stepYear(a.clan); expect(decode(encode(a.clan, a.report)).clan).toEqual(a.clan); expect(power(prepare(a.clan, a.clan.stage, bestTeam(a.clan, 5), 50, 1).mine[0]!)).toBeGreaterThan(0);
   });

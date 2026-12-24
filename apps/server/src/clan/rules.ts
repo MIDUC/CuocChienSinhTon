@@ -131,12 +131,15 @@ export const MORALE_START = 60, MORALE_STEP = 4;
 /** Hệ số tốc độ theo loại linh căn: thiên, dị, song, tam, tứ, ngũ. */
 export const ROOT_SPEED = [120, 115, 105, 90, 75, 60] as const;
 export const ROOT_BREAK = [0, 10, 5, 0, -5, -10] as const;
-/** Kinh nghiệm tầng n cần n × mức này. Vị trí là cảnh giới. */
-export const EXP_UNIT = [0, 250, 1500, 6000, 30000] as const;
+/**
+ * Kinh nghiệm tầng n cần n × mức này. Vị trí là cảnh giới. Duc chốt 24/12: người chỉ số trung bình tu bình thường đi hết Luyện Khí 20 năm,
+ * Trúc Cơ 70 năm, Kim Đan 180 năm. Trung bình là tư chất 75, tứ linh căn, tâm pháp Phàm phẩm: 57 kinh nghiệm mỗi năm. Nguyên Anh 1.500 năm là đề xuất.
+ */
+export const EXP_UNIT = [0, 21, 73, 187, 1555] as const;
 export const LAYERS = 10;
-export const SECLUSION_SLOTS = 1, SECLUSION_PCT = 350;
+export const SECLUSION_SLOTS = 1, SECLUSION_PCT = 50; // cùng linh thạch thì nhanh gấp đôi, đề xuất
 /** Bế quan tốn linh thạch mỗi năm theo cảnh giới, đủ thì cộng bấy nhiêu %. */
-export const STONES = [0, 10, 20, 40, 80] as const, STONE_PCT = 200;
+export const STONES = [0, 10, 20, 40, 80] as const, STONE_PCT = 50;
 export const BREAK_PCT = [0, 60, 40, 30, 20] as const; // từ cảnh giới này lên cảnh giới sau
 export const BREAK_REST = [0, 3, 18, 60, 180] as const; // số năm nghỉ khi hỏng
 export const BREAK_FAIL_ADD = 10, BREAK_MAX = 95;

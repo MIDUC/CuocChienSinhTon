@@ -42,6 +42,14 @@ Xếp người quản lý → luyện đan → sản xuất → xây → cướp
 
 **Đề xuất, Duc chưa duyệt** (sửa trong `rules.ts`): máu gấp 3 so với kế hoạch (`HP_PER_BODY = 30`), tự lui mặc định 50% (`RETREAT_DEFAULT`), 30% chết khi gục (`FALL_DEATH_PCT`), số người mỗi đội 5/8/10/12/15 (`TEAM_MAX`), mức thưởng ải.
 
+## Tốc độ tu
+
+- **Duc chốt 24/12:** người chỉ số trung bình đi hết Luyện Khí mất 20 năm, Trúc Cơ thêm 70 năm, Kim Đan thêm 180 năm. Thiên tài nhanh hơn. Mốc "Kim Đan đầu tiên quanh ngày 15" không còn dùng.
+- Cách hiểu đang dùng: tính lúc tu bình thường, không bế quan, không đan, không công trình cộng tốc độ. Trung bình là tư chất 75, tứ linh căn, tâm pháp Phàm phẩm, tức 57 kinh nghiệm mỗi năm.
+- **Đề xuất:** Nguyên Anh 1.500 năm; bế quan +50% và linh thạch thêm +50% (`SECLUSION_PCT`, `STONE_PCT`), tức là nhanh gấp đôi. Mức cũ +350% và +200% làm Kim Đan tới trong khoảng hai ngày.
+- Tuổi thọ đủ: người trung bình đầy tầng 10 ở khoảng 33, 105 và 285 tuổi nếu không hỏng đột phá, còn tuổi thọ là 100–130, 200–230, 700–730. Thử 3.000 người trung bình, có tính hỏng và nghỉ: 89% lên Kim Đan (giữa 123 tuổi), 74% lên Nguyên Anh (373 tuổi), 55% lên Hóa Thần (2.209 tuổi). Chỉ 4% chết già, 40% chết vì thiên kiếp.
+- Bộ lạc lưu từ trước được đổi kinh nghiệm theo tỉ lệ (bản lưu 5), giữ nguyên cảnh giới và tầng.
+
 ## Luyện đan
 
 - Đan Phòng luyện đan kinh nghiệm bốn cảnh giới, Tẩy Tủy (+5 tư chất), Diên Thọ (+30 năm). Đan Các luyện Phá Cảnh Đan (+10% cho lần đột phá kế tiếp). Lò Thủy Đan luyện Hồi Xuân Đan (lành vết thương; loại này mình thêm, kế hoạch chưa có). Lò Hắc Đan và Lò Hỏa Đan vẫn làm "đan thường" để bán.
@@ -49,7 +57,6 @@ Xếp người quản lý → luyện đan → sản xuất → xây → cướp
 - Đan sư là người quản lý lò, phải đã tu luyện và không bế quan. Số lò chạy cùng lúc là 1/2/3/4 từ Bộ lạc tới Tiên triều. Thành công 70/80/90/95% theo cảnh giới đan sư, lò cao cấp và phẩm tốt cộng thêm, Hộ Đan Trận giảm nửa số lần hỏng. Hỏng thì lấy lại nửa nguyên liệu.
 - Uống không giới hạn. Đan kinh nghiệm loại cao không dùng được cho người cảnh giới thấp. Tư chất nhờ đan không truyền cho con (`aptUp`).
 - Nhiệm vụ tặng thẻ Đan Phòng và Vườn Linh Dược khi lên Bộ lạc, thẻ Đan Các khi lên Đại bộ lạc.
-- Khoản bù khi chưa có đan đã bỏ. Để Kim Đan đầu tiên vẫn quanh ngày 15, bế quan tăng từ +300% lên +350% (`SECLUSION_PCT`), đang là đề xuất.
 
 ## Công pháp
 
@@ -71,19 +78,20 @@ Xếp người quản lý → luyện đan → sản xuất → xây → cướp
 ## Chạy thử
 
 - `pnpm sim:bo-lac 1 60`: xem bộ lạc seed 1 trong 60 ngày thật.
-- `pnpm sim:bo-lac quet 12 45`: 12 bộ lạc × 45 ngày. Máy chơi thử vào game 4 lần mỗi ngày, không nạp.
+- `pnpm sim:bo-lac quet 12 60`: 12 bộ lạc × 60 ngày. Máy chơi thử vào game 4 lần mỗi ngày, không nạp.
 
 | Mốc (ngày thật) | Sớm nhất | Giữa | Muộn nhất |
 |---|---|---|---|
 | Bộ lạc | 0,8 | 1,4 | 2,7 |
-| Đại bộ lạc | 5,5 | 5,8 | 7,7 |
-| Tông tộc | 11,8 | 13,3 | 20,1 |
-| Tiên triều | 20,0 | 22,6 | 42,6 |
-| Trúc Cơ đầu tiên | 1,4 | 2,3 | 4,1 |
-| Kim Đan đầu tiên | 9,7 | 14,1 | 42,6 |
-| Nguyên Anh đầu tiên | 22,6 | 30,1 | 37,8 (11/12) |
+| Đại bộ lạc | 5,2 | 6,0 | 6,3 |
+| Tông tộc | 10,6 | 12,5 | 14,1 |
+| Tiên triều | 19,1 | 19,9 | 22,8 |
+| Trúc Cơ đầu tiên | 1,1 | 1,3 | 2,1 |
+| Kim Đan đầu tiên | 2,2 | 3,9 | 5,3 |
+| Nguyên Anh đầu tiên | 6,6 | 8,1 | 11,1 |
+| Hóa Thần đầu tiên | 23,8 | 28,1 | 33,8 |
 
-Dân ở mức giữa: ngày 3 có 106, ngày 7 có 245, ngày 14 có 755, ngày 21 có 1.644, ngày 32 có 2.870, ngày 45 có 3.792. Mỗi bộ lạc đánh khoảng 169 trận, thắng mới 47 ải. Lần đo 75 ngày trước khi có công pháp: Hóa Thần đầu tiên quanh ngày 60 (7/12 bộ lạc). Máy chơi thử có viết sách nhưng không dùng chợ đen.
+Dân ở mức giữa: ngày 3 có 107, ngày 7 có 245, ngày 14 có 774, ngày 21 có 1.728, ngày 32 có 3.039, ngày 45 có 3.968, ngày 60 có 5.000. Mỗi bộ lạc đánh khoảng 229 trận, qua đủ 50 ải ở khoảng ngày 21. Máy chơi thử có viết sách nhưng không dùng chợ đen.
 
 Đo với 5.000 dân: lưu khoảng 300 KB, tính bù 7 ngày mất 0,8 giây, dữ liệu một lần mở game khoảng 9 KB sau khi nén.
 

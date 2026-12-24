@@ -34,7 +34,7 @@ describe("màn hình bộ lạc", () => {
     const game = local(store, () => now); expect((await game.load()).clan).toBeNull();
     const first = await game.create("Thanh Vân"); expect(crowd(first).length).toBeGreaterThan(10); expect(crowd(first).length).toBeLessThanOrEqual(20);
     const field = BUILDINGS.get(39)!, at = first.land.cells.findIndex((c, k) => !c && fits(field, first.land.parcels[0]!.terrain[k]!));
-    const placed = (await game.act({ type: "place", id: 39, grade: 0, cells: [at] })).clan; expect(placed.queue).toHaveLength(1);
+    const placed = (await game.act({ type: "place", id: 39, grade: 0, cells: [at] })).clan; expect(placed.queue).toHaveLength(0); expect(placed.land.cells[at]).toBe(pack(39, 0, 1));
     await expect(game.act({ type: "place", id: 39, grade: 0, cells: [at] })).rejects.toThrow("đang chờ xây"); expect((await game.load()).clan!.cards).toEqual(placed.cards);
     now += 3 * YEAR_MS; const v = (await local(store, () => now).load()).clan!;
     expect(v).toMatchObject({ name: "Thanh Vân", year: 3, report: { years: 3 } }); expect(v.land.cells[at]).toBe(pack(39, 0, 1));

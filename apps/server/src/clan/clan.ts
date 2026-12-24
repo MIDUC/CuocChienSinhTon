@@ -294,6 +294,15 @@ function produce(t: Clan, rng: Rng, hands: Hands, sites: Site[], sum: Tally, log
   t.silver += share(silver, 100 + trade + mood) + tax;
 }
 
+/** Bên gọi sao chép mảng ô một lần trước khi hoàn tất cả lượt. */
+export function finishBuilding(t: Clan, q: { cell: number; id: number; grade: number; level: number }, log: YearLog): void {
+  const old = t.cells[q.cell]!;
+  if (old && q.level === 1) addCard(t, cellId(old), cellGrade(old));
+  t.cells[q.cell] = pack(q.id, q.grade, q.level, cellFacing(old));
+  if (q.level === 1) t.runs[q.cell] = isHome(BUILDINGS.get(q.id)!) ? 100 : 0;
+  log.built++; count(t, "built");
+}
+
 function build(t: Clan, hands: Hands, sum: Tally, log: YearLog): void {
   let work = share(hands.build * R.BUILD_OUT, 100 + bonusOf(t, sum, "xay", t.people.length));
   while (t.queue.length) {
@@ -305,10 +314,9 @@ function build(t: Clan, hands: Hands, sum: Tally, log: YearLog): void {
     }
     const n = Math.min(work, q.left); q.left -= n; work -= n;
     if (q.left > 0) break;
-    const old = t.cells[q.cell]!;
-    if (old && q.level === 1) addCard(t, cellId(old), cellGrade(old)); // chung cư xây đè lên nhà: trả lại thẻ nhà cũ
-    t.cells = t.cells.slice(); t.cells[q.cell] = pack(q.id, q.grade, q.level, q.level > 1 ? cellFacing(t.cells[q.cell]!) : 0); if (q.level === 1) t.runs[q.cell] = 0;
-    t.queue.shift(); log.built++; count(t, "built");
+    t.cells = t.cells.slice();
+    finishBuilding(t, q, log);
+    t.queue.shift();
   }
 }
 

@@ -156,10 +156,10 @@ export async function play(src: Source): Promise<void> {
     const b = BUILDINGS.get(id)!, at = picked >= 0 && can(b)(picked) ? picked : -1; hideCard(); brush = { id, grade: g }; map.setMode("place", id, can(b)); bar();
     if (at >= 0) void place([at]);
   }
-  const price = (b: BuildingRow, level: number) => { const c = costOf(b, level); return `${num(c.wood)} gỗ${c.stone ? `, ${num(c.stone)} đá` : ""}, ${num(c.work)} công`; };
+  const price = (b: BuildingRow, level: number) => { const c = costOf(b, level); return `${num(c.wood)} gỗ${c.stone ? `, ${num(c.stone)} đá` : ""}${level > 1 ? `, ${num(c.work)} công` : ""}`; };
   async function place(cells: number[]) {
     if (!brush) return; const { id, grade: g } = brush, n = Math.min(cells.length, stock(id, g)), b = BUILDINGS.get(id)!;
-    await act({ type: "place", id, grade: g, cells: cells.slice(0, n) }, n < cells.length ? `Kho chỉ còn ${n} thẻ, đã đặt ${n} ô.` : `Đã giao thợ dựng ${n > 1 ? `${n} ` : ""}${b.name}.`);
+    await act({ type: "place", id, grade: g, cells: cells.slice(0, n) }, n < cells.length ? `Kho chỉ còn ${n} thẻ, đã đặt ${n} ô.` : `Đã đặt ${n > 1 ? `${n} ` : ""}${b.name}.`);
   }
   function bar() {
     const el = $(".bar"), show = !!brush || moving >= 0; el.hidden = !show; root.classList.toggle("placing", show); if (!show) return;
@@ -213,7 +213,7 @@ export async function play(src: Source): Promise<void> {
   function buildList() {
     const q = v.queue, first = q[0], g = (k: number) => v.goods[k]!.have;
     let wait = ""; if (first && first.left < 0) { const c = costOf(BUILDINGS.get(first.id)!, first.level); if (c.wood > g(WOOD) || c.stone > g(STONE)) wait = `Việc đầu tiên đang chờ thêm ${[c.wood > g(WOOD) && `${num(c.wood - g(WOOD))} gỗ`, c.stone > g(STONE) && `${num(c.stone - g(STONE))} đá`].filter(Boolean).join(", ")}.`; }
-    $("#queue").innerHTML = q.length ? `<h3>Đang chờ xây: ${q.length} việc</h3><p>${v.hands.build} thợ làm được khoảng ${num(v.hands.build * R.BUILD_OUT)} công mỗi năm. ${wait}</p>${q.slice(0, 5).map((x) => `<button class="line" data-cell="${x.cell}"><span>${esc(BUILDINGS.get(x.id)!.name)}<small>${x.level > 1 ? `Nâng lên cấp ${x.level}` : "Xây mới"}</small></span><em>${num(x.left < 0 ? costOf(BUILDINGS.get(x.id)!, x.level).work : x.left)} công</em></button>`).join("")}` : "<p>Thợ đang rảnh. Chọn một thẻ dưới đây rồi chạm lên bản đồ.</p>";
+    $("#queue").innerHTML = q.length ? `<h3>Hàng chờ: ${q.length} việc</h3><p>${v.hands.build} thợ làm được khoảng ${num(v.hands.build * R.BUILD_OUT)} công mỗi năm. ${wait}</p>${q.slice(0, 5).map((x) => `<button class="line" data-cell="${x.cell}"><span>${esc(BUILDINGS.get(x.id)!.name)}<small>${x.level > 1 ? `Nâng lên cấp ${x.level}` : "Xây mới"}</small></span><em>${num(x.left < 0 ? costOf(BUILDINGS.get(x.id)!, x.level).work : x.left)} công</em></button>`).join("")}` : "<p>Chọn thẻ rồi chạm hoặc quét lên đất. Đủ gỗ và đá là đặt được ngay.</p>";
     on($("#queue"), "[data-cell]", (b) => { stop(); picked = Number(b.dataset.cell); map.setMode("tap", picked); if (innerWidth <= 760) { tab = undefined; panel(); } card(); });
     const list = v.cards.map((c) => ({ ...c, b: BUILDINGS.get(c.id)! })).filter(({ b }) => (!filter.group || b.group === filter.group) && (!filter.terrain || fits(b, Number(filter.terrain)))).sort((a, z) => (v.paths.open.length ? 0 : Number(z.b.effect === "cho_tu") - Number(a.b.effect === "cho_tu")) || Number(isHome(z.b)) - Number(isHome(a.b)) || Number(z.b.makes === RICE) - Number(a.b.makes === RICE) || z.grade - a.grade || a.id - z.id);
     $(".list").innerHTML = (list.slice(0, shown).map(({ b, count, grade: g }) => { const locked = b.tier > v.tier.index; return `<button class="item" data-id="${b.id}" data-grade="${g}"${locked ? " disabled" : ""}><img alt="" src="${map.icon(b.id, 1)}"><span><b>${esc(b.name)}</b>${g ? ` ${grade(g)}` : ""}<small class="does">${esc(does(b))}</small><small>${locked ? `Mở ở ${TIER_NAMES[b.tier]}` : siteText(b)}</small></span><em>×${count}</em></button>`; }).join("") || "<p>Không có thẻ nào hợp. Mở rương hoặc quay ở bảng Quay để có thêm thẻ.</p>") + (list.length > shown ? `<button id="more">Xem thêm ${list.length - shown} loại</button>` : "");

@@ -111,7 +111,7 @@ function todo(t: Clan) {
     add("site", built ? "Chỗ tu chưa chạy. Cho người lớn đến quản lý." : "Dựng chỗ tu để người có linh căn bắt đầu tu.");
   }
   if (sum.homes <= families(t) && !t.queue.some((q) => isHome(BUILDINGS.get(q.id)!))) add("homes", "Hết nhà trống nên chưa ai cưới được.");
-  if (!t.queue.length && t.cards.size) add("build", "Thợ đang rảnh. Đặt thêm công trình từ kho.");
+  if (!t.queue.length && t.cards.size) add("build", "Có thẻ trong kho. Đủ vật liệu là đặt được ngay.");
   if (t.homeChests || t.tradeChests) add("chest", `Có ${t.homeChests + t.tradeChests} rương chưa mở.`);
   if (t.freePulls) add("pull", `Còn ${t.freePulls} lượt quay miễn phí.`);
   if (!t.secluded.length && t.people.some((p) => p.realm > 0 && p.way >= 0)) add("seclude", "Chỗ bế quan đang trống.");

@@ -7,7 +7,7 @@ import { decode, encode } from "../src/clan/codec.js";
 import { heartExp, library } from "../src/clan/books.js";
 import { breakChance, yearExp } from "../src/clan/cultivate.js";
 import { pull } from "../src/clan/gacha.js";
-import { cellFacing, cellId, cellLevel, fits, pack, terrainAt } from "../src/clan/land.js";
+import { costOf, cellFacing, cellId, cellLevel, fits, pack, terrainAt } from "../src/clan/land.js";
 import { FLAG, KNOWN, ageOf, child, climb, expToFill, isMaxed, newHero, newcomer, related, setFlag, type Person } from "../src/clan/people.js";
 import { clanView, peopleView, personView, type StoredClan } from "../src/clan/play.js";
 import { MAX_EVENTS } from "../src/clan/rules.js";
@@ -92,11 +92,10 @@ describe("bộ lạc từng người", () => {
 });
 
 describe("công trình", () => {
-  it("đặt từ kho, dân tự xây, dỡ thì trả thẻ", () => {
+  it("đặt từ kho có ngay công trình, dỡ thì trả thẻ", () => {
     const t = newClan(4), at = spot(t, B.field); rich(t);
     go(t, { type: "place", id: B.field, grade: 0, cells: [at] }); expect(t.cards.get(B.field * 8)).toBe(2);
     expect(() => go(t, { type: "place", id: B.field, grade: 0, cells: [at] })).toThrow("đang chờ xây");
-    for (let k = 0; k < 4; k++) stepYear(t);
     expect(cellId(t.cells[at]!)).toBe(B.field); expect(t.queue).toHaveLength(0);
     go(t, { type: "demolish", cells: [at] }); expect([t.cells[at], t.cards.get(B.field * 8)]).toEqual([0, 3]);
   });
@@ -109,15 +108,29 @@ describe("công trình", () => {
     t.cells = t.cells.slice(); t.cells[dry] = pack(B.store, 0, 1); expect(() => go(t, { type: "upgrade", cells: [dry] })).toThrow("Cần lên");
     const home = t.cells.findIndex((c) => c && isHome(BUILDINGS.get(cellId(c))!)); expect(() => go(t, { type: "demolish", cells: [home] })).toThrow("đang ở hết nhà");
   });
-  it("chung cư xây đè lên nhà: nhà cũ ở được tới lúc xong rồi trả thẻ", () => {
+  it("chung cư xây đè lên nhà: trả thẻ ngay", () => {
     const t = newClan(4), home = t.cells.findIndex(Boolean); rich(t); t.tier = 2; t.cards.set(B.apartment * 8, 1); const cards = t.cards.get(B.house * 8)!;
-    go(t, { type: "place", id: B.apartment, grade: 0, cells: [home] }); expect(sumOf(t).homes).toBe(5);
-    for (let k = 0; k < 8; k++) stepYear(t);
+    go(t, { type: "place", id: B.apartment, grade: 0, cells: [home] });
     expect([cellId(t.cells[home]!), cellLevel(t.cells[home]!), t.cards.get(B.house * 8)]).toEqual([B.apartment, 1, cards + 1]); expect(sumOf(t).homes).toBe(12);
   });
-  it("thiếu vật liệu thì việc đứng chờ, hủy thì trả lại thẻ", () => {
+  it("quét hai ruộng trừ đúng vật liệu, ghi nhận ngay và không tính lại vào năm sau", () => {
+    const t = newClan(7), cells = [spot(t, B.field), spot(t, B.field, 1)], events = log();
+    const c = costOf(BUILDINGS.get(B.field)!, 1), cards = t.cards.get(B.field * 8)!;
+    t.goods[WOOD] = 2 * c.wood * R.CENT - 1;
+    t.goods[STONE] = 2 * c.stone * R.CENT;
+    const a = { type: "place", id: B.field, grade: 0, cells } as const;
+    expect(() => act(t, a, events)).toThrow("Không đủ vật liệu");
+    expect(cells.map(k => t.cells[k])).toEqual([0, 0]);
+    expect(t.cards.get(B.field * 8)).toBe(cards);
+    t.goods[WOOD] = t.goods[WOOD]! + 1;
+    act(t, a, events);
+    expect(cells.map(k => cellId(t.cells[k]!))).toEqual([B.field, B.field]);
+    expect([t.goods[WOOD], t.goods[STONE], events.built, t.cards.get(B.field * 8)]).toEqual([0,0,2,cards-2]);
+    expect(stepYear(t).built).toBe(0);
+  });
+  it("thiếu vật liệu không trừ thẻ hay tạo việc chờ", () => {
     const t = newClan(4), at = spot(t, B.store); t.goods[WOOD] = t.goods[STONE] = 0;
-    go(t, { type: "place", id: B.store, grade: 0, cells: [at] }); go(t, { type: "cancel", cell: at }); expect([t.queue.length, t.cards.get(B.store * 8)]).toEqual([0, 1]);
+    expect(() => go(t, { type: "place", id: B.store, grade: 0, cells: [at] })).toThrow("Không đủ vật liệu"); expect([t.queue.length, t.cards.get(B.store * 8)]).toEqual([0, 1]);
   });
 });
 
@@ -188,7 +201,7 @@ describe("dữ liệu màn hình", () => {
     let age = R.WAY_AUTO, life = R.LIFE_MIN; mid.forEach((n, k) => { age += n; life += R.LIFE_BONUS[k + 1]!; expect(age).toBeLessThan(life); });
   });
   it("dân phụ thuộc số nhà: ngừng dựng nhà thì dân chững lại, dựng tiếp thì tăng tiếp; mất gần hết dân vẫn đông lại được", () => {
-    const run = (t: Clan, days: number, build: boolean) => { for (let y = 0; y < days * R.YEARS_PER_DAY; y++) { if (y % 3 === 0) visit(t); if (!build) t.queue = t.queue.filter((q) => !isHome(BUILDINGS.get(q.id)!)); stepYear(t); } return t.people.length; };
+    const run = (t: Clan, days: number, build: boolean) => { for (let y = 0; y < days * R.YEARS_PER_DAY; y++) { if (y % 3 === 0) visit(t, build); stepYear(t); } return t.people.length; };
     const start = play(2, 14 * R.YEARS_PER_DAY), still = decode(encode(start, startReport(start))).clan, homes = sumOf(still).homes, full = run(still, 10, false), later = run(still, 10, false);
     expect(sumOf(still).homes).toBe(homes); expect(Math.abs(later - full)).toBeLessThan(full * 0.2); expect(later).toBeLessThan(homes * 6); expect(run(start, 20, true)).toBeGreaterThan(later * 2);
     const few = play(3, 24); remove(few, new Set(few.people.slice(6).map((p) => p.id)), byId(few)); expect(few.people).toHaveLength(6); expect(run(few, 10, true)).toBeGreaterThan(150);

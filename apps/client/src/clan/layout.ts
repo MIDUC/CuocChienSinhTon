@@ -1,6 +1,6 @@
 /** Phần tính toán của bản đồ, không đụng Pixi: ô đất hoang quanh làng, tọa độ ô, và đám đông đại diện. */
 import { Rng } from "@gameque/shared";
-import { parcelAt } from "../../../server/src/tribe/land.js";
+import { parcelAt } from "../../../server/src/clan/land.js";
 
 export const SIDE = 10;
 export interface LandTile { terrain: string; variant: number; x: number; y: number; parcel: number }
@@ -10,7 +10,7 @@ export function nameSeed(name: string): number {
   return h >>> 0;
 }
 /** Các mảnh của bộ lạc cùng một vành rừng, hồ, núi. Địa hình của mỗi mảnh hoang cố định theo tên bộ lạc và vị trí. */
-export function landTiles(parcels: readonly (readonly [number, number] | number[])[], seed: number): LandTile[] {
+export function landTiles(parcels: readonly (readonly number[])[], seed: number): LandTile[] {
   const own = new Map(parcels.map((p, n) => [`${p[0]},${p[1]}`, n])), out = new Map<string, LandTile>();
   const xs = parcels.map((p) => p[0]!), ys = parcels.map((p) => p[1]!), maxX = Math.max(...xs) + 1, maxY = Math.max(...ys) + 1;
   for (let y = Math.min(...ys) - 1; y <= maxY; y++) for (let x = Math.min(...xs) - 1; x <= maxX; x++) {
@@ -35,18 +35,17 @@ export function cellAt(parcels: readonly (readonly number[])[], i: number, j: nu
 export type Look = "child" | "elder" | "farm" | "gather" | "build" | "guard" | "qi" | "foundation" | "core" | "nascent";
 export type JobKey = "farm" | "gather" | "build" | "guard";
 export const JOB_KEYS: readonly JobKey[] = ["farm", "gather", "build", "guard"];
-interface Crowd { population: number; workers: number; jobs: Record<JobKey, number>; bands: { count: number }[]; realms: { count: number }[] }
+interface Crowd { population: { total: number; children: number; realms: readonly number[] }; hands: Record<JobKey, number> }
 export const MAX_WALKERS = 140;
 /** Vài chục đến 140 người đại diện, giữ gần đúng tỉ lệ nghề, tuổi và người tu luyện. */
 export function crowd(v: Crowd): Look[] {
-  if (!v.population) return [];
-  const total = Math.min(MAX_WALKERS, 14 + Math.floor(Math.sqrt(v.population) * .62)), out: Look[] = [];
-  const add = (look: Look, people: number, max = total) => { const n = people > 0 ? Math.min(max, people, Math.max(1, Math.round((total * people) / v.population))) : 0; for (let k = 0; k < n; k++) out.push(look); };
+  const { total: people, children, realms } = v.population; if (!people) return [];
+  const total = Math.min(MAX_WALKERS, people, 14 + Math.floor(Math.sqrt(people) * 1.8)), out: Look[] = [];
+  const add = (look: Look, count: number, max = total) => { const n = count > 0 ? Math.min(max, count, Math.max(1, Math.round((total * count) / people))) : 0; for (let k = 0; k < n; k++) out.push(look); };
   // Người tu cao rất ít nên luôn được vẽ ít nhất một người.
-  add("nascent", v.realms[4]!.count, 6); add("core", v.realms[3]!.count, 10); add("foundation", v.realms[2]!.count); add("qi", v.realms[1]!.count);
-  add("child", v.bands[0]!.count + v.bands[1]!.count);
-  for (const job of JOB_KEYS) add(job, Math.floor((v.workers * v.jobs[job]) / 100));
-  add("elder", v.bands.slice(6).reduce((n, b) => n + b.count, 0));
+  add("nascent", (realms[4] ?? 0) + (realms[5] ?? 0), 6); add("core", realms[3] ?? 0, 10); add("foundation", realms[2] ?? 0); add("qi", realms[1] ?? 0);
+  add("child", children); for (const job of JOB_KEYS) add(job, v.hands[job]);
+  add("elder", people - children - JOB_KEYS.reduce((n, k) => n + v.hands[k], 0));
   return out.slice(0, MAX_WALKERS);
 }
 /** Kéo một thanh nghề: ba nghề kia co giãn theo tỉ lệ đang có, tổng luôn đúng 100. */

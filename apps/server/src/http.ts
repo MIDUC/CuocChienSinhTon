@@ -13,7 +13,6 @@ import { loadGame, json } from "./game/repository.js";
 import { config } from "./config.js";
 import { TICK_MS } from "@gameque/shared";
 import { gzip } from "node:zlib";
-import { TribeService } from "./tribe/service.js";
 import { ClanService } from "./clan/service.js";
 
 interface Options {origins?:string[];secureCookies?:boolean;staticDir?:string;clock?:()=>number;testTools?:boolean}
@@ -37,7 +36,7 @@ function token(req:IncomingMessage):string|undefined{
   return req.headers.cookie?.split(";").map((c)=>c.trim()).find((c)=>c.startsWith("game_session="))?.slice(13);
 }
 export function gameServer(db:Database,executor:Executor,opt:Options={}){
-  const service=new GameService(db,executor),tribes=new TribeService(db),clans=new ClanService(db),limit=new RateLimit(),clock=opt.clock??Date.now;
+  const service=new GameService(db,executor),clans=new ClanService(db),limit=new RateLimit(),clock=opt.clock??Date.now;
   const origins=new Set(opt.origins??["http://localhost:5173","http://127.0.0.1:5173","capacitor://localhost","http://localhost","https://localhost"]);
   const cookie=(value:string,age=604800)=>`game_session=${value}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${age}${opt.secureCookies?"; Secure":""}`;
   const server=createServer(async(req,res)=>{
@@ -71,7 +70,6 @@ export function gameServer(db:Database,executor:Executor,opt:Options={}){
       if(path==="/api/clan"&&req.method==="GET"){send(200,{clan:await clans.state(id,now),testTools:!!opt.testTools});return;}
       if(path==="/api/clan/people"&&req.method==="GET"){send(200,await clans.people(id,new URL(req.url??"/","http://x").searchParams,now));return;}
       if(path.startsWith("/api/clan/person/")&&req.method==="GET"){send(200,{person:await clans.person(id,path.slice(17),now)});return;}
-      if(path==="/api/tribe"&&req.method==="GET"){send(200,{tribe:await tribes.state(id,now),testTools:!!opt.testTools});return;}
       if(path==="/api/catalog"&&req.method==="GET"){send(200,{terrains:config.sim.terrains,slots:config.sim.slots,genes:[...config.genes.values()].map(({code,name,desc,rarity,kind})=>({code,name,desc,rarity,kind})),equipment:[...config.equipment.values()]});return;}
       if(path==="/api/leaderboard"&&req.method==="GET"){send(200,await service.leaderboard());return;}
       if(path==="/api/challenges"&&req.method==="GET"){send(200,await service.challenges(id));return;}
@@ -87,12 +85,6 @@ export function gameServer(db:Database,executor:Executor,opt:Options={}){
       if(path==="/api/clan/act"){send(200,await clans.act(id,uuid(input.requestId),input.action,now));return;}
       if(path==="/api/clan/seen"){send(200,{clan:await clans.seen(id,input,now)});return;}
       if(path==="/api/clan/skip"&&opt.testTools){send(200,{clan:await clans.skip(id,uuid(input.requestId),input,now)});return;}
-      if(path==="/api/tribe"){send(200,{tribe:await tribes.create(id,input,now)});return;}
-      if(path==="/api/tribe/jobs"){send(200,{tribe:await tribes.jobs(id,input,now)});return;}
-      if(path==="/api/tribe/appoint"){send(200,await tribes.appoint(id,uuid(input.requestId),input,now));return;}
-      if(path==="/api/tribe/land"){send(200,await tribes.land(id,uuid(input.requestId),input,now));return;}
-      if(path==="/api/tribe/skip"&&opt.testTools){send(200,{tribe:await tribes.skip(id,uuid(input.requestId),input,now)});return;}
-      if(path==="/api/tribe/seen"){send(200,{tribe:await tribes.seen(id,integer(input.year,0),now)});return;}
       if(path==="/api/command"){send(200,await service.transact(id,uuid(input.requestId),command(input.command),now));return;}
       if(path==="/api/pve"){send(200,await service.pve(id,uuid(input.requestId),input.ids===undefined?undefined:ids(input.ids),now));return;}
       if(path==="/api/challenges"){send(200,await service.challenge(id,uuid(input.defender),uuid(input.requestId),now));return;}
@@ -101,7 +93,7 @@ export function gameServer(db:Database,executor:Executor,opt:Options={}){
     }catch(error){if(error instanceof GameError){send(error.status,{error:error.message});return;}const e=error as Error&{code?:string};if(limit.allow(`error:${e.code??e.name}`,1,clock()))console.error("Lỗi xử lý game:",{code:e.code,message:e.message});send(500,{error:"Không xử lý được yêu cầu. Tiến trình đã lưu được giữ nguyên."});}
   });
   server.requestTimeout=15000;server.headersTimeout=10000;server.keepAliveTimeout=5000;
-  return {server,service,tribes,clans};
+  return {server,service,clans};
 }
 async function serveStatic(path:string,res:ServerResponse,dir:string):Promise<boolean>{
   const root=resolve(dir),target=resolve(root,"."+decodeURIComponent(path));

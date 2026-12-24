@@ -1,12 +1,12 @@
 /** Phần chơi không đụng DB hay Node: tính bù, dữ liệu màn hình. Điều người chơi chưa biết (hệ hợp, tên thể chất, tư chất chưa đo) không bao giờ có trong dữ liệu trả về. */
 import { MAX_CATCHUP_TICKS, TICK_MS } from "@gameque/shared";
 import { GameError } from "../game/model.js";
-import { GOODS, HERO_GRADES, PATHS, REALMS, ROOTS, SPIRIT_STONE, TIER_NAMES, TRAITS, VOCATIONS } from "./catalog.js";
+import { BUILDINGS, GOODS, HERO_GRADES, PATHS, REALMS, ROOTS, SPIRIT_STONE, TIER_NAMES, TRAITS, VOCATIONS, isHome } from "./catalog.js";
 import { act, type ActionResult, type ClanAction } from "./actions.js";
 import { EVENTS, families, foodNeed, handsOf, lodgers, nextTier, pathsLeft, person, raidPct, stepYear, storeCap, sumOf, type Clan, type YearLog } from "./clan.js";
 import { breakChance, peopleByWay, placeBonus, realmCap, signsOf, tried, yearExp } from "./cultivate.js";
 import { pinned } from "./gacha.js";
-import { parcelAt, parcelOf } from "./land.js";
+import { cellId, parcelAt, parcelOf } from "./land.js";
 import { FLAG, KNOWN, ROOT_KINDS, ageOf, expNeed, has, isMaxed, lifeOf, nameOf, realmText, rootKind, suits, type Person } from "./people.js";
 import { dailyQuests, quests } from "./quests.js";
 import { eventText, record, startReport, type Report } from "./report.js";
@@ -92,7 +92,11 @@ function todo(t: Clan) {
   if (pathsLeft(t) > 0) add("paths", `Được chọn thêm ${pathsLeft(t)} hệ tu.`);
   for (const [a, b] of t.proposals) add("proposal", `${nm(person(t, a)!)} và ${nm(person(t, b)!)} xin cưới.`, a);
   for (const p of t.people) if (has(p, FLAG.MANUAL) && isMaxed(p) && !p.rest && p.realm < realmCap(p)) add("break", `${nm(p)} đã tới bình cảnh, chờ bạn cho đột phá.`, p.id);
-  if (sum.homes <= families(t)) add("homes", "Hết nhà trống nên chưa ai cưới được.");
+  if (t.paths.length && !sum.open.some(Boolean) && !t.queue.some((q) => BUILDINGS.get(q.id)!.effect === "cho_tu")) {
+    const built = t.cells.some((c) => c && BUILDINGS.get(cellId(c))!.effect === "cho_tu");
+    add("site", built ? "Chỗ tu chưa chạy. Cho người lớn đến quản lý." : "Dựng chỗ tu để người có linh căn bắt đầu tu.");
+  }
+  if (sum.homes <= families(t) && !t.queue.some((q) => isHome(BUILDINGS.get(q.id)!))) add("homes", "Hết nhà trống nên chưa ai cưới được.");
   if (!t.queue.length && t.cards.size) add("build", "Thợ đang rảnh. Đặt thêm công trình từ kho.");
   if (t.homeChests || t.tradeChests) add("chest", `Có ${t.homeChests + t.tradeChests} rương chưa mở.`);
   if (t.freePulls) add("pull", `Còn ${t.freePulls} lượt quay miễn phí.`);
@@ -104,7 +108,7 @@ function todo(t: Clan) {
 export function clanView(s: StoredClan, now: number) {
   const t = s.clan, tier = R.TIERS[t.tier]!, sum = sumOf(t), hands = handsOf(t), next = nextTier(t), x = s.report.totals, realms = REALMS.map(() => 0);
   let children = 0, rooted = 0; for (const p of t.people) { realms[p.realm]!++; if (ageOf(p, t.year) < R.WORK_FROM) children++; if (p.roots) rooted++; }
-  const parcels = Array.from({ length: t.cells.length / R.PARCEL_CELLS }, (_, n) => ({ ...parcelAt(n), ...parcelOf(t.seed, n) }));
+  const parcels = Array.from({ length: t.cells.length / R.PARCEL_CELLS }, (_, n) => ({ at: parcelAt(n), ...parcelOf(t.seed, n) }));
   return {
     name: s.name, version: s.version, year: t.year, now, nextYearAt: s.lastYearAt + YEAR_MS,
     tier: { index: t.tier, name: TIER_NAMES[t.tier]!, cap: tier.cap, pins: { used: pinned(t), max: R.PINS[t.tier]! } },

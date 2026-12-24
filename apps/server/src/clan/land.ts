@@ -1,10 +1,28 @@
 /** Đất: địa hình từng ô, linh mạch, và sức của công trình. Ô thứ k thuộc mảnh floor(k/100); cột k % 10, hàng floor(k/10) % 10. */
 import { Rng } from "@gameque/shared";
-import { neighbours } from "../tribe/land.js";
 import { B, BUILDINGS, FIRST_SITE, HOMES, PATHS, isHome, type BuildingRow, type EffectKey } from "./catalog.js";
 import * as R from "./rules.js";
 
-export { neighbours, parcelAt } from "../tribe/land.js";
+/** Tọa độ mảnh thứ n, xoắn ốc quanh mảnh đầu nên mảnh mới luôn kề đất cũ. */
+export function parcelAt(n: number): [number, number] {
+  let x = 0, y = 0, dx = 1, dy = 0, run = 1, left = 1, turns = 0;
+  for (let k = 0; k < n; k++) {
+    x += dx; y += dy;
+    if (--left === 0) { [dx, dy] = [-dy, dx]; if (++turns % 2 === 0) run++; left = run; }
+  }
+  return [x, y];
+}
+const SIDE = 10, LAST = R.TIERS.at(-1)!.parcels * R.PARCEL_CELLS;
+const NEAR: readonly (readonly number[])[] = (() => {
+  const key = (x: number, y: number) => (y + 500) * 1000 + x + 500, at = new Map<number, number>(), spot: [number, number][] = [];
+  for (let k = 0; k < LAST; k++) {
+    const [px, py] = parcelAt(Math.floor(k / R.PARCEL_CELLS)), x = px * SIDE + (k % SIDE), y = py * SIDE + (Math.floor(k / SIDE) % SIDE);
+    spot.push([x, y]); at.set(key(x, y), k);
+  }
+  return spot.map(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => at.get(key(x + a!, y + b!))).filter((k): k is number => k !== undefined));
+})();
+/** Các ô kề bốn hướng, tính cả ô của mảnh bên cạnh. */
+export const neighbours = (cell: number): readonly number[] => NEAR[cell] ?? [];
 
 /** Mỗi ô lưu một số: 0 trống, còn lại là mã × 64 + phẩm × 8 + cấp (1–5). */
 export const pack = (id: number, grade: number, level: number): number => id * 64 + grade * 8 + level;

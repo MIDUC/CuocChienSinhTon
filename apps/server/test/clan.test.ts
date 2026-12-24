@@ -12,7 +12,7 @@ import { clanView, peopleView, personView, type StoredClan } from "../src/clan/p
 import { MAX_EVENTS } from "../src/clan/rules.js";
 import * as R from "../src/clan/rules.js";
 import { record, startReport } from "../src/clan/report.js";
-import { visit } from "../src/sim-clan.js";
+import { visit } from "../src/sim-bo-lac.js";
 
 const log = (): YearLog => ({ births: 0, deaths: 0, starved: 0, settlers: 0, weddings: 0, built: 0, fed: 100, events: [] });
 const go = (t: Clan, a: ClanAction) => act(t, a, log());

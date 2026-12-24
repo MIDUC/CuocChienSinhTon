@@ -131,6 +131,8 @@ export function canWed(t: Clan, a: Person, b: Person): string | undefined {
   return undefined;
 }
 function weddings(t: Clan, homes: number, log: YearLog): void {
+  // Để lâu quá tuổi cưới thì lời xin tự hết.
+  if (t.proposals.length) t.proposals = t.proposals.filter((x) => x.every((id) => ageOf(person(t, id)!, t.year) <= R.WED_TO));
   let free = homes - families(t);
   if (free <= 0) return;
   const rng = stream(t, 0x2f0b4c47), busy = new Set(t.proposals.flat()), men: Person[] = [], women: Person[] = [], extra = bonusOf(t, sumOf(t), "sinh", t.people.length);

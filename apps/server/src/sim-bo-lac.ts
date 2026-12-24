@@ -1,48 +1,109 @@
 /**
- * Mô phỏng bộ lạc tu tiên trên terminal, không cần DB.
- *   pnpm sim:bo-lac [seed] [ngày thật]        xem một bộ lạc từng ngày
- *   pnpm sim:bo-lac quet [số lượt] [ngày thật]  chạy nhiều seed, in mốc lên cấp
+ * Người chơi máy cho bộ lạc bản mới, không cần DB.
+ *   pnpm sim:bo-lac [seed] [ngày thật]          xem một bộ lạc theo ngày
+ *   pnpm sim:bo-lac quet [số lượt] [ngày thật]  chạy nhiều seed, in mốc ngày
+ * Máy chơi kiểu đều tay: vào 4 lần mỗi ngày thật, không nạp, quay hết vàng, dồn thẻ cho một người.
  */
-import { REALMS, TIERS, TRIBE_YEARS_PER_DAY } from "./tribe/rules.js";
-import { autoJobs, newTribe, population, realmCounts, stepYear } from "./tribe/tribe.js";
+import { act, type ClanAction } from "./clan/actions.js";
+import { B, BUILDINGS, PATHS, REALMS, RICE, STONE, TIER_NAMES, WOOD, isHome } from "./clan/catalog.js";
+import { families, foodNeed, nextTier, newClan, pathsLeft, person, stepYear, sumOf, type Clan, type YearLog } from "./clan/clan.js";
+import { realmCap, tried, yearsLeft } from "./clan/cultivate.js";
+import { allowed, pinned } from "./clan/gacha.js";
+import { cellId, cellLevel, fits, isVein, terrainAt } from "./clan/land.js";
+import { FLAG, KNOWN, ageOf, has, isMaxed, rootKind, suits, type Person } from "./clan/people.js";
+import { dailyQuests, quests } from "./clan/quests.js";
+import * as R from "./clan/rules.js";
 
-const args = process.argv.slice(2);
-const day = (year: number) => (year / TRIBE_YEARS_PER_DAY).toFixed(1);
+const blankLog = (): YearLog => ({ births: 0, deaths: 0, starved: 0, settlers: 0, weddings: 0, built: 0, fed: 100, events: [] });
+const speedOf = (p: Person) => p.apt * R.ROOT_SPEED[rootKind(p.roots)]!;
 
-if (args[0] === "quet") {
-  const runs = Number(args[1] ?? 40), days = Number(args[2] ?? 90);
-  const reach: number[][] = TIERS.map(() => []), full: number[] = [], lowest: number[] = [], end: number[][] = [];
-  let hungryYears = 0, starved = 0;
-  for (let seed = 1; seed <= runs; seed++) {
-    const t = newTribe(seed);
-    let min = population(t), isFull = false;
-    for (let y = 1; y <= days * TRIBE_YEARS_PER_DAY; y++) {
-      const r = stepYear(t), n = population(t);
-      if (r.tierUp) reach[t.tier]!.push(y);
-      if (!isFull && n >= 45000) { isFull = true; full.push(y); }
-      if (r.fed < 100) hungryYears++;
-      starved += r.starved;
-      min = Math.min(min, n);
-    }
-    lowest.push(min);
-    end.push([population(t), ...realmCounts(t).slice(1), t.named.length]);
-  }
-  const mid = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)]!;
-  const line = (a: number[]) => a.length ? `${day(Math.min(...a))} / ${day(mid(a))} / ${day(Math.max(...a))}  (${a.length}/${runs} lượt)` : "chưa lượt nào";
-  console.log(`${runs} lượt × ${days} ngày thật (${days * TRIBE_YEARS_PER_DAY} năm game). Ngày đạt: sớm nhất / giữa / muộn nhất`);
-  TIERS.forEach((x, k) => { if (k) console.log(`  ${x.name}: ${line(reach[k]!)}`); });
-  console.log(`  45.000 dân: ${line(full)}`);
-  console.log(`Dân thấp nhất từng có: ${Math.min(...lowest)}. Năm thiếu ăn: ${((hungryYears * 100) / (runs * days * TRIBE_YEARS_PER_DAY)).toFixed(1)}%, chết đói ${Math.round(starved / runs)} người mỗi lượt.`);
-  console.log(`Cuối kỳ, trung vị: ${["dân", ...REALMS.slice(1), "có tên"].map((name, k) => `${name} ${mid(end.map((e) => e[k]!))}`).join(", ")}`);
-} else {
-  const seed = Number(args[0] ?? 1), days = Number(args[1] ?? 60);
-  const t = newTribe(seed);
-  console.log(`Seed ${seed}, ${days} ngày thật\nNgày | Năm | Cấp | Dân/Chỗ ở | No | Lương thực | ${REALMS.slice(1).join("/")} | Ruộng/Khai thác/Xây/Canh`);
-  for (let y = 1; y <= days * TRIBE_YEARS_PER_DAY; y++) {
-    const r = stepYear(t);
-    if (r.tierUp) console.log(`     ★ Năm ${y}: lên ${TIERS[t.tier]!.name}`);
-    if (y % TRIBE_YEARS_PER_DAY) continue;
-    const j = t.jobs ?? autoJobs(t);
-    console.log([y / TRIBE_YEARS_PER_DAY, y, TIERS[t.tier]!.name, `${population(t)}/${t.homes}`, `${r.fed}%`, Math.floor(t.food / 100), realmCounts(t).slice(1).join("/"), `${j.farm}/${j.gather}/${j.build}/${j.guard}`].join(" | "));
-  }
+/** Một lần vào game. */
+export function visit(t: Clan): void {
+  const log = blankLog();
+  const go = (a: ClanAction) => { try { return act(t, a, log); } catch { return undefined; } };
+  if (pathsLeft(t) > 0) go({ type: "paths", paths: PATHS.map((_, i) => i).filter((i) => !t.paths.includes(i)).slice(0, pathsLeft(t)) });
+  quests(t).forEach((q, index) => { if (q.done && !q.claimed) go({ type: "quest", index }); });
+  dailyQuests(t).forEach((q, index) => { if (q.done && !q.claimed) go({ type: "daily", index }); });
+  while (t.homeChests) go({ type: "homeChest" });
+  while (t.tradeChests) go({ type: "tradeChest", good: 19 });
+  if (t.goldBought < R.GOLD_PER_DAY && t.silver > R.SILVER_PER_GOLD[t.tier]! * 200 * R.CENT) go({ type: "buyGold", count: R.GOLD_PER_DAY - t.goldBought });
+  while (t.freePulls || t.gold >= R.PULL_GOLD) if (!go({ type: "pull", times: 1 })) break;
+  buildUp(t, go);
+  tend(t, go);
 }
+function buildUp(t: Clan, go: (a: ClanAction) => unknown): void {
+  const waiting = new Set(t.queue.map((q) => q.cell)), free = t.cells.map((_, at) => at).filter((at) => !t.cells[at] && !waiting.has(at));
+  const spot = (id: number, vein: boolean) => { const b = BUILDINGS.get(id)!, ok = free.filter((at) => fits(b, terrainAt(t.seed, at))); return ok.find((at) => isVein(t.seed, at) === vein) ?? ok[0]; };
+  const put = (id: number, max: number) => {
+    for (const grade of [4, 3, 2, 1, 0]) while (max > 0 && (t.cards.get(id * 8 + grade) ?? 0) > 0) {
+      const at = spot(id, BUILDINGS.get(id)!.effect === "cho_tu"); if (at === undefined || !go({ type: "place", id, grade, cells: [at] })) return;
+      free.splice(free.indexOf(at), 1); max--;
+    }
+  };
+  const have = (id: number) => t.cells.filter((c) => c && cellId(c) === id).length + t.queue.filter((q) => q.id === id && q.level === 1).length;
+  const fieldOut = t.cells.reduce((n, c) => n + (c && BUILDINGS.get(cellId(c))!.makes === RICE ? R.FIELD_OUT[cellLevel(c) - 1]! : 0), 0) + t.queue.filter((q) => BUILDINGS.get(q.id)!.makes === RICE).length * 10;
+  let hungry = Math.ceil((foodNeed(t) / R.CENT) * 1.3) - fieldOut; if (hungry > 0) { put(B.field, Math.ceil(hungry / 10)); put(B.terrace, 2); }
+  put(B.logging, Math.max(0, 1 + t.tier * 2 - have(B.logging))); put(B.quarry, Math.max(0, 1 + t.tier * 2 - have(B.quarry)));
+  const spare = Math.max(0, sumOf(t).homes + t.queue.filter((q) => isHome(BUILDINGS.get(q.id)!)).length - families(t));
+  if (spare < 6 + t.people.length / 15 && free.length < 30) t.cells.forEach((c, at) => {
+    if (c && isHome(BUILDINGS.get(cellId(c))!) && !waiting.has(at) && t.queue.length < 20 && (t.cards.get(B.apartment * 8) ?? 0) > 0) go({ type: "place", id: B.apartment, grade: 0, cells: [at] });
+  });
+  if (spare < 6 + t.people.length / 15) for (const id of [B.apartment, B.house, B.stoneHouse, B.floatHouse]) put(id, 4);
+  // Nâng ruộng và trại trước, rồi tới phần còn lại, mỗi lần vài việc.
+  if (t.queue.length < 12) {
+    const rows = t.cells.map((c, at) => ({ c, at })).filter(({ c, at }) => c && !waiting.has(at) && !isHome(BUILDINGS.get(cellId(c))!) && cellLevel(c) <= t.tier && cellLevel(c) < R.MAX_LEVEL);
+    const key = ({ c }: { c: number }) => { const b = BUILDINGS.get(cellId(c))!; return (b.makes === RICE ? (hungry > 0 ? -10 : 0) : b.makes === WOOD || b.makes === STONE ? -5 : b.path ? 1 : 3) + cellLevel(c) * 2; };
+    for (const { at } of rows.sort((a, b) => key(a) - key(b)).slice(0, 6)) go({ type: "upgrade", cells: [at] });
+  }
+  if (t.queue.length < 20) for (const key of [...t.cards.keys()]) { const b = BUILDINGS.get(key >> 3)!; if (!isHome(b) && b.makes !== RICE && allowed(t, b) && free.length > 15) put(b.id, 1); }
+}
+function tend(t: Clan, go: (a: ClanAction) => unknown): void {
+  for (const [a, b] of [...t.proposals]) go({ type: "proposal", a, b, accept: true });
+  const year = t.year, rooted = t.people.filter((p) => p.roots).sort((a, b) => speedOf(b) - speedOf(a));
+  for (const p of rooted) if (!has(p, FLAG.PINNED) && pinned(t) < R.PINS[t.tier]!) go({ type: "pin", id: p.id, on: true });
+  const worst = [...rooted].reverse().find((p) => has(p, FLAG.PINNED) && p.realm < 2), best = rooted.find((p) => !has(p, FLAG.PINNED));
+  if (worst && best && speedOf(best) > speedOf(worst) * 1.2 && !t.secluded.includes(worst.id)) { go({ type: "pin", id: worst.id, on: false }); go({ type: "pin", id: best.id, on: true }); }
+  const open = PATHS.map((_, i) => i).filter((i) => sumOf(t).open[i]);
+  for (const p of rooted) if (has(p, FLAG.PINNED) && ageOf(p, year) >= R.WAY_FROM) {
+    if (p.known & KNOWN.PATH) { const way = open.find((w) => suits(p, w)); if (way !== undefined && !suits(p, p.way)) go({ type: "way", id: p.id, way }); }
+    else if (p.way < 0) { go({ type: "hold", id: p.id, on: true }); const way = open.find((w) => !tried(p, w)); if (way !== undefined) go({ type: "trial", id: p.id, way }); }
+  }
+  const able = rooted.filter((p) => has(p, FLAG.PINNED) && p.realm > 0 && p.realm < 5 && suits(p, p.way) && !(isMaxed(p) && p.realm >= realmCap(p)));
+  const next = nextTier(t), short = next && next.have < next.need && next.realm <= 2 ? next.realm : 0;
+  // Thiếu người Trúc Cơ để lên cấp thì ưu tiên người gần tới nhất, đủ rồi mới dồn cho người cao nhất.
+  const value = (p: Person) => (short ? (p.realm < short ? 1e7 : 0) : 0) + p.realm * 1e6 + (yearsLeft(t, p) > 40 || p.realm > 2 ? 5e5 : 0) + speedOf(p) + p.layer * 500, pick = able.sort((a, b) => value(b) - value(a))[0];
+  if (!pick) return;
+  if (!t.secluded.includes(pick.id)) { for (const id of t.secluded) go({ type: "seclude", id, on: false }); go({ type: "seclude", id: pick.id, on: true }); }
+  for (const trait of [...t.traitCards]) go({ type: "trait", id: pick.id, trait });
+  for (const [k, years] of R.SPEED_YEARS.entries()) while (t.speed[k] && person(t, pick.id)) if (!go({ type: "speed", id: pick.id, years, count: 1 })) break;
+}
+
+const quantile = (list: number[], q: number) => [...list].sort((a, b) => a - b)[Math.floor(q * (list.length - 1))]!;
+const day = (years: number) => (years / R.YEARS_PER_DAY).toFixed(1);
+function main(): void {
+  const args = process.argv.slice(2), sweep = args[0] === "quet", runs = sweep ? Number(args[1] ?? 20) : 1, days = Number(args[sweep ? 2 : 1] ?? 60);
+  const tiers = TIER_NAMES.map((): number[] => []), realms = REALMS.map((): number[] => []), pops: number[][] = []; let low = 1e9, raids = 0, hunger = 0;
+  for (let s = 0; s < runs; s++) {
+    const t = newClan(sweep ? s + 1 : Number(args[0] ?? 1)), row: number[] = [];
+    if (!sweep) console.log("Ngày | Cấp | Dân/Nhà/Gia đình | No | Lúa/Gỗ/Đá | Bạc/Vàng | Dân tâm | Ô có công trình | Chờ xây | LK/TC/KĐ/NA/HT | Lượt quay");
+    let tier = 0, top = 0;
+    for (let y = 0; y < days * R.YEARS_PER_DAY; y++) {
+      if (y % 3 === 0) visit(t);
+      const log = stepYear(t); low = Math.min(low, t.people.length);
+      if (log.fed < 100) hunger++; raids += log.events.filter((e) => e.kind === "raid").length;
+      while (tier < t.tier) tiers[++tier]!.push(t.year);
+      for (const m = Math.max(...t.people.map((p) => p.realm)); top < m;) realms[++top]!.push(t.year);
+      if (t.year % R.YEARS_PER_DAY === 0) {
+        const d = t.year / R.YEARS_PER_DAY; row[d] = t.people.length;
+        if (!sweep) { const n = REALMS.map((_, r) => t.people.filter((p) => p.realm === r).length), u = (g: number) => Math.floor(t.goods[g]! / R.CENT); console.log([d, TIER_NAMES[t.tier], `${t.people.length}/${sumOf(t).homes}/${families(t)}`, log.fed, `${u(RICE)}/${u(WOOD)}/${u(STONE)}`, `${Math.floor(t.silver / R.CENT)}/${t.gold}`, t.morale, `${t.cells.filter(Boolean).length}/${t.cells.length}`, t.queue.length, n.slice(1).join("/"), t.counters[1]].join(" | ")); }
+      }
+    }
+    pops.push(row);
+    if (!sweep) console.log("Còn thiếu để lên cấp:", nextTier(t));
+  }
+  const line = (list: number[]) => list.length ? `${day(quantile(list, 0))} / ${day(quantile(list, 0.5))} / ${day(quantile(list, 1))} (${list.length}/${runs})` : "chưa có";
+  console.log(`${runs} lượt × ${days} ngày. Mốc: sớm nhất / giữa / muộn nhất`);
+  tiers.forEach((l, k) => { if (k) console.log(`  ${TIER_NAMES[k]}: ${line(l)}`); }); realms.forEach((l, k) => { if (k) console.log(`  ${REALMS[k]} đầu tiên: ${line(l)}`); });
+  console.log(`  Dân mức giữa: ${[3, 7, 14, 21, 32, 45, 60, 90].filter((d) => d <= days).map((d) => `ngày ${d}: ${quantile(pops.map((r) => r[d]!), 0.5)}`).join(", ")}. Ít nhất từng có: ${low}. Mỗi lượt ${(hunger / runs).toFixed(1)} năm đói, ${(raids / runs).toFixed(1)} lần bị cướp.`);
+}
+if (process.argv[1]?.endsWith("sim-bo-lac.ts")) main();

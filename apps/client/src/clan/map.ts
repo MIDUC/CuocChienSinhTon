@@ -2,11 +2,12 @@
 import "pixi.js/unsafe-eval";
 import { Application, Assets, Container, Graphics, Rectangle, Sprite, type Texture } from "pixi.js";
 import { Rng } from "@gameque/shared";
-import { BUILDINGS, cellId, cellLevel } from "../../../server/src/tribe/land.js";
-import type { TribeView } from "../../../server/src/tribe/play.js";
+import { BUILDINGS, isHome } from "../../../server/src/clan/catalog.js";
+import { cellId, cellLevel, pack } from "../../../server/src/clan/land.js";
+import type { ClanView } from "../../../server/src/clan/play.js";
 import { CELL_HH, CELL_HW } from "../render/plots.js";
 import { drawTerrainGrid } from "../render/terrain.js";
-import { drawCell, flies, person, pictureOf } from "./art.js";
+import { drawCell, drawGround, flies, person, pictureOf } from "./art.js";
 import { SIDE, cellAt, cellXY, crowd, landTiles, nameSeed, type Look } from "./layout.js";
 
 /** Tọa độ bản đồ của góc ô nhỏ. */
@@ -16,11 +17,11 @@ interface Baked { tex: Texture; x: number; y: number; scale: number }
 interface Walker { look: Look; box: Container; i: number; j: number; ti: number; tj: number; dir: number; t: number; pace: number; rest: number; rng: Rng }
 export interface MapEvents { tap: (cell: number) => void; paint: (cells: number[]) => void }
 
-export class TribeMap {
-  private app = new Application(); private root = new Container(); private ground = new Container(); private marks = new Graphics(); private things = new Container();
+export class ClanMap {
+  private app = new Application(); private root = new Container(); private ground = new Container(); private patches = new Container(); private alerts = new Graphics(); private marks = new Graphics(); private things = new Container();
   private cache = new Map<string, Baked>(); private icons = new Map<string, string>(); private built = new Map<number, { cell: number; sprite: Sprite }>(); private walkers: Walker[] = [];
-  private parcels: number[][] = []; private cells: readonly number[] = []; private zoom = 1; private x = 0; private y = 0; private span = { x0: 0, x1: 0, y0: 0, y1: 0 };
-  private landKey = ""; private crowdKey = ""; private pointers = new Map<number, { x: number; y: number }>(); private moved = 0; private ready = false;
+  private parcels: (readonly number[])[] = []; private free: (k: number) => boolean = (k) => !this.cells[k]; private cells: readonly number[] = []; private zoom = 1; private x = 0; private y = 0; private span = { x0: 0, x1: 0, y0: 0, y1: 0 };
+  private landKey = ""; private patchKey = ""; private crowdKey = ""; private pointers = new Map<number, { x: number; y: number }>(); private moved = 0; private ready = false;
   private brush?: { id: number; stroke: Set<number>; painting: boolean; hover: number }; private picked = -1; private mode: "tap" | "place" | "move" = "tap";
   private calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
   constructor(private host: HTMLElement, private on: MapEvents) {}
@@ -28,7 +29,7 @@ export class TribeMap {
   async init(): Promise<void> {
     await this.app.init({ resizeTo: this.host, backgroundAlpha: 0, antialias: true, resolution: Math.min(devicePixelRatio, 2), autoDensity: true, preference: "webgl" });
     this.host.prepend(this.app.canvas); this.things.sortableChildren = true;
-    this.root.addChild(this.ground, this.marks, this.things); this.app.stage.addChild(this.root); this.app.ticker.maxFPS = 30;
+    this.root.addChild(this.ground, this.patches, this.marks, this.things, this.alerts); this.app.stage.addChild(this.root); this.app.ticker.maxFPS = 30;
     this.app.ticker.add((t) => this.walk(Math.min(100, t.deltaMS)));
     for (const b of BUILDINGS.values()) { const url = pictureOf(b.id); if (url) await this.loadPicture(b.id, url); }
     this.ready = true; this.controls();
@@ -41,19 +42,20 @@ export class TribeMap {
     catch { /* ảnh hỏng thì dùng hình tạm */ }
   }
 
-  setState(v: TribeView, season: number): void {
+  setState(v: ClanView, season: number): void {
     if (!this.ready) return;
     const seed = nameSeed(v.name), landKey = `${v.name}:${season}:${v.land.parcels.length}`, grown = v.land.parcels.length !== this.parcels.length || !this.landKey.startsWith(v.name + ":");
-    this.parcels = v.land.parcels; this.cells = v.land.cells;
+    this.parcels = v.land.parcels.map((p) => p.at); this.cells = v.land.cells;
     if (landKey !== this.landKey) { this.landKey = landKey; this.drawLand(season, seed); }
-    this.drawCells();
+    this.drawPatches(v); this.drawCells(v);
     if (grown) this.fit();
     const looks = crowd(v), key = `${v.land.parcels.length}:${looks.join()}`;
     if (key !== this.crowdKey) { this.crowdKey = key; this.populate(looks, seed); }
     this.drawMarks(); this.view();
   }
   /** Chọn cách chạm: xem ô, đặt công trình `id`, hoặc chọn chỗ mới cho ô `from`. */
-  setMode(mode: "tap" | "place" | "move", value = -1): void {
+  setMode(mode: "tap" | "place" | "move", value = -1, free: (k: number) => boolean = (k) => !this.cells[k]): void {
+    this.free = free;
     this.mode = mode; this.brush = mode === "place" ? { id: value, stroke: new Set(), painting: false, hover: -1 } : undefined;
     this.picked = mode === "place" ? -1 : value; this.host.dataset.mode = mode; this.drawMarks();
   }
@@ -92,21 +94,37 @@ export class TribeMap {
     }
     this.span = { x0: Math.min(...xs) - 100, x1: Math.max(...xs) + 100, y0: Math.min(...ys) - 62, y1: Math.max(...ys) + 56 };
   }
-  /** Chỉ thay sprite của ô vừa đổi, nên đặt một công trình không dựng lại cả làng. */
-  private drawCells(): void {
-    for (const [k, old] of this.built) if (this.cells[k] !== old.cell) { old.sprite.destroy(); this.built.delete(k); }
-    this.cells.forEach((cell, k) => {
+  /** Nước, núi, linh mạch trên từng ô. Dựng lại khi có ô vừa xây hoặc vừa dỡ. */
+  private drawPatches(v: ClanView): void {
+    const key = v.land.parcels.length + ":" + v.land.cells.map((c) => c ? 1 : 0).join(""); if (key === this.patchKey) return; this.patchKey = key;
+    for (const c of this.patches.removeChildren()) c.destroy();
+    v.land.parcels.forEach((p, n) => p.terrain.forEach((kind, c) => {
+      const k = n * 100 + c, vein = p.veins.includes(c), built = !!v.land.cells[k]; if (!kind && !vein) return;
+      const [i, j] = cellXY(k), look = k % 4;
+      this.patches.addChild(this.place(this.bake(`patch:${kind}:${vein}:${built}:${look}`, () => { const g = new Graphics(); drawGround(g, kind as 0 | 1 | 2, vein, built, look); return g; }), ...point(i + .5, j + .5)));
+    }));
+  }
+  /** Chỉ thay sprite của ô vừa đổi, nên đặt một công trình không dựng lại cả làng. Việc đang chờ xây thì hiện mờ, lưu bằng số âm. */
+  private drawCells(v: ClanView): void {
+    const look = [...v.land.cells]; for (const q of v.queue) if (q.level === 1) look[q.cell] = -pack(q.id, q.grade, 1);
+    for (const [k, old] of this.built) if (look[k] !== old.cell) { old.sprite.destroy(); this.built.delete(k); }
+    look.forEach((cell, k) => {
       if (!cell || this.built.has(k)) return;
-      const [i, j] = cellXY(k), sprite = this.place(this.building(cellId(cell), cellLevel(cell)), ...point(i + .5, j + .5));
+      const [i, j] = cellXY(k), real = Math.abs(cell), sprite = this.place(this.building(cellId(real), cellLevel(real)), ...point(i + .5, j + .5));
+      if (cell < 0) sprite.alpha = .45;
       this.built.set(k, { cell, sprite }); this.things.addChild(sprite);
     });
+    // Dấu than đỏ: công trình không chạy vì chưa có người quản lý hoặc thiếu hàng. Mũi tên vàng: đang chờ nâng cấp.
+    const g = this.alerts; g.clear();
+    v.land.cells.forEach((cell, k) => { if (!cell || v.land.runs[k] || isHome(BUILDINGS.get(cellId(cell))!)) return; const [i, j] = cellXY(k), [x, y] = point(i + .5, j + .5); g.circle(x + 5, y - 12, 2.6).fill(0xd8432f).stroke({ color: 0xffffff, width: .6 }).rect(x + 4.6, y - 13.5, .8, 1.9).fill(0xffffff).circle(x + 5, y - 10.7, .45).fill(0xffffff); });
+    for (const q of v.queue) if (q.level > 1) { const [i, j] = cellXY(q.cell), [x, y] = point(i + .5, j + .5); g.poly([x - 5, y - 15, x - 2.4, y - 11.8, x - 4, y - 11.8, x - 4, y - 9.4, x - 6, y - 9.4, x - 6, y - 11.8, x - 7.6, y - 11.8]).fill(0xf0b73a).stroke({ color: 0x3b4466, width: .5 }); }
   }
   private drawMarks(): void {
     const g = this.marks; g.clear();
     const quad = (k: number) => { const [i, j] = cellXY(k); return [...point(i, j), ...point(i + 1, j), ...point(i + 1, j + 1), ...point(i, j + 1)]; };
-    if (this.mode !== "tap") for (let k = 0; k < this.cells.length; k++) if (!this.cells[k]) g.poly(quad(k)).fill({ color: 0xffffff, alpha: .16 }).stroke({ color: 0xffffff, width: .5, alpha: .7 });
+    if (this.mode !== "tap") for (let k = 0; k < this.cells.length; k++) if (this.free(k)) g.poly(quad(k)).fill({ color: 0xffffff, alpha: .16 }).stroke({ color: 0xffffff, width: .5, alpha: .7 });
     if (this.brush) {
-      if (this.brush.hover >= 0) g.poly(quad(this.brush.hover)).fill({ color: this.cells[this.brush.hover] ? 0xff6b5a : 0xffd54a, alpha: .6 });
+      if (this.brush.hover >= 0) g.poly(quad(this.brush.hover)).fill({ color: !this.free(this.brush.hover) ? 0xff6b5a : 0xffd54a, alpha: .6 });
       for (const k of this.brush.stroke) g.poly(quad(k)).fill({ color: 0xffd54a, alpha: .85 });
     }
     if (this.picked >= 0) g.poly(quad(this.picked)).fill({ color: 0xffd54a, alpha: .55 }).stroke({ color: 0xffffff, width: 1.2 });
@@ -180,14 +198,14 @@ export class TribeMap {
   private controls(): void {
     const c = this.app.canvas, at = (e: { clientX: number; clientY: number }) => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
     const spread = () => { const [a, b] = [...this.pointers.values()]; return a && b ? { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : undefined; };
-    const paint = (k: number) => { const b = this.brush; if (b && k >= 0 && !this.cells[k] && b.stroke.size < 100) { b.stroke.add(k); this.drawMarks(); } };
+    const paint = (k: number) => { const b = this.brush; if (b && k >= 0 && this.free(k) && b.stroke.size < 100) { b.stroke.add(k); this.drawMarks(); } };
     c.addEventListener("wheel", (e) => { e.preventDefault(); const p = at(e); this.zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12, p.x, p.y); }, { passive: false });
     c.addEventListener("pointerdown", (e) => {
       if (!this.pointers.size) this.moved = 0;
       const p = at(e); this.pointers.set(e.pointerId, p); c.setPointerCapture(e.pointerId);
       // Hai ngón là phóng to: bỏ nét đang tô.
       if (this.pointers.size > 1) { if (this.brush) { this.brush.painting = false; this.brush.stroke.clear(); this.drawMarks(); } return; }
-      const k = this.hit(p); if (this.brush && k >= 0 && !this.cells[k]) { this.brush.painting = true; paint(k); }
+      const k = this.hit(p); if (this.brush && k >= 0 && this.free(k)) { this.brush.painting = true; paint(k); }
     });
     c.addEventListener("pointermove", (e) => {
       const p = at(e), old = this.pointers.get(e.pointerId);

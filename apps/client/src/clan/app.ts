@@ -6,7 +6,7 @@ import type { ActionResult, ClanAction } from "../../../server/src/clan/actions.
 import type { MarketAction } from "../../../server/src/clan/market-service.js";
 import type { MarketView } from "../../../server/src/clan/market.js";
 import { ARTS, SKILL_NAMES, FURNACES, PILLS, SPIRIT_STONE, ART_GRADES, ART_KINDS, B, BUILDINGS, EFFECTS, GOODS, GRADES, HERO_GRADES, HOMES, PATHS, REALMS, RICE, STONE, TERRAINS, TIER_NAMES, TRAITS, VOCATIONS, WOOD, isHome, isOpen, vocationOf, type BuildingRow } from "../../../server/src/clan/catalog.js";
-import { cellGrade, cellId, cellLevel, costOf, fits } from "../../../server/src/clan/land.js";
+import { cellFacing, cellGrade, cellId, cellLevel, costOf, fits } from "../../../server/src/clan/land.js";
 import type { Seat, StageResult } from "../../../server/src/clan/army.js";
 import { ROWS } from "../../../server/src/clan/battle.js";
 import { CHAPTERS, chapterOf, foePower, foesOf, isBoss, stageName } from "../../../server/src/clan/stages.js";
@@ -171,16 +171,17 @@ export async function play(src: Source): Promise<void> {
     const el = $(".card"), cell = picked >= 0 ? v.land.cells[picked] ?? 0 : 0, q = picked >= 0 ? queued(picked) : undefined; el.hidden = !cell && !q; if (!cell && !q) return;
     const id = cell ? cellId(cell) : q!.id, level = cell ? cellLevel(cell) : 1, g = cell ? cellGrade(cell) : q!.grade, b = BUILDINGS.get(id)!, home = isHome(b), run = v.land.runs[picked] ?? 0, keeper = v.land.keepers[picked] ?? 0, k = vocationOf(b), vein = v.land.parcels[Math.floor(picked / 100)]!.veins.includes(picked % 100);
     const max = home || level >= R.MAX_LEVEL || level > v.tier.index, same = cell && !home && !max ? v.land.cells.flatMap((x, i) => x && cellId(x) === id && cellLevel(x) === level && !queued(i) ? [i] : []) : [];
-    el.innerHTML = `<div class="head"><img alt="" src="${map.icon(id, level)}"><div><h3>${esc(b.name)}</h3><small>${cell ? `Cấp ${level}` : "Đang chờ xây"} · ${GRADES[g]}</small></div><button id="hide" aria-label="Đóng">×</button></div>
+    el.innerHTML = `<div class="head"><img alt="" style="transform:scaleX(${cellFacing(cell) % 2 ? -1 : 1})" src="${map.icon(id, level, cellFacing(cell))}"><div><h3>${esc(b.name)}</h3><small>${cell ? `Cấp ${level}` : "Đang chờ xây"} · ${GRADES[g]}</small></div><button id="hide" aria-label="Đóng">×</button></div>
       <p>${esc(does(b))}.${vein ? " Đang ở trên linh mạch." : ""}</p>
       ${cell && !home ? `<button id="keeper"><span id="kname">${keeper ? "Người quản lý" : "Chưa có người quản lý"}</span><small>${keeper ? `Đang chạy ${run}%` : "Công trình đang nghỉ"} · nghề hợp: ${k < 0 ? "ai cũng được" : VOCATIONS[k]!}</small></button>` : ""}
       ${q ? `<p class="note">${q.level > 1 ? `Đang chờ nâng lên cấp ${q.level}` : "Thợ xây theo thứ tự trong danh sách"}${q.left >= 0 ? `, còn ${num(q.left)} công` : ""}.</p><div class="row"><button id="first">Làm trước</button><button id="cancel">Hủy</button></div>`
         : wrecking ? `<p>Dỡ sẽ lấy lại thẻ và một nửa gỗ, đá.</p><div class="row"><button id="wreck" class="danger">Dỡ</button><button id="keep">Giữ lại</button></div>`
-        : `${home ? "" : max ? `<p class="note">${level >= R.MAX_LEVEL ? "Đã đạt cấp cao nhất." : `Lên ${TIER_NAMES[level]} để nâng tiếp.`}</p>` : `<button id="up" class="main">Nâng lên cấp ${level + 1}<small>${price(b, level + 1)}</small></button>${same.length > 1 ? `<button id="upall">Nâng cả ${Math.min(100, same.length)} cái cùng loại</button>` : ""}`}<div class="row"><button id="move">Dời</button><button id="ask">Dỡ</button></div>`}`;
+        : `${home ? "" : max ? `<p class="note">${level >= R.MAX_LEVEL ? "Đã đạt cấp cao nhất." : `Lên ${TIER_NAMES[level]} để nâng tiếp.`}</p>` : `<button id="up" class="main">Nâng lên cấp ${level + 1}<small>${price(b, level + 1)}</small></button>${same.length > 1 ? `<button id="upall">Nâng cả ${Math.min(100, same.length)} cái cùng loại</button>` : ""}`}<div class="row"><button id="rotate" title="Xoay 90°">↻ Xoay</button><button id="move">Dời</button><button id="ask">Dỡ</button></div>`}`;
     if (keeper) void src.person(keeper).then((p) => { const x = el.querySelector("#kname"); if (x) x.textContent = `${p.name}${k < 0 ? "" : ` · ${VOCATIONS[k]} ${p.vocations[k]!.value}`}`; }).catch(() => {});
     on(el, "#hide", stop); on(el, "#ask", () => { wrecking = true; card(); }); on(el, "#keep", () => { wrecking = false; card(); });
     on(el, "#up", () => void act({ type: "upgrade", cells: [picked] }, "Đã đưa vào danh sách chờ.")); on(el, "#upall", () => void act({ type: "upgrade", cells: same.slice(0, 100) }, "Đã đưa vào danh sách chờ."));
     on(el, "#first", () => void act({ type: "reorder", cell: picked, to: 0 }, "Thợ sẽ làm việc này trước.")); on(el, "#cancel", () => void act({ type: "cancel", cell: picked }, "Đã hủy, thẻ về kho."));
+    on(el, "#rotate", () => void act({ type: "rotate", cell: picked }));
     on(el, "#move", () => { const from = picked; hideCard(); moving = from; tab = undefined; const b = BUILDINGS.get(cellId(v.land.cells[from]!))!; map.setMode("move", from, (k) => !v.land.cells[k] && !queued(k) && fits(b, terrain(k))); panel(); bar(); });
     on(el, "#wreck", () => void act({ type: "demolish", cells: [picked] }, "Đã dỡ, thẻ về kho.").then((ok) => { if (ok) stop(); }));
     on(el, "#keeper", () => { const at = picked; void pick(`Ai quản lý ${b.name}?`, FURNACES.has(b.id) ? { filter: "cultivators", sort: "realm", voc: 0, page: 0 } : { filter: "free", sort: k < 0 ? "id" : "voc", voc: Math.max(0, k), page: 0 }, (x) => !FURNACES.has(b.id) || !x.secluded, (p) => void act({ type: "keeper", cell: at, id: p.id }, `${p.name} nhận việc. Công trình chạy từ năm sau.`).then(() => $<HTMLDialogElement>("dialog").close())); });

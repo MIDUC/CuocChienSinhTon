@@ -53,3 +53,52 @@ export function patch(kind: number, vein: boolean, built: boolean, variant: numb
   if (vein) prop(c,14,-4,1,5);
   return c;
 }
+
+/** Nối nước theo cạnh chung, kể cả khi hai ô thuộc hai mảnh khác nhau.
+ * Vẽ hết bờ trước rồi phủ nước để không còn đường ngăn giữa lòng sông. */
+export function streams(cells: readonly [number, number][], wet: (i: number, j: number) => boolean) {
+  const layer = new Container(), water = new Graphics(), detail = new Graphics();
+  layer.addChild(water, detail);
+  // Vẽ trong hệ ô vuông rồi chiếu xuống mặt đất nghiêng 2:1.
+  const side = 16;
+  water.rotation = Math.PI / 4;
+  water.scale.set(Math.SQRT2 * W / side);
+  layer.scale.y = H / W;
+  for (const [margin, color] of [[.045,0x948262],[.083,0xe1cc93],[.108,0x599d91],[.14,0x72bfb5],[.21,0x57afa9]] as const) {
+    for (const [i,j] of cells) {
+      const x = (i+.5)*side, y = (j+.5)*side, radius = (.5-margin)*side;
+      const right = wet(i+1,j), down = wet(i,j+1);
+      // Chỉ kéo dải nước sang ô thật sự thông nhau, không lấn góc đất ở khúc cua.
+      water.roundRect(x-radius, y-radius, radius*2, radius*2, radius*.78).fill(color);
+      if (right) water.rect(x,y-radius,side,2*radius).fill(color);
+      if (down) water.rect(x-radius,y,2*radius,side).fill(color);
+      if (right && down && wet(i+1,j+1)) water.rect(x,y,side,side).fill(color);
+    }
+  }
+  for (const [i,j] of cells) {
+    const x = (i-j)*W, y = (i+j+1)*W, rnd = prng(271 + i*179 + j*419);
+    for (let n=0;n<13;n++) {
+      const a=x+rnd()*7-3.5,b=y+rnd()*7-3.5;
+      detail.ellipse(a,b,.6+rnd()*2,.25+rnd()*.88).fill({color:n%2 ? 0x217e7a : 0xd0ebcb,alpha:.09});
+    }
+    for (let n=0;n<5;n++) {
+      const a=x+rnd()*6-3,b=y+rnd()*5-2.5;
+      detail.moveTo(a-1,b).quadraticCurveTo(a,b+.44,a+1.1,b-.1)
+        .stroke({width:.18, color:0xe4fff3, alpha:.35+rnd()*.5});
+    }
+    if (rnd() < .27) {
+      for (let n=0;n<3;n++) detail.circle(x+1.3*n-1,y+n%2,1).fill(n===0 ? 0x5b9a67 : 0x87b666);
+      detail.circle(x,y,.63).fill(0xffc1c4);
+    }
+    if (hasLandscape() && !wet(i,j-1) && rnd()<.5) {
+      const reed = new Sprite(scene(11));
+      reed.anchor.set(.5,1); reed.position.set(x+4.4,y-3.8);
+      reed.width=4.6; reed.height=6; layer.addChild(reed);
+    }
+    if (!wet(i-1,j) && rnd()<.52) {
+      detail.ellipse(x-4.3,y-4.4,1.55,.95).fill(0x887e6b);
+      detail.ellipse(x-4.4,y-4.8,1.15,.75).fill(0xbeb79c);
+    }
+  }
+  return layer;
+}

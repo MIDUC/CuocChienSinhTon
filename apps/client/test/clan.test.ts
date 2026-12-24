@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { JOB_KEYS, MAX_WALKERS, balance, cellAt, cellXY, crowd, landTiles } from "../src/clan/layout.js";
+import { JOB_KEYS, MAX_WALKERS, roadPath, balance, cellAt, cellXY, crowd, landTiles } from "../src/clan/layout.js";
 import { local } from "../src/clan/source.js";
 import { fits, pack, parcelAt } from "../../server/src/clan/land.js";
 import { BUILDINGS } from "../../server/src/clan/catalog.js";
 import { YEAR_MS } from "../../server/src/clan/play.js";
+
+it("đi vòng bờ nước, không cắt ngang dòng hay ra ngoài mảnh", () => {
+  const wet = (x: number, y: number) => x === 2 && (y === 1 || y === 2);
+  const path = roadPath(2,2,3,2,wet);
+  expect(path.length).toBe(3);
+  expect(path.at(-1)).toEqual([3,2]);
+  expect(roadPath(1,1,2,1,() => true)).toEqual([]);
+  expect(roadPath(1,1,0,1,() => false)).toEqual([]);
+  expect(roadPath(-9,-9,-8,-9,() => false)).toEqual([[-8,-9]]);
+});
 
 const parcels = Array.from({ length: 10 }, (_, n) => parcelAt(n));
 describe("màn hình bộ lạc", () => {

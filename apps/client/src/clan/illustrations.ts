@@ -2,6 +2,9 @@ import { Texture } from "pixi.js";
 import type { BuildingRow, ArtRow } from "../../../server/src/clan/catalog.js";
 
 const sheets = {
+  v2: [new URL("./atlas/v2.png", import.meta.url), [204,414,619,831,1041], [206,408,621,832,1030]],
+  villageback: [new URL("./atlas/villageback.png", import.meta.url), [244,492,743,995], [245,471,719,970]],
+  v2back: [new URL("./atlas/v2back.png", import.meta.url), [204,412,621,830,1037], [204,407,622,833,1032]],
   village: [new URL("./atlas/village.png", import.meta.url), [243,491,743,995], [244,471,719,970]],
   scenery: [new URL("./atlas/scenery.png", import.meta.url), [304,617,929], [303,599,899]],
   goods: [new URL("./atlas/goods.png", import.meta.url), [205,407,617,828,1043], [206,416,622,827,1033]],
@@ -39,7 +42,7 @@ async function unpack(sheet: Sheet) {
     tile.width = right - left + 1; tile.height = bottom - top + 1;
     tile.getContext("2d")!.putImageData(pixels,-left,-top);
     if (sheet === "symbols") symbols[row * 6 + col] = tile;
-    if (sheet === "village" || sheet === "scenery") {
+    if (sheet !== "goods" && sheet !== "symbols") {
       const texture = Texture.from(tile);
       texture.source.autoGenerateMipmaps = true;
       texture.source.mipmapFilter = "linear";
@@ -61,8 +64,21 @@ export function loadIllustrations() {
 }
 export const hasLandscape = () => textures.has("scenery15");
 export const scene = (i: number) => textures.get("scenery" + i)!;
-export const house = (i: number) => textures.get("village" + i);
-export const houseUrl = (i: number) => urls.get("village" + i);
+function keyOf(i: number, facing: number) {
+  return (i < 25 ? "village" : "v2") + (facing >= 2 ? "back" : "") + (i < 25 ? i : i - 25);
+}
+export const house = (i: number, facing = 0) => textures.get(keyOf(i, facing)) ?? textures.get(keyOf(i, 0));
+export const houseUrl = (i: number, facing = 0) => urls.get(keyOf(i, facing)) ?? urls.get(keyOf(i, 0));
+
+// Mã công trình theo thứ tự từng hàng trong hai bảng v2, cùng thứ tự ở cả hai góc nhìn.
+const distinct = new Map([
+  109, 146, 147, 183, 327, 362,
+  398, 469, 471, 505, 506, 507,
+  577, 613, 649, 685, 687, 721,
+  757, 793, 829, 865, 901, 919,
+  937, 955, 973, 991, 1027, 370,
+  52, 53, 79, 81, 83, 190,
+].map((id, i) => [id, 25 + i]));
 export const icon = (index: number, sheet: Sheet = "symbols") => urls.has(sheet + index) ? `<img class="painted" alt="" src="${urls.get(sheet + index)}">` : "";
 export const good = (index: number) => icon(index, "goods");
 function effect(a: ArtRow) {
@@ -77,6 +93,8 @@ export function manual(a: ArtRow) {
 
 /** Mỗi loại dùng chung hình nền theo công dụng, ưu tiên ảnh riêng theo mã nếu có. */
 export function buildingArt(b: BuildingRow): number {
+  const own = distinct.get(b.id);
+  if (own !== undefined) return own;
   const n = b.name.toLowerCase();
   if (b.group === "Nhà ở") return b.site === 3 ? 1 : b.site === 2 ? 2 : /tầng/.test(n) ? 4 : b.tier ? 3 : 0;
   if (/luyện đan|lò .*đan|đan phòng|đan các/.test(n)) return 23;

@@ -21,9 +21,11 @@ export interface Fighter {
   /** Thú bốn chân, chỉ để vẽ. */
   beast: boolean;
   arts: number[];
+  /** % sức của từng chiêu nhờ thuần thục, cùng thứ tự với arts. */
+  skill: number[];
 }
 export interface BattleSetup { seed: number; mine: Fighter[]; foes: Fighter[]; /** Dưới bấy nhiêu % máu thì người bên mình lui. */ retreat: number }
-export interface BattleResult { win: boolean; ms: number; /** Theo thứ tự trong `mine`: 0 còn đứng, 1 đã lui, 2 gục. */ mine: number[]; left: number }
+export interface BattleResult { win: boolean; ms: number; /** Theo thứ tự trong `mine`: 0 còn đứng, 1 đã lui, 2 gục. */ mine: number[]; left: number; /** Mã các chiêu mỗi người bên mình đã tung. */ used: number[][] }
 
 const FIGHTING = 0, LEFT = 1, FALLEN = 2;
 type BuffKey = "atk" | "def" | "acc" | "haste" | "pierce" | "guard";
@@ -31,7 +33,7 @@ export interface Unit {
   f: Fighter; side: 0 | 1; at: number; state: number; x: number; y: number; hp: number; max: number;
   /** Người gọi ra vật này; vật gọi ra không giữ được sân khi chủ đã rời trận. */
   owner?: Unit; until: number; kind: "man" | "pet" | "corpse" | "called"; raised: boolean;
-  wait: number; ready: number[]; target?: Unit; crowd: number; hidden: boolean;
+  wait: number; ready: number[]; used: Set<number>; target?: Unit; crowd: number; hidden: boolean;
   shield: number; stun: number; slow: number; slowTo: number; weak: number; weakTo: number; crack: number; crackTo: number; burn: number; burnTo: number;
   buff: Record<BuffKey, [pct: number, until: number]>; raiseAt: number;
 }
@@ -67,7 +69,7 @@ export class Battle {
     }
   }
   private add(f: Fighter, side: 0 | 1, x: number, y: number, kind: Unit["kind"], owner?: Unit, until = 0): Unit {
-    const u: Unit = { f, side, at: this.units.length, state: FIGHTING, x, y, hp: f.hp, max: f.hp, owner, until, kind, raised: false, wait: this.rng.int(1000), ready: f.arts.map(() => 0), crowd: 0, hidden: false,
+    const u: Unit = { f, side, at: this.units.length, state: FIGHTING, x, y, hp: f.hp, max: f.hp, owner, until, kind, raised: false, wait: this.rng.int(1000), ready: f.arts.map(() => 0), used: new Set(), crowd: 0, hidden: false,
       shield: 0, stun: 0, slow: 0, slowTo: 0, weak: 0, weakTo: 0, crack: 0, crackTo: 0, burn: 0, burnTo: 0, buff: { atk: [0, 0], def: [0, 0], acc: [0, 0], haste: [0, 0], pierce: [0, 0], guard: [0, 0] }, raiseAt: R.CORPSE_MS };
     this.units.push(u); return u;
   }
@@ -76,7 +78,7 @@ export class Battle {
 
   // ── Vật gọi ra ──
   private call(u: Unit, kind: "pet" | "called", pct: readonly [number, number, number], ms: number): void {
-    const more = kind === "pet" ? 100 + u.f.pet : 100, f: Fighter = { ...u.f, id: 0, name: kind === "pet" ? "Linh thú" : "Vật gọi ra", row: 0, path: -1, arm: 0, arts: [], range: R.MELEE, rank: false, leech: 0, pet: 0, beast: kind === "pet", evil: u.f.path === MA, atk: share(share(u.f.atk, pct[0]), more), def: share(u.f.def, pct[1]), hp: Math.max(1, share(share(u.f.hp, pct[2]), more)), run: 40 };
+    const more = kind === "pet" ? 100 + u.f.pet : 100, f: Fighter = { ...u.f, id: 0, name: kind === "pet" ? "Linh thú" : "Vật gọi ra", row: 0, path: -1, arm: 0, arts: [], skill: [], range: R.MELEE, rank: false, leech: 0, pet: 0, beast: kind === "pet", evil: u.f.path === MA, atk: share(share(u.f.atk, pct[0]), more), def: share(u.f.def, pct[1]), hp: Math.max(1, share(share(u.f.hp, pct[2]), more)), run: 40 };
     this.say("join", u, this.add(f, u.side, u.x + (u.side ? -150 : 150), u.y + this.rng.range(-120, 120), kind, u, ms && this.now + ms));
   }
   private corpses(u: Unit): number { return this.units.reduce((n, x) => n + (x.owner === u && x.kind === "corpse" && x.state === FIGHTING ? 1 : 0), 0); }
@@ -87,7 +89,7 @@ export class Battle {
     for (const x of this.units) if (x.state === FALLEN && x.kind === "man" && !x.raised) { const d = near(u, x); if (d < far) { far = d; best = x; } }
     if (!best) return false;
     best.raised = true;
-    const f: Fighter = { ...best.f, id: 0, name: "Xác", row: 0, path: -1, arts: [], range: R.MELEE, rank: false, evil: true, leech: 0, atk: share(best.f.atk, R.CORPSE_PCT), def: share(best.f.def, R.CORPSE_PCT), hp: Math.max(1, share(best.f.hp, R.CORPSE_PCT)) };
+    const f: Fighter = { ...best.f, id: 0, name: "Xác", row: 0, path: -1, arts: [], skill: [], range: R.MELEE, rank: false, evil: true, leech: 0, atk: share(best.f.atk, R.CORPSE_PCT), def: share(best.f.def, R.CORPSE_PCT), hp: Math.max(1, share(best.f.hp, R.CORPSE_PCT)) };
     this.say("join", u, this.add(f, u.side, best.x, best.y, "corpse", u)); return true;
   }
 
@@ -134,30 +136,30 @@ export class Battle {
 
   // ── Chiêu ──
   /** Chiêu cứu người, tăng sức chỉ dùng khi có người cần. Trả về true nếu đã ra chiêu. */
-  private help(u: Unit, a: ArtRow): boolean {
+  private help(u: Unit, a: ArtRow, skill: number): boolean {
     const fx = a.fx, team = this.sides[u.side].filter((x) => x.state === FIGHTING);
     if (a.type === "heal" || fx.healHp) {
       const list = fx.self ? [u] : team; let weak = list[0]!;
       for (const x of list) if (x.hp * weak.max < weak.hp * x.max) weak = x;
       if (weak.hp * 2 >= weak.max) return false;
-      for (const x of fx.all ? team : [weak]) this.heal(u, x, share(u.f.atk, fx.healPct ?? 0) + share(x.max, fx.healHp ?? 0), a);
+      for (const x of fx.all ? team : [weak]) this.heal(u, x, share(share(u.f.atk, fx.healPct ?? 0) + share(x.max, fx.healHp ?? 0), skill), a);
       if (fx.cleanse) for (const x of team) this.cleanse(x);
       return true;
     }
     if (a.type === "summon") {
       if (fx.raise) { let n = 0; while (n < fx.raise && this.raise(u, fx.raise)) n++; return n > 0; }
-      if (fx.guard) return this.bless(u, a, team);
+      if (fx.guard) return this.bless(u, a, team, skill);
       for (let k = 0; k < fx.summon!; k++) this.call(u, "called", R.CALLED, fx.ms!);
       return true;
     }
     if (fx.cleanse) { const sick = team.filter((x) => x.stun > this.now || x.slowTo > this.now || x.burnTo > this.now || x.weakTo > this.now || x.crackTo > this.now); if (!sick.length) return false; for (const x of fx.all ? sick : sick.slice(0, 1)) this.cleanse(x); return true; }
-    return this.bless(u, a, team);
+    return this.bless(u, a, team, skill);
   }
-  private bless(u: Unit, a: ArtRow, team: readonly Unit[]): boolean {
+  private bless(u: Unit, a: ArtRow, team: readonly Unit[], skill: number): boolean {
     const fx = a.fx; let one = u;
     if (!fx.self && !fx.all) for (const x of team) if (fx.shield ? x.hp * one.max < one.hp * x.max : x.f.atk > one.f.atk) one = x;
     const list = fx.all ? team : [one];
-    if (fx.shield) { const n = share(u.max, fx.shield), need = list.filter((x) => x.shield < n && x.hp < x.max); if (!need.length) return false; for (const x of need) { x.shield = n; this.say("heal", u, x, 0, a); } return true; }
+    if (fx.shield) { const n = share(share(u.max, fx.shield), skill), need = list.filter((x) => x.shield < n && x.hp < x.max); if (!need.length) return false; for (const x of need) { x.shield = n; this.say("heal", u, x, 0, a); } return true; }
     if (list.every((x) => BUFFS.every((k) => !fx[k] || this.pct(x, k) >= fx[k]!))) return false;
     for (const x of list) this.lift(x, fx);
     this.say("art", u, u, 0, a);
@@ -174,14 +176,14 @@ export class Battle {
     for (let k = 0; k < u.f.arts.length; k++) {
       if (u.ready[k]! > this.now) continue;
       const a = ARTS.get(u.f.arts[k]!)!;
-      if (a.pct) { if (best < 0 || a.pct > ARTS.get(u.f.arts[best]!)!.pct!) best = k; }
-      else if (this.help(u, a)) { u.ready[k] = this.now + a.cd! * 1000; return; }
+      if (a.pct) { if (best < 0 || share(a.pct, u.f.skill[k]!) > share(ARTS.get(u.f.arts[best]!)!.pct!, u.f.skill[best]!)) best = k; }
+      else if (this.help(u, a, u.f.skill[k]!)) { u.used.add(a.id); u.ready[k] = this.now + a.cd! * 1000; return; }
     }
     const splash = R.SPLASH[u.kind === "man" ? u.f.realm : 0]!;
     if (best < 0) { for (const x of this.around(m, splash, R.SPLASH_REACH, u.f.realm)) this.strike(u, x, 100, undefined, undefined, sneak); return; }
-    const a = ARTS.get(u.f.arts[best]!)!, wide = a.type !== "one"; u.ready[best] = this.now + a.cd! * 1000;
+    const a = ARTS.get(u.f.arts[best]!)!, wide = a.type !== "one"; u.ready[best] = this.now + a.cd! * 1000; u.used.add(a.id);
     this.say("art", u, m, 0, a);
-    for (const x of this.around(m, a.fx.all ? R.MANY_ALL : wide ? R.MANY : splash, a.fx.all ? 3000 : R.SPLASH_REACH + 100, wide ? 9 : u.f.realm)) this.strike(u, x, a.pct!, a.fx, a, sneak);
+    for (const x of this.around(m, a.fx.all ? R.MANY_ALL : wide ? R.MANY : splash, a.fx.all ? 3000 : R.SPLASH_REACH + 100, wide ? 9 : u.f.realm)) this.strike(u, x, share(a.pct!, u.f.skill[best]!), a.fx, a, sneak);
     if (a.fx.ms) this.lift(u, a.fx);
     if (a.fx.healHp) for (const x of this.sides[u.side]) if (x.state === FIGHTING) this.heal(u, x, share(x.max, a.fx.healHp), a);
   }
@@ -232,7 +234,7 @@ export class Battle {
     if (alive[0] && alive[1] && this.now < R.BATTLE_MS) return;
     this.over = true; this.win = alive[0]! && !alive[1];
   }
-  result(): BattleResult { return { win: this.win, ms: this.now, mine: this.units.slice(0, this.setup.mine.length).map((u) => u.state), left: this.units.filter((u) => u.side === 1 && u.kind === "man" && u.state === FIGHTING).length }; }
+  result(): BattleResult { return { win: this.win, ms: this.now, mine: this.units.slice(0, this.setup.mine.length).map((u) => u.state), left: this.units.filter((u) => u.side === 1 && u.kind === "man" && u.state === FIGHTING).length, used: this.units.slice(0, this.setup.mine.length).map((u) => [...u.used]) }; }
 }
 /** Chạy hết trận, trả kết quả. */
 export function fight(setup: BattleSetup): BattleResult { const b = new Battle(setup); while (!b.over) b.step(); return b.result(); }

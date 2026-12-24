@@ -83,6 +83,8 @@ function tend(t: Clan, go: (a: ClanAction) => unknown): void {
     if (p.known & KNOWN.PATH) { const way = open.find((w) => suits(p, w)); if (way !== undefined && !suits(p, p.way)) go({ type: "way", id: p.id, way }); }
     else if (p.way < 0) { go({ type: "hold", id: p.id, on: true }); const way = open.find((w) => !tried(p, w)); if (way !== undefined) go({ type: "trial", id: p.id, way }); }
   }
+  // Người Trúc Cơ sắp già mà hết đường lên thì để lại sách cho đời sau.
+  for (const p of t.people) if (p.realm >= 2 && !t.secluded.includes(p.id) && yearsLeft(t, p) < 60 && yearsLeft(t, p) > 26) go({ type: "write", id: p.id, grade: 2 });
   const able = rooted.filter((p) => has(p, FLAG.PINNED) && p.realm > 0 && p.realm < 5 && suits(p, p.way) && !(isMaxed(p) && p.realm >= realmCap(p)));
   const next = nextTier(t), short = next && next.have < next.need && next.realm <= 2 ? next.realm : 0;
   // Thiếu người Trúc Cơ để lên cấp thì ưu tiên người gần tới nhất, đủ rồi mới dồn cho người cao nhất.

@@ -68,6 +68,7 @@ export function gameServer(db:Database,executor:Executor,opt:Options={}){
         const state=await service.state(id,now);res.setHeader("etag",`"${id}-${state.version}"`);send(200,state);return;
       }
       if(path==="/api/clan"&&req.method==="GET"){send(200,{clan:await clans.state(id,now),testTools:!!opt.testTools});return;}
+      if(path==="/api/clan/market"&&req.method==="GET"){send(200,await clans.market(id,now));return;}
       if(path==="/api/clan/people"&&req.method==="GET"){send(200,await clans.people(id,new URL(req.url??"/","http://x").searchParams,now));return;}
       if(path.startsWith("/api/clan/person/")&&req.method==="GET"){send(200,{person:await clans.person(id,path.slice(17),now)});return;}
       if(path==="/api/catalog"&&req.method==="GET"){send(200,{terrains:config.sim.terrains,slots:config.sim.slots,genes:[...config.genes.values()].map(({code,name,desc,rarity,kind})=>({code,name,desc,rarity,kind})),equipment:[...config.equipment.values()]});return;}
@@ -83,6 +84,7 @@ export function gameServer(db:Database,executor:Executor,opt:Options={}){
       if(path==="/api/auth/logout"){await db.query("DELETE FROM game_sessions WHERE token_hash=$1",[tokenHash(token(req)!)]);res.setHeader("set-cookie",cookie("",0));send(200,{ok:true});return;}
       if(path==="/api/clan"){send(200,{clan:await clans.create(id,input,now)});return;}
       if(path==="/api/clan/act"){send(200,await clans.act(id,uuid(input.requestId),input.action,now));return;}
+      if(path==="/api/clan/market"){send(200,await clans.deal(id,uuid(input.requestId),input.action,now));return;}
       if(path==="/api/clan/scout"){send(200,{setup:await clans.scout(id,input,now)});return;}
       if(path==="/api/clan/seen"){send(200,{clan:await clans.seen(id,input,now)});return;}
       if(path==="/api/clan/skip"&&opt.testTools){send(200,{clan:await clans.skip(id,uuid(input.requestId),input,now)});return;}

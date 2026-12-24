@@ -65,6 +65,8 @@ dialog ol{list-style:none;margin:0;padding:0;font-size:15px}dialog ol li{padding
 .tribe .prize.g1{border-color:#5fb98a}.tribe .prize.g2{border-color:#5d93e0}.tribe .prize.g3{border-color:#a276e0}.tribe .prize.g4{border-color:var(--gold);background:#fff8e2}
 .tribe summary{cursor:pointer;font-size:15px;font-weight:700;color:var(--jade);padding:10px 0}
 .tribe .pills{flex-wrap:wrap}.tribe .pills button{flex:1 1 140px;display:grid;gap:2px}.pills small{font-weight:500}
+.board{width:100%;border-collapse:collapse;font-size:14px}.board th{text-align:left;font-size:13px}.board td,.board th{padding:8px 4px;border-bottom:1px solid var(--line,#ddd8c8);vertical-align:top}.board td+td,.board th+th{text-align:right}.board small{display:block;font-size:12px}.board tr[data-trade]{cursor:pointer}
+dialog .switch{display:flex}
 /* Trận đánh */
 .arena{display:block;width:100%;height:min(46vh,360px);border-radius:12px;background:#cfe9f0;margin:10px 0}.tribe dialog.fight{width:min(760px,calc(100% - 16px))}.tribe #ctl button[aria-pressed=true]{background:#e3f1ea;border-color:var(--jade)}#ctl #skip{flex:2}
 .attrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px 14px;font-size:14px;margin-bottom:10px}.attrs span{display:flex;justify-content:space-between}.tribe .wide{width:100%;margin:4px 0 10px}.tribe label.note{display:grid;gap:4px;font-size:14px;font-weight:700;margin:8px 0}

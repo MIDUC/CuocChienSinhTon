@@ -1,5 +1,6 @@
 /** Lính, đội đi ải, và việc xảy ra sau trận. */
 import { ARTS, BUILDINGS, TRAINS, type ArtRow, type EffectKey } from "./catalog.js";
+import { library, practise, writing } from "./books.js";
 import { fight, type BattleSetup, type Fighter } from "./battle.js";
 import { actionRng, byId, count, gain, isAdult, person, remove, share, sumOf, type Clan, type YearLog } from "./clan.js";
 import { personFighter, power } from "./fighters.js";
@@ -43,16 +44,13 @@ export function healYear(t: Clan): void { for (const p of t.people) if (p.hurt) 
 /** Xưởng binh khí, giáp trụ cộng cho lính bấy nhiêu %. */
 export const armoury = (t: Clan, sum: Tally = sumOf(t)): number => { const n = Math.max(1, soldiers(t)); return Math.floor((R.ARMOURY_PCT * Math.min(n, sum.served.chi_so_linh ?? 0)) / n); };
 
-// ── Công pháp của bộ lạc ──
-/** Sách phẩm Phàm có sẵn khi theo hệ; sách khác lấy từ ải. */
-export const library = (t: Clan): ArtRow[] => [...ARTS.values()].filter((a) => (a.grade === 0 && t.paths.includes(a.path)) || t.books.includes(a.id));
-
 // ── Đội ──
 export interface Seat { id: number; row: number }
 export const teamMax = (stage: number): number => R.TEAM_MAX[chapterOf(stage)]!;
 /** Người đang bế quan vẫn ra trận được, đánh xong lại vào bế quan. */
 export function cannotFight(t: Clan, p: Person): string | undefined {
   if (!isAdult(p, t.year)) return "còn nhỏ hoặc đã già"; if (p.hurt) return `đang dưỡng thương ${p.hurt} năm`; if (p.rest) return `đang nghỉ ${p.rest} năm`;
+  if (writing(t, p.id)) return "đang viết sách";
   return undefined;
 }
 const named = (t: Clan, p: Person) => nameOf(t.seed, p.id, p.sex, p.surname);
@@ -92,6 +90,7 @@ export function runStage(t: Clan, stage: number, team: readonly Seat[], retreat:
     const add = (fate: Fallen["fate"], years: number) => { p.hurt = years; losses.push({ id: p.id, name: named(t, p), fate, years }); };
     if (state === 1) add("hurt", R.HURT_YEARS); else if (has(p, FLAG.SUMMONED)) add("down", R.HERO_FALL_YEARS); else if (rng.int(100) < R.FALL_DEATH_PCT) { dead.add(p.id); add("dead", 0); } else add("down", R.FALL_YEARS);
   });
+  team.forEach((x, k) => { if (!dead.has(x.id)) practise(t, person(t, x.id)!, out.used[k]!); });
   for (const id of dead) log.events.push({ kind: "fallen", who: person(t, id)!, n: stage });
   if (dead.size) { log.deaths += dead.size; remove(t, dead, byId(t)); }
   const prizes = out.win ? reward(t, rng, stage, first) : [];

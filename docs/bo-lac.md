@@ -17,6 +17,8 @@ Game chính. Luật và API ở `apps/server/src/clan/`, màn hình ở `apps/cl
 | `stages.ts` | 5 chương × 10 ải và địch từng ải |
 | `army.ts` | Lính, công pháp của bộ lạc, đội đi ải, thương vong, phần thưởng |
 | `alchemy.ts` | Luyện đan: lò, đan sư, mẻ đan, uống đan. Công thức là `PILLS` trong `catalog.ts` |
+| `books.ts` | Công pháp của bộ lạc, cuốn đang vận, độ thuần thục, viết sách |
+| `market.ts`, `market-service.ts` | Chợ đen: luật thuần (khung giá, hạn mức, thương nhân, khớp lệnh) và phần DB |
 | `gacha.ts`, `quests.ts` | Quay chung, rương, nhiệm vụ |
 | `actions.ts` | Mọi thao tác của người chơi |
 | `codec.ts` | Trạng thái ↔ dãy byte lưu trong DB |
@@ -49,23 +51,39 @@ Xếp người quản lý → luyện đan → sản xuất → xây → cướp
 - Nhiệm vụ tặng thẻ Đan Phòng và Vườn Linh Dược khi lên Bộ lạc, thẻ Đan Các khi lên Đại bộ lạc.
 - Khoản bù khi chưa có đan đã bỏ. Để Kim Đan đầu tiên vẫn quanh ngày 15, bế quan tăng từ +300% lên +350% (`SECLUSION_PCT`), đang là đề xuất.
 
+## Công pháp
+
+- Mỗi người vận một tâm pháp và một bộ pháp. Mặc định là cuốn phẩm cao nhất học được, người chơi đổi được. Tâm pháp cộng tốc độ tu, số ghi ở từng cuốn.
+- Chiêu tung trong trận thì thuần thục thêm: 10 điểm mỗi trận cộng Ngộ tính/10, tối đa 40. Mốc 100/500/1.500 điểm thì mạnh thêm 15/30/50%. Tàng Kinh Các đang chạy thì nhanh hơn 20%.
+- Từ Trúc Cơ viết được sách cho bộ lạc: phẩm 1/2/3/4 mất 12/24/48/96 năm, không vượt cảnh giới người viết, ra một cuốn ngẫu nhiên bộ lạc chưa có của hệ đó. Trong lúc viết thì không tu, không đánh, không quản lý. Xưởng Ngọc Giản đang chạy thì nhanh gấp đôi. Số người viết cùng lúc: 0/1/1/2/3 theo cấp.
+- Các con số trên là **đề xuất**, sửa ở `SKILL_*`, `WRITE_*` trong `rules.ts`.
+
+## Chợ đen
+
+- Trả bằng bạc, chỉ bán hàng hóa. Không bán linh thạch, vàng, thẻ, đan có tên, nhân vật. Mở từ Bộ lạc và khi đã chơi đủ 3 ngày.
+- Đặt số lượng và giá: có giá tốt hơn thì khớp giá đó trước, theo giá của lệnh đang chờ. Phần chưa khớp thì treo tối đa 3 ngày, hàng hoặc bạc được giữ sẵn. Không thấy tên và không chọn được người mua bán. Không tự khớp với lệnh của mình.
+- Chống chuyển của giữa hai tài khoản: giá phải nằm giữa giá mua lại và giá bán của cửa hàng chung (20% tới 200% giá gốc), và mỗi ngày chỉ mua bán được 5.000/30.000/60.000/90.000 bạc từ Bộ lạc tới Tiên triều. Lệnh hủy trong ngày trả lại hạn mức.
+- Người bán chịu phí 5%. Công trình buôn bán giảm phí tới 2% và cho treo nhiều hơn 5 lệnh.
+- Thương nhân của game bán đắt hơn 30% và mua rẻ hơn 30%, mỗi ngày mỗi món trị giá 100/300/600/1.000 bạc. Càng đông bộ lạc đang chơi thì càng ít hàng, đủ 500 thì nghỉ. Màn hình ghi rõ đâu là thương nhân.
+- Khớp lệnh chỉ khóa món hàng đó, không khóa bộ lạc của người kia: phần của họ vào `game_market_inbox` và được nhận khi họ vào game.
+- Các con số trên là **đề xuất**, sửa ở `MARKET_*`, `MERCHANT_*` trong `rules.ts`.
+
 ## Chạy thử
 
 - `pnpm sim:bo-lac 1 60`: xem bộ lạc seed 1 trong 60 ngày thật.
-- `pnpm sim:bo-lac quet 12 75`: 12 bộ lạc × 75 ngày. Máy chơi thử vào game 4 lần mỗi ngày, không nạp.
+- `pnpm sim:bo-lac quet 12 45`: 12 bộ lạc × 45 ngày. Máy chơi thử vào game 4 lần mỗi ngày, không nạp.
 
 | Mốc (ngày thật) | Sớm nhất | Giữa | Muộn nhất |
 |---|---|---|---|
 | Bộ lạc | 0,8 | 1,4 | 2,7 |
-| Đại bộ lạc | 5,6 | 6,2 | 7,6 |
-| Tông tộc | 11,9 | 13,7 | 23,3 |
-| Tiên triều | 20,2 | 21,8 | 31,1 |
-| Trúc Cơ đầu tiên | 1,4 | 2,5 | 4,1 |
-| Kim Đan đầu tiên | 10,3 | 14,4 | 28,1 |
-| Nguyên Anh đầu tiên | 23,1 | 32,3 | 48,6 |
-| Hóa Thần đầu tiên | 57,1 | 59,8 | 73,1 (7/12) |
+| Đại bộ lạc | 5,5 | 5,8 | 7,7 |
+| Tông tộc | 11,8 | 13,3 | 20,1 |
+| Tiên triều | 20,0 | 22,6 | 42,6 |
+| Trúc Cơ đầu tiên | 1,4 | 2,3 | 4,1 |
+| Kim Đan đầu tiên | 9,7 | 14,1 | 42,6 |
+| Nguyên Anh đầu tiên | 22,6 | 30,1 | 37,8 (11/12) |
 
-Dân ở mức giữa: ngày 3 có 106, ngày 7 có 233, ngày 14 có 752, ngày 21 có 1.614, ngày 32 có 2.847, ngày 45 có 3.714, ngày 60 có 4.987. Mỗi bộ lạc đánh khoảng 252 trận, thắng mới 48 ải.
+Dân ở mức giữa: ngày 3 có 106, ngày 7 có 245, ngày 14 có 755, ngày 21 có 1.644, ngày 32 có 2.870, ngày 45 có 3.792. Mỗi bộ lạc đánh khoảng 169 trận, thắng mới 47 ải. Lần đo 75 ngày trước khi có công pháp: Hóa Thần đầu tiên quanh ngày 60 (7/12 bộ lạc). Máy chơi thử có viết sách nhưng không dùng chợ đen.
 
 Đo với 5.000 dân: lưu khoảng 300 KB, tính bù 7 ngày mất 0,8 giây, dữ liệu một lần mở game khoảng 9 KB sau khi nén.
 
@@ -88,6 +106,8 @@ Mọi đường dẫn cần đăng nhập. Thao tác kèm `requestId` (uuid); g�
 | `GET /api/clan/people?filter&sort&voc&page` | Danh sách dân, 50 người một trang |
 | `GET /api/clan/person/:id` | Chi tiết một người |
 | `POST /api/clan/scout` `{stage, team, retreat}` | Chỉ số hai bên để đánh thử, không đổi gì |
+| `GET /api/clan/market` | Bảng giá tốt nhất từng món, lệnh của mình, hạn mức, phí |
+| `POST /api/clan/market` `{requestId, action}` | `{type:"trade", side, good, count, price, post}` hoặc `{type:"cancel", id}` |
 | `POST /api/clan/seen` `{year}` | Đã xem báo cáo |
 | `POST /api/clan/skip` `{requestId, years}` | Tua, chỉ khi bật công cụ chơi thử |
 
@@ -96,8 +116,9 @@ Hệ hợp, tên thể chất, tư chất chưa đo **không bao giờ** có tro
 ## Đang tạm
 
 - Phần trang bị trong quay chung (4%) tạm nhập vào thẻ công trình.
-- Chưa có: bảo vật, chọn sách và thuần thục công pháp, binh khí giáp trang bị, chợ đen, Tín Ngưỡng, tác dụng riêng của Thần phẩm. Công trình của các phần đó chưa ra trong quay.
-- Trận đánh chưa có: đại chiến và thủ nhà (cướp vẫn tính theo tỉ lệ), trận pháp, rút quân giữa trận. Tâm pháp chưa cộng tốc độ tu.
+- Chưa có: bảo vật, binh khí giáp trang bị, viễn chinh, thương đội, Tín Ngưỡng, tác dụng riêng của Thần phẩm. Công trình của các phần đó chưa ra trong quay.
+- Trận đánh chưa có: đại chiến và thủ nhà (cướp vẫn tính theo tỉ lệ), trận pháp, rút quân giữa trận. Tác dụng phụ của tâm pháp như thêm chí mạng chưa có.
+- Bản chơi thử không có người chơi khác nên chợ đen chỉ có thương nhân và không treo lệnh được.
 - Người que trong trận vẽ bằng nét, chưa dùng ảnh thật.
 - Thiên kiếp từ Trúc Cơ lên Kim Đan trở đi: đột phá hỏng có 10% chết, trừ nhân vật quay ra (`TRIBULATION_*`).
 - Khác bảng của Duc: chung cư mở từ Đại bộ lạc (bảng ghi Tông tộc); mỗi hệ có một chỗ tu mở ngay từ Thôn trại.

@@ -2,6 +2,8 @@
 import type { ActionResult, ClanAction } from "../../../server/src/clan/actions.js";
 import { prepare, type Seat } from "../../../server/src/clan/army.js";
 import type { BattleSetup } from "../../../server/src/clan/battle.js";
+import { marketView, trade, type MarketView, type TradeResult } from "../../../server/src/clan/market.js";
+import type { MarketAction } from "../../../server/src/clan/market-service.js";
 import { newClan } from "../../../server/src/clan/clan.js";
 import { decode, encode } from "../../../server/src/clan/codec.js";
 import { catchUp, clanView, markSeen, peopleView, perform, personView, runYears, type ClanView, type PeopleQuery, type StoredClan } from "../../../server/src/clan/play.js";
@@ -21,6 +23,8 @@ export interface Source {
   person(id: number): Promise<PersonView>;
   /** Chỉ số hai bên để đánh thử trước, không đổi gì. */
   scout(stage: number, team: Seat[], retreat: number): Promise<BattleSetup>;
+  market(): Promise<MarketView>;
+  deal(action: MarketAction): Promise<{ clan: ClanView; market: MarketView; result: TradeResult | null }>;
   seen(year: number): Promise<ClanView>;
   skip(years: number): Promise<ClanView>;
 }
@@ -30,6 +34,7 @@ export const remote: Source = {
   trial: false, load: () => api("/clan"), create: async (name) => (await api("/clan", { name })).clan, act: (action) => api("/clan/act", { ...once(), action }),
   people: (q) => api(`/clan/people?${new URLSearchParams({ filter: q.filter, sort: q.sort, voc: String(q.voc), page: String(q.page) })}`), person: async (id) => (await api(`/clan/person/${id}`)).person,
   scout: async (stage, team, retreat) => (await api("/clan/scout", { stage, team, retreat })).setup,
+  market: () => api("/clan/market"), deal: (action) => api("/clan/market", { ...once(), action }),
   seen: async (year) => (await api("/clan/seen", { year })).clan, skip: async (years) => (await api("/clan/skip", { ...once(), years })).clan,
 };
 
@@ -58,6 +63,9 @@ export function local(store?: Store, clock: () => number = Date.now): Source & {
     act: async (action) => { const result = run((s) => perform(s, action)); return { clan: view(), result }; },
     people: async (q) => run((s) => peopleView(s.clan, q), false), person: async (id) => run((s) => personView(s.clan, id), false),
     scout: async (stage, team, retreat) => run((s) => prepare(s.clan, stage, team, retreat, 0), false),
+    // Chơi thử chỉ có một mình nên chợ chỉ có thương nhân của game, không treo lệnh được.
+    market: async () => run((s) => marketView(s.clan, [], [], 100, false), false),
+    deal: async (a) => { const result = a.type === "trade" ? run((s) => trade(s.clan, { ...a, post: false }, [], 100, 0)) : null; return { clan: view(), market: marketView(s!.clan, [], [], 100, false), result }; },
     seen: async (year) => { run((s) => markSeen(s, year)); return view(); }, skip: async (years) => { run((s) => runYears(s, years)); return view(); },
     reset: () => { s = undefined; try { store?.removeItem(KEY); } catch { /* bị chặn */ } },
   };

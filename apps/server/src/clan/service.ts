@@ -6,7 +6,9 @@ import { integer, object, text } from "../game/validation.js";
 import type { ActionResult, ClanAction } from "./actions.js";
 import { prepare, type Seat } from "./army.js";
 import { ROWS, type BattleSetup } from "./battle.js";
-import { BUILDINGS, GOODS, GRADES, PATHS, PILLS, TRAITS, VOCATIONS } from "./catalog.js";
+import { ARTS, BUILDINGS, GOODS, GRADES, PATHS, PILLS, TRAITS, VOCATIONS } from "./catalog.js";
+import * as market from "./market-service.js";
+import type { MarketView, TradeResult } from "./market.js";
 import { newClan } from "./clan.js";
 import { decode, encode } from "./codec.js";
 import { PEOPLE_FILTERS, PEOPLE_SORTS, catchUp, clanView, markSeen, peopleView, perform, personView, runYears, type ClanView, type StoredClan } from "./play.js";
@@ -28,8 +30,8 @@ export class ClanService {
   private change<T>(account: string, now: number, run: (s: StoredClan, tx: Sql) => boolean | Promise<boolean>, view: (s: StoredClan) => T): Promise<T> {
     return this.db.transaction(async (tx) => {
       const s = await loadClan(tx, account); if (!s) throw new GameError("Bạn chưa lập bộ lạc.", 404);
-      const years = catchUp(s, now), changed = await run(s, tx);
-      if (years || changed) await saveClan(tx, account, s);
+      const years = catchUp(s, now), mail = await market.collect(tx, account, s), changed = await run(s, tx);
+      if (years || mail || changed) await saveClan(tx, account, s);
       return view(s);
     });
   }
@@ -58,6 +60,16 @@ export class ClanService {
   person(account: string, id: unknown, now: number) { const n = integer(Number(id)); return this.read(account, now, (s) => personView(s.clan, n)); }
   /** Chỉ số hai bên để máy người chơi tự đánh thử, đỡ việc cho máy chủ. */
   scout(account: string, input: unknown, now: number): Promise<BattleSetup> { const q = parseTeam(object(input)); return this.read(account, now, (s) => prepare(s.clan, q.stage, q.team, q.retreat, 0)); }
+  /** Bảng giá chợ đen và lệnh của mình. */
+  market(account: string, now: number): Promise<MarketView> { let out: MarketView; return this.change(account, now, async (s, tx) => { const back = await market.expire(tx, account, s, now); out = await market.view(tx, account, s, now); return back; }, () => out); }
+  deal(account: string, requestId: string, input: unknown, now: number): Promise<{ clan: ClanView; market: MarketView; result: TradeResult | null }> {
+    const action = market.parseMarket(input); let result: TradeResult | null = null, board: MarketView;
+    return this.change(account, now, async (s, tx) => {
+      const back = await market.expire(tx, account, s, now), first = await fresh(tx, account, requestId, now);
+      if (first) result = await market.run(tx, account, s, action, now);
+      board = await market.view(tx, account, s, now); return back || first;
+    }, (s) => ({ clan: clanView(s, now), market: board, result }));
+  }
   seen(account: string, input: unknown, now: number): Promise<ClanView> { const year = integer(object(input).year, 0); return this.change(account, now, (s) => markSeen(s, year), (s) => clanView(s, now)); }
   /** Chỉ gọi được khi máy chủ bật công cụ chơi thử. */
   skip(account: string, requestId: string, input: unknown, now: number): Promise<ClanView> {
@@ -109,6 +121,8 @@ export function parseAction(input: unknown): ClanAction {
     case "buyGold": return { type: o.type, count: count(R.GOLD_PER_DAY) };
     case "buyStone": return { type: o.type, count: count() };
     case "buy": case "sell": return { type: o.type, good: good(), count: count() };
+    case "art": return { type: o.type, id: id(), kind: known(o.kind, (n) => n === 0 || n === 2, "loại công pháp"), art: o.art === 0 ? 0 : known(o.art, (n) => ARTS.has(n), "công pháp") };
+    case "write": return { type: o.type, id: id(), grade: integer(o.grade, 0, R.WRITE_YEARS.length - 1) };
     case "brew": return { type: o.type, cell: cell(o.cell), pill: integer(o.pill, -1, PILLS.length - 1) };
     case "pill": return { type: o.type, id: id(), pill: integer(o.pill, 0, PILLS.length - 1), count: count(R.MAX_PILLS) };
     case "fight": return { type: o.type, ...parseTeam(o) };

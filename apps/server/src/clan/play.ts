@@ -3,11 +3,12 @@ import { MAX_CATCHUP_TICKS, TICK_MS } from "@gameque/shared";
 import { GameError } from "../game/model.js";
 import { ARMS, ATTRS, BUILDINGS, FURNACES, GOODS, HERO_GRADES, PATHS, PILLS, REALMS, ROOTS, SPIRIT_STONE, TIER_NAMES, TRAITS, VOCATIONS, isHome } from "./catalog.js";
 import { alchemistOf, brewChance, brewSlots, cannotTake, lacking } from "./alchemy.js";
+import { canWrite, heartExp, learned, missing, writeSpeed } from "./books.js";
 import { armoury, cannotFight, muster, seatOf, soldiers } from "./army.js";
 import { act, type ActionResult, type ClanAction } from "./actions.js";
 import { EVENTS, families, foodNeed, handsOf, lodgers, nextTier, pathsLeft, person, raidPct, stepYear, storeCap, sumOf, type Clan, type YearLog } from "./clan.js";
 import { breakChance, peopleByWay, placeBonus, realmCap, signsOf, tried, yearExp } from "./cultivate.js";
-import { canLearn, grown } from "./fighters.js";
+import { activeArt, grown, skillLevel, skillOf } from "./fighters.js";
 import { pinned } from "./gacha.js";
 import { cellId, parcelAt, parcelOf } from "./land.js";
 import { FLAG, KNOWN, ROOT_KINDS, ageOf, expNeed, has, isMaxed, lifeOf, nameOf, realmText, rootKind, suits, type Person } from "./people.js";
@@ -44,18 +45,21 @@ export function personRow(t: Clan, p: Person) {
     id: p.id, name: nameOf(t.seed, p.id, p.sex, p.surname), sex: p.sex, age: ageOf(p, t.year), hero: p.hero ? HERO_GRADES[p.hero - 1]! : null,
     rooted: p.roots > 0, root: seen ? ROOT_KINDS[rootKind(p.roots)]! : null, apt: seen ? p.apt : null,
     realm: p.realm, realmText: realmText(p), way: p.way, pathKnown: p.roots > 0 && know(p, KNOWN.PATH), pinned: has(p, FLAG.PINNED), secluded: t.secluded.includes(p.id), rest: p.rest, keeps: keeps < 0 ? null : keeps,
-    hurt: p.hurt, soldier: has(p, FLAG.SOLDIER) ? ARMS[p.arm]! : null, drill: p.drill,
+    hurt: p.hurt, writes: t.writings.find((x) => x.id === p.id)?.grade ?? 0, soldier: has(p, FLAG.SOLDIER) ? ARMS[p.arm]! : null, drill: p.drill,
   };
 }
 const card = (id: number) => { const x = TRAITS.get(id)!; return { id, name: x.name, path: x.path, kind: x.kind, holy: !!x.holy, note: x.note }; };
 export function personView(t: Clan, id: number) {
   const p = person(t, id); if (!p) throw new GameError("Không tìm thấy người này trong bộ lạc.", 404);
-  const row = personRow(t, p), seen = row.root !== null, sum = sumOf(t), ways = peopleByWay(t), closed = row.secluded, m = muster(t);
+  const row = personRow(t, p), seen = row.root !== null, sum = sumOf(t), ways = peopleByWay(t), closed = row.secluded, m = muster(t), books = learned(p, m.books);
   const link = (x: number) => { const o = x ? person(t, x) : undefined; return o ? { id: o.id, name: nameOf(t.seed, o.id, o.sex, o.surname) } : null; };
   const active = p.way >= 0 && p.realm > 0 && p.realm < R.EXP_UNIT.length, sure = active && row.pathKnown;
   return {
     ...row, power: seatOf(t, p, m).power, attrs: grown(p.attrs, p.way, p.way < 0 ? 0 : p.realm, p.layer).map((value, k) => ({ name: ATTRS[k]!, value })),
-    arts: p.way < 0 ? [] : m.books.filter((a) => canLearn(a, p.way, p.roots, p.realm, p.layer)).map((a) => a.id),
+    /** Công pháp đã học. on: tâm pháp, bộ pháp đang vận; points là điểm thuần thục của chiêu. */
+    arts: books.map((a) => { const points = skillOf(p.skills, a.id); return { id: a.id, on: a.kind === 0 || a.kind === 2 ? activeArt(books, a.kind, a.kind ? p.feet : p.heart) === a : null, points, level: skillLevel(points) }; }),
+    /** Viết sách: các phẩm viết được, hoặc số năm còn lại. */
+    canWrite: canWrite(p) ? R.WRITE_YEARS.map((_, g) => g).filter((g) => g && g <= p.realm && missing(t, p.way, g).length > 0) : [], writeYears: Math.ceil((t.writings.find((x) => x.id === p.id)?.left ?? 0) / writeSpeed(t)),
     vocations: VOCATIONS.map((name, k) => ({ name, value: p.voc[k]! })),
     spouse: link(p.spouse), father: link(p.anc[0]!), mother: link(p.anc[1]!), children: t.people.filter((c) => c.anc[0] === p.id || c.anc[1] === p.id).map((c) => link(c.id)!), housed: p.family > 0,
     roots: seen ? ROOTS.filter((_, k) => p.roots & (1 << k)) : null,
@@ -65,7 +69,7 @@ export function personView(t: Clan, id: number) {
     suits: row.pathKnown ? PATHS.map((_, k) => k).filter((k) => suits(p, k)) : null, tried: PATHS.map((_, k) => k).filter((k) => tried(p, k)), hold: has(p, FLAG.HOLD), manual: has(p, FLAG.MANUAL),
     cultivation: active ? { layer: p.layer, exp: p.exp, need: expNeed(p), ready: isMaxed(p), canRise: p.realm < realmCap(p), fails: p.fails,
       // Tốc độ và tỉ lệ sẽ lộ ra có đúng hệ hay không nên chỉ báo khi đã biết hệ hợp.
-      perYear: sure ? yearExp(p, { speed: placeBonus(sum, "speed", p.way, ways), closed, stonePct: closed ? R.STONE_PCT : 0 }) : null, chance: sure ? breakChance(p, placeBonus(sum, "breaks", p.way, ways)) : null } : null,
+      perYear: sure ? yearExp(p, { speed: placeBonus(sum, "speed", p.way, ways), closed, stonePct: closed ? R.STONE_PCT : 0, art: heartExp(p, m.books) }) : null, chance: sure ? breakChance(p, placeBonus(sum, "breaks", p.way, ways)) : null } : null,
     /** Đan trong kho uống được ngay, và số Phá Cảnh Đan đã uống sẵn. */
     pills: PILLS.flatMap((x, k) => t.pills[k] && !cannotTake(p, x) ? [k] : []), aid: p.aid,
     // Tuổi thọ còn lại chỉ là ước chừng: người ghim thì biết còn khoảng mấy chục năm.
@@ -152,10 +156,11 @@ export function clanView(s: StoredClan, now: number) {
         return { cell, id: cellId(t.cells[cell]!), alchemist: who ? personRow(t, who) : null, chance: who ? brewChance(t, cell, who) : 0, brew: b ? { pill: b.pill, left: b.left } : null, lacking: b && b.left < 0 ? lacking(t, PILLS[b.pill]!).map(([good, count]) => ({ good, count })) : [] };
       }),
     },
+    writers: { max: R.WRITERS[t.tier]!, speed: writeSpeed(t), list: t.writings.map((x) => ({ grade: x.grade, years: Math.ceil(x.left / writeSpeed(t)), who: personRow(t, person(t, x.id)!) })) },
     quests: quests(t), daily: dailyQuests(t), todo: todo(t),
     report: x.toYear > x.fromYear ? {
       years: x.toYear - x.fromYear, fromYear: x.fromYear, toYear: x.toYear, population: { from: x.fromPop, to: t.people.length }, tier: { from: TIER_NAMES[x.fromTier]!, to: TIER_NAMES[t.tier]! },
-      births: x.births, deaths: x.deaths, starved: x.starved, settlers: x.settlers, weddings: x.weddings, built: x.built, pills: x.pills, burst: x.burst, hungryYears: x.hungryYears,
+      births: x.births, deaths: x.deaths, starved: x.starved, settlers: x.settlers, weddings: x.weddings, built: x.built, pills: x.pills, burst: x.burst, market: units(x.market), hungryYears: x.hungryYears,
       change: { food: units(t.goods[0]!) - units(x.fromFood), wood: units(t.goods[1]!) - units(x.fromWood), stone: units(t.goods[2]!) - units(x.fromStone), silver: units(t.silver) - units(x.fromSilver), gold: t.gold - x.fromGold },
       events: s.report.events.map((e) => ({ year: e.year, kind: EVENTS[e.kind]!, id: e.id || null, text: eventText(t.seed, e) })),
     } : null,

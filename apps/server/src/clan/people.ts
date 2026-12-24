@@ -50,6 +50,10 @@ export interface Person {
   aptUp: number;
   /** Số Phá Cảnh Đan đã uống, dùng cho lần đột phá kế tiếp. */
   aid: number;
+  /** Độ thuần thục: [mã chiêu, điểm, mã chiêu, điểm…], chỉ ghi chiêu đã dùng. */
+  skills: number[];
+  /** Tâm pháp, bộ pháp người chơi chọn; 0 là tự lấy cuốn phẩm cao nhất. */
+  heart: number; feet: number;
 }
 
 export const has = (p: Person, flag: number): boolean => (p.flags & flag) !== 0;
@@ -152,7 +156,7 @@ export const rollAttrs = (rng: Rng): number[] => ATTRS.map(() => rng.range(...R.
 /** Con ở khoảng giữa cha mẹ. */
 const childAttr = (rng: Rng, a: number, b: number): number => Math.max(1, ((a + b) >> 1) + rng.range(-R.ATTR_DRIFT, R.ATTR_DRIFT));
 
-const blank = (id: number, born: number, sex: number): Person => ({ id, sex, born, life: 60, anc: Array<number>(14).fill(0), spouse: 0, family: 0, kids: 0, kidGoal: 0, nextKid: 0, surname: 0, roots: 0, apt: R.APT_MEAN, voc: [], gift: 0, way: -1, traits: [], realm: 0, layer: 0, exp: 0, rest: 0, fails: 0, hero: 0, known: 0, flags: 0, attrs: [], drill: 0, arm: 0, hurt: 0, aptUp: 0, aid: 0 });
+const blank = (id: number, born: number, sex: number): Person => ({ id, sex, born, life: 60, anc: Array<number>(14).fill(0), spouse: 0, family: 0, kids: 0, kidGoal: 0, nextKid: 0, surname: 0, roots: 0, apt: R.APT_MEAN, voc: [], gift: 0, way: -1, traits: [], realm: 0, layer: 0, exp: 0, rest: 0, fails: 0, hero: 0, known: 0, flags: 0, attrs: [], drill: 0, arm: 0, hurt: 0, aptUp: 0, aid: 0, skills: [], heart: 0, feet: 0 });
 /** Một nửa số người nghiêng về các hệ bộ lạc đã chọn, để công trình không bị bỏ không. */
 const rollGift = (rng: Rng, chosen: readonly number[]): number => chosen.length && rng.int(2) ? rng.pick(chosen) : rng.int(PATHS.length);
 

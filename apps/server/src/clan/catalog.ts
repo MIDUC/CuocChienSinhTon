@@ -44,10 +44,11 @@ export interface TraitRow { id: number; name: string; path: number; kind: 0 | 1 
 
 // ── Công pháp ──
 export const ART_KINDS = ["Tâm pháp", "Chiêu thức", "Bộ pháp", "Tuyệt kỹ"] as const;
+export const SKILL_NAMES = ["Nhập môn", "Tiểu thành", "Đại thành", "Viên mãn"] as const;
 export const ART_GRADES = ["Phàm", "Hoàng", "Huyền", "Địa", "Thiên"] as const;
 /**
  * Tác dụng đã đọc ra số. Số là %, thời gian là mili giây.
- * Tâm pháp, bộ pháp: atk, hp, def, acc, eva, haste, pierce, leech, pet luôn có tác dụng; exp chờ hệ thống công pháp.
+ * Tâm pháp, bộ pháp: atk, hp, def, acc, eva, haste, pierce, leech, pet luôn có tác dụng; exp là % tu nhanh hơn.
  * Chiêu: atk, def, acc, haste, pierce, guard kéo dài `ms`; all là cả đội mình hoặc cả sân địch.
  */
 export interface ArtFx {
@@ -75,7 +76,7 @@ export const TRAINS: ReadonlyMap<number, number> = new Map([[651, 4], [659, 4], 
 export const TRAITS: ReadonlyMap<number, TraitRow> = new Map((traitRows as TraitRow[]).map((t) => [t.id, t]));
 
 /** Các công trình code gọi thẳng theo mã. */
-export const B = { house: 6, stoneHouse: 7, floatHouse: 11, garden: 23, mansion: 28, apartment: 29, field: 39, terrace: 46, logging: 145, quarry: 182, store: 469, chief: 577, meter: 571, pillRoom: 994, pillWater: 1001, pillHall: 1010, pillShield: 1017, herbGarden: 999 } as const;
+export const B = { house: 6, stoneHouse: 7, floatHouse: 11, garden: 23, mansion: 28, apartment: 29, field: 39, terrace: 46, logging: 145, quarry: 182, store: 469, chief: 577, meter: 571, pillRoom: 994, pillWater: 1001, pillHall: 1010, pillShield: 1017, herbGarden: 999, library: 770, jade: 1008 } as const;
 /** Lò luyện đan có tên: chạy theo mẻ (`alchemy.ts`), không làm hàng như xưởng thường. Lò Hắc Đan và Lò Hỏa Đan vẫn làm đan thường để bán. */
 export const FURNACES: ReadonlySet<number> = new Set([B.pillRoom, B.pillWater, B.pillHall]);
 export const BUILDINGS: ReadonlyMap<number, BuildingRow> = new Map((buildingRows as BuildingRow[]).map((b) => [b.id, FURNACES.has(b.id) ? { ...b, needs: undefined, makes: undefined, silver: undefined } : b]));

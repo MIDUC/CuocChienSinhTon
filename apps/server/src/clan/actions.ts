@@ -2,6 +2,7 @@
 import { GameError } from "../game/model.js";
 import { B, BUILDINGS, FIRST_SITE, FURNACES, GOODS, PATHS, SPIRIT_STONE, TERRAINS, TIER_NAMES, TRAITS, isHome } from "./catalog.js";
 import { setBrew, takePills } from "./alchemy.js";
+import { chooseArt, setWriting, writing } from "./books.js";
 import { runStage, type Seat, type StageResult } from "./army.js";
 import { actionRng, addCard, bonusOf, byId, canKeep, canWed, families, gain, pathsLeft, person, remove, storeCap, sumOf, wed, type Clan, type Jobs, type YearLog } from "./clan.js";
 import { peopleByWay, placeBonus, realmCap, report, speedUp, trial, tried, tryBreak, yearsLeft, type BreakResult } from "./cultivate.js";
@@ -23,6 +24,7 @@ export type ClanAction =
   | { type: "buyGold"; count: number } | { type: "buyStone"; count: number } | { type: "buy"; good: number; count: number } | { type: "sell"; good: number; count: number }
   | { type: "daily"; index: number } | { type: "quest"; index: number }
   | { type: "brew"; cell: number; pill: number } | { type: "pill"; id: number; pill: number; count: number }
+  | { type: "art"; id: number; kind: number; art: number } | { type: "write"; id: number; grade: number }
   | { type: "fight"; stage: number; team: Seat[]; retreat: number };
 export interface ActionResult { prizes?: Prize[][]; match?: boolean; broke?: BreakResult; battle?: StageResult; /** Số viên đan đã uống. */ used?: number }
 
@@ -125,6 +127,7 @@ function seclude(t: Clan, p: Person, on: boolean): void {
   if (!on) { t.secluded = t.secluded.filter((id) => id !== p.id); return; }
   if (t.secluded.includes(p.id)) return;
   if (p.realm < 1 || p.way < 0) fail("Người này chưa bước vào con đường tu luyện.");
+  if (writing(t, p.id)) fail("Người này đang viết sách. Cho dừng viết trước.");
   if (isMaxed(p) && p.realm >= realmCap(p)) fail("Người này không lên cao hơn được nữa.");
   if (t.secluded.length >= R.SECLUSION_SLOTS) fail("Chỗ bế quan đang có người. Cho người đó ra trước.");
   t.secluded = [...t.secluded, p.id]; t.keepers = t.keepers.map((id) => id === p.id ? 0 : id);
@@ -150,6 +153,7 @@ function useSpeed(t: Clan, p: Person, years: number, count: number, log: YearLog
   if (kind < 0 || t.speed[kind]! < count) fail("Không đủ thẻ tăng tốc.");
   if (p.realm < 1 || p.way < 0 || !sumOf(t).open[p.way]) fail("Người này chưa tu được nên thẻ không có tác dụng.");
   if (p.realm >= R.EXP_UNIT.length || (isMaxed(p) && (p.realm >= realmCap(p) || has(p, FLAG.MANUAL)) && !p.rest)) fail("Người này đang ở đỉnh, tua thêm không có ích.");
+  if (writing(t, p.id)) fail("Người này đang viết sách. Cho dừng viết trước.");
   if (yearsLeft(t, p) <= years * count) fail("Tua chừng đó năm thì người này chết già. Dùng ít thẻ hơn.");
   t.speed[kind] = t.speed[kind]! - count; speedUp(t, p, years * count, sumOf(t), log);
 }
@@ -217,6 +221,8 @@ export function act(t: Clan, a: ClanAction, log: YearLog): ActionResult {
       const g = GOODS[a.good] ?? fail("Không có món hàng này."); if (t.goods[a.good]! < a.count * R.CENT) fail("Trong kho không đủ hàng.");
       t.goods[a.good] = t.goods[a.good]! - a.count * R.CENT; t.silver += a.count * g.price * R.STORE_SELL_PCT; return {};
     }
+    case "art": chooseArt(t, who(t, a.id), a.kind, a.art); return {};
+    case "write": setWriting(t, who(t, a.id), a.grade); return {};
     case "brew": inside(t, a.cell); setBrew(t, a.cell, a.pill); return {};
     case "pill": return { used: takePills(t, who(t, a.id), a.pill, a.count) };
     case "fight": { const r = runStage(t, a.stage, a.team, a.retreat, log); return { battle: r.battle, prizes: [r.prizes] }; }

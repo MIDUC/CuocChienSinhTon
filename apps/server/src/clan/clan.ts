@@ -5,6 +5,7 @@
 import { Rng } from "@gameque/shared";
 import { B, BUILDINGS, FURNACES, GOODS, PILLS, PATHS, RICE, STONE, WOOD, isHome, vocationOf, type BuildingRow } from "./catalog.js";
 import { brewYear, reserved } from "./alchemy.js";
+import { writeYear } from "./books.js";
 import { healYear, soldiers, trainYear } from "./army.js";
 import { afterCultivate, cultivateYear, discover } from "./cultivate.js";
 import { cellGrade, cellId, cellLevel, costOf, pack, strengths, tally, terrainAt, type Tally } from "./land.js";
@@ -64,10 +65,14 @@ export interface Clan {
   pills: number[];
   /** Lò đang dùng. left: số năm còn lại của mẻ, −1 là chờ nguyên liệu. */
   brews: { cell: number; pill: number; left: number }[];
+  /** Ai đang viết sách phẩm nào, còn bao nhiêu năm. */
+  writings: { id: number; grade: number; left: number }[];
+  /** Chợ đen trong ngày: bạc đã mua bán, số món đã mua và bán với thương nhân. */
+  traded: number; bought: number[]; sold: number[];
 }
 
 /** Loại sự kiện lưu trong DB: chỉ thêm vào cuối. */
-export const EVENTS = ["tier", "realm", "death", "failed", "hunger", "drought", "raid", "wedding", "genius", "sign", "found", "lapse", "fallen", "stage"] as const;
+export const EVENTS = ["tier", "realm", "death", "failed", "hunger", "drought", "raid", "wedding", "genius", "sign", "found", "lapse", "fallen", "stage", "book"] as const;
 export type EventKind = (typeof EVENTS)[number];
 export interface ClanEvent { kind: EventKind; /** Người liên quan và số kèm theo. */ who?: Person; n: number }
 export interface YearLog { births: number; deaths: number; starved: number; settlers: number; weddings: number; built: number; fed: number; /** Đan luyện được, số mẻ hỏng. */ pills: number; burst: number; events: ClanEvent[] }
@@ -93,7 +98,7 @@ export function newClan(seed: number): Clan {
     seed: s, year: 0, tier: 0, nextId: 1, nextFamily: 1, people: [], cells: Array<number>(size).fill(0), runs: Array<number>(size).fill(0), keepers: Array<number>(size).fill(0), queue: [], cards: new Map(),
     goods: GOODS.map(() => 0), silver: R.START_SILVER * R.CENT, gold: 0, morale: R.MORALE_START, paths: [], secluded: [], proposals: [], doors: true, autoStone: true, autoRice: true,
     freePulls: 1, pity: R.PITY.map(() => 0), speed: R.SPEED_YEARS.map(() => 0), traitCards: [], homeChests: 1, tradeChests: 0, nonce: 0, goldBought: 0, dailyClaimed: 0, dayStart: COUNTERS.map(() => 0), questClaimed: 0, counters: COUNTERS.map(() => 0),
-    stage: 0, replays: 0, team: [], retreat: R.RETREAT_DEFAULT, books: [], pills: PILLS.map(() => 0), brews: [],
+    stage: 0, replays: 0, team: [], retreat: R.RETREAT_DEFAULT, books: [], pills: PILLS.map(() => 0), brews: [], writings: [], traded: 0, bought: GOODS.map(() => 0), sold: GOODS.map(() => 0),
   };
   t.goods[RICE] = R.START_FOOD * R.CENT; t.goods[WOOD] = R.START_WOOD * R.CENT; t.goods[STONE] = R.START_STONE * R.CENT;
   const rng = stream(t, 0x1b873593), families: number[] = [];
@@ -191,7 +196,7 @@ export function keeperPct(b: BuildingRow, p: Person | undefined): number {
 }
 /** Công trình quan trọng được xếp người trước. */
 const urgency = (b: BuildingRow): number => FURNACES.has(b.id) ? -1 : b.makes === RICE ? 0 : b.makes === WOOD || b.makes === STONE ? 1 : b.effect === "cho_tu" ? 2 : 3;
-export const canKeep = (t: Clan, p: Person): boolean => isAdult(p, t.year) && !t.secluded.includes(p.id);
+export const canKeep = (t: Clan, p: Person): boolean => isAdult(p, t.year) && !t.secluded.includes(p.id) && !t.writings.some((x) => x.id === p.id);
 export function fillKeepers(t: Clan): void {
   const alive = byId(t), busy = new Set<number>();
   t.keepers.forEach((id, at) => { const p = alive.get(id); if (!id) return; if (!p || !t.cells[at] || !canKeep(t, p) || (!p.realm && FURNACES.has(cellId(t.cells[at]!)))) t.keepers[at] = 0; else busy.add(id); });
@@ -370,6 +375,7 @@ export function stepYear(t: Clan): YearLog {
   // 6. Tu luyện, phát hiện
   cultivateYear(t, sum, log);
   discover(t, sum, log);
+  writeYear(t, log);
   healYear(t); trainYear(t);
   afterCultivate(t);
   // 7. Dân tâm
@@ -379,7 +385,7 @@ export function stepYear(t: Clan): YearLog {
   // 8. Rương, ngày mới, lên cấp
   if (year % R.HOME_CHEST_YEARS === 0) t.homeChests = Math.min(R.HOME_CHEST_MAX, t.homeChests + 1);
   if (year % R.TRADE_CHEST_YEARS === 0) t.tradeChests = Math.min(R.TRADE_CHEST_MAX, t.tradeChests + 1);
-  if (year % R.YEARS_PER_DAY === 0) { t.goldBought = 0; t.dailyClaimed = 0; t.replays = 0; t.dayStart = [...t.counters]; }
+  if (year % R.YEARS_PER_DAY === 0) { t.goldBought = 0; t.dailyClaimed = 0; t.replays = 0; t.traded = 0; t.bought = GOODS.map(() => 0); t.sold = GOODS.map(() => 0); t.dayStart = [...t.counters]; }
   tierUp(t, log);
   return log;
 }
@@ -394,6 +400,7 @@ export function remove(t: Clan, gone: ReadonlySet<number>, alive: ReadonlyMap<nu
   t.people = t.people.filter((p) => !gone.has(p.id));
   t.secluded = t.secluded.filter((id) => !gone.has(id));
   t.proposals = t.proposals.filter((x) => !x.some((id) => gone.has(id)));
+  t.writings = t.writings.filter((x) => !gone.has(x.id));
   t.team = t.team.filter((s) => !gone.has(s.id));
   t.keepers = t.keepers.map((id) => gone.has(id) ? 0 : id);
 }

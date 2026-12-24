@@ -1,6 +1,7 @@
 /** Tu luyện: chỗ tu, kinh nghiệm mỗi năm, đột phá, phát hiện hệ hợp. */
 import type { Rng } from "@gameque/shared";
-import { GOODS, PATHS, SPIRIT_STONE, TRAITS } from "./catalog.js";
+import { heartExp, library } from "./books.js";
+import { GOODS, PATHS, SPIRIT_STONE, TRAITS, type ArtRow } from "./catalog.js";
 import { actionRng, count, person, remove, byId, share, stream, type Clan, type YearLog } from "./clan.js";
 import type { Tally } from "./land.js";
 import { FLAG, KNOWN, TRIED_SHIFT, activeFx, ageOf, climb, expNeed, has, hasFx, isMaxed, lifeOf, rollTrait, rootKind, setFlag, suits, sumFx, type Person } from "./people.js";
@@ -27,11 +28,11 @@ export function placeBonus(sum: Tally, key: "speed" | "breaks", way: number, tuP
 }
 export function peopleByWay(t: Clan): number[] { const n = PATHS.map(() => 0); for (const p of t.people) if (p.realm > 0 && p.way >= 0) n[p.way]!++; return n; }
 
-export interface Pace { speed: number; closed: boolean; stonePct: number }
+export interface Pace { speed: number; closed: boolean; stonePct: number; /** % của tâm pháp đang vận. */ art?: number }
 /** Kinh nghiệm một năm. Đúng công thức Duc chốt: tư chất × hệ số linh căn × (100% + bonus) × (100% + thể chất). */
 export function yearExp(p: Person, pace: Pace, spousePct = 0): number {
   const fx = activeFx(p), low = p.realm <= 1, apt = Math.max(5, p.apt + sumFx(fx, "apt"));
-  const own = 100 + sumFx(fx, "exp") + sumFx(fx, low ? "expLow" : "expHigh") + spousePct, bonus = 100 + pace.speed + (pace.closed ? R.SECLUSION_PCT + pace.stonePct : 0);
+  const own = 100 + sumFx(fx, "exp") + sumFx(fx, low ? "expLow" : "expHigh") + spousePct, bonus = 100 + pace.speed + (pace.art ?? 0) + (pace.closed ? R.SECLUSION_PCT + pace.stonePct : 0);
   const base = Math.floor((apt * R.ROOT_SPEED[rootKind(p.roots)]! * bonus) / 10000), right = suits(p, p.way) || hasFx(p, "wrongOk");
   return share(share(base, Math.max(10, own)), right ? 100 : R.WRONG_SPEED_PCT);
 }
@@ -59,12 +60,12 @@ export function tryBreak(rng: Rng, p: Person, place: number): BreakResult {
   return "rest";
 }
 /** Một năm tu của một người. Trả về kết quả đột phá nếu có thử. */
-export function cultivateOne(t: Clan, rng: Rng, p: Person, speed: number, place: number): BreakResult | undefined {
+export function cultivateOne(t: Clan, rng: Rng, p: Person, speed: number, place: number, books: readonly ArtRow[]): BreakResult | undefined {
   if (p.rest > 0) { p.rest--; return undefined; }
   if (p.realm < 1 || p.realm >= R.EXP_UNIT.length) return undefined;
   if (!isMaxed(p)) {
     const closed = t.secluded.includes(p.id), leak = p.traits.length ? sumFx(activeFx(p), "leak") : 0;
-    p.exp += yearExp(p, { speed, closed, stonePct: closed ? payStones(t, p) : 0 }, spouseBonus(t, p)) - share(p.exp, leak);
+    p.exp += yearExp(p, { speed, closed, stonePct: closed ? payStones(t, p) : 0, art: heartExp(p, books) }, spouseBonus(t, p)) - share(p.exp, leak);
     climb(p);
   }
   if (!isMaxed(p) || p.realm >= realmCap(p) || has(p, FLAG.MANUAL)) return undefined;
@@ -85,15 +86,16 @@ function seated(t: Clan, sum: Tally): Set<number> {
 }
 export function cultivateYear(t: Clan, sum: Tally, log: YearLog): void {
   const rng = stream(t, 0x3c6ef372), seats = seated(t, sum), ways = peopleByWay(t), speed = PATHS.map((_, w) => placeBonus(sum, "speed", w, ways)), breaks = PATHS.map((_, w) => placeBonus(sum, "breaks", w, ways));
-  const dead = new Set<number>();
+  const dead = new Set<number>(), books = library(t), pens = new Set(t.writings.map((x) => x.id));
   for (const p of t.people) {
     if (!p.roots) continue;
     if (p.traits.length && !has(p, FLAG.LATE) && ageOf(p, t.year) >= R.LATE_AGE && hasFx(p, "late")) {
       setFlag(p, FLAG.LATE, true); const id = rollTrait(rng, p.traits, (x) => x.path === p.gift && x.kind === 0); if (id) p.traits.push(id * 2);
     }
+    if (pens.has(p.id)) continue; // đang viết sách
     if (!seats.has(p.id)) { if (p.rest > 0) p.rest--; continue; }
     if (p.realm === 0) { p.realm = 1; p.layer = 1; p.exp = 0; if (has(p, FLAG.PINNED)) log.events.push({ kind: "realm", who: p, n: 1 }); continue; }
-    const r = cultivateOne(t, rng, p, speed[p.way]!, breaks[p.way]!);
+    const r = cultivateOne(t, rng, p, speed[p.way]!, breaks[p.way]!, books);
     if (r) report(t, p, r, log);
     if (r === "death") dead.add(p.id);
   }
@@ -139,10 +141,10 @@ export function trial(p: Person, way: number): boolean {
 }
 /** Dùng thẻ tăng tốc: tua `years` năm tu cho một người, người đó già đi đúng bấy nhiêu tuổi. */
 export function speedUp(t: Clan, p: Person, years: number, sum: Tally, log: YearLog): void {
-  const rng = actionRng(t), ways = peopleByWay(t), speed = placeBonus(sum, "speed", p.way, ways), place = placeBonus(sum, "breaks", p.way, ways);
+  const rng = actionRng(t), ways = peopleByWay(t), speed = placeBonus(sum, "speed", p.way, ways), place = placeBonus(sum, "breaks", p.way, ways), books = library(t);
   for (let k = 0; k < years; k++) {
     p.born--;
-    const r = cultivateOne(t, rng, p, speed, place);
+    const r = cultivateOne(t, rng, p, speed, place, books);
     if (r) report(t, p, r, log);
     if (r === "death") { remove(t, new Set([p.id]), byId(t), log); return; }
   }

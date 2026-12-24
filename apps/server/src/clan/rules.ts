@@ -113,6 +113,16 @@ export const RICE_KEEP_YEARS = 1;
 export const GOLD_PER_DAY = 100; // số vàng tối đa mua bằng bạc mỗi ngày
 export const SILVER_PER_GOLD = [5, 40, 120, 240, 400] as const;
 
+// ── Chợ đen (Duc chốt: chỉ bán hàng hóa, có khung giá, hạn mức, thương nhân; các con số là đề xuất) ──
+export const MARKET_TIER = 1, MARKET_DAYS = 3; // cấp mở; số ngày chơi tối thiểu, cũng là hạn của một lệnh treo
+/** Bạc mua bán tối đa mỗi ngày theo cấp, khoảng nửa thu nhập một ngày của máy chơi thử. */
+export const MARKET_QUOTA = [0, 5000, 30000, 60000, 90000] as const;
+/** % phí người bán chịu; công trình buôn bán giảm phí và cho treo thêm lệnh. */
+export const MARKET_FEE = 5, MARKET_FEE_MIN = 2, MARKET_FEE_STEP = 10, MARKET_SLOTS = 5, MARKET_SLOT_STEP = 6;
+export const MARKET_DEPTH = 100, MARKET_MAX_COUNT = 100000;
+/** Thương nhân bán đắt hơn, mua rẻ hơn giá gốc bấy nhiêu %; mỗi ngày mỗi món trị giá từng này bạc; đủ MERCHANT_FADE bộ lạc đang chơi thì nghỉ. */
+export const MERCHANT_GAP_PCT = 30, MERCHANT_VALUE = [0, 100, 300, 600, 1000] as const, MERCHANT_FADE = 500;
+
 // ── Dân tâm ──
 export const MORALE_START = 60, MORALE_STEP = 4;
 
@@ -146,6 +156,14 @@ export const BREW_PCT = [0, 70, 80, 90, 95, 95] as const, BREW_LEVEL_ADD = 3, BR
 export const BREW_REFUND_PCT = 50; // hỏng lò thì lấy lại nửa nguyên liệu
 export const PILL_EXP_PCT = 1, PILL_APT = 5, PILL_LIFE = 30, PILL_BREAK = 10;
 export const MAX_PILLS = 1000;
+
+// ── Công pháp ──
+/** Điểm cần cho Tiểu thành, Đại thành, Viên mãn, và % sức của chiêu ở bốn bậc. */
+export const SKILL_POINTS = [0, 100, 500, 1500] as const, SKILL_PCT = [100, 115, 130, 150] as const;
+/** Mỗi trận có dùng chiêu thì được bấy nhiêu điểm, cộng Ngộ tính / SKILL_WIT, tối đa SKILL_MAX. */
+export const SKILL_GAIN = 10, SKILL_WIT = 10, SKILL_MAX = 40, LIBRARY_SKILL_PCT = 20;
+/** Viết sách: số người viết cùng lúc theo cấp bộ lạc, cảnh giới thấp nhất, số năm theo phẩm. */
+export const WRITERS = [0, 1, 1, 2, 3] as const, WRITE_REALM = 2, WRITE_YEARS = [0, 12, 24, 48, 96] as const;
 
 // ── Ghim ──
 export const PINS = [5, 10, 15, 20, 25] as const;

@@ -9,7 +9,7 @@ import { rollAttrs, type Person } from "./people.js";
 import { REPORT_FIELDS, type Report } from "./report.js";
 import * as R from "./rules.js";
 
-const VERSION = 3;
+const VERSION = 4;
 
 class Writer {
   private buf = new Uint8Array(1 << 14); private at = 0;
@@ -44,18 +44,18 @@ function writePerson(w: Writer, p: Person, before: number): void {
   for (const n of [p.spouse && p.id - p.spouse, p.family, p.kids, p.kidGoal, p.nextKid && p.nextKid - p.born, p.surname, p.roots, p.apt, ...p.voc, p.gift, p.way, p.flags, p.known]) w.int(n);
   w.list(p.traits);
   for (const n of [...p.attrs, p.drill, p.arm, p.hurt, p.aptUp, p.aid]) w.int(n);
-  if (p.roots) { for (const n of [p.realm, p.layer, p.exp, p.rest, p.fails]) w.int(n); }
+  if (p.roots) { for (const n of [p.realm, p.layer, p.exp, p.rest, p.fails, p.heart, p.feet]) w.int(n); w.list(p.skills); }
 }
 function readPerson(r: Reader, before: number, version: number, seed: number): Person {
   const id = before + r.int(), kind = r.int(), born = r.int(), life = r.int(), anc = Array<number>(14).fill(0);
   if (r.int()) for (let i = 0; i < 14; i++) { const d = r.int(); anc[i] = d && id - d; }
   const mate = r.int(), family = r.int(), kids = r.int(), kidGoal = r.int(), next = r.int(), surname = r.int(), roots = r.int(), apt = r.int(), voc = VOCATIONS.map(() => r.int());
-  const p: Person = { id, sex: kind % 2, hero: Math.floor(kind / 2), born, life, anc, spouse: mate && id - mate, family, kids, kidGoal, nextKid: next && next + born, surname, roots, apt, voc, gift: r.int(), way: r.int(), flags: r.int(), known: r.int(), traits: r.list(), realm: 0, layer: 0, exp: 0, rest: 0, fails: 0, attrs: [], drill: 0, arm: 0, hurt: 0, aptUp: 0, aid: 0 };
+  const p: Person = { id, sex: kind % 2, hero: Math.floor(kind / 2), born, life, anc, spouse: mate && id - mate, family, kids, kidGoal, nextKid: next && next + born, surname, roots, apt, voc, gift: r.int(), way: r.int(), flags: r.int(), known: r.int(), traits: r.list(), realm: 0, layer: 0, exp: 0, rest: 0, fails: 0, attrs: [], drill: 0, arm: 0, hurt: 0, aptUp: 0, aid: 0, skills: [], heart: 0, feet: 0 };
   // Bản 1 chưa có thuộc tính: rút theo seed và mã người nên đọc lại lần nào cũng như nhau.
   if (version < 2) p.attrs = rollAttrs(new Rng((seed ^ Math.imul(id, 0x2c1b3c6d)) >>> 0));
   else { p.attrs = ATTRS.map(() => r.int()); p.drill = r.int(); p.arm = r.int(); p.hurt = r.int(); }
   if (version >= 3) { p.aptUp = r.int(); p.aid = r.int(); }
-  if (roots) { p.realm = r.int(); p.layer = r.int(); p.exp = r.int(); p.rest = r.int(); p.fails = r.int(); }
+  if (roots) { p.realm = r.int(); p.layer = r.int(); p.exp = r.int(); p.rest = r.int(); p.fails = r.int(); if (version >= 4) { p.heart = r.int(); p.feet = r.int(); p.skills = r.list(); } }
   return p;
 }
 
@@ -64,7 +64,7 @@ export function encode(t: Clan, report: Report): Uint8Array {
   for (const n of [VERSION, t.seed, t.year, t.tier, t.nextId, t.nextFamily, t.silver, t.gold, t.morale, Number(t.doors) + Number(t.autoStone) * 2 + Number(t.autoRice) * 4, t.freePulls, t.homeChests, t.tradeChests, t.nonce, t.goldBought, t.dailyClaimed, t.questClaimed]) w.int(n);
   for (const a of [t.cells, t.runs, t.keepers, t.queue.flatMap((q) => [q.cell, q.id, q.grade, q.level, q.left]), [...t.cards].flat(), t.goods, t.paths, t.secluded, t.proposals.flat(), t.jobs ? [t.jobs.farm, t.jobs.gather, t.jobs.build, t.jobs.guard] : [], t.pity, t.speed, t.traitCards, t.dayStart, t.counters]) w.list(a);
   w.list(REPORT_FIELDS.map((k) => report.totals[k])); w.list(report.events.flatMap((e) => [e.year, e.kind, e.id, e.sex, e.surname, e.n]));
-  w.int(t.stage); w.int(t.replays); w.int(t.retreat); w.list(t.team.flatMap((s) => [s.id, s.row])); w.list(t.books); w.list(t.pills); w.list(t.brews.flatMap((b) => [b.cell, b.pill, b.left]));
+  w.int(t.stage); w.int(t.replays); w.int(t.retreat); w.list(t.team.flatMap((s) => [s.id, s.row])); w.list(t.books); w.list(t.pills); w.list(t.brews.flatMap((b) => [b.cell, b.pill, b.left])); w.list(t.writings.flatMap((x) => [x.id, x.grade, x.left])); w.int(t.traded); w.list(t.bought); w.list(t.sold);
   w.int(t.people.length); let before = 0;
   for (const p of t.people) { writePerson(w, p, before); before = p.id; }
   return w.done();
@@ -83,11 +83,13 @@ export function decode(bytes: Uint8Array): { clan: Clan; report: Report } {
   // Bản 1 chưa có ải: coi như đã qua các chương của những cấp đã lên.
   const [stage, replays, retreat] = version < 2 ? [tier * R.STAGES_PER_CHAPTER, 0, R.RETREAT_DEFAULT] : [r.int(), r.int(), r.int()], team = version < 2 ? [] : chunk(r.list(), 2).map(([id, row]) => ({ id: id!, row: row! })), books = version < 2 ? [] : r.list();
   const pills = version < 3 ? PILLS.map(() => 0) : r.fit(PILLS.length), brews = version < 3 ? [] : chunk(r.list(), 3).map(([cell, pill, left]) => ({ cell: cell!, pill: pill!, left: left! }));
+  // Bản 4 thêm viết sách và chợ đen.
+  const writings = version < 4 ? [] : chunk(r.list(), 3).map(([id, grade, left]) => ({ id: id!, grade: grade!, left: left! })), traded = version < 4 ? 0 : r.int(), bought = version < 4 ? GOODS.map(() => 0) : r.fit(GOODS.length), sold = version < 4 ? GOODS.map(() => 0) : r.fit(GOODS.length);
   const people: Person[] = [], count = r.int(); let before = 0;
   for (let k = 0; k < count; k++) { const p = readPerson(r, before, version, seed); before = p.id; people.push(p); }
   return {
     clan: { seed, year, tier, nextId, nextFamily, people, cells, runs, keepers, queue, cards, goods, silver, gold, morale, paths, secluded, proposals, jobs: farm === undefined ? undefined : { farm, gather: gather!, build: build!, guard: guard! },
-      doors: (bits & 1) !== 0, autoStone: (bits & 2) !== 0, autoRice: (bits & 4) !== 0, freePulls, pity, speed, traitCards, homeChests, tradeChests, nonce, goldBought, dailyClaimed, dayStart, questClaimed, counters, stage: stage!, replays: replays!, retreat: retreat!, team, books, pills, brews },
+      doors: (bits & 1) !== 0, autoStone: (bits & 2) !== 0, autoRice: (bits & 4) !== 0, freePulls, pity, speed, traitCards, homeChests, tradeChests, nonce, goldBought, dailyClaimed, dayStart, questClaimed, counters, stage: stage!, replays: replays!, retreat: retreat!, team, books, pills, brews, writings, traded, bought, sold },
     report: { totals: Object.fromEntries(REPORT_FIELDS.map((k, i) => [k, totals[i]!])) as Report["totals"], events },
   };
 }

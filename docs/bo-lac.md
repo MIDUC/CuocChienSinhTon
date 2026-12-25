@@ -169,7 +169,11 @@ Tài khoản: `POST /api/auth/password` `{password, next}` đổi mật khẩu v
 ## Đang tạm
 
 - Phần trang bị trong quay chung (4%) tạm nhập vào thẻ công trình.
-- Chưa có: bảo vật, binh khí giáp trang bị, viễn chinh, thương đội, Tín Ngưỡng, tác dụng riêng của Thần phẩm. Công trình của các phần đó chưa ra trong quay.
+- Vào Dân, chọn người từ 15 tuổi để đeo trang bị và bảo vật. Trang bị có 9 ô, rèn trong hồ sơ hoặc nhận khi thắng ải lần đầu.
+- Kho có 10 bảo vật, mỗi hệ một món duy nhất. Làng mới và bản lưu trước phiên bản 9 nhận Thái Cực Ngọc một sao. Mỗi người đeo tối đa một món. Chuyển chủ tự cất món đang đeo. Khi chủ rời làng hoặc qua đời, bảo vật giữ nguyên sao và trở về kho.
+- Thắng ải mới được 4 linh phách (12 ở ải thủ lĩnh), thắng lại được 1. Mở hoặc nâng lên n sao cần 4 × n linh phách và 50 × n bạc, tối đa 5 sao. Chọn món trong tab Bảo vật để xem hiệu quả và chi phí.
+- Bảo vật cộng chỉ số sau trang bị. Ở n sao, chỉ số chính tăng (4 + 2 × n)%, chỉ số phụ tăng (1 + n)%. Nếu trùng chỉ số thì cộng hai mức trước khi làm tròn lên. Người đã tu đúng hệ thêm (2 + n)% chỉ số chính.
+- Chưa có: viễn chinh, thương đội, Tín Ngưỡng, tác dụng riêng của Thần phẩm. Công trình của các phần đó chưa ra trong quay.
 - Trận đánh chưa có: đại chiến và thủ nhà (cướp vẫn tính theo tỉ lệ), trận pháp, rút quân giữa trận. Tác dụng phụ của tâm pháp như thêm chí mạng chưa có.
 - Bản chơi thử không có người chơi khác nên chợ đen chỉ có thương nhân và không treo lệnh được.
 - Người que trong trận vẽ bằng nét, chưa dùng ảnh thật.

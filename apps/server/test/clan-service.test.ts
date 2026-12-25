@@ -24,6 +24,17 @@ describe("bộ lạc từng người qua API", () => {
   }, 60000);
   afterAll(async () => { if (app) await new Promise<void>((r) => app.server.close(() => r())); await pool?.close(); await db?.close(); });
 
+  it("đeo bảo vật qua API, từ chối lệnh chuyển chủ lỗi thời", async () => {
+    now = start;
+    const { id, token } = await player("clan_relic", 7);
+    const t = newClan(7), p = t.people.find(x => t.year - x.born >= 15)!;
+    const action = { type: "relic", id: p.id, op: "bind", code: 0, level: 1, owner: 0 };
+    expect((await act(token, action)).status).toBe(200);
+    expect((await act(token, action)).status).toBe(400);
+    expect((await app.clans.person(id, p.id, now)).owners[0]?.id).toBe(p.id);
+    expect((await act(token, { ...action, code: -1 })).status).toBe(400);
+  });
+
   it("mặc đồ qua API, gửi lại cùng mã không trừ thêm đồ", async () => {
     now = start;
     const { id, token } = await player("clan_gear", 7);

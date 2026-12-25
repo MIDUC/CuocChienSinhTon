@@ -227,3 +227,10 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 .gear-details{margin:12px 0}
 .gear-details summary{color:var(--jade);font-weight:700;cursor:pointer}
 @media(max-width:410px){.gear-choice{flex-wrap:wrap}.gear-choice div{flex:1 0 100%}.gear-choice button{flex:1}}
+
+.relic-panel{display:grid;gap:9px;margin:10px 0;font-size:14px}
+.relic-panel .gear-slots{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.tribe .relic-panel .gear-slots button{font-size:12px;min-width:0;text-align:center}
+.tribe .relic-panel .gear-slots img.painted{width:min(10vw,54px);height:min(10vw,54px)}
+.relic-panel .gear-title{flex-wrap:wrap;color:#815521}
+.relic-panel small{line-height:1.45}

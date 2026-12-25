@@ -1,3 +1,4 @@
+import { RELICS, MAX_STAR } from "./relic.js";
 import { SLOTS } from "./gear.js";
 /** Lưu, nạp, tính bù và nhận thao tác của người chơi. */
 import { randomBytes } from "node:crypto";
@@ -136,6 +137,10 @@ export function parseAction(input: unknown): ClanAction {
     case "homeChest": return { type: o.type };
     case "tradeChest": return { type: o.type, good: good() };
     case "speed": return { type: o.type, id: id(), years: integer(o.years), count: count(100) };
+    case "relic": {
+      if (o.op !== "bind" && o.op !== "release" && o.op !== "upgrade") throw new GameError("Thao tác bảo vật không hợp lệ.");
+      return { type: o.type, op: o.op, id: id(), code: integer(o.code, 0, RELICS.length - 1), level: integer(o.level, 0, MAX_STAR), owner: integer(o.owner, 0) };
+    }
     case "gear": {
       if (o.op !== "forge" && o.op !== "equip" && o.op !== "remove") throw new GameError("Thao tác trang bị không hợp lệ.");
       return { type: o.type, op: o.op, id: id(), code: integer(o.code, 1, SLOTS.length * 2) };

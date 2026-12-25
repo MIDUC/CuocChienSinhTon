@@ -1,3 +1,4 @@
+import { initialRelics, emptyOwners, RELICS } from "./relic.js";
 import { starter, SLOTS } from "./gear.js";
 /**
  * Lưu bộ lạc thành một dãy byte: mọi trạng thái là số nguyên, ghi kiểu độ dài thay đổi nên 5.000 dân chỉ tốn vài trăm KB.
@@ -12,7 +13,7 @@ import * as R from "./rules.js";
 
 // Bản 6 thêm hướng trong số nguyên của ô. Ô bản 1–5 mặc nhiên có hướng 0.
 // Bản 8 thêm kho trang bị và các ô đang mặc.
-const VERSION = 8;
+const VERSION = 9;
 /** Trước bản 5 mỗi cảnh giới cần nhiều kinh nghiệm hơn: đổi theo tỉ lệ để người chơi giữ nguyên phần tầng đã tu. */
 const OLD_EXP_UNIT = [0, 250, 1500, 6000, 30000];
 
@@ -73,6 +74,7 @@ export function encode(t: Clan, report: Report): Uint8Array {
   w.int(t.stage); w.int(t.replays); w.int(t.retreat); w.list(t.team.flatMap((s) => [s.id, s.row])); w.list(t.books); w.list(t.pills); w.list(t.brews.flatMap((b) => [b.cell, b.pill, b.left])); w.list(t.writings.flatMap((x) => [x.id, x.grade, x.left])); w.int(t.traded); w.list(t.bought); w.list(t.sold);
   w.list(t.gear); w.int(t.worn.size);
   for (const [id, items] of t.worn) { w.int(id); w.list(items); }
+  w.int(t.essence); w.list(t.relics); w.list(t.owners);
   w.int(t.people.length); let before = 0;
   for (const p of t.people) { writePerson(w, p, before); before = p.id; }
   return w.done();
@@ -95,10 +97,11 @@ export function decode(bytes: Uint8Array): { clan: Clan; report: Report } {
   const writings = version < 4 ? [] : chunk(r.list(), 3).map(([id, grade, left]) => ({ id: id!, grade: grade!, left: left! })), traded = version < 4 ? 0 : r.int(), bought = version < 4 ? GOODS.map(() => 0) : r.fit(GOODS.length), sold = version < 4 ? GOODS.map(() => 0) : r.fit(GOODS.length);
   const gear = version >= 8 ? r.fit(SLOTS.length * 2) : starter(), worn = new Map<number, number[]>();
   if (version >= 8) for (let n = r.int(); n > 0; n--) worn.set(r.int(), r.fit(SLOTS.length));
+  const essence = version >= 9 ? r.int() : 0, relics = version >= 9 ? r.fit(RELICS.length) : initialRelics(), owners = version >= 9 ? r.fit(RELICS.length) : emptyOwners();
   const people: Person[] = [], count = r.int(); let before = 0;
   for (let k = 0; k < count; k++) { const p = readPerson(r, before, version, seed); before = p.id; people.push(p); }
   return {
-    clan: { gear, worn, seed, year, tier, nextId, nextFamily, people, cells, runs, keepers, queue, cards, goods, silver, gold, morale, paths, secluded, proposals, jobs: farm === undefined ? undefined : { farm, gather: gather!, build: build!, guard: guard! },
+    clan: { essence, relics, owners, gear, worn, seed, year, tier, nextId, nextFamily, people, cells, runs, keepers, queue, cards, goods, silver, gold, morale, paths, secluded, proposals, jobs: farm === undefined ? undefined : { farm, gather: gather!, build: build!, guard: guard! },
       doors: (bits & 1) !== 0, autoStone: (bits & 2) !== 0, autoRice: (bits & 4) !== 0, freePulls, pity, speed, traitCards, homeChests, tradeChests, nonce, goldBought, dailyClaimed, dayStart, questClaimed, counters, stage: stage!, replays: replays!, retreat: retreat!, team, books, pills, brews, writings, traded, bought, sold },
     report: { totals: Object.fromEntries(REPORT_FIELDS.map((k, i) => [k, totals[i]!])) as Report["totals"], events },
   };

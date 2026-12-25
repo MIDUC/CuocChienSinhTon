@@ -6,11 +6,8 @@
     "Lần đột phá đầu tiên, từ Khai Linh lên Luyện Khí 1, được cộng thêm cong_khi_vao_luyen_khi (cũng nhân theo căn cốt), để người vừa vào tu đã mạnh hơn người thường.",
     "Ví dụ Căn cốt 75, chuẩn 50: được 150% số trong bảng. Căn cốt thấp nhất vẫn được can_cot_toi_thieu_pct %.",
     "Quái ở ải luôn được tính như Căn cốt chuẩn, để độ khó ải không đổi theo bảng này ngoài số cộng.",
-    "Lực chiến so người đó với một 'người chuẩn' cùng cảnh giới, cùng tầng, cùng hệ, mọi thuộc tính 50:",
-    "  Đánh = (Công − Thủ của người chuẩn) × tỉ lệ trúng (Chính xác ÷ Né của người chuẩn, tối đa 100%) × số đòn mỗi giây (tốc độ, đánh lan, chiêu thức).",
-    "  Chịu = Máu × Công người chuẩn ÷ ((Công người chuẩn − Thủ) × tỉ lệ người chuẩn đánh trúng mình).",
-    "  Lực chiến = Đánh ^ ty_trong_danh × Chịu ^ (1 − ty_trong_danh) × nhan. Sát thương mỗi đòn không dưới sat_thuong_toi_thieu_pct % công.",
-    "ty_trong_danh 0,57 là số đã dò bằng đấu 1 chọi 1: hai người cùng lực chiến, một công cao một máu trâu, thắng thua gần 50-50. Tăng số này thì lực chiến coi trọng công hơn.",
+    "Lực chiến = Máu × mau + (Công × cong) + (Thủ × thu) + Kỹ năng.",
+    "Kỹ năng = Công × (% sát thương các chiêu đã học cộng thêm mỗi giây) ÷ 100 × ky_nang. Chiêu mạnh, luyện thuần thục cao thì điểm cao hơn; không có chiêu thì bằng 0.",
     "Lực chiến chỉ để so sánh và chọn đội, không ảnh hưởng kết quả trận."
   ],
   "can_cot_chuan": 50,
@@ -48,8 +45,9 @@
     }
   },
   "luc_chien": {
-    "nhan": 5,
-    "ty_trong_danh": 0.57,
-    "sat_thuong_toi_thieu_pct": 10
+    "mau": 1,
+    "cong": 10,
+    "thu": 10,
+    "ky_nang": 10
   }
 }

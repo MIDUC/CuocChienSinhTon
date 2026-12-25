@@ -204,3 +204,4 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 .ptop small{white-space:nowrap}
 .tribe .facts dt,.tribe .facts dd{font-size:14px;line-height:1.4}
 .tribe dialog:has(.ptabs){height:min(90vh,760px)}
+.stats-grid em{font-style:normal}

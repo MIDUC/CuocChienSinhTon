@@ -14,6 +14,8 @@ export interface Fighter {
   id: number; name: string; row: number; path: number; realm: number; arm: number;
   /** Tầng trong cảnh giới, chỉ để tính lực chiến. */
   layer?: number;
+  /** Máu lúc vào trận nếu chưa đầy. */
+  now?: number;
   atk: number; def: number; hp: number; eva: number; acc: number; haste: number; run: number; range: number; calm: number;
   pierce: number; leech: number; pet: number;
   /** Biết kết trận. */
@@ -27,7 +29,7 @@ export interface Fighter {
   skill: number[];
 }
 export interface BattleSetup { seed: number; mine: Fighter[]; foes: Fighter[]; /** Dưới bấy nhiêu % máu thì người bên mình lui. */ retreat: number }
-export interface BattleResult { win: boolean; ms: number; /** Theo thứ tự trong `mine`: 0 còn đứng, 1 đã lui, 2 gục. */ mine: number[]; left: number; /** Mã các chiêu mỗi người bên mình đã tung. */ used: number[][] }
+export interface BattleResult { win: boolean; ms: number; /** Theo thứ tự trong `mine`: 0 còn đứng, 1 đã lui, 2 gục. */ mine: number[]; /** % máu còn lại của từng người bên mình. */ hp: number[]; left: number; /** Mã các chiêu mỗi người bên mình đã tung. */ used: number[][] }
 
 const FIGHTING = 0, LEFT = 1, FALLEN = 2;
 type BuffKey = "atk" | "def" | "acc" | "haste" | "pierce" | "guard";
@@ -71,7 +73,7 @@ export class Battle {
     }
   }
   private add(f: Fighter, side: 0 | 1, x: number, y: number, kind: Unit["kind"], owner?: Unit, until = 0): Unit {
-    const u: Unit = { f, side, at: this.units.length, state: FIGHTING, x, y, hp: f.hp, max: f.hp, owner, until, kind, raised: false, wait: this.rng.int(1000), ready: f.arts.map(() => 0), used: new Set(), crowd: 0, hidden: false,
+    const u: Unit = { f, side, at: this.units.length, state: FIGHTING, x, y, hp: Math.max(1, Math.min(f.hp, f.now ?? f.hp)), max: f.hp, owner, until, kind, raised: false, wait: this.rng.int(1000), ready: f.arts.map(() => 0), used: new Set(), crowd: 0, hidden: false,
       shield: 0, stun: 0, slow: 0, slowTo: 0, weak: 0, weakTo: 0, crack: 0, crackTo: 0, burn: 0, burnTo: 0, buff: { atk: [0, 0], def: [0, 0], acc: [0, 0], haste: [0, 0], pierce: [0, 0], guard: [0, 0] }, raiseAt: R.CORPSE_MS };
     this.units.push(u); return u;
   }
@@ -236,7 +238,7 @@ export class Battle {
     if (alive[0] && alive[1] && this.now < R.BATTLE_MS) return;
     this.over = true; this.win = alive[0]! && !alive[1];
   }
-  result(): BattleResult { return { win: this.win, ms: this.now, mine: this.units.slice(0, this.setup.mine.length).map((u) => u.state), left: this.units.filter((u) => u.side === 1 && u.kind === "man" && u.state === FIGHTING).length, used: this.units.slice(0, this.setup.mine.length).map((u) => [...u.used]) }; }
+  result(): BattleResult { return { win: this.win, ms: this.now, mine: this.units.slice(0, this.setup.mine.length).map((u) => u.state), hp: this.units.slice(0, this.setup.mine.length).map((u) => Math.max(0, Math.floor((u.hp * 100) / Math.max(1, u.max)))), left: this.units.filter((u) => u.side === 1 && u.kind === "man" && u.state === FIGHTING).length, used: this.units.slice(0, this.setup.mine.length).map((u) => [...u.used]) }; }
 }
 /** Chạy hết trận, trả kết quả. */
 export function fight(setup: BattleSetup): BattleResult { const b = new Battle(setup); while (!b.over) b.step(); return b.result(); }

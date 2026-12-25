@@ -35,7 +35,7 @@ export function eventText(seed: number, e: ReportEvent): string {
     case "tier": return `Lên cấp ${TIER_NAMES[e.n]}, có thêm đất.`;
     case "realm": return `${who} lên ${REALMS[e.n]}.`;
     case "death": return `${who} qua đời${e.n ? ` ở ${REALMS[e.n]}` : ""}.`;
-    case "failed": return `${who} đột phá hỏng${e.n ? " và tẩu hỏa" : ""}, phải nghỉ.`;
+    case "failed": return `${who} đột phá hỏng, mất ${R.FAIL_EXP_PCT}% kinh nghiệm và ${R.FAIL_HP_PCT}% máu.`;
     case "hunger": return `Thiếu ăn, có năm chỉ đủ ${e.n}% khẩu phần.`;
     case "drought": return "Hạn hán, mùa màng mất một nửa.";
     case "raid": return `Bị cướp vì thiếu người canh gác, mất ${e.n}% lương thực, gỗ, đá.`;

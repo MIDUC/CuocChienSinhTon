@@ -6,7 +6,7 @@ import { actionRng, byId, count, gain, isAdult, person, remove, share, sumOf, ty
 import { personFighter, power } from "./fighters.js";
 import type { Prize } from "./gacha.js";
 import { cellId, cellLevel, strengths, type Tally } from "./land.js";
-import { FLAG, KNOWN, ageOf, has, nameOf, setFlag, type Person } from "./people.js";
+import { FLAG, KNOWN, ageOf, has, healOne, heavy, nameOf, setFlag, type Person } from "./people.js";
 import * as R from "./rules.js";
 import { STAGES, chapterOf, foesOf, isBoss } from "./stages.js";
 import { GameError } from "../game/model.js";
@@ -40,7 +40,7 @@ export function trainYear(t: Clan): void {
   }
   for (const p of t.people) if (has(p, FLAG.SOLDIER)) p.drill = Math.min(R.DRILL_MAX, p.drill + R.DRILL_STEP + Math.floor(p.voc[5]! / R.DRILL_VOC));
 }
-export function healYear(t: Clan): void { for (const p of t.people) if (p.hurt) p.hurt--; }
+export function healYear(t: Clan): void { for (const p of t.people) healOne(p); }
 /** Xưởng binh khí, giáp trụ cộng cho lính bấy nhiêu %. */
 export const armoury = (t: Clan, sum: Tally = sumOf(t)): number => { const n = Math.max(1, soldiers(t)); return Math.floor((R.ARMOURY_PCT * Math.min(n, sum.served.chi_so_linh ?? 0)) / n); };
 
@@ -49,7 +49,7 @@ export interface Seat { id: number; row: number }
 export const teamMax = (stage: number): number => R.TEAM_MAX[chapterOf(stage)]!;
 /** Người đang bế quan vẫn ra trận được, đánh xong lại vào bế quan. */
 export function cannotFight(t: Clan, p: Person): string | undefined {
-  if (!isAdult(p, t.year)) return "còn nhỏ hoặc đã già"; if (p.hurt) return `đang dưỡng thương ${p.hurt} năm`; if (p.rest) return `đang nghỉ ${p.rest} năm`;
+  if (!isAdult(p, t.year)) return "còn nhỏ hoặc đã già"; if (heavy(p)) return `bị thương nặng, còn ${100 - p.hurt}% máu`; if (p.rest) return `đang nghỉ ${p.rest} năm`;
   if (writing(t, p.id)) return "đang viết sách";
   return undefined;
 }
@@ -82,10 +82,10 @@ export function prepare(t: Clan, stage: number, team: readonly Seat[], retreat: 
   if (!team.length) fail("Chọn ít nhất một người."); if (team.length > teamMax(stage)) fail(`Ải này đi tối đa ${teamMax(stage)} người.`);
   if (new Set(team.map((s) => s.id)).size !== team.length) fail("Có người bị chọn hai lần.");
   const m = muster(t);
-  return { seed, retreat, foes: [...foesOf(stage)], mine: team.map((s) => { const p = person(t, s.id) ?? fail("Có người không còn trong bộ lạc."), why = cannotFight(t, p); if (why) fail(`${named(t, p)} ${why}.`); return fighterOf(t, p, m, s.row); }) };
+  return { seed, retreat, foes: [...foesOf(stage)], mine: team.map((s) => { const p = person(t, s.id) ?? fail("Có người không còn trong bộ lạc."), why = cannotFight(t, p); if (why) fail(`${named(t, p)} ${why}.`); const f = fighterOf(t, p, m, s.row); if (p.hurt) f.now = Math.floor((f.hp * (100 - p.hurt)) / 100); return f; }) };
 }
 
-export interface Fallen { id: number; name: string; fate: "hurt" | "down" | "dead"; years: number }
+export interface Fallen { id: number; name: string; fate: "hurt" | "down" | "dead"; /** % máu còn lại. */ hp: number }
 export interface StageResult { stage: number; setup: BattleSetup; win: boolean; first: boolean; losses: Fallen[] }
 /** Đi ải: đánh, tính thương vong, trao thưởng. */
 export function runStage(t: Clan, stage: number, team: readonly Seat[], retreat: number, log: YearLog): { battle: StageResult; prizes: Prize[] } {
@@ -94,9 +94,9 @@ export function runStage(t: Clan, stage: number, team: readonly Seat[], retreat:
   const rng = actionRng(t), setup = prepare(t, stage, team, retreat, rng.nextU32()), out = fight(setup), losses: Fallen[] = [], dead = new Set<number>();
   t.team = team.map((s) => ({ ...s })); t.retreat = retreat; count(t, "fights");
   team.forEach((s, k) => {
-    const p = person(t, s.id)!, state = out.mine[k]!; if (!state) return;
-    const add = (fate: Fallen["fate"], years: number) => { p.hurt = years; losses.push({ id: p.id, name: named(t, p), fate, years }); };
-    if (state === 1) add("hurt", R.HURT_YEARS); else if (has(p, FLAG.SUMMONED)) add("down", R.HERO_FALL_YEARS); else if (rng.int(100) < R.FALL_DEATH_PCT) { dead.add(p.id); add("dead", 0); } else add("down", R.FALL_YEARS);
+    const p = person(t, s.id)!, state = out.mine[k]!; if (!state) { p.hurt = Math.min(R.HURT_MAX, 100 - out.hp[k]!); return; } // còn đứng: giữ số máu còn lại
+    const add = (fate: Fallen["fate"], hp: number) => { p.hurt = Math.min(R.HURT_MAX, 100 - hp); losses.push({ id: p.id, name: named(t, p), fate, hp: 100 - p.hurt }); };
+    if (state === 1) add("hurt", out.hp[k]!); else if (has(p, FLAG.SUMMONED) || rng.int(100) >= R.FALL_DEATH_PCT) add("down", R.DOWN_LEFT_PCT); else { dead.add(p.id); add("dead", 0); }
   });
   team.forEach((x, k) => { if (!dead.has(x.id)) practise(t, person(t, x.id)!, out.used[k]!); });
   for (const id of dead) log.events.push({ kind: "fallen", who: person(t, id)!, n: stage });

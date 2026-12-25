@@ -57,7 +57,7 @@ describe("ải", () => {
   it("không cho đội sai: chưa mở, quá đông, trùng người, trẻ con, đang dưỡng thương", () => {
     const t = strong(), team = bestTeam(t, 5), bad = (stage: number, x = team) => expect(() => prepare(t, stage, x, 50, 1)).toThrow();
     bad(1); bad(0, []); bad(0, [team[0]!, team[0]!]); bad(0, bestTeam(t, teamMax(0) + 1)); bad(0, [{ id: 99999, row: 0 }]); t.stage = 10; bad(10);
-    const p = t.people.find((x) => x.id === team[0]!.id)!; p.hurt = 1; bad(0); expect(cannotFight(t, p)).toContain("dưỡng thương"); p.hurt = 0; p.born = t.year; bad(0);
+    const p = t.people.find((x) => x.id === team[0]!.id)!; p.hurt = 30; expect(cannotFight(t, p)).toBeUndefined(); p.hurt = 60; bad(0); expect(cannotFight(t, p)).toContain("bị thương nặng"); p.hurt = 0; p.born = t.year; bad(0);
   });
   it("qua ải thứ 10 mới được lên cấp", () => {
     const t = strong(); t.goods = t.goods.map(() => 1e7); t.stage = 9; expect(isBoss(9)).toBe(true); expect(nextTier(t)!.trial).toBe(false);
@@ -89,5 +89,17 @@ describe("lính và lưu trữ", () => {
     for (const p of a.clan.people) if (p.realm) expect(p.exp).toBeLessThanOrEqual(expNeed(p));
     expect(a.clan.stage).toBe(a.clan.tier * R.STAGES_PER_CHAPTER); expect(a.clan.people.every((p) => p.attrs.length === 7 && p.attrs.every((x) => x > 0))).toBe(true);
     for (let k = 0; k < 12; k++) stepYear(a.clan); expect(decode(encode(a.clan, a.report)).clan).toEqual(a.clan); expect(power(prepare(a.clan, a.clan.stage, bestTeam(a.clan, 5), 50, 1).mine[0]!)).toBeGreaterThan(0);
+  });
+});
+
+describe("máu và đột phá (Duc chốt 25/12)", () => {
+  it("hồi 20% mỗi năm, mất trên 50% thì không lên kinh nghiệm, chưa đầy máu thì không đột phá, hỏng mất 20% kinh nghiệm và máu", async () => {
+    const { healOne, heavy, wound } = await import("../src/clan/people.js");
+    const { tryBreak } = await import("../src/clan/cultivate.js");
+    const t = newClan(3), p = t.people.find((x) => x.roots)!;
+    wound(p, 70); expect(heavy(p)).toBe(true); healOne(p); expect(p.hurt).toBe(50); expect(heavy(p)).toBe(false); healOne(p); healOne(p); healOne(p); expect(p.hurt).toBe(0);
+    p.realm = 1; p.layer = 10; p.exp = 1000; p.fails = 0;
+    const rng = { int: () => 99, nextU32: () => 0 } as never; // luôn hỏng
+    expect(tryBreak(rng, p, -1000)).toBe("fail"); expect(p.exp).toBe(800); expect(p.hurt).toBe(20); expect(p.rest).toBe(0);
   });
 });

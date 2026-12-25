@@ -288,6 +288,8 @@ export const STAGE_BOOK = [1, 1, 2, 2, 3] as const;
 export const FALL_DEATH_PCT = 40;
 /** Số năm dưỡng thương khi phải lui, khi gục, và khi nhân vật quay ra gục. */
 export const HURT_YEARS = 1, FALL_YEARS = 3, HERO_FALL_YEARS = 1;
+/** Máu tộc nhân (cau-hinh/chien-dau.json, mục "mau"): Person.hurt là % máu tối đa đang mất. */
+export const HEAL_PCT = CD.mau.hoi_moi_nam_pct, HEAVY_PCT = CD.mau.nang_khi_mat_tren_pct, FAIL_EXP_PCT = CD.mau.dot_pha_hong_mat_kinh_nghiem_pct, FAIL_HP_PCT = CD.mau.dot_pha_hong_mat_mau_pct, DOWN_LEFT_PCT = CD.mau["gục_con_lai_pct"], HURT_MAX = CD.mau.mat_toi_da_pct;
 
 /** Bảng cau-hinh/chien-dau.json: cộng chỉ số mỗi lần đột phá theo căn cốt, và hệ số lực chiến. */
 const cd = (x: unknown, name: string): number => { if (typeof x !== "number" || !(x >= 0)) throw new Error(`cau-hinh/chien-dau.json: "${name}" cần là số không âm.`); return x; };

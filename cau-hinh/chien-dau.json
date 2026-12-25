@@ -49,5 +49,14 @@
     "cong": 13,
     "thu": 10,
     "ky_nang": 10
+  },
+  "mau": {
+    "_huong_dan": "Máu của tộc nhân tính theo % máu tối đa. Mất trên nang_khi_mat_tren_pct là bị thương nặng: không lên kinh nghiệm, không ra trận. Chỉ đột phá khi đầy máu.",
+    "hoi_moi_nam_pct": 20,
+    "nang_khi_mat_tren_pct": 50,
+    "dot_pha_hong_mat_kinh_nghiem_pct": 20,
+    "dot_pha_hong_mat_mau_pct": 20,
+    "gục_con_lai_pct": 10,
+    "mat_toi_da_pct": 95
   }
 }

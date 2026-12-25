@@ -213,6 +213,12 @@ export function related(a: Person, b: Person): boolean {
 export const expToFill = (realm: number): number => (R.LAYER_EXP[realm] ?? []).reduce((a, b) => a + b, 0);
 /** Kinh nghiệm để qua tầng đang ở. Cảnh giới 0 là Khai Linh: đủ thì lên Luyện Khí tầng 1. */
 export const expNeed = (p: Person): number => p.realm === 0 ? R.KHAI_LINH_EXP : R.LAYER_EXP[p.realm]?.[p.layer - 1] ?? 0;
+/** Một năm hồi máu. */
+export const healOne = (p: Person): void => { if (p.hurt) p.hurt = Math.max(0, p.hurt - R.HEAL_PCT); };
+/** Mất máu, tính theo % máu tối đa. */
+export const wound = (p: Person, pct: number): void => { p.hurt = Math.min(R.HURT_MAX, p.hurt + pct); };
+/** Mất trên 50% máu: bị thương nặng. */
+export const heavy = (p: Person): boolean => p.hurt > R.HEAVY_PCT;
 export const isMaxed = (p: Person): boolean => p.realm > 0 && p.realm < R.EXP_UNIT.length && p.layer === R.LAYERS && p.exp >= expNeed(p);
 /** Đủ kinh nghiệm thì lên tầng; đầy tầng 10 thì dừng ở bình cảnh. */
 export function climb(p: Person): void {

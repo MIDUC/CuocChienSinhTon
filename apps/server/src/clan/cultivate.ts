@@ -4,7 +4,7 @@ import { heartExp, library } from "./books.js";
 import { GOODS, PATHS, SPIRIT_STONE, TRAITS, type ArtRow } from "./catalog.js";
 import { actionRng, count, person, remove, byId, share, stream, type Clan, type YearLog } from "./clan.js";
 import type { Tally } from "./land.js";
-import { FLAG, KNOWN, TRIED_SHIFT, activeFx, ageOf, climb, expNeed, has, hasFx, isMaxed, lifeOf, rollTrait, rootKind, setFlag, suits, sumFx, type Person } from "./people.js";
+import { FLAG, KNOWN, TRIED_SHIFT, activeFx, ageOf, climb, expNeed, has, hasFx, healOne, heavy, isMaxed, wound, lifeOf, rollTrait, rootKind, setFlag, suits, sumFx, type Person } from "./people.js";
 import * as R from "./rules.js";
 
 /** Cảnh giới cao nhất người này lên được lúc này. */
@@ -50,22 +50,21 @@ export function payStones(t: Clan, p: Person): number {
 }
 const spouseBonus = (t: Clan, p: Person): number => { const s = p.spouse ? person(t, p.spouse) : undefined; return s && s.traits.length ? sumFx(activeFx(s), "spouseExp") : 0; };
 
-export type BreakResult = "up" | "rest" | "burn" | "death";
-/** Thử đột phá một lần. Người đang nghỉ hoặc chưa đầy tầng 10 thì không gọi hàm này. */
+export type BreakResult = "up" | "fail" | "death";
+/** Thử đột phá một lần. Hỏng thì mất 20% kinh nghiệm và 20% máu, không phải nghỉ (Duc chốt 25/12). */
 export function tryBreak(rng: Rng, p: Person, place: number): BreakResult {
-  const right = suits(p, p.way) || hasFx(p, "wrongOk");
   const chance = breakChance(p, place); p.aid = 0;
   if (rng.int(100) < chance) { p.realm++; p.layer = 1; p.exp = 0; p.fails = 0; return "up"; }
   p.fails++;
   if (p.realm >= R.TRIBULATION_FROM && !has(p, FLAG.SUMMONED) && rng.int(100) < R.TRIBULATION_DEATH_PCT) return "death";
-  if (!hasFx(p, "noRest")) p.rest = R.BREAK_REST[p.realm]!;
-  if (!right && !hasFx(p, "noBurn") && rng.int(100) < R.BURN_PCT) { p.rest += R.BURN_REST; p.exp = share(p.exp, 100 - R.BURN_LOSS_PCT); return "burn"; }
-  return "rest";
+  p.exp = share(p.exp, 100 - R.FAIL_EXP_PCT); wound(p, R.FAIL_HP_PCT);
+  return "fail";
 }
 /** Một năm tu của một người. Trả về kết quả đột phá nếu có thử. */
 export function cultivateOne(t: Clan, rng: Rng, p: Person, speed: number, place: number, books: readonly ArtRow[]): BreakResult | undefined {
   if (p.rest > 0) { p.rest--; return undefined; }
   if (p.realm >= R.EXP_UNIT.length) return undefined;
+  if (heavy(p)) return undefined; // bị thương nặng: chờ hồi trên 50% máu
   if (p.realm === 0) { // Khai Linh: đủ kinh nghiệm thì vào Luyện Khí tầng 1.
     p.exp += yearExp(p, { speed, closed: false, stonePct: 0 }, spouseBonus(t, p));
     if (p.exp < R.KHAI_LINH_EXP) return undefined;
@@ -76,7 +75,7 @@ export function cultivateOne(t: Clan, rng: Rng, p: Person, speed: number, place:
     p.exp += yearExp(p, { speed, closed, stonePct: closed ? payStones(t, p) : 0, art: heartExp(p, books) }, spouseBonus(t, p)) - share(p.exp, leak);
     climb(p);
   }
-  if (!isMaxed(p) || p.realm >= realmCap(p) || has(p, FLAG.MANUAL)) return undefined;
+  if (!isMaxed(p) || p.realm >= realmCap(p) || has(p, FLAG.MANUAL) || p.hurt) return undefined; // chờ đầy máu mới đột phá
   return tryBreak(rng, p, place);
 }
 
@@ -105,7 +104,7 @@ export function cultivateYear(t: Clan, sum: Tally, log: YearLog): void {
 }
 export function report(t: Clan, p: Person, r: BreakResult, log: YearLog): void {
   if (r === "up") { count(t, "breakthroughs"); log.events.push({ kind: "realm", who: p, n: p.realm }); }
-  else if (r !== "death" && has(p, FLAG.PINNED)) log.events.push({ kind: "failed", who: p, n: r === "burn" ? 1 : 0 });
+  else if (r !== "death" && has(p, FLAG.PINNED)) log.events.push({ kind: "failed", who: p, n: 0 });
 }
 
 const markFound = (p: Person): void => { p.known |= KNOWN.MEASURED | KNOWN.PATH; };
@@ -147,7 +146,7 @@ export function trial(p: Person, way: number): boolean {
 export function speedUp(t: Clan, p: Person, years: number, sum: Tally, log: YearLog): void {
   const rng = actionRng(t), ways = peopleByWay(t), speed = speedBonus(sum, p.way, ways), place = placeBonus(sum, "breaks", p.way, ways), books = library(t);
   for (let k = 0; k < years; k++) {
-    p.born--;
+    p.born--; healOne(p);
     const r = cultivateOne(t, rng, p, speed, place, books);
     if (r) report(t, p, r, log);
     if (r === "death") { remove(t, new Set([p.id]), byId(t), log); return; }

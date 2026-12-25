@@ -11,7 +11,7 @@ import { breakChance, peopleByWay, placeBonus, realmCap, speedBonus, signsOf, tr
 import { activeArt, grown, layerStats, powerParts, skillLevel, skillOf } from "./fighters.js";
 import { pinned } from "./gacha.js";
 import { cellId, parcelAt, parcelOf } from "./land.js";
-import { FLAG, KNOWN, ROOT_KINDS, ageOf, expNeed, has, isMaxed, lifeOf, nameOf, realmText, rootKind, suits, type Person } from "./people.js";
+import { FLAG, KNOWN, ROOT_KINDS, ageOf, expNeed, has, heavy, isMaxed, lifeOf, nameOf, realmText, rootKind, suits, type Person } from "./people.js";
 import { dailyQuests, quests } from "./quests.js";
 import { eventText, record, startReport, type Report } from "./report.js";
 import { STAGES } from "./stages.js";
@@ -56,7 +56,7 @@ export function personView(t: Clan, id: number) {
   const link = (x: number) => { const o = x ? person(t, x) : undefined; return o ? { id: o.id, name: nameOf(t.seed, o.id, o.sex, o.surname) } : null; };
   const active = p.roots > 0 && p.way >= 0 && p.realm < R.EXP_UNIT.length && (p.realm > 0 || row.age >= R.WAY_FROM), sure = active && row.pathKnown;
   return {
-    ...row, power: seatOf(t, p, m).power, stats: (() => { const f = shownFighter(t, p, m), parts = powerParts(f), up = layerStats(p.attrs[0]!, p.way < 0 ? 0 : p.realm, p.layer); return { hp: f.hp, atk: f.atk, def: f.def, eva: f.eva, acc: f.acc, haste: f.haste, parts, up: { hp: up[0], atk: up[1], def: up[2] } }; })(), attrs: grown(p.attrs, p.way, p.way < 0 ? 0 : p.realm, p.layer).map((value, k) => ({ name: ATTRS[k]!, value })),
+    ...row, power: seatOf(t, p, m).power, stats: (() => { const f = shownFighter(t, p, m), parts = powerParts(f), up = layerStats(p.attrs[0]!, p.way < 0 ? 0 : p.realm, p.layer); return { hp: f.hp, hpNow: Math.floor((f.hp * (100 - p.hurt)) / 100), atk: f.atk, def: f.def, eva: f.eva, acc: f.acc, haste: f.haste, parts, up: { hp: up[0], atk: up[1], def: up[2] } }; })(), attrs: grown(p.attrs, p.way, p.way < 0 ? 0 : p.realm, p.layer).map((value, k) => ({ name: ATTRS[k]!, value })),
     /** Công pháp đã học. on: tâm pháp, bộ pháp đang vận; points là điểm thuần thục của chiêu. */
     arts: books.map((a) => { const points = skillOf(p.skills, a.id); return { id: a.id, on: a.kind === 0 || a.kind === 2 ? activeArt(books, a.kind, a.kind ? p.feet : p.heart) === a : null, points, level: skillLevel(points) }; }),
     /** Viết sách: các phẩm viết được, hoặc số năm còn lại. */
@@ -105,7 +105,7 @@ function todo(t: Clan) {
   const nm = (p: Person) => nameOf(t.seed, p.id, p.sex, p.surname);
   if (t.goods[0]! < foodNeed(t)) add("food", "Lương thực không đủ ăn một năm. Đặt thêm ruộng.");
   for (const [a, b] of t.proposals) add("proposal", `${nm(person(t, a)!)} và ${nm(person(t, b)!)} xin cưới.`, a);
-  for (const p of t.people) if (has(p, FLAG.MANUAL) && isMaxed(p) && !p.rest && p.realm < realmCap(p)) add("break", `${nm(p)} đã tới bình cảnh, chờ bạn cho đột phá.`, p.id);
+  for (const p of t.people) if (has(p, FLAG.MANUAL) && isMaxed(p) && !p.rest && !p.hurt && p.realm < realmCap(p)) add("break", `${nm(p)} đã tới bình cảnh, chờ bạn cho đột phá.`, p.id);
   if (sum.homes <= families(t) && !t.queue.some((q) => isHome(BUILDINGS.get(q.id)!))) add("homes", "Hết nhà trống nên chưa ai cưới được.");
   if (!t.queue.length && t.cards.size) add("build", "Có thẻ trong kho. Đủ vật liệu là đặt được ngay.");
   if (t.homeChests || t.tradeChests) add("chest", `Có ${t.homeChests + t.tradeChests} rương chưa mở.`);
@@ -142,7 +142,7 @@ export function clanView(s: StoredClan, now: number) {
     gacha: { cost: R.PULL_GOLD, items: R.PULL_ITEMS, free: t.freePulls, pity: t.pity.map((n, k) => Math.max(1, R.PITY[k]! - n)) }, chests: { home: t.homeChests, trade: t.tradeChests },
     secluded: t.secluded, seclusionSlots: R.SECLUSION_SLOTS, proposals: t.proposals.map(([a, b]) => ({ a: personRow(t, person(t, a)!), b: personRow(t, person(t, b)!) })),
     pinned: t.people.filter((p) => has(p, FLAG.PINNED)).map((p) => personRow(t, p)),
-    army: { soldiers: soldiers(t), armoury: armoury(t, sum), hurt: t.people.reduce((n, p) => n + (p.hurt ? 1 : 0), 0), stage: t.stage, open: Math.min(STAGES, (t.tier + 1) * R.STAGES_PER_CHAPTER), replaysLeft: R.REPLAYS_PER_DAY - t.replays, retreat: t.retreat, books: t.books,
+    army: { soldiers: soldiers(t), armoury: armoury(t, sum), hurt: t.people.reduce((n, p) => n + (heavy(p) ? 1 : 0), 0), stage: t.stage, open: Math.min(STAGES, (t.tier + 1) * R.STAGES_PER_CHAPTER), replaysLeft: R.REPLAYS_PER_DAY - t.replays, retreat: t.retreat, books: t.books,
       /** Đội lần trước, bỏ người chưa ra trận được. */
       team: t.team.flatMap((s) => { const p = person(t, s.id)!; return cannotFight(t, p) ? [] : [{ ...personRow(t, p), ...seatOf(t, p, m), row: s.row }]; }) },
     alchemy: {

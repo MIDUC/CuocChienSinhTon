@@ -145,6 +145,7 @@ function marry(t: Clan, a: number, b: number): void {
 function breakNow(t: Clan, p: Person, log: YearLog): BreakResult {
   if (!isMaxed(p)) fail("Chưa đầy tầng 10 nên chưa đột phá được.");
   if (p.rest > 0) fail(`Đang nghỉ, còn ${p.rest} năm nữa mới thử lại được.`);
+  if (p.hurt) fail(`Máu mới còn ${100 - p.hurt}%, chờ hồi đầy rồi hãy đột phá.`);
   if (p.realm >= realmCap(p)) fail("Người này không lên cao hơn được nữa.");
   const r = tryBreak(actionRng(t), p, placeBonus(sumOf(t), "breaks", p.way, peopleByWay(t)));
   report(t, p, r, log); if (r === "death") remove(t, new Set([p.id]), byId(t), log);

@@ -39,7 +39,7 @@ export async function admin(db: Database, args: readonly string[], now: number):
   if (command === "khoa") await db.query("DELETE FROM game_sessions WHERE account_id=$1", [account]);
   await note(rest.join(" ")); return command === "khoa" ? `Đã khóa ${name}.` : `Đã mở khóa ${name}.`;
 }
-if (process.argv[1]?.endsWith("quan-tri.ts")) {
+if (/quan-tri\.m?[jt]s$/.test(process.argv[1] ?? "")) {
   try { loadEnvFile(fileURLToPath(new URL("../../../.env", import.meta.url))); } catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
   const db = await openDatabase();
   try { console.log(await admin(db, process.argv.slice(2), Date.now())); } catch (error) { console.error((error as Error).message); process.exitCode = 1; } finally { await db.close(); }

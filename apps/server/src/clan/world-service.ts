@@ -50,14 +50,14 @@ export type WorldView = Awaited<ReturnType<typeof world>>;
 
 /** Giữ đủ số bộ lạc máy và lần lượt cho chúng vào chơi. Mỗi lúc chỉ một bộ lạc máy chạy, ở luồng tính riêng, nên người chơi thật không phải chờ. */
 export class NpcService {
-  constructor(private readonly db: Database, private readonly pool: Executor, readonly target: number) {}
-  /** Tuổi rải đều 0 tới NPC_LIFE ngày nên người mới lẫn người cũ đều có đối thủ ngang sức. */
+  constructor(private readonly db: Database, private readonly pool: Executor, readonly target: number, private readonly startDays: number = R.NPC_LIFE) {}
+  /** Tuổi rải đều 0 tới `startDays` ngày nên người mới lẫn người cũ đều có đối thủ ngang sức. */
   async fill(now: number): Promise<number> {
     const old = (await this.db.query("SELECT COUNT(*) AS n FROM game_clans WHERE npc", [])).rows[0]!, have = Number(old.n), first = have === 0; let made = 0;
     if (have > this.target) await this.db.query("DELETE FROM game_accounts WHERE id IN (SELECT account_id FROM game_clans WHERE npc ORDER BY power ASC,account_id LIMIT $1)", [have - this.target]);
     for (let k = have; k < this.target; k++) {
       const n = Number((await this.db.query("SELECT COALESCE(MAX(SUBSTR(username,2)::int),-1)+1 AS n FROM game_accounts WHERE username LIKE '#%'")).rows[0]!.n);
-      const id = randomUUID(), seed = Math.imul(n + 1, 0x9e3779b1) >>> 0, clan = newClan(seed), age = first ? Math.floor((k * R.NPC_LIFE * R.YEARS_PER_DAY) / this.target) : 0;
+      const id = randomUUID(), seed = Math.imul(n + 1, 0x9e3779b1) >>> 0, clan = newClan(seed), age = first ? Math.floor((k * this.startDays * R.YEARS_PER_DAY) / this.target) : 0;
       // Mỗi bộ lạc lệch giờ nhau, để cả nghìn bộ lạc không cùng sang năm một lúc.
       const start = now - age * YEAR_MS - (seed % YEAR_MS);
       await this.db.transaction(async (tx) => {

@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node build.mjs",
+    "start": "node --enable-source-maps dist/index.mjs",
     "dev": "tsx watch src/index.ts",
     "quan-tri": "tsx src/quan-tri.ts",
     "sim": "tsx src/sim.ts",
@@ -18,6 +20,7 @@
     "pg": "^8.13.0"
   },
   "devDependencies": {
-    "@types/pg": "^8.11.0"
+    "@types/pg": "^8.11.0",
+    "esbuild": "^0.28.2"
   }
 }

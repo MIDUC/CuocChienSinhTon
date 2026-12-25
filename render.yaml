@@ -1,0 +1,24 @@
+# Bản chơi thử miễn phí trên Render, database ở Neon. Hướng dẫn: docs/trien-khai-mien-phi.md
+services:
+  - type: web
+    name: gameque
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    buildFilter:
+      ignoredPaths: ["docs/**", "design/**", "**/*.md"]
+    envVars:
+      # Render hỏi khi tạo: dán chuỗi kết nối của Neon.
+      - key: DATABASE_URL
+        sync: false
+      - key: TRUST_PROXY
+        value: cf-connecting-ip
+      # Máy miễn phí chỉ có 0,1 CPU nên nuôi ít bộ lạc máy.
+      - key: NPC_CLANS
+        value: "20"
+      - key: NPC_START_DAYS
+        value: "14"
+      - key: GAME_WORKERS
+        value: "2"

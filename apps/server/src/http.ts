@@ -15,7 +15,7 @@ import { TICK_MS } from "@gameque/shared";
 import { gzip } from "node:zlib";
 import { ClanService } from "./clan/service.js";
 
-interface Options {origins?:string[];secureCookies?:boolean;staticDir?:string;clock?:()=>number;testTools?:boolean;/** Có reverse proxy đứng trước: lấy địa chỉ khách từ X-Forwarded-For. */trustProxy?:boolean}
+interface Options {origins?:string[];secureCookies?:boolean;staticDir?:string;clock?:()=>number;testTools?:boolean;/** Có reverse proxy đứng trước: true lấy địa chỉ cuối trong X-Forwarded-For, hoặc tên đầu mục riêng mà proxy đó luôn tự ghi. */trustProxy?:boolean|string}
 /** Mỗi cửa sổ giới hạn hết hạn sau một phút, không giữ địa chỉ khách vô hạn. */
 class RateLimit {
   private entries=new Map<string,{count:number;until:number}>();
@@ -53,7 +53,7 @@ export function gameServer(db:Database,executor:Executor,opt:Options={}){
       if(req.method!=="GET"&&req.method!=="POST")throw new GameError("Phương thức không được hỗ trợ.",405);
       if(req.method==="POST"&&!origin&&!req.headers.authorization&&req.headers.cookie&&req.headers["x-game-native"]!=="1")throw new GameError("Thiếu nguồn xác nhận yêu cầu.",403);
       // Proxy ghi địa chỉ nó thấy vào cuối; phần đứng trước do khách tự gửi nên không tin.
-      const ip=(opt.trustProxy?String(req.headers["x-forwarded-for"]??"").split(",").at(-1)!.trim():"")||req.socket.remoteAddress||"unknown";
+      const ip=(opt.trustProxy?String(req.headers[opt.trustProxy===true?"x-forwarded-for":opt.trustProxy]??"").split(",").at(-1)!.trim():"")||req.socket.remoteAddress||"unknown";
       if(path==="/api/auth/register"||path==="/api/auth/login"){
         if(req.method!=="POST")throw new GameError("Cần dùng POST.",405);
         const input=object(await readBody(req)),slow=path.endsWith("login")&&!limit.allow(`login:${String(input.username).slice(0,24).toLowerCase()}`,10,now);

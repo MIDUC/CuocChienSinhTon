@@ -1,5 +1,7 @@
 # Đưa game lên mạng
 
+**Muốn miễn phí để chơi thử trước: xem [trien-khai-mien-phi.md](trien-khai-mien-phi.md).**
+
 Cả game chạy trên **một máy chủ Linux** bằng một lệnh: database PostgreSQL, máy chủ game (phục vụ luôn trang web), HTTPS tự động và sao lưu mỗi 6 giờ. Người chơi mở `https://tên-miền` trên máy tính hoặc điện thoại là chơi được.
 
 ## Cần chuẩn bị

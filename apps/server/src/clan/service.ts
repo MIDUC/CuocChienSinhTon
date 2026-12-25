@@ -1,3 +1,4 @@
+import { SLOTS } from "./gear.js";
 /** Lưu, nạp, tính bù và nhận thao tác của người chơi. */
 import { randomBytes } from "node:crypto";
 import type { Database, Sql } from "../db.js";
@@ -135,6 +136,10 @@ export function parseAction(input: unknown): ClanAction {
     case "homeChest": return { type: o.type };
     case "tradeChest": return { type: o.type, good: good() };
     case "speed": return { type: o.type, id: id(), years: integer(o.years), count: count(100) };
+    case "gear": {
+      if (o.op !== "forge" && o.op !== "equip" && o.op !== "remove") throw new GameError("Thao tác trang bị không hợp lệ.");
+      return { type: o.type, op: o.op, id: id(), code: integer(o.code, 1, SLOTS.length * 2) };
+    }
     case "trait": return { type: o.type, id: id(), trait: known(o.trait, (n) => TRAITS.has(n), "thể chất") };
     case "buyGold": return { type: o.type, count: count(R.GOLD_PER_DAY) };
     case "buyStone": return { type: o.type, count: count() };

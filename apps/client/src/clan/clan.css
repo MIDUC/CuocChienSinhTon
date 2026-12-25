@@ -206,10 +206,24 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 .tribe dialog:has(.ptabs){height:min(90vh,760px)}
 .stats-grid em{font-style:normal}
 
-.gear-panel{display:grid;gap:10px;margin:12px 0}
-.gear-entry{display:flex;align-items:center;gap:16px;padding:12px;border:1px solid #d8c9a9;border-radius:14px;background:linear-gradient(115deg,#f3e8ce,#fffdf7)}
-.gear-entry strong{display:block;color:#254c43;font:700 21px/1.4 Georgia,serif}
-.gear-art{flex:none;display:grid;place-items:center;width:80px;height:80px;border:1px solid #c2a469;border-radius:14px;background:radial-gradient(#fffcdd,#e4cd9b);box-shadow:inset 0 0 0 3px #fff9e5}
-.tribe .gear-art .painted{width:68px;height:68px}
+.gear-panel{display:grid;gap:9px;margin:10px 0}
+.arm-summary,.gear-title{display:flex;align-items:center;gap:8px;font-size:14px}
+.gear-title{justify-content:space-between;margin-top:4px}
+.gear-title strong{font:700 19px Georgia,serif;color:#704b23}
+.tribe .gear-title img.painted{width:24px;height:24px}
+.gear-totals{background:#e7f1e8;color:#17594d;border-radius:9px;padding:7px;text-align:center;font-size:14px;font-weight:700}
+.gear-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tribe .gear-slots button{position:relative;display:grid;justify-items:center;gap:2px;padding:6px 1px;background:#f6f2e9;border:1px solid #dad2c1;font-size:14px}
+.tribe .gear-slots img.painted{width:46px;height:46px}
+.gear-slots .vacant img{filter:grayscale(.65);opacity:.48}
+.tribe .gear-slots .worn{background:#e5f0e8;border-color:#8bb4a5}
+.tribe .gear-slots .refined{background:#fff0c8;border-color:#cb9746}
+.tribe .gear-slots button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #126855;border-color:#126855}
+.tribe .gear-slots small{font-size:12px}
+.gear-choice{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:7px;font-size:13px}
+.gear-choice div{flex:1}
+.tribe .gear-choice button{padding:7px;font-size:13px;min-height:40px}
+.tribe .gear-choice button:not(:disabled):not([data-gear=forge]){background:var(--jade);color:white}
 .gear-details{margin:12px 0}
 .gear-details summary{color:var(--jade);font-weight:700;cursor:pointer}
+@media(max-width:410px){.gear-choice{flex-wrap:wrap}.gear-choice div{flex:1 0 100%}.gear-choice button{flex:1}}

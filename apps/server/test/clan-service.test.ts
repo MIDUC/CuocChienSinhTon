@@ -24,6 +24,19 @@ describe("bộ lạc từng người qua API", () => {
   }, 60000);
   afterAll(async () => { if (app) await new Promise<void>((r) => app.server.close(() => r())); await pool?.close(); await db?.close(); });
 
+  it("mặc đồ qua API, gửi lại cùng mã không trừ thêm đồ", async () => {
+    now = start;
+    const { id, token } = await player("clan_gear", 7);
+    const t = newClan(7), p = t.people.find(x => t.year - x.born >= 15)!;
+    const action = { type: "gear", id: p.id, op: "equip", code: 1 }, key = randomUUID();
+    expect((await act(token, action, key)).status).toBe(200);
+    expect((await act(token, action, key)).body.duplicate).toBe(true);
+    const view = await app.clans.person(id, p.id, now);
+    expect(view.gear[0]).toBe(0);
+    expect(view.worn[0]).toBe(1);
+    expect((await act(token, { ...action, code: 19 })).status).toBe(400);
+  });
+
   it("lập một lần, cần đăng nhập, công cụ tua chỉ có khi bật", async () => {
     const { token } = await player("clan_lap"); expect((await call("/api/clan")).status).toBe(401);
     expect((await call("/api/clan", token)).body).toEqual({ clan: null, testTools: false }); expect((await act(token, { type: "pull", times: 1 })).status).toBe(404);

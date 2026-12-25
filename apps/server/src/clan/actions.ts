@@ -1,3 +1,4 @@
+import { changeGear, type GearAction } from "./gear.js";
 /** Mọi thao tác của người chơi. Sai điều kiện thì báo lỗi và không đổi gì; đúng thì đổi trạng thái và trả kết quả để màn hình diễn. */
 import { GameError } from "../game/model.js";
 import { B, BUILDINGS, FIRST_SITE, FURNACES, GOODS, WOOD, STONE, PATHS, SPIRIT_STONE, TERRAINS, TIER_NAMES, TRAITS, isHome } from "./catalog.js";
@@ -12,7 +13,7 @@ import { FLAG, KNOWN, ageOf, has, isMaxed, setFlag, type Person } from "./people
 import { dailyQuests, quests } from "./quests.js";
 import * as R from "./rules.js";
 
-export type ClanAction =
+export type ClanAction = GearAction
   | { type: "place"; facing?: number; id: number; grade: number; cells: number[] } | { type: "upgrade"; cells: number[] } | { type: "rotate"; cell: number } | { type: "move"; from: number; to: number } | { type: "demolish"; cells: number[] }
   | { type: "cancel"; cell: number } | { type: "reorder"; cell: number; to: number } | { type: "keeper"; cell: number; id: number }
   | { type: "fuse"; cards: { id: number; grade: number; count: number }[]; want: number }
@@ -217,6 +218,7 @@ export function act(t: Clan, a: ClanAction, log: YearLog): ActionResult {
     case "homeChest": if (!t.homeChests) fail("Chưa có rương dân sinh."); return { prizes: [openHomeChest(t)] };
     case "tradeChest": if (!t.tradeChests) fail("Chưa có rương nghề."); if (!GOODS[a.good]) fail("Chọn một món hàng."); return { prizes: [openTradeChest(t, a.good)] };
     case "speed": useSpeed(t, who(t, a.id), a.years, a.count, log); return {};
+    case "gear": changeGear(t, who(t, a.id), a); return {};
     case "trait": useTrait(t, who(t, a.id), a.trait); return {};
     case "buyGold": {
       const left = R.GOLD_PER_DAY - t.goldBought; if (a.count > left) fail(`Hôm nay chỉ mua được thêm ${left} vàng.`);

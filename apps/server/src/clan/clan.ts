@@ -1,3 +1,4 @@
+import { starter, returnGear } from "./gear.js";
 /**
  * Một năm của bộ lạc. Mỗi người dân là một người thật, công trình và hàng hóa tính theo từng ô.
  * Hàm thuần, chỉ dùng số nguyên và Rng theo (seed, năm) nên cùng seed và cùng thao tác thì cùng kết quả.
@@ -45,7 +46,7 @@ export interface Clan {
   jobs?: Jobs;
   /** Nhận người ngoài; tự đổi bạc lấy linh thạch khi bế quan; tự mua lúa khi thiếu ăn. */
   doors: boolean; autoStone: boolean; autoRice: boolean;
-  freePulls: number; pity: number[]; speed: number[]; traitCards: number[];
+  freePulls: number; pity: number[]; speed: number[]; traitCards: number[]; gear: number[]; worn: Map<number, number[]>;
   homeChests: number; tradeChests: number;
   /** Số lần người chơi đã gieo, để mỗi lần quay ra khác nhau mà vẫn tính lại được. */
   nonce: number;
@@ -97,7 +98,7 @@ export function newClan(seed: number): Clan {
   const t: Clan = {
     seed: s, year: 0, tier: 0, nextId: 1, nextFamily: 1, people: [], cells: Array<number>(size).fill(0), runs: Array<number>(size).fill(0), keepers: Array<number>(size).fill(0), queue: [], cards: new Map(),
     goods: GOODS.map(() => 0), silver: R.START_SILVER * R.CENT, gold: 0, morale: R.MORALE_START, paths: [], secluded: [], proposals: [], doors: true, autoStone: true, autoRice: true,
-    freePulls: 1, pity: R.PITY.map(() => 0), speed: R.SPEED_YEARS.map(() => 0), traitCards: [], homeChests: 1, tradeChests: 0, nonce: 0, goldBought: 0, dailyClaimed: 0, dayStart: COUNTERS.map(() => 0), questClaimed: 0, counters: COUNTERS.map(() => 0),
+    freePulls: 1, pity: R.PITY.map(() => 0), speed: R.SPEED_YEARS.map(() => 0), traitCards: [], gear: starter(), worn: new Map(), homeChests: 1, tradeChests: 0, nonce: 0, goldBought: 0, dailyClaimed: 0, dayStart: COUNTERS.map(() => 0), questClaimed: 0, counters: COUNTERS.map(() => 0),
     stage: 0, replays: 0, team: [], retreat: R.RETREAT_DEFAULT, books: [], pills: PILLS.map(() => 0), brews: [], writings: [], traded: 0, bought: GOODS.map(() => 0), sold: GOODS.map(() => 0),
   };
   t.goods[RICE] = R.START_FOOD * R.CENT; t.goods[WOOD] = R.START_WOOD * R.CENT; t.goods[STONE] = R.START_STONE * R.CENT;
@@ -405,6 +406,7 @@ export function remove(t: Clan, gone: ReadonlySet<number>, alive: ReadonlyMap<nu
     if (spouse) spouse.spouse = 0;
     if (log) { log.deaths++; if (has(p, FLAG.PINNED) || p.realm >= 2) log.events.push({ kind: "death", who: p, n: p.realm }); }
   }
+  for (const id of gone) returnGear(t, id);
   t.people = t.people.filter((p) => !gone.has(p.id));
   t.secluded = t.secluded.filter((id) => !gone.has(id));
   t.proposals = t.proposals.filter((x) => !x.some((id) => gone.has(id)));

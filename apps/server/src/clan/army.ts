@@ -1,3 +1,4 @@
+import { equipped, SLOTS } from "./gear.js";
 /** Lính, đội đi ải, và việc xảy ra sau trận. */
 import { ARTS, BUILDINGS, TRAINS, type ArtRow, type EffectKey } from "./catalog.js";
 import { library, practise, writing } from "./books.js";
@@ -56,7 +57,7 @@ export function cannotFight(t: Clan, p: Person): string | undefined {
 const named = (t: Clan, p: Person) => nameOf(t.seed, p.id, p.sex, p.surname);
 export interface Muster { books: readonly ArtRow[]; armoury: number }
 export const muster = (t: Clan): Muster => ({ books: library(t), armoury: armoury(t) });
-export const fighterOf = (t: Clan, p: Person, m: Muster, row?: number): Fighter => personFighter(p, named(t, p), m.books, m.armoury, row);
+export const fighterOf = (t: Clan, p: Person, m: Muster, row?: number): Fighter => equipped(personFighter(p, named(t, p), m.books, m.armoury, row), t.worn.get(p.id));
 /** Sức hiện cho người chơi: chưa biết hệ hợp thì không tính thể chất, để con số không làm lộ. */
 export const shownFighter = (t: Clan, p: Person, m: Muster): Fighter => fighterOf(t, p.known & KNOWN.PATH || !p.traits.length ? p : { ...p, traits: p.traits.filter((x) => x & 1) }, m);
 export function seatOf(t: Clan, p: Person, m: Muster): Seat & { power: number } {
@@ -107,6 +108,11 @@ export function runStage(t: Clan, stage: number, team: readonly Seat[], retreat:
 }
 function reward(t: Clan, rng: ReturnType<typeof actionRng>, stage: number, first: boolean): Prize[] {
   const c = chapterOf(stage), out: Prize[] = [], part = (n: number) => first ? n * (isBoss(stage) ? R.BOSS_TIMES : 1) : Math.floor(n / R.REPLAY_DIV);
+  if (first) {
+    // Lần đầu qua ải nhận một món theo vòng, ải đầu lĩnh cho phẩm cao hơn.
+    const code = (stage % SLOTS.length) * 2 + (isBoss(stage) ? 2 : 1);
+    t.gear[code-1]!++; out.push({ kind: "gear", code });
+  }
   const goods = (good: number, n: number) => { if (n) { gain(t, good, n * R.CENT); out.push({ kind: "goods", good, count: n }); } };
   if (first) { const n = part(R.STAGE_GOLD[c]!); t.gold += n; out.push({ kind: "gold", count: n }); }
   const silver = part(R.STAGE_SILVER[c]!); t.silver += silver * R.CENT; out.push({ kind: "silver", count: silver });

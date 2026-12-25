@@ -2,6 +2,11 @@
  * Mọi con số của bộ lạc nằm ở đây để dễ sửa. ĐỀ XUẤT trừ chỗ ghi "Duc chốt".
  * Chỉ dùng số nguyên. Tiền, hàng, lương thực lưu ×100. Mảng năm phần tử là theo cấp công trình hoặc cấp bộ lạc.
  */
+/** Bảng tốc độ tu Duc tự cân bằng: cau-hinh/tu-luyen.json. */
+import TU from "../../../../cau-hinh/tu-luyen.json";
+const num = (x: unknown, name: string): number => { if (typeof x !== "number" || !Number.isInteger(x) || x < 0) throw new Error(`cau-hinh/tu-luyen.json: "${name}" cần là số nguyên không âm.`); return x; };
+const pick = (key: "he_so_linh_can" | "he_so_he_tu", names: string[]): number[] => names.map((n) => num((TU[key] as Record<string, unknown>)[n], `${key}.${n}`));
+
 export const CENT = 100;
 
 // ── Thời gian: 1 nhịp = 5 phút thật, 1 năm game = 2 giờ thật ──
@@ -134,13 +139,21 @@ export const MORALE_START = 60, MORALE_STEP = 4;
 // ── Tu luyện ──
 /** Thiên linh căn tu đúng hệ thì đột phá luôn thành công (Duc chốt). */
 /** Hệ số tốc độ theo loại linh căn: thiên, dị, song, tam, tứ, ngũ. */
-export const ROOT_SPEED = [120, 115, 105, 90, 75, 60] as const;
+export const ROOT_SPEED: readonly number[] = pick("he_so_linh_can", ["Thiên linh căn", "Dị linh căn", "Song linh căn", "Tam linh căn", "Tứ linh căn", "Ngũ linh căn"]);
+/** Hệ số tốc độ theo hệ tu đang chọn, %, theo thứ tự PATHS. */
+export const PATH_SPEED: readonly number[] = pick("he_so_he_tu", ["Đạo", "Phật", "Kiếm", "Ma", "Nho", "Họa", "Thể", "Âm Luật", "Ngự Thú", "Vu"]);
+/** Kinh nghiệm mỗi năm = BASE_EXP × tư chất ÷ APT_STD × linh căn % × hệ tu % × (100% + cộng thêm). */
+export const BASE_EXP = num(TU.kinh_nghiem_co_ban, "kinh_nghiem_co_ban"), APT_STD = num(TU.tu_chat_chuan, "tu_chat_chuan");
+/** Khai Linh: người mới tu cần bấy nhiêu kinh nghiệm để lên Luyện Khí tầng 1. */
+export const KHAI_LINH_EXP = num(TU.khai_linh_can, "khai_linh_can");
 export const ROOT_BREAK = [0, 10, 5, 0, -5, -10] as const;
 /**
  * Kinh nghiệm tầng n cần n × mức này. Vị trí là cảnh giới. Duc chốt 24/12: người chỉ số trung bình tu bình thường đi hết Luyện Khí 20 năm,
  * Trúc Cơ 70 năm, Kim Đan 180 năm. Trung bình là tư chất 75, tứ linh căn, tâm pháp Phàm phẩm: 57 kinh nghiệm mỗi năm. Nguyên Anh 1.500 năm là đề xuất.
  */
-export const EXP_UNIT = [0, 21, 73, 187, 1555] as const;
+export const LAYER_EXP: readonly (readonly number[])[] = [[], ...["Luyện Khí", "Trúc Cơ", "Kim Đan", "Nguyên Anh"].map((n) => { const row = (TU.kinh_nghiem_moi_tang as Record<string, number[]>)[n]; if (!Array.isArray(row) || row.length !== 10) throw new Error(`cau-hinh/tu-luyen.json: kinh_nghiem_moi_tang "${n}" cần đúng 10 số.`); return row.map((x, k) => num(x, `${n} tầng ${k + 1}`)); })];
+/** Kinh nghiệm tầng 1 của từng cảnh giới; độ dài là số cảnh giới có tầng. */
+export const EXP_UNIT: readonly number[] = LAYER_EXP.map((row) => row[0] ?? 0);
 export const LAYERS = 10;
 export const SECLUSION_SLOTS = 1, SECLUSION_PCT = 50; // cùng linh thạch thì nhanh gấp đôi, đề xuất
 /** Bế quan tốn linh thạch mỗi năm theo cảnh giới, đủ thì cộng bấy nhiêu %. */
@@ -150,7 +163,7 @@ export const BREAK_REST = [0, 3, 18, 60, 180] as const; // số năm nghỉ khi 
 export const BREAK_FAIL_ADD = 10, BREAK_MAX = 95;
 /** Thiên kiếp: từ cảnh giới này, mỗi lần đột phá hỏng có bấy nhiêu % chết. Duc muốn chết nhiều hơn một chút: 10 lên 15, đề xuất. */
 export const TRIBULATION_FROM = 2, TRIBULATION_DEATH_PCT = 15;
-export const WRONG_SPEED_PCT = 50, WRONG_BREAK = -20, WRONG_MAX_REALM = 2, BURN_PCT = 20, BURN_REST = 3, BURN_LOSS_PCT = 20;
+export const WRONG_SPEED_PCT = num(TU.sai_he_pct, "sai_he_pct"), WRONG_BREAK = -20, WRONG_MAX_REALM = 2, BURN_PCT = 20, BURN_REST = 3, BURN_LOSS_PCT = 20;
 /** Dân thường tự tu cao nhất tới Trúc Cơ, trừ thiên linh căn hoặc tư chất từ mức này. */
 export const COMMON_MAX_REALM = 2, COMMON_FREE_APT = 100;
 export const SIGN_FROM = 6, WAY_FROM = 12, WAY_AUTO = 16, WAY_GUESS_PCT = 40;

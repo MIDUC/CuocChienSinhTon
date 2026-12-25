@@ -47,7 +47,7 @@ describe("bộ lạc từng người qua API", () => {
     now = start; const { token } = await player("clan_dan", 24); expect((await act(token, { type: "paths", paths: [0, 2] })).status).toBe(400);
     expect((await call("/api/clan", token)).body.clan.paths).toMatchObject({ chosen: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], left: 0 });
     const list = (await call("/api/clan/people?filter=rooted&sort=age", token)).body; expect(list).toMatchObject({ total: 2, pages: 1 });
-    expect((await call(`/api/clan/person/${list.people[0].id}`, token)).body.person).toMatchObject({ rooted: true, apt: null, suits: null });
+    expect((await call(`/api/clan/person/${list.people[0].id}`, token)).body.person).toMatchObject({ rooted: true, apt: expect.any(Number), suits: expect.any(Array) });
     expect((await call("/api/clan/person/99999", token)).status).toBe(404); expect((await call("/api/clan/people?filter=la", token)).status).toBe(400);
   });
   it("xem trước đội địch không đổi gì, đánh ải thì có kết quả, sai đội thì báo", async () => {

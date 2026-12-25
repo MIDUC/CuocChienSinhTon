@@ -40,11 +40,12 @@ export function markSeen(s: StoredClan, year: number): boolean { if (year !== s.
 // ── Người ──
 const know = (p: Person, bit: number) => (p.known & bit) !== 0;
 export function personRow(t: Clan, p: Person) {
-  const seen = p.roots > 0 && know(p, KNOWN.MEASURED), keeps = t.keepers.indexOf(p.id);
+  // Linh căn, tư chất và thể chất hiện luôn, không cần đo (Duc chốt 25/12).
+  const seen = p.roots > 0, keeps = t.keepers.indexOf(p.id);
   return {
     id: p.id, name: nameOf(t.seed, p.id, p.sex, p.surname), sex: p.sex, age: ageOf(p, t.year), hero: p.hero ? HERO_GRADES[p.hero - 1]! : null,
     rooted: p.roots > 0, root: seen ? ROOT_KINDS[rootKind(p.roots)]! : null, apt: seen ? p.apt : null,
-    realm: p.realm, realmText: realmText(p), way: p.way, pathKnown: p.roots > 0 && know(p, KNOWN.PATH), pinned: has(p, FLAG.PINNED), secluded: t.secluded.includes(p.id), rest: p.rest, keeps: keeps < 0 ? null : keeps,
+    realm: p.realm, realmText: realmText(p), way: p.way, pathKnown: p.roots > 0, pinned: has(p, FLAG.PINNED), secluded: t.secluded.includes(p.id), rest: p.rest, keeps: keeps < 0 ? null : keeps,
     hurt: p.hurt, writes: t.writings.find((x) => x.id === p.id)?.grade ?? 0, soldier: has(p, FLAG.SOLDIER) ? ARMS[p.arm]! : null, drill: p.drill,
   };
 }
@@ -53,7 +54,7 @@ export function personView(t: Clan, id: number) {
   const p = person(t, id); if (!p) throw new GameError("Không tìm thấy người này trong bộ lạc.", 404);
   const row = personRow(t, p), seen = row.root !== null, sum = sumOf(t), ways = peopleByWay(t), closed = row.secluded, m = muster(t), books = learned(p, m.books);
   const link = (x: number) => { const o = x ? person(t, x) : undefined; return o ? { id: o.id, name: nameOf(t.seed, o.id, o.sex, o.surname) } : null; };
-  const active = p.way >= 0 && p.realm > 0 && p.realm < R.EXP_UNIT.length, sure = active && row.pathKnown;
+  const active = p.roots > 0 && p.way >= 0 && p.realm < R.EXP_UNIT.length && (p.realm > 0 || row.age >= R.WAY_FROM), sure = active && row.pathKnown;
   return {
     ...row, power: seatOf(t, p, m).power, attrs: grown(p.attrs, p.way, p.way < 0 ? 0 : p.realm, p.layer).map((value, k) => ({ name: ATTRS[k]!, value })),
     /** Công pháp đã học. on: tâm pháp, bộ pháp đang vận; points là điểm thuần thục của chiêu. */
@@ -69,7 +70,7 @@ export function personView(t: Clan, id: number) {
     suits: row.pathKnown ? PATHS.map((_, k) => k).filter((k) => suits(p, k)) : null, tried: PATHS.map((_, k) => k).filter((k) => tried(p, k)), hold: has(p, FLAG.HOLD), manual: has(p, FLAG.MANUAL),
     cultivation: active ? { layer: p.layer, exp: p.exp, need: expNeed(p), ready: isMaxed(p), canRise: p.realm < realmCap(p), fails: p.fails, /** % chết nếu đột phá hỏng. */ deathPct: p.realm >= R.TRIBULATION_FROM && !has(p, FLAG.SUMMONED) ? R.TRIBULATION_DEATH_PCT : 0,
       // Tốc độ và tỉ lệ sẽ lộ ra có đúng hệ hay không nên chỉ báo khi đã biết hệ hợp.
-      perYear: sure ? yearExp(p, { speed: speedBonus(sum, p.way, ways), closed, stonePct: closed ? R.STONE_PCT : 0, art: heartExp(p, m.books) }) : null, chance: sure ? breakChance(p, placeBonus(sum, "breaks", p.way, ways)) : null } : null,
+      perYear: sure ? yearExp(p, { speed: speedBonus(sum, p.way, ways), closed, stonePct: closed ? R.STONE_PCT : 0, art: heartExp(p, m.books) }) : null, chance: sure && p.realm > 0 ? breakChance(p, placeBonus(sum, "breaks", p.way, ways)) : null } : null,
     /** Đan trong kho uống được ngay, và số Phá Cảnh Đan đã uống sẵn. */
     pills: PILLS.flatMap((x, k) => t.pills[k] && !cannotTake(p, x) ? [k] : []), aid: p.aid,
     // Tuổi thọ còn lại chỉ là ước chừng: người ghim thì biết còn khoảng mấy chục năm.
@@ -89,7 +90,7 @@ export function peopleView(t: Clan, q: PeopleQuery) {
   };
   // Người chưa đo thì xếp như chưa rõ, để thứ tự không làm lộ tư chất.
   const key: Record<PeopleQuery["sort"], (p: Person) => number> = {
-    id: (p) => -p.id, realm: (p) => p.realm * 100 + p.layer, apt: (p) => p.roots && know(p, KNOWN.MEASURED) ? p.apt : -1, age: (p) => ageOf(p, t.year), voc: (p) => p.voc[q.voc]!, power: (p) => seatOf(t, p, m).power,
+    id: (p) => -p.id, realm: (p) => p.realm * 100 + p.layer, apt: (p) => p.roots ? p.apt : -1, age: (p) => ageOf(p, t.year), voc: (p) => p.voc[q.voc]!, power: (p) => seatOf(t, p, m).power,
   };
   const list = t.people.filter(ok[q.filter]).map((p) => ({ p, n: key[q.sort](p) })).sort((a, b) => b.n - a.n || a.p.id - b.p.id).map((x) => x.p);
   return { total: list.length, page: q.page, pages: Math.max(1, Math.ceil(list.length / PAGE)), people: list.slice(q.page * PAGE, (q.page + 1) * PAGE).map((p) => ({ ...personRow(t, p), voc: p.voc, ...seatOf(t, p, m) })) };

@@ -67,6 +67,9 @@ Xếp người quản lý → luyện đan → sản xuất → xây → cướp
 
 ## Tốc độ tu
 
+- **Duc chốt 25/12:** không cần đo linh căn. Linh căn, tư chất và thể chất của mỗi người hiện luôn. Trắc Linh Đài thôi ra từ quay và rương; cái đã đặt vẫn đứng đó nhưng không còn tác dụng. Tu thử để biết hợp hệ cũng không cần nữa.
+- **Duc chốt 25/12:** kinh nghiệm mỗi năm = mức cơ bản × tư chất ÷ tư chất chuẩn × hệ số linh căn × hệ số hệ tu × (100% + cộng thêm). Mọi số nằm trong `cau-hinh/tu-luyen.json`, Duc tự sửa rồi chạy `dung-lai.cmd`. Người mới tu ở **Khai Linh**, đủ `khai_linh_can` kinh nghiệm (mặc định 50, khoảng một năm) mới lên Luyện Khí tầng 1.
+
 - **Duc chốt 24/12:** người chỉ số trung bình đi hết Luyện Khí mất 20 năm, Trúc Cơ thêm 70 năm, Kim Đan thêm 180 năm. Thiên tài nhanh hơn. Mốc "Kim Đan đầu tiên quanh ngày 15" không còn dùng.
 - Cách hiểu đang dùng: tính lúc tu bình thường, không bế quan, không đan, không công trình cộng tốc độ. Trung bình là tư chất 75, tứ linh căn, tâm pháp Phàm phẩm, tức 57 kinh nghiệm mỗi năm.
 - **Đề xuất:** Nguyên Anh 1.500 năm; bế quan +50% và linh thạch thêm +50% (`SECLUSION_PCT`, `STONE_PCT`), tức là nhanh gấp đôi. Mức cũ +350% và +200% làm Kim Đan tới trong khoảng hai ngày.

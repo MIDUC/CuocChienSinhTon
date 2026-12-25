@@ -35,7 +35,8 @@ export interface Pace { speed: number; closed: boolean; stonePct: number; /** % 
 export function yearExp(p: Person, pace: Pace, spousePct = 0): number {
   const fx = activeFx(p), low = p.realm <= 1, apt = Math.max(5, p.apt + sumFx(fx, "apt"));
   const own = 100 + sumFx(fx, "exp") + sumFx(fx, low ? "expLow" : "expHigh") + spousePct, bonus = 100 + pace.speed + (pace.art ?? 0) + (pace.closed ? R.SECLUSION_PCT + pace.stonePct : 0);
-  const base = Math.floor((apt * R.ROOT_SPEED[rootKind(p.roots)]! * bonus) / 10000), right = suits(p, p.way) || hasFx(p, "wrongOk");
+  const path = p.way >= 0 ? R.PATH_SPEED[p.way]! : 100;
+  const base = Math.floor((R.BASE_EXP * apt * R.ROOT_SPEED[rootKind(p.roots)]! * path * bonus) / (Math.max(1, R.APT_STD) * 1000000)), right = suits(p, p.way) || hasFx(p, "wrongOk");
   return share(share(base, Math.max(10, own)), right ? 100 : R.WRONG_SPEED_PCT);
 }
 /** Trả linh thạch cho một năm bế quan; thiếu thì cộng ít đi. Trả về % được cộng. */
@@ -64,7 +65,12 @@ export function tryBreak(rng: Rng, p: Person, place: number): BreakResult {
 /** Một năm tu của một người. Trả về kết quả đột phá nếu có thử. */
 export function cultivateOne(t: Clan, rng: Rng, p: Person, speed: number, place: number, books: readonly ArtRow[]): BreakResult | undefined {
   if (p.rest > 0) { p.rest--; return undefined; }
-  if (p.realm < 1 || p.realm >= R.EXP_UNIT.length) return undefined;
+  if (p.realm >= R.EXP_UNIT.length) return undefined;
+  if (p.realm === 0) { // Khai Linh: đủ kinh nghiệm thì vào Luyện Khí tầng 1.
+    p.exp += yearExp(p, { speed, closed: false, stonePct: 0 }, spouseBonus(t, p));
+    if (p.exp < R.KHAI_LINH_EXP) return undefined;
+    p.realm = 1; p.layer = 1; p.exp = 0; return undefined;
+  }
   if (!isMaxed(p)) {
     const closed = t.secluded.includes(p.id), leak = p.traits.length ? sumFx(activeFx(p), "leak") : 0;
     p.exp += yearExp(p, { speed, closed, stonePct: closed ? payStones(t, p) : 0, art: heartExp(p, books) }, spouseBonus(t, p)) - share(p.exp, leak);
@@ -90,8 +96,8 @@ export function cultivateYear(t: Clan, sum: Tally, log: YearLog): void {
     }
     if (pens.has(p.id)) continue; // đang viết sách
     if (!seats.has(p.id)) { if (p.rest > 0) p.rest--; continue; }
-    if (p.realm === 0) { p.realm = 1; p.layer = 1; p.exp = 0; if (has(p, FLAG.PINNED)) log.events.push({ kind: "realm", who: p, n: 1 }); continue; }
-    const r = cultivateOne(t, rng, p, speed[p.way]!, breaks[p.way]!, books);
+    const was = p.realm, r = cultivateOne(t, rng, p, speed[p.way]!, breaks[p.way]!, books);
+    if (!was && p.realm === 1 && has(p, FLAG.PINNED)) log.events.push({ kind: "realm", who: p, n: 1 });
     if (r) report(t, p, r, log);
     if (r === "death") dead.add(p.id);
   }
@@ -107,6 +113,8 @@ export const tried = (p: Person, way: number): boolean => ((p.known >> TRIED_SHI
 /** Trắc Linh Đài đo linh căn; người Trúc Cơ trở lên nhận ra ai hợp hệ của mình; tới 16 tuổi chưa ai chỉ thì tự chọn. */
 export function discover(t: Clan, sum: Tally, log: YearLog): void {
   const rng = stream(t, 0x4cf5ad43), open = PATHS.map((_, k) => k), kids: Person[] = [], elders = PATHS.map(() => 0);
+  // Duc chốt 25/12: không cần đo linh căn hay tìm hệ hợp, ai có linh căn cũng biết luôn linh căn và thể chất.
+  for (const p of t.people) if (p.roots) markFound(p);
   for (const p of t.people) {
     if (p.realm >= R.ELDER_REALM && p.way >= 0 && suits(p, p.way)) elders[p.way]! += R.ELDER_FINDS;
     if (p.roots && ageOf(p, t.year) >= R.SIGN_FROM && !(p.known & KNOWN.PATH)) kids.push(p);

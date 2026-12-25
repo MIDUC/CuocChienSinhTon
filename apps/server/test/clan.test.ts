@@ -5,7 +5,7 @@ import { B, BUILDINGS, FIRST_SITE, PATHS, RICE, STONE, TRAITS, WOOD, isHome } fr
 import { byId, families, newClan, remove, stepYear, sumOf, type Clan, type YearLog } from "../src/clan/clan.js";
 import { decode, encode } from "../src/clan/codec.js";
 import { heartExp, library } from "../src/clan/books.js";
-import { breakChance, yearExp } from "../src/clan/cultivate.js";
+import { breakChance, cultivateOne, yearExp } from "../src/clan/cultivate.js";
 import { pull } from "../src/clan/gacha.js";
 import { costOf, cellFacing, cellId, cellLevel, fits, pack, terrainAt } from "../src/clan/land.js";
 import { FLAG, KNOWN, ageOf, child, climb, expToFill, isMaxed, newHero, newcomer, related, setFlag, type Person } from "../src/clan/people.js";
@@ -141,6 +141,11 @@ describe("tu luyện", () => {
     const p = cultivator(newClan(1)); p.roots = 1; p.realm = 4; expect(breakChance(p, 0)).toBe(100); p.way = 1; expect(breakChance(p, 0)).toBeLessThan(50);
     p.roots = 3; p.way = 0; p.realm = 2; const before = breakChance(p, 0); p.fails++; expect(breakChance(p, 0)).toBe(before + R.BREAK_FAIL_ADD);
   });
+  it("người mới tu ở Khai Linh, đủ kinh nghiệm trong bảng cấu hình mới lên Luyện Khí tầng 1", () => {
+    const t = newClan(1), p = cultivator(t); p.roots = 16; p.realm = 0; p.layer = 1; p.exp = 0; p.born = t.year - 20; let n = 0;
+    while (!p.realm && n < 50) { cultivateOne(t, new Rng(1), p, 0, 0, []); n++; } expect(p.realm).toBe(1); expect(p.layer).toBe(1);
+    expect(n).toBe(Math.ceil(R.KHAI_LINH_EXP / yearExp({ ...p, realm: 0 }, { speed: 0, closed: false, stonePct: 0 }))); expect(R.LAYER_EXP.slice(1).every((row) => row.length === 10)).toBe(true);
+  });
   it("thẻ tăng tốc cho đúng bấy nhiêu năm tu và người đó già đi bấy nhiêu tuổi", () => {
     const t = newClan(1); rich(t); const at = spot(t, FIRST_SITE[0]!), p = cultivator(t); p.realm = 2; p.layer = 1; p.exp = 0;
     t.cells = t.cells.slice(); t.cells[at] = pack(FIRST_SITE[0]!, 0, 1); t.runs = t.runs.slice(); t.runs[at] = 100; t.speed = [0, 1];
@@ -174,14 +179,12 @@ describe("quay chung", () => {
 });
 
 describe("dữ liệu màn hình", () => {
-  it("không lộ hệ hợp, tên thể chất, tư chất, seed khi người chơi chưa biết", () => {
+  it("linh căn, tư chất, thể chất hiện luôn không cần đo; không lộ seed (Duc chốt 25/12)", () => {
     const t = play(12, 40), s: StoredClan = { name: "Lạc Việt", clan: t, report: startReport(t), lastYearAt: 0, version: 1 }, p = t.people.find((x) => x.roots && !x.hero)!;
     p.known = 0; p.way = Math.max(0, p.way); p.hurt = p.rest = 0; p.traits = [...TRAITS.values()].slice(0, 2).map((x) => x.id * 2); p.realm = 2; p.layer = 3; p.exp = 5; p.born = t.year - 20; p.apt = 137;
-    const text = JSON.stringify(personView(t, p.id)); for (const x of [...TRAITS.values()].slice(0, 2)) expect(text).not.toContain(`"${x.name}"`);
-    expect(personView(t, p.id)).toMatchObject({ rooted: true, root: null, apt: null, roots: null, suits: null, traits: [], traitCount: null, cultivation: { perYear: null, chance: null } }); expect(text).not.toContain("gift");
-    const shown = personView(t, p.id).power, kept = p.traits; p.traits = []; expect(personView(t, p.id).power).toBe(shown); p.traits = kept;
-    p.known = KNOWN.MEASURED; expect(personView(t, p.id)).toMatchObject({ apt: 137, suits: null, traitCount: 2, traits: [] });
-    p.known |= KNOWN.PATH; expect(personView(t, p.id).suits).toContain(p.gift); expect(personView(t, p.id).traits).toHaveLength(2);
+    const text = JSON.stringify(personView(t, p.id)); for (const x of [...TRAITS.values()].slice(0, 2)) expect(text).toContain(`"${x.name}"`); expect(text).not.toContain("gift");
+    expect(personView(t, p.id)).toMatchObject({ rooted: true, apt: 137, traitCount: 2 }); expect(personView(t, p.id).root).not.toBeNull(); expect(personView(t, p.id).suits).toContain(p.gift); expect(personView(t, p.id).traits).toHaveLength(2);
+    const k = newClan(5); stepYear(k); expect(k.people.filter((x) => x.roots).every((x) => (x.known & (KNOWN.MEASURED | KNOWN.PATH)) === (KNOWN.MEASURED | KNOWN.PATH))).toBe(true);
     const view = JSON.stringify(clanView(s, 0)); expect(view).not.toContain('"seed"'); expect(view).not.toContain('"gift"');
     // Xếp theo tư chất: người chưa đo luôn nằm sau.
     const list = peopleView(t, { filter: "all", sort: "apt", voc: 0, page: 0 }).people.map((x) => x.apt), first = list.indexOf(null); if (first >= 0) expect(list.slice(first).every((x) => x === null)).toBe(true);

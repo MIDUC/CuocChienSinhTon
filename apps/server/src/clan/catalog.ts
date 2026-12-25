@@ -97,7 +97,7 @@ export const PILLS: readonly PillRow[] = [
 export const HOMES: ReadonlyMap<number, number> = new Map([...BUILDINGS.values()].filter((b) => b.effect === "cho_o" || b.id === B.garden || b.id === B.mansion).map((b) => [b.id, b.id === B.apartment ? 8 : 1]));
 /** Tác dụng đã có trong game. Công trình làm ra hàng hoặc bạc thì luôn mở; còn lại chờ hệ thống của nó. */
 const LIVE = new Set<EffectKey>(["cho_o", "dan_tam", "buon_ban", "san_luong", "kho", "tu_vong", "xay", "toc_do_tu", "cho_tu", "sinh", "dot_pha", "phong_thu", "che_bien", "huan_luyen", "chi_so_linh"]);
-export const isOpen = (b: BuildingRow): boolean => LIVE.has(b.effect) || b.makes !== undefined || !!b.silver || b.id === B.meter;
+export const isOpen = (b: BuildingRow): boolean => LIVE.has(b.effect) || b.makes !== undefined || !!b.silver; // Trắc Linh Đài thôi ra từ quay và rương: linh căn đã hiện sẵn.
 export const isHome = (b: BuildingRow): boolean => HOMES.has(b.id);
 /** Chỗ tu đầu tiên của từng hệ. */
 export const FIRST_SITE: readonly number[] = PATHS.map((_, p) => [...BUILDINGS.values()].find((b) => b.effect === "cho_tu" && b.tier === 0 && Array.isArray(b.path) && b.path.length === 1 && b.path[0] === p)?.id ?? 0);

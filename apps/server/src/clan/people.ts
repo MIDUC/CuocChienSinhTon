@@ -210,8 +210,9 @@ export function related(a: Person, b: Person): boolean {
 
 // ── Tầng ──
 /** Kinh nghiệm của cả 10 tầng một cảnh giới. */
-export const expToFill = (realm: number): number => ((R.LAYERS * (R.LAYERS + 1)) / 2) * (R.EXP_UNIT[realm] ?? 0);
-export const expNeed = (p: Person): number => p.layer * (R.EXP_UNIT[p.realm] ?? 0);
+export const expToFill = (realm: number): number => (R.LAYER_EXP[realm] ?? []).reduce((a, b) => a + b, 0);
+/** Kinh nghiệm để qua tầng đang ở. Cảnh giới 0 là Khai Linh: đủ thì lên Luyện Khí tầng 1. */
+export const expNeed = (p: Person): number => p.realm === 0 ? R.KHAI_LINH_EXP : R.LAYER_EXP[p.realm]?.[p.layer - 1] ?? 0;
 export const isMaxed = (p: Person): boolean => p.realm > 0 && p.realm < R.EXP_UNIT.length && p.layer === R.LAYERS && p.exp >= expNeed(p);
 /** Đủ kinh nghiệm thì lên tầng; đầy tầng 10 thì dừng ở bình cảnh. */
 export function climb(p: Person): void {
@@ -219,4 +220,4 @@ export function climb(p: Person): void {
   while (p.layer < R.LAYERS && p.exp >= expNeed(p)) { p.exp -= expNeed(p); p.layer++; }
   if (p.layer === R.LAYERS) p.exp = Math.min(p.exp, expNeed(p));
 }
-export const realmText = (p: Person): string => p.realm === 0 ? REALMS[0] : p.realm === REALMS.length - 1 ? REALMS[p.realm]! : `${REALMS[p.realm]} tầng ${p.layer}`;
+export const realmText = (p: Person): string => p.realm === 0 ? (p.roots && p.way >= 0 ? "Khai Linh" : REALMS[0]) : p.realm === REALMS.length - 1 ? REALMS[p.realm]! : `${REALMS[p.realm]} tầng ${p.layer}`;

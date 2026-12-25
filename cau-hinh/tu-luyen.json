@@ -1,0 +1,40 @@
+{
+  "_huong_dan": [
+    "Bảng cân bằng tốc độ tu. Sửa số rồi bấm đúp dung-lai.cmd và bật lại game. Giữ nguyên tên mục.",
+    "Kinh nghiệm mỗi năm = kinh_nghiem_co_ban × (tư chất ÷ tu_chat_chuan) × hệ số linh căn % × hệ số hệ tu % × (100% + công trình, bế quan, tâm pháp) × (100% + thể chất).",
+    "Tu sai hệ (hệ không hợp) thì nhân thêm sai_he_pct %.",
+    "Người mới tu ở Khai Linh, đủ khai_linh_can kinh nghiệm thì lên Luyện Khí tầng 1.",
+    "kinh_nghiem_moi_tang: kinh nghiệm cần để qua từng tầng 1 → 10 của mỗi cảnh giới.",
+    "Số mặc định giữ người trung bình (tư chất 75, tứ linh căn) đi hết Luyện Khí 20 năm, Trúc Cơ 70 năm, Kim Đan 180 năm."
+  ],
+  "kinh_nghiem_co_ban": 75,
+  "tu_chat_chuan": 75,
+  "he_so_linh_can": {
+    "Thiên linh căn": 120,
+    "Dị linh căn": 115,
+    "Song linh căn": 105,
+    "Tam linh căn": 90,
+    "Tứ linh căn": 75,
+    "Ngũ linh căn": 60
+  },
+  "he_so_he_tu": {
+    "Đạo": 100,
+    "Phật": 100,
+    "Kiếm": 100,
+    "Ma": 100,
+    "Nho": 100,
+    "Họa": 100,
+    "Thể": 100,
+    "Âm Luật": 100,
+    "Ngự Thú": 100,
+    "Vu": 100
+  },
+  "sai_he_pct": 50,
+  "khai_linh_can": 50,
+  "kinh_nghiem_moi_tang": {
+    "Luyện Khí": [21, 42, 63, 84, 105, 126, 147, 168, 189, 210],
+    "Trúc Cơ": [73, 146, 219, 292, 365, 438, 511, 584, 657, 730],
+    "Kim Đan": [187, 374, 561, 748, 935, 1122, 1309, 1496, 1683, 1870],
+    "Nguyên Anh": [1555, 3110, 4665, 6220, 7775, 9330, 10885, 12440, 13995, 15550]
+  }
+}

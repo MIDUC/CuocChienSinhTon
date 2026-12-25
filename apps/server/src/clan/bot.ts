@@ -22,9 +22,9 @@ const blankLog = (): YearLog => ({ births: 0, deaths: 0, starved: 0, settlers: 0
 const speedOf = (p: Person) => p.apt * R.ROOT_SPEED[rootKind(p.roots)]!;
 
 /** Một lần vào game. */
-export function visit(t: Clan): void {
+export function visit(t: Clan, buildHomes = true): void {
   const log = blankLog();
-  const go = (a: ClanAction) => { try { return act(t, a, log); } catch { return undefined; } };
+  const go = (a: ClanAction) => { if (!buildHomes && a.type === "place" && isHome(BUILDINGS.get(a.id)!)) return undefined; try { return act(t, a, log); } catch { return undefined; } };
   if (pathsLeft(t) > 0) go({ type: "paths", paths: PATHS.map((_, i) => i).filter((i) => !t.paths.includes(i)).slice(0, pathsLeft(t)) });
   quests(t).forEach((q, index) => { if (q.done && !q.claimed) go({ type: "quest", index }); });
   dailyQuests(t).forEach((q, index) => { if (q.done && !q.claimed) go({ type: "daily", index }); });

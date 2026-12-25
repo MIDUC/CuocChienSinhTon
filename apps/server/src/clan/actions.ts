@@ -1,19 +1,19 @@
 /** Mọi thao tác của người chơi. Sai điều kiện thì báo lỗi và không đổi gì; đúng thì đổi trạng thái và trả kết quả để màn hình diễn. */
 import { GameError } from "../game/model.js";
-import { B, BUILDINGS, FIRST_SITE, FURNACES, GOODS, PATHS, SPIRIT_STONE, TERRAINS, TIER_NAMES, TRAITS, isHome } from "./catalog.js";
+import { B, BUILDINGS, FIRST_SITE, FURNACES, GOODS, WOOD, STONE, PATHS, SPIRIT_STONE, TERRAINS, TIER_NAMES, TRAITS, isHome } from "./catalog.js";
 import { setBrew, takePills } from "./alchemy.js";
 import { chooseArt, setWriting, writing } from "./books.js";
 import { runStage, type Seat, type StageResult } from "./army.js";
-import { actionRng, addCard, bonusOf, byId, canKeep, canWed, families, gain, pathsLeft, person, remove, storeCap, sumOf, wed, type Clan, type Jobs, type YearLog } from "./clan.js";
+import { actionRng, addCard, finishBuilding, bonusOf, byId, canKeep, canWed, families, gain, pathsLeft, person, remove, storeCap, sumOf, wed, type Clan, type Jobs, type YearLog } from "./clan.js";
 import { peopleByWay, placeBonus, realmCap, report, speedUp, trial, tried, tryBreak, yearsLeft, type BreakResult } from "./cultivate.js";
 import { addHero, allowed, openHomeChest, openTradeChest, pinned, pull, type Prize } from "./gacha.js";
-import { cellGrade, cellId, cellLevel, costOf, fits, strengths, tally, terrainAt } from "./land.js";
+import { cellFacing, pack, cellGrade, cellId, cellLevel, costOf, fits, strengths, tally, terrainAt } from "./land.js";
 import { FLAG, KNOWN, ageOf, has, isMaxed, setFlag, type Person } from "./people.js";
 import { dailyQuests, quests } from "./quests.js";
 import * as R from "./rules.js";
 
 export type ClanAction =
-  | { type: "place"; id: number; grade: number; cells: number[] } | { type: "upgrade"; cells: number[] } | { type: "move"; from: number; to: number } | { type: "demolish"; cells: number[] }
+  | { type: "place"; facing?: number; id: number; grade: number; cells: number[] } | { type: "upgrade"; cells: number[] } | { type: "rotate"; cell: number } | { type: "move"; from: number; to: number } | { type: "demolish"; cells: number[] }
   | { type: "cancel"; cell: number } | { type: "reorder"; cell: number; to: number } | { type: "keeper"; cell: number; id: number }
   | { type: "fuse"; cards: { id: number; grade: number; count: number }[]; want: number }
   | { type: "jobs"; jobs: Jobs | null } | { type: "settings"; doors?: boolean; autoStone?: boolean; autoRice?: boolean }
@@ -36,20 +36,26 @@ const waiting = (t: Clan, at: number) => t.queue.some((q) => q.cell === at);
 const spend = (t: Clan, silver: number) => { if (t.silver < silver) fail(`Chưa đủ bạc: cần ${Math.ceil(silver / R.CENT)}, đang có ${Math.floor(t.silver / R.CENT)}.`); t.silver -= silver; };
 const distinct = (cells: readonly number[]) => { if (!cells.length || new Set(cells).size !== cells.length) fail("Danh sách ô bị trống hoặc trùng."); };
 
-function place(t: Clan, id: number, grade: number, cells: number[]): void {
+function place(t: Clan, id: number, grade: number, cells: number[], log: YearLog, facing?: number): void {
   const b = BUILDINGS.get(id) ?? fail("Không có công trình này."); distinct(cells);
   if (b.tier > t.tier) fail(`Cần lên ${TIER_NAMES[b.tier]} để xây ${b.name}.`);
   if ((t.cards.get(id * 8 + grade) ?? 0) < cells.length) fail(`Trong kho không đủ thẻ ${b.name}.`);
-  if (t.queue.length + cells.length > R.MAX_QUEUE) fail(`Danh sách chờ xây chỉ chứa ${R.MAX_QUEUE} việc.`);
   for (const at of cells) {
     inside(t, at);
-    // Chung cư được xây đè lên nhà thường: nhà cũ vẫn ở tới lúc xong, nên bộ lạc chật đất không bị kẹt.
+    // Chung cư được thay nhà thường ngay trên ô đang ở.
     const over = id === B.apartment && t.cells[at] && isHome(buildingAt(t, at)) && cellId(t.cells[at]!) !== B.apartment;
     if ((t.cells[at] && !over) || waiting(t, at)) fail("Ô này đã có công trình hoặc đang chờ xây.");
     if (!fits(b, terrainAt(t.seed, at))) fail(`${b.name} phải xây trên ${TERRAINS[b.site! - 1]!.toLowerCase()}.`);
   }
+  // Kiểm tra cả lượt quét trước khi trừ thẻ và vật liệu.
+  const cost = costOf(b, 1), wood = cost.wood * cells.length, stone = cost.stone * cells.length;
+  if (t.goods[WOOD]! < wood * R.CENT || t.goods[STONE]! < stone * R.CENT)
+    fail(`Không đủ vật liệu để đặt ${cells.length} ${b.name}. Cần ${wood} gỗ và ${stone} đá.`);
   addCard(t, id, grade, -cells.length);
-  for (const cell of cells) t.queue.push({ cell, id, grade, level: 1, left: -1 });
+  t.goods[WOOD] = t.goods[WOOD]! - wood * R.CENT;
+  t.goods[STONE] = t.goods[STONE]! - stone * R.CENT;
+  t.cells = t.cells.slice();
+  for (const cell of cells) finishBuilding(t, { cell, id, grade, level: 1 }, log, facing);
 }
 function upgrade(t: Clan, cells: number[]): void {
   distinct(cells);
@@ -166,8 +172,15 @@ function useTrait(t: Clan, p: Person, trait: number): void {
 /** Sự kiện sinh ra ngay lúc bấm được ghi vào `log`, để cộng vào báo cáo như chuyện trong năm. */
 export function act(t: Clan, a: ClanAction, log: YearLog): ActionResult {
   switch (a.type) {
-    case "place": place(t, a.id, a.grade, a.cells); return {};
+    case "place": place(t, a.id, a.grade, a.cells, log, a.facing); return {};
     case "upgrade": upgrade(t, a.cells); return {};
+    case "rotate": {
+      inside(t, a.cell);
+      const b = buildingAt(t, a.cell), old = t.cells[a.cell]!;
+      t.cells = t.cells.slice();
+      t.cells[a.cell] = pack(b.id, cellGrade(old), cellLevel(old), cellFacing(old) + 1);
+      return {};
+    }
     case "move": move(t, a.from, a.to); return {};
     case "demolish": demolish(t, a.cells); return {};
     case "cancel": cancel(t, a.cell); return {};

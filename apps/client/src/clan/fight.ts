@@ -6,7 +6,8 @@ import { STEP_MS } from "../../../server/src/clan/rules.js";
 /** Màu áo theo PATHS. */
 const PATH_COLOR = ["#3f7fd1", "#d79a1c", "#5b6b78", "#7a3fa8", "#1f8a70", "#c9508c", "#b8602f", "#2f9fb0", "#6a8f2d", "#4f7a3a"];
 const MINE = "#2f5d8c", FOE = "#a8443a", INK = "#2b2f33";
-interface Pop { x: number; y: number; text: string; color: string; size: number; age: number }
+import { spell } from "./illustrations.js";
+interface Pop { icon?: HTMLCanvasElement; x: number; y: number; text: string; color: string; size: number; age: number }
 interface Beam { a: Unit; b: Unit; color: string; age: number }
 export interface Show { speed: number; /** Tua tới hết trận. */ skip(): void; stop(): void }
 
@@ -25,7 +26,7 @@ export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, done: () =>
         bounce.set(e.by, clock);
         if (e.by.f.range > 200) beams.push({ a: e.by, b: e.to, color: tint(e.by), age: 0 });
         if (pops.filter((p) => p.age < 350 && p.age >= 0).length < 7) pops.push({ x: e.to.x, y: e.to.y, text: e.kind === "miss" ? "trượt" : e.n ? String(e.n) : "0", color: e.kind === "miss" || !e.n ? "#7b8580" : e.to.side ? "#c2571a" : "#b3261e", size: e.art ? 15 : 12, age: 0 });
-      } else if (e.kind === "art" && e.art && !pops.some((p) => p.age < -400 + 250 && p.size === 16) && pops.filter((p) => p.size === 16).length < 3) pops.push({ x: e.by.x, y: e.by.y - 260, text: e.art.name, color: tint(e.by), size: 16, age: -400 });
+      } else if (e.kind === "art" && e.art && !pops.some((p) => p.age < -400 + 250 && p.size === 16) && pops.filter((p) => p.size === 16).length < 3) pops.push({ x: e.by.x, y: e.by.y - 260, text: e.art.name, icon: spell(e.art), color: tint(e.by), size: 16, age: -400 });
       else if (e.kind === "heal" && e.n) pops.push({ x: e.to.x, y: e.to.y, text: `+${e.n}`, color: "#1a7f4b", size: 13, age: 0 });
     }
   }
@@ -53,7 +54,11 @@ export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, done: () =>
     for (const { u, at } of list) body(u, at[0], at[1], size);
     for (const l of beams) { const [x1, y1] = spot(l.a), [x2, y2] = spot(l.b); ctx.globalAlpha = 1 - l.age / 160; ctx.strokeStyle = l.color; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x1, y1 - 20 * size); ctx.lineTo(x2, y2 - 20 * size); ctx.stroke(); }
     ctx.textAlign = "center";
-    for (const p of pops) { if (p.age < -400) continue; const t = Math.max(0, p.age) / 900; ctx.globalAlpha = 1 - t * t; ctx.font = `800 ${p.size}px "Nunito","Segoe UI",system-ui,sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = "#fffdf6"; const x = Math.max(40, Math.min(w - 40, w / 2 + p.x * k)), y = Math.max(16, mid + p.y * ky - 46 * size - t * 22); ctx.strokeText(p.text, x, y); ctx.fillStyle = p.color; ctx.fillText(p.text, x, y); }
+    for (const p of pops) { if (p.age < -400) continue; const t = Math.max(0, p.age) / 900; ctx.globalAlpha = 1 - t * t; ctx.font = `800 ${p.size}px "Nunito","Segoe UI",system-ui,sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = "#fffdf6"; const x = Math.max(40, Math.min(w - 40, w / 2 + p.x * k)), y = Math.max(16, mid + p.y * ky - 46 * size - t * 22); if (p.icon) {
+        const offset = ctx.measureText(p.text).width / 2;
+        ctx.drawImage(p.icon, x - offset >= 27 ? x - offset - 26 : x + offset + 2, Math.max(0, y - 19), 23, 23);
+      }
+      ctx.strokeText(p.text, x, y); ctx.fillStyle = p.color; ctx.fillText(p.text, x, y); }
     ctx.globalAlpha = 1;
   }
   const tint = (u: Unit) => u.f.path >= 0 ? PATH_COLOR[u.f.path]! : u.kind === "corpse" ? "#5f6f52" : u.side ? FOE : MINE;

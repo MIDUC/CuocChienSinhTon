@@ -185,3 +185,9 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 }
 .tribe dialog label.switch{display:flex;gap:12px;font-size:15px}.tribe dialog label.switch small{display:block;font-weight:500;color:var(--soft);font-size:13px}
 @media(max-width:360px){.tribe>header{gap:4px;padding:4px 6px}.tribe #crest{width:34px;height:34px;font-size:15px}.tribe .res{gap:4px;justify-content:space-between}.tribe .res b{font-size:12.5px}.tribe .res .painted{width:18px;height:18px}.tribe #year{min-width:36px;padding:2px 4px}}
+/* Chỉ số chiến đấu trong hồ sơ. */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 8px}
+.stats-grid span{display:flex;flex-direction:column;align-items:center;padding:6px 4px;border-radius:10px;background:#1d3a400a}
+.stats-grid i{font-style:normal;font-size:12px;color:var(--soft);font-weight:600}.stats-grid b{font-size:17px;font-variant-numeric:tabular-nums}
+.tribe p.small{font-size:13px;color:var(--soft);margin:4px 0 8px}
+.attrbox summary{cursor:pointer;font-weight:700;color:var(--jade);margin:6px 0}

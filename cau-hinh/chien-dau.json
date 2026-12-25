@@ -1,0 +1,47 @@
+{
+  "_huong_dan": [
+    "Bảng cân bằng chỉ số chiến đấu. Sửa số rồi bấm đúp dung-lai.cmd và bật lại game. Giữ nguyên tên mục.",
+    "Chỉ số gốc của mọi người tính từ 7 thuộc tính: Máu = Thể phách × 30, Công = Căn cốt × 2, Thủ = Thể phách, Né = Thân pháp, Chính xác = Nhãn lực.",
+    "Mỗi lần đột phá (qua một tầng, kể cả từ Khai Linh lên Luyện Khí 1) được cộng thêm cong_moi_tang của cảnh giới đó, nhân với Căn cốt ÷ can_cot_chuan.",
+    "Lần đột phá đầu tiên, từ Khai Linh lên Luyện Khí 1, được cộng thêm cong_khi_vao_luyen_khi (cũng nhân theo căn cốt), để người vừa vào tu đã mạnh hơn người thường.",
+    "Ví dụ Căn cốt 75, chuẩn 50: được 150% số trong bảng. Căn cốt thấp nhất vẫn được can_cot_toi_thieu_pct %.",
+    "Quái ở ải luôn được tính như Căn cốt chuẩn, để độ khó ải không đổi theo bảng này ngoài số cộng.",
+    "Lực chiến = căn bậc hai của (Sát thương mỗi giây ÷ 10 × Máu × (100 + Thủ) ÷ 1000) ÷ luc_chien_chia. Sát thương mỗi giây tính từ Công, chiêu thức, tốc độ và số địch đánh lan.",
+    "Lực chiến chỉ để so sánh và chọn đội, không ảnh hưởng kết quả trận."
+  ],
+  "can_cot_chuan": 50,
+  "can_cot_toi_thieu_pct": 30,
+  "cong_khi_vao_luyen_khi": {
+    "mau": 200,
+    "cong": 20,
+    "thu": 10
+  },
+  "cong_moi_tang": {
+    "Luyện Khí": {
+      "mau": 40,
+      "cong": 5,
+      "thu": 2
+    },
+    "Trúc Cơ": {
+      "mau": 100,
+      "cong": 12,
+      "thu": 5
+    },
+    "Kim Đan": {
+      "mau": 250,
+      "cong": 30,
+      "thu": 12
+    },
+    "Nguyên Anh": {
+      "mau": 600,
+      "cong": 70,
+      "thu": 30
+    },
+    "Hóa Thần": {
+      "mau": 6000,
+      "cong": 700,
+      "thu": 300
+    }
+  },
+  "luc_chien_chia": 3
+}

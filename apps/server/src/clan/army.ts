@@ -58,8 +58,9 @@ export interface Muster { books: readonly ArtRow[]; armoury: number }
 export const muster = (t: Clan): Muster => ({ books: library(t), armoury: armoury(t) });
 export const fighterOf = (t: Clan, p: Person, m: Muster, row?: number): Fighter => personFighter(p, named(t, p), m.books, m.armoury, row);
 /** Sức hiện cho người chơi: chưa biết hệ hợp thì không tính thể chất, để con số không làm lộ. */
+export const shownFighter = (t: Clan, p: Person, m: Muster): Fighter => fighterOf(t, p.known & KNOWN.PATH || !p.traits.length ? p : { ...p, traits: p.traits.filter((x) => x & 1) }, m);
 export function seatOf(t: Clan, p: Person, m: Muster): Seat & { power: number } {
-  const f = fighterOf(t, p.known & KNOWN.PATH || !p.traits.length ? p : { ...p, traits: p.traits.filter((x) => x & 1) }, m);
+  const f = shownFighter(t, p, m);
   return { id: p.id, row: f.row, power: power(f) };
 }
 /** Đội mạnh nhất đang ra trận được. */

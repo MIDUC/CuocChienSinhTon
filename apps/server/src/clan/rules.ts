@@ -4,6 +4,7 @@
  */
 /** Bảng tốc độ tu Duc tự cân bằng: cau-hinh/tu-luyen.json. */
 import TU from "../../../../cau-hinh/tu-luyen.json";
+import CD from "../../../../cau-hinh/chien-dau.json";
 const num = (x: unknown, name: string): number => { if (typeof x !== "number" || !Number.isInteger(x) || x < 0) throw new Error(`cau-hinh/tu-luyen.json: "${name}" cần là số nguyên không âm.`); return x; };
 const pick = (key: "he_so_linh_can" | "he_so_he_tu", names: string[]): number[] => names.map((n) => num((TU[key] as Record<string, unknown>)[n], `${key}.${n}`));
 
@@ -287,3 +288,11 @@ export const STAGE_BOOK = [1, 1, 2, 2, 3] as const;
 export const FALL_DEATH_PCT = 40;
 /** Số năm dưỡng thương khi phải lui, khi gục, và khi nhân vật quay ra gục. */
 export const HURT_YEARS = 1, FALL_YEARS = 3, HERO_FALL_YEARS = 1;
+
+/** Bảng cau-hinh/chien-dau.json: cộng chỉ số mỗi lần đột phá theo căn cốt, và hệ số lực chiến. */
+const cd = (x: unknown, name: string): number => { if (typeof x !== "number" || !(x >= 0)) throw new Error(`cau-hinh/chien-dau.json: "${name}" cần là số không âm.`); return x; };
+export const BONE_STD = Math.max(1, cd(CD.can_cot_chuan, "can_cot_chuan")), BONE_MIN_PCT = cd(CD.can_cot_toi_thieu_pct, "can_cot_toi_thieu_pct"), POWER_DIV = Math.max(0.01, cd(CD.luc_chien_chia, "luc_chien_chia"));
+/** Cộng một lần khi từ Khai Linh lên Luyện Khí 1. */
+export const FIRST_STATS: readonly [number, number, number] = (() => { const x = CD.cong_khi_vao_luyen_khi as Record<string, unknown>; return [cd(x.mau, "cong_khi_vao_luyen_khi.mau"), cd(x.cong, "cong_khi_vao_luyen_khi.cong"), cd(x.thu, "cong_khi_vao_luyen_khi.thu")] as const; })();
+/** Theo cảnh giới (1 là Luyện Khí): máu, công, thủ cộng thêm mỗi tầng khi căn cốt đúng chuẩn. */
+export const LAYER_STATS: readonly (readonly [number, number, number])[] = [[0, 0, 0], ...["Luyện Khí", "Trúc Cơ", "Kim Đan", "Nguyên Anh", "Hóa Thần"].map((n): [number, number, number] => { const x = (CD.cong_moi_tang as Record<string, Record<string, unknown> | undefined>)[n]; if (!x) throw new Error(`cau-hinh/chien-dau.json: thiếu cong_moi_tang "${n}".`); return [cd(x.mau, `${n}.mau`), cd(x.cong, `${n}.cong`), cd(x.thu, `${n}.thu`)]; })];

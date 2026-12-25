@@ -4,11 +4,11 @@ import { GameError } from "../game/model.js";
 import { ARMS, ATTRS, BUILDINGS, FURNACES, GOODS, HERO_GRADES, PATHS, PILLS, REALMS, ROOTS, SPIRIT_STONE, TIER_NAMES, TRAITS, VOCATIONS, isHome } from "./catalog.js";
 import { alchemistOf, brewChance, brewSlots, cannotTake, lacking } from "./alchemy.js";
 import { canWrite, heartExp, learned, missing, writeSpeed } from "./books.js";
-import { armoury, cannotFight, muster, seatOf, soldiers } from "./army.js";
+import { armoury, cannotFight, muster, seatOf, shownFighter, soldiers } from "./army.js";
 import { act, type ActionResult, type ClanAction } from "./actions.js";
 import { EVENTS, families, foodNeed, handsOf, lodgers, nextTier, pathsLeft, person, raidPct, stepYear, storeCap, sumOf, type Clan, type YearLog } from "./clan.js";
 import { breakChance, peopleByWay, placeBonus, realmCap, speedBonus, signsOf, tried, yearExp } from "./cultivate.js";
-import { activeArt, grown, skillLevel, skillOf } from "./fighters.js";
+import { activeArt, grown, layerStats, skillLevel, skillOf } from "./fighters.js";
 import { pinned } from "./gacha.js";
 import { cellId, parcelAt, parcelOf } from "./land.js";
 import { FLAG, KNOWN, ROOT_KINDS, ageOf, expNeed, has, isMaxed, lifeOf, nameOf, realmText, rootKind, suits, type Person } from "./people.js";
@@ -56,7 +56,7 @@ export function personView(t: Clan, id: number) {
   const link = (x: number) => { const o = x ? person(t, x) : undefined; return o ? { id: o.id, name: nameOf(t.seed, o.id, o.sex, o.surname) } : null; };
   const active = p.roots > 0 && p.way >= 0 && p.realm < R.EXP_UNIT.length && (p.realm > 0 || row.age >= R.WAY_FROM), sure = active && row.pathKnown;
   return {
-    ...row, power: seatOf(t, p, m).power, attrs: grown(p.attrs, p.way, p.way < 0 ? 0 : p.realm, p.layer).map((value, k) => ({ name: ATTRS[k]!, value })),
+    ...row, power: seatOf(t, p, m).power, stats: (() => { const f = shownFighter(t, p, m), up = layerStats(p.attrs[0]!, p.way < 0 ? 0 : p.realm, p.layer); return { hp: f.hp, atk: f.atk, def: f.def, eva: f.eva, acc: f.acc, haste: f.haste, up: { hp: up[0], atk: up[1], def: up[2] } }; })(), attrs: grown(p.attrs, p.way, p.way < 0 ? 0 : p.realm, p.layer).map((value, k) => ({ name: ATTRS[k]!, value })),
     /** Công pháp đã học. on: tâm pháp, bộ pháp đang vận; points là điểm thuần thục của chiêu. */
     arts: books.map((a) => { const points = skillOf(p.skills, a.id); return { id: a.id, on: a.kind === 0 || a.kind === 2 ? activeArt(books, a.kind, a.kind ? p.feet : p.heart) === a : null, points, level: skillLevel(points) }; }),
     /** Viết sách: các phẩm viết được, hoặc số năm còn lại. */

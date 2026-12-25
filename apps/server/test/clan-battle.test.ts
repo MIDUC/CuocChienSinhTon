@@ -98,8 +98,8 @@ describe("máu và đột phá (Duc chốt 25/12)", () => {
     const { tryBreak } = await import("../src/clan/cultivate.js");
     const t = newClan(3), p = t.people.find((x) => x.roots)!;
     wound(p, 70); expect(heavy(p)).toBe(true); healOne(p); expect(p.hurt).toBe(50); expect(heavy(p)).toBe(false); healOne(p); healOne(p); healOne(p); expect(p.hurt).toBe(0);
-    p.realm = 1; p.layer = 10; p.exp = 1000; p.fails = 0;
+    p.realm = 1; p.layer = 10; p.exp = expNeed(p); p.fails = 0; const need = p.exp;
     const rng = { int: () => 99, nextU32: () => 0 } as never; // luôn hỏng
-    expect(tryBreak(rng, p, -1000)).toBe("fail"); expect(p.exp).toBe(800); expect(p.hurt).toBe(20); expect(p.rest).toBe(0);
+    expect(tryBreak(rng, p, -1000)).toBe("fail"); expect(p.exp).toBe(need - Math.floor(need / 5)); expect(p.hurt).toBe(20); expect(p.rest).toBe(0);
   });
 });

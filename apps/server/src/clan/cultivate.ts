@@ -57,7 +57,7 @@ export function tryBreak(rng: Rng, p: Person, place: number): BreakResult {
   if (rng.int(100) < chance) { p.realm++; p.layer = 1; p.exp = 0; p.fails = 0; return "up"; }
   p.fails++;
   if (p.realm >= R.TRIBULATION_FROM && !has(p, FLAG.SUMMONED) && rng.int(100) < R.TRIBULATION_DEATH_PCT) return "death";
-  p.exp = share(p.exp, 100 - R.FAIL_EXP_PCT); wound(p, R.FAIL_HP_PCT);
+  const need = expNeed(p); p.exp = Math.max(0, Math.min(p.exp, need) - share(need, R.FAIL_EXP_PCT)); wound(p, R.FAIL_HP_PCT); // trừ 20% kinh nghiệm của tầng 10 và 20% máu
   return "fail";
 }
 /** Một năm tu của một người. Trả về kết quả đột phá nếu có thử. */

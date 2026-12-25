@@ -34,6 +34,16 @@ Gói miễn phí của Render không cho mở dòng lệnh trên máy chủ, nê
 
 Làm xong thì xóa dòng đó khỏi `.env`, nếu không `pnpm dev:server` sẽ chạy thẳng vào dữ liệu thật.
 
-## Phương án miễn phí khác
+## So sánh các chỗ chạy (xem ngày 25/12/2026)
 
-Oracle Cloud Always Free cho máy mạnh hơn nhiều (2 nhân ARM, 12 GB RAM) và không ngủ, dùng được nguyên bộ cài VPS. Đổi lại phải có thẻ tín dụng, hay hết chỗ, và Oracle có thể thu lại máy ít hoạt động.
+| Chỗ chạy | Tiền | Thẻ | Khi vắng người | Giới hạn chính |
+|---|---|---|---|---|
+| **Máy của mình + Tailscale Funnel** (đề xuất để chơi thử) | 0đ, thêm tiền điện | không | chạy khi máy bật | Địa chỉ `tên-máy.tên-mạng.ts.net` cố định; [có giới hạn băng thông nhưng không công bố con số, còn là bản beta](https://tailscale.com/docs/features/tailscale-funnel) |
+| Máy của mình + Cloudflare quick tunnel | 0đ | không | chạy khi máy bật | [Địa chỉ đổi mỗi lần bật](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/), chỉ để thử. Muốn cố định phải có tên miền |
+| Máy của mình + ngrok | 0đ | không | chạy khi máy bật | [20.000 yêu cầu và 1 GB một tháng](https://ngrok.com/docs/pricing-limits/free-plan-limits), có trang cảnh báo: quá ít cho game |
+| Render + Neon | 0đ | không | ngủ sau 15 phút | xem phần trên |
+| Oracle Always Free | 0đ | có | không ngủ | [2 nhân, 12 GB RAM](https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm). Hay hết chỗ. Máy dùng dưới 20% CPU, mạng và RAM suốt 7 ngày có thể bị thu, mà game này nhẹ nên dễ dính |
+| Google Cloud e2-micro | gần 0đ | có | không ngủ | [Máy ở Mỹ, 1 GB truyền ra một tháng](https://docs.cloud.google.com/free): xa và quá ít |
+| VPS rẻ ở Việt Nam | khoảng 110.000 đến 160.000đ một tháng, chưa VAT | không | không ngủ | [CloudNest](https://cloudnest.vn/vps-linux): 2 GB tới 4 GB RAM. Chưa kiểm chứng chất lượng nhà cung cấp |
+
+Khi mở máy của mình ra internet: chạy với `NODE_ENV=production` (tắt công cụ tua thời gian, bật cookie an toàn), đặt `ALLOWED_ORIGINS` là địa chỉ `https://….ts.net`, và chỉ mở đúng cổng của game.

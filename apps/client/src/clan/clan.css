@@ -68,7 +68,7 @@ dialog ol{list-style:none;margin:0;padding:0;font-size:15px}dialog ol li{padding
 .board{width:100%;border-collapse:collapse;font-size:14px}.board th{text-align:left;font-size:13px}.board td,.board th{padding:8px 4px;border-bottom:1px solid var(--line,#ddd8c8);vertical-align:top}.board td+td,.board th+th{text-align:right}.board small{display:block;font-size:12px}.board tr[data-trade]{cursor:pointer}
 dialog .switch{display:flex}
 /* Trận đánh */
-.arena{display:block;width:100%;height:min(46vh,360px);border-radius:12px;background:#cfe9f0;margin:10px 0}.tribe dialog.fight{width:min(760px,calc(100% - 16px))}.tribe #ctl button[aria-pressed=true]{background:#e3f1ea;border-color:var(--jade)}#ctl #skip{flex:2}
+.arena{display:block;width:100%;height:min(58vh,460px);border-radius:12px;background:#cfe9f0;margin:10px 0}.tribe dialog.fight{width:min(760px,calc(100% - 16px))}.tribe #ctl button[aria-pressed=true]{background:#e3f1ea;border-color:var(--jade)}#ctl #skip{flex:2}
 .attrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px 14px;font-size:14px;margin-bottom:10px}.attrs span{display:flex;justify-content:space-between}.tribe .wide{width:100%;margin:4px 0 10px}.tribe label.note{display:grid;gap:4px;font-size:14px;font-weight:700;margin:8px 0}
 .man .link{text-align:left}.pager{align-items:center;justify-content:space-between}.tribe .pager button{flex:none;width:52px}.pager span{text-align:center}.man select{flex:none;width:112px;padding:6px 8px;font-size:14px}.tribe .man [data-drop]{width:40px;min-height:40px;padding:0;border-color:transparent;font-size:20px}
 li.stage{color:#0f6b4c}li.fallen{color:var(--red)}
@@ -124,3 +124,12 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
   .tribe .bar small{font-size:12px}
   .tribe.placing .zoom{bottom:114px}
 }
+/* Gọn giao diện 25/12: ô tài nguyên chỉ còn icon và số (chạm để xem tên), khung mục tiêu gập được. */
+.res .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.res>div{cursor:pointer;border-radius:8px}.res>div:active{background:#1d3a4012}
+.tribe .goal .goalhead{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;padding:0;min-height:0;font:inherit;text-align:left;cursor:pointer;box-shadow:none}
+.tribe .goal .goalhead em{font-style:normal;color:var(--soft);font-size:13px;margin-left:auto}
+.tribe .goal .goalhead::after{content:"▾";color:var(--soft)}
+.tribe .goal.shut .goalhead::after{content:"▸"}
+.goal.shut ul,.goal.shut .todo{display:none}
+@media(max-width:760px){.goal.shut{right:auto;padding:6px 12px}.res small{font-size:11px}}

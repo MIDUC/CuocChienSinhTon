@@ -6,12 +6,20 @@ const sheets = [
   new URL("../../../../design/nguoi/01b-nguoi-lon.png", import.meta.url).href,
 ];
 const frames = new Map<number, Texture>();
+let sheet: HTMLCanvasElement | undefined;
 const width = 128, height = 256;
 
 /** Mỗi bảng có hai hàng nam, nữ. Cột cuối mỗi hàng là người cao tuổi. */
 export function model(id: number, male: boolean, elder: boolean): number {
   const n = Math.imul(id, 0x9e3779b1) >>> 0;
   return (n >>> 31) * 10 + (male ? 0 : 5) + (elder ? 4 : (n >>> 29) & 3);
+}
+
+/** Ảnh một mẫu người cho canvas 2D (màn đánh nhau): bảng ảnh đã khử nền và vị trí khung. Chưa tải xong thì undefined. */
+export function figure(seed: number): { image: HTMLCanvasElement; sx: number; sy: number; w: number; h: number } | undefined {
+  if (!sheet) return undefined;
+  const n = Math.imul(seed, 0x85ebca6b) >>> 0, i = model(seed, (n >>> 31) === 1, false);
+  return { image: sheet, sx: (i % 5) * width, sy: Math.floor(i / 5) * height, w: width, h: height };
 }
 
 /** Bản đồ chỉ có dân đại diện, không cần tải danh sách từng nhà. */
@@ -51,6 +59,7 @@ async function prepare() {
       }
     }
   }
+  sheet = atlas;
   const texture = Texture.from(atlas);
   document.documentElement.style.setProperty("--villagers", `url("${atlas.toDataURL()}")`);
   for (let i = 0; i < 20; i++) {

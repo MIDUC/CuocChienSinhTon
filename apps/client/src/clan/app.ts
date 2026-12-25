@@ -94,8 +94,8 @@ export async function play(src: Source): Promise<void> {
     v = first;
     await loadIllustrations();
     root.innerHTML = `<div class="map"><div class="zoom"><button id="center-village" aria-label="Căn giữa làng" title="Căn giữa làng">⌖</button><button id="out" aria-label="Thu nhỏ">−</button><button id="in" aria-label="Phóng to">+</button></div></div>
-      <header><div class="who"><h1></h1><span id="when"></span></div><div class="res"></div>${testTools ? `<div class="skip"><span>Tua thử</span>${[1, 4, 12].map((n) => `<button data-skip="${n}">${n} năm</button>`).join("")}</div>` : ""}<button id="leave">${src.trial ? "Chơi lại" : "Thoát"}</button></header>
-      <section class="goal"></section><nav>${Object.entries(TABS).map(([k, t], i) => `<button data-tab="${k}">${icon(i)}${t}</button>`).join("")}</nav>
+      <header><div class="who"><h1></h1><span id="when"></span></div><div class="res"></div>${testTools ? `<div class="skip"><span>Tua thử</span>${[1, 4, 12].map((n) => `<button data-skip="${n}" title="Tua thử ${n} năm" aria-label="Tua thử ${n} năm">⏩${n}</button>`).join("")}</div>` : ""}<button id="leave">${src.trial ? "Chơi lại" : "Thoát"}</button></header>
+      <section class="goal${innerWidth <= 760 ? " shut" : ""}"></section><nav>${Object.entries(TABS).map(([k, t], i) => `<button data-tab="${k}">${icon(i)}${t}</button>`).join("")}</nav>
       <aside hidden><div class="head"><h2></h2><button id="close" aria-label="Đóng bảng">×</button></div><div class="body"></div></aside>
       <div class="card" hidden></div><div class="bar" hidden></div><dialog></dialog><div class="toast" role="status"></div>`;
     root.classList.add("playing");
@@ -126,11 +126,13 @@ export async function play(src: Source): Promise<void> {
     const tierUp = v.name === next.name && next.tier.index > v.tier.index;
     v = next; skew = v.now - Date.now();
     $("header h1").textContent = v.name;
-    const chip = (label: string, value: string, extra = "", warn = false) => `<div class="${warn ? "warn" : ""}"><span>${label === "Dân" ? icon(1) : good(label === "Bạc" ? 34 : label === "Vàng" ? 35 : GOODS.findIndex(g => g.name === label))}${label}</span><b>${value}</b><small>${extra}</small></div>`, g = (k: number) => v.goods[k]!, p = v.population;
+    const chip = (label: string, value: string, extra = "", warn = false) => `<div class="${warn ? "warn" : ""}" role="button" tabindex="0" title="${label}" aria-label="${label} ${value}" data-chip="${label}"><span>${label === "Dân" ? icon(1) : good(label === "Bạc" ? 34 : label === "Vàng" ? 35 : GOODS.findIndex(g => g.name === label))}<i class="lbl">${label}</i></span><b>${value}</b><small>${extra}</small></div>`, g = (k: number) => v.goods[k]!, p = v.population;
     $(".res").innerHTML = chip("Dân", brief(p.total), `${p.families}/${p.homes} nhà`, p.families >= p.homes) + chip("Lúa", brief(g(RICE).have), `ăn ${brief(v.foodPerYear)}<em> mỗi năm</em>`, g(RICE).have < v.foodPerYear) + chip("Gỗ", brief(g(WOOD).have), `<em>kho </em>${brief(g(WOOD).cap)}`) + chip("Đá", brief(g(STONE).have), `<em>kho </em>${brief(g(STONE).cap)}`) + chip("Bạc", brief(v.money.silver), `<em>dân tâm </em>${v.morale}%`, v.morale < 40) + chip("Vàng", brief(v.money.gold), `${v.gacha.free ? `${v.gacha.free} lượt miễn phí` : `<em>quay </em>${Math.floor(v.money.gold / v.gacha.cost)} lượt`}`);
+    on($(".res"), "[data-chip]", (el) => toast(`${el.dataset.chip}: ${el.querySelector("b")!.textContent} · ${el.querySelector("small")!.textContent}`));
     const n = v.next, item = (ok: boolean, text: string) => `<li class="${ok ? "ok" : ""}">${text}</li>`;
-    $(".goal").innerHTML = (n ? `<b>Lên ${esc(n.name)}</b><ul>${item(p.total >= n.population, `${num(p.total)}/${num(n.population)} dân`)}${item(n.realmHave >= n.realmNeed, `${n.realmHave}/${n.realmNeed} ${esc(n.realm)}`)}${item(g(WOOD).have >= n.wood, `${num(n.wood)} gỗ`)}${item(g(STONE).have >= n.stone, `${num(n.stone)} đá`)}${item(n.trial, "thắng ải thăng cấp")}</ul>` : `<b>Tiên triều đã thành</b>`)
+    $(".goal").innerHTML = (n ? `<button class="goalhead" aria-expanded="${$(".goal").classList.contains("shut") ? "false" : "true"}"><b>Lên ${esc(n.name)}</b><em>${[p.total >= n.population, n.realmHave >= n.realmNeed, g(WOOD).have >= n.wood, g(STONE).have >= n.stone, n.trial].filter(Boolean).length}/5</em></button><ul>${item(p.total >= n.population, `${num(p.total)}/${num(n.population)} dân`)}${item(n.realmHave >= n.realmNeed, `${n.realmHave}/${n.realmNeed} ${esc(n.realm)}`)}${item(g(WOOD).have >= n.wood, `${num(n.wood)} gỗ`)}${item(g(STONE).have >= n.stone, `${num(n.stone)} đá`)}${item(n.trial, "thắng ải thăng cấp")}</ul>` : `<b>Tiên triều đã thành</b>`)
       + (v.todo.length ? `<div class="todo">${v.todo.slice(0, 4).map((t, k) => `<button data-todo="${k}">${esc(t.text)}</button>`).join("")}</div>` : "");
+    on($(".goal"), ".goalhead", (b) => { const box = $(".goal"); box.classList.toggle("shut"); b.setAttribute("aria-expanded", String(!box.classList.contains("shut"))); });
     on($(".goal"), "[data-todo]", (b) => { const t = v.todo[Number(b.dataset.todo)]!; stop(); if ((t.code === "break" || t.code === "pill") && t.id) return void openPerson(t.id); tab = TODO_TAB[t.code] ?? "book"; panel(); });
     if (picked >= 0 && !v.land.cells[picked] && !queued(picked)) hideCard();
     if (brush && !stock(brush.id, brush.grade)) stop();

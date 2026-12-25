@@ -58,6 +58,11 @@ describe("vận hành", () => {
     expect(same.slice(0, 30)).not.toContain(429); expect(same[30]).toBe(429); expect((await hit(99, "8.8.8.8")).status).toBe(401);
     const guess = []; for (let n = 0; n < 11; n++) guess.push((await hit(500, `7.7.7.${n}`)).status); expect(guess[9]).toBe(401); expect(guess[10]).toBe(429);
   });
+  it("trang do chính máy chủ phục vụ gọi được API, trang lạ thì không", async () => {
+    const from = async (origin: string) => (await call("/api/auth/login", { username: "ai_do", password: "sai-mat-khau" }, undefined, { Origin: origin, "X-Forwarded-For": "5.5.5.5" })).status, host = base.slice(7);
+    expect(await from(base)).toBe(401); expect(await from(`https://${host}`)).toBe(401);
+    for (const bad of ["http://ke-la.vn", `http://${host}.ke-la.vn`, `http://ke-la.vn/${host}`, "null", "http://127.0.0.1:1"]) expect(await from(bad)).toBe(403);
+  });
   it("tính bù ở luồng khác cho kết quả y hệt", async () => {
     const make = () => { const clan = newClan(11); return { clan, report: startReport(clan), name: "", version: 0, lastYearAt: 0 }; }, at = 84 * YEAR_MS + 5, here = make(), there = make();
     const years = catchUp(here, at), done = await pool.run<{ state: Uint8Array; lastYearAt: number; years: number }>({ type: "clan", state: encode(there.clan, there.report), lastYearAt: 0, now: at });

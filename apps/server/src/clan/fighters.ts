@@ -5,7 +5,7 @@ import { activeFx, sumFx, type Person } from "./people.js";
 import * as R from "./rules.js";
 
 const share = (n: number, pct: number) => Math.floor((n * pct) / 100);
-const MA = PATHS.indexOf("Ma"), SOUND = PATHS.indexOf("Âm Luật");
+const MA = PATHS.indexOf("Ma"), SOUND = PATHS.indexOf("Âm Luật"), VU = PATHS.indexOf("Vu");
 const BONE = 0, BODY = 1, AGILE = 2, EYE = 3, CALM = 5;
 /** Hệ lấy công từ thuộc tính khác Căn cốt. */
 const ATK_FROM: readonly (number | undefined)[] = PATHS.map((n) => ({ "Họa": EYE, "Âm Luật": EYE, "Vu": EYE, "Nho": CALM, "Phật": BODY, "Ngự Thú": CALM } as Record<string, number>)[n]);
@@ -44,7 +44,7 @@ export function makeFighter(m: Maker): Fighter {
   const atk = Math.max(share(a[BONE]!, R.ATK_BONE), from === undefined ? 0 : share(a[from]!, from === BODY ? R.ATK_BODY : m.path === SOUND ? R.ATK_SOUND : R.ATK_OTHER)) + armAtk + upAtk;
   const range = tu ? R.PATH_RANGE[m.path]! : armRange;
   return {
-    id: m.id ?? 0, name: m.name, row: m.row ?? defaultRow(m.path, m.realm, arm), path: tu ? m.path : -1, realm: m.realm, arm,
+    id: m.id ?? 0, name: m.name, layer: m.layer, row: m.row ?? defaultRow(m.path, m.realm, arm), path: tu ? m.path : -1, realm: m.realm, arm,
     atk: share(share(share(atk, 100 + (heart.atk ?? 0) + (tu && m.roots & PATH_ROOTS[m.path]! ? R.SUIT_ROOT_PCT : 0)), 100 + fx.dmg), armoury),
     def: share(share(share(a[BODY]! + armDef + upDef, 100 + (heart.def ?? 0)), 100 + fx.def), armoury), hp: Math.max(1, share(share(a[BODY]! * R.HP_PER_BODY + upHp, 100 + (heart.hp ?? 0)), 100 + fx.hp)),
     eva: share(share(a[AGILE]!, 100 + (feet.eva ?? 0)), 100 + fx.eva), acc: share(a[EYE]!, 100 + (heart.acc ?? 0)), haste: 100 + Math.floor((100 * a[AGILE]!) / (a[AGILE]! + R.HASTE_HALF)) + (heart.haste ?? 0) + fx.haste, run: armRun, range, calm: a[CALM]!,
@@ -61,9 +61,22 @@ export const personFighter = (p: Person, name: string, books: readonly ArtRow[],
   const fx = p.traits.length ? activeFx(p) : [], soldier = p.drill > 0;
   return makeFighter({ id: p.id, name, attrs: p.attrs, path: p.way, realm: p.way < 0 ? 0 : p.realm, layer: p.layer, roots: p.roots, arts: books, arm: p.arm, drill: p.drill, heart: p.heart, feet: p.feet, skills: p.skills, bone: true, armoury: soldier ? armoury : 0, row, fx: { dmg: sumFx(fx, "dmg"), hp: sumFx(fx, "hp"), def: sumFx(fx, "def"), eva: sumFx(fx, "eva"), haste: sumFx(fx, "haste") } });
 };
-/** Sức đánh gọn thành một số để so sánh và xếp đội: căn bậc hai của (sát thương mỗi giây × sức chịu đòn). */
+const refs = new Map<string, Fighter>();
+/** Người chuẩn cùng hệ, cảnh giới, tầng: mọi thuộc tính bằng căn cốt chuẩn, không công pháp. */
+function refOf(f: Fighter): Fighter {
+  const key = `${f.path}:${f.realm}:${f.layer ?? 0}`; let r = refs.get(key);
+  if (!r) { r = makeFighter({ name: "", attrs: Array<number>(7).fill(R.BONE_STD), path: f.path, realm: f.realm, layer: f.layer ?? 0, roots: 0, arts: [], bone: true }); refs.set(key, r); }
+  return r;
+}
+/** Lực chiến: sức đánh và sức chịu đòn so với người chuẩn cùng bậc, gộp theo tỉ trọng trong cau-hinh/chien-dau.json. */
 export function power(f: Fighter): number {
-  const art = f.arts.reduce((n, id, k) => { const a = ARTS.get(id)!; return n + Math.floor(share(a.pct ?? 120, f.skill[k]!) / a.cd!); }, 0);
-  const atk = Math.floor((share(f.atk, 100 + art) * f.haste * R.SPLASH[f.realm]!) / (100 * (R.ATTACK_MS[f.path] ?? 1000) / 1000)), body = f.hp * (100 + f.def);
-  return Math.floor(Math.sqrt(Math.floor(atk / 10) * Math.floor(body / 1000)) / R.POWER_DIV);
+  const ref = refOf(f), art = f.arts.reduce((n, id, k) => { const a = ARTS.get(id)!; return n + Math.floor(share(a.pct ?? 120, f.skill[k]!) / a.cd!); }, 0);
+  const hit = (acc: number, eva: number) => Math.max(R.HIT_MIN / 100, Math.min(1, acc / Math.max(1, eva)));
+  const low = (atk: number) => (atk * R.POWER_MIN_PCT) / 100;
+  const each = Math.max(f.atk - ref.def, f.path === VU ? (f.atk * R.POISON_PCT) / 100 : low(f.atk));
+  const rate = (f.haste / 100) * (1000 / (R.ATTACK_MS[f.path] ?? 1000)) * R.SPLASH[f.realm]! * (1 + art / 100);
+  const deal = each * hit(f.acc, ref.eva) * rate;
+  const taken = Math.max(ref.atk - f.def, ref.path === VU ? (ref.atk * R.POISON_PCT) / 100 : low(ref.atk)) * hit(ref.acc, f.eva);
+  const bear = (f.hp * ref.atk) / Math.max(1, taken);
+  return Math.floor(Math.pow(deal, R.POWER_ATK_W) * Math.pow(bear, 1 - R.POWER_ATK_W) * R.POWER_MUL);
 }

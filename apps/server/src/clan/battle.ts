@@ -12,6 +12,8 @@ export const ROWS = ["Hàng trước", "Hàng giữa", "Hàng sau", "Sát thủ"
 export interface Fighter {
   /** Mã người trong bộ lạc; địch và vật gọi ra là 0. */
   id: number; name: string; row: number; path: number; realm: number; arm: number;
+  /** Tầng trong cảnh giới, chỉ để tính lực chiến. */
+  layer?: number;
   atk: number; def: number; hp: number; eva: number; acc: number; haste: number; run: number; range: number; calm: number;
   pierce: number; leech: number; pet: number;
   /** Biết kết trận. */

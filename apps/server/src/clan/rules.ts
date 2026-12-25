@@ -291,7 +291,10 @@ export const HURT_YEARS = 1, FALL_YEARS = 3, HERO_FALL_YEARS = 1;
 
 /** Bảng cau-hinh/chien-dau.json: cộng chỉ số mỗi lần đột phá theo căn cốt, và hệ số lực chiến. */
 const cd = (x: unknown, name: string): number => { if (typeof x !== "number" || !(x >= 0)) throw new Error(`cau-hinh/chien-dau.json: "${name}" cần là số không âm.`); return x; };
-export const BONE_STD = Math.max(1, cd(CD.can_cot_chuan, "can_cot_chuan")), BONE_MIN_PCT = cd(CD.can_cot_toi_thieu_pct, "can_cot_toi_thieu_pct"), POWER_DIV = Math.max(0.01, cd(CD.luc_chien_chia, "luc_chien_chia"));
+export const BONE_STD = Math.max(1, cd(CD.can_cot_chuan, "can_cot_chuan")), BONE_MIN_PCT = cd(CD.can_cot_toi_thieu_pct, "can_cot_toi_thieu_pct");
+const LC = CD.luc_chien as Record<string, unknown>;
+/** Lực chiến: số nhân, tỉ trọng phần đánh (phần chịu là 1 − số này), sát thương tối thiểu % công. */
+export const POWER_MUL = cd(LC.nhan, "luc_chien.nhan"), POWER_ATK_W = Math.min(1, cd(LC.ty_trong_danh, "luc_chien.ty_trong_danh")), POWER_MIN_PCT = cd(LC.sat_thuong_toi_thieu_pct, "luc_chien.sat_thuong_toi_thieu_pct");
 /** Cộng một lần khi từ Khai Linh lên Luyện Khí 1. */
 export const FIRST_STATS: readonly [number, number, number] = (() => { const x = CD.cong_khi_vao_luyen_khi as Record<string, unknown>; return [cd(x.mau, "cong_khi_vao_luyen_khi.mau"), cd(x.cong, "cong_khi_vao_luyen_khi.cong"), cd(x.thu, "cong_khi_vao_luyen_khi.thu")] as const; })();
 /** Theo cảnh giới (1 là Luyện Khí): máu, công, thủ cộng thêm mỗi tầng khi căn cốt đúng chuẩn. */

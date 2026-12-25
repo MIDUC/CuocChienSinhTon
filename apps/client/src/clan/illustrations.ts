@@ -2,6 +2,7 @@ import { Texture } from "pixi.js";
 import type { BuildingRow, ArtRow } from "../../../server/src/clan/catalog.js";
 
 const sheets = {
+  gear: [new URL("./atlas/gear.png", import.meta.url), [250,501,751,1002], [251,502,752,999]],
   v2: [new URL("./atlas/v2.png", import.meta.url), [204,414,619,831,1041], [206,408,621,832,1030]],
   villageback: [new URL("./atlas/villageback.png", import.meta.url), [244,492,743,995], [245,471,719,970]],
   v2back: [new URL("./atlas/v2back.png", import.meta.url), [204,412,621,830,1037], [204,407,622,833,1032]],
@@ -42,7 +43,7 @@ async function unpack(sheet: Sheet) {
     tile.width = right - left + 1; tile.height = bottom - top + 1;
     tile.getContext("2d")!.putImageData(pixels,-left,-top);
     if (sheet === "symbols") symbols[row * 6 + col] = tile;
-    if (sheet !== "goods" && sheet !== "symbols") {
+    if (sheet !== "goods" && sheet !== "symbols" && sheet !== "gear") {
       const texture = Texture.from(tile);
       texture.source.autoGenerateMipmaps = true;
       texture.source.mipmapFilter = "linear";

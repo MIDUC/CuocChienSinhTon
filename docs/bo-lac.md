@@ -187,3 +187,11 @@ Tài khoản: `POST /api/auth/password` `{password, next}` đổi mật khẩu v
 - Chạm ô núi hoặc nước trống để dùng một thẻ chuyển thành đồng bằng vĩnh viễn, không mở thêm mảnh ngoài biên. Cầu gỗ là trang trí miễn phí trên ô nước, có hai hướng. Dỡ cầu trước khi lấp sông.
 - Làng bắt đầu với một thẻ vườn Linh chi. Chọn đồng bằng trống để trồng. Vườn cho một cây mỗi năm và hoàn thẻ khi thu hồi. Trong Túi đồ, chế Linh chi thành 4 dược liệu, Nhân sâm thành 2 dược liệu và 1 linh dược, Tuyết liên thành 2 linh dược. Lò đan vẫn dùng nguyên liệu đã chế.
 - Túi đồ hiển thị kho chung. Thẻ thể chất trong hồ sơ mở mô tả khi chạm. Thành tựu giữ lại mục quản lý nghề, nhiệm vụ và chợ.
+
+## Sổ quái, diễn võ và triệu hồi (bản lưu 11)
+
+- Mỗi ải trong 50 ải có hai loài đặc trưng, không tăng số quân. Sổ quái chia 100 loài thành Sơn lâm, Hỏa mạc, Băng hải và U minh. Dấu ✓ dựa trên ải đã qua. Mỗi loài thuộc một trong năm nhóm chỉ số chiến đấu.
+- Vào Đánh → Diễn võ để xem sáu hoạt ảnh. Phát lại trận dùng sự kiện chiến đấu và vị trí nhân vật, giới hạn 14 hiệu ứng cùng lúc.
+- Quay → Triệu hồi có hai đài độc lập, mỗi đài miễn phí lượt đầu cho cả làng cũ và mới. Gọi năm lần khi còn lượt miễn phí chỉ tính tiền bốn lần.
+- Nhân tài giá 120 vàng/lượt. Tỉ lệ gốc Dị Nhân 70%, Tinh Anh 24,5%, Truyền Thuyết 5%, Thần Thoại 0,5%. Sau 9 lần không ra từ Truyền Thuyết, lượt 10 tối thiểu Truyền Thuyết. Người mới gia nhập làng ngay.
+- Trang bị giá 40 vàng/lượt, chọn đều chín ô. Tỉ lệ tinh luyện 20%, sau 4 lần thường lượt sau đảm bảo tinh luyện. Đồ vào kho chung. Nhận quà hiếm đặt lại bộ đếm của riêng đài đó.

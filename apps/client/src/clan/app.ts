@@ -1,3 +1,7 @@
+import { MOVES, rehearsal } from "./battleFx.js";
+import { loadMonsters, monsterIcon } from "./monsterArt.js";
+import { summonMenu, monsterBook } from "./summoning.js";
+import { gearInfo } from "../../../server/src/clan/gear.js";
 import { inventory, drawMenu, festival, spinResult, landTools } from "./adventure.js";
 import { collection } from "./relic.js";
 import { essenceReward } from "../../../server/src/clan/relic.js";
@@ -96,7 +100,7 @@ export async function play(src: Source): Promise<void> {
 
   async function start(first: ClanView) {
     v = first;
-    await loadIllustrations();
+    await Promise.all([loadIllustrations(),loadMonsters().catch(e=>console.warn("Thiếu hình quái",e))]);
     root.innerHTML = `<div class="map"><div class="zoom"><button id="center-village" aria-label="Căn giữa làng" title="Căn giữa làng">⌖</button><button id="out" aria-label="Thu nhỏ">−</button><button id="in" aria-label="Phóng to">+</button></div></div>
       <header><button id="crest" aria-label="Thông tin bộ lạc và cài đặt" title="Thông tin bộ lạc và cài đặt"><span aria-hidden="true"></span></button><h1 class="vh"></h1><div class="res"></div>${testTools ? `<div class="skip"><span>Tua thử</span>${[1, 4, 12].map((n) => `<button data-skip="${n}" title="Tua thử ${n} năm" aria-label="Tua thử ${n} năm">⏩${n}</button>`).join("")}</div>` : ""}<button id="year" aria-label="Năm"><small>Năm</small><b></b></button></header>
       <section class="goal${innerWidth <= 760 ? " shut" : ""}"></section><nav>${Object.entries(TABS).map(([k, t], i) => `<button data-tab="${k}">${k==="bag"?icon(12,"adventure"):icon(k==="book"?5:i)}${t}</button>`).join("")}</nav>
@@ -466,6 +470,8 @@ export async function play(src: Source): Promise<void> {
     const again = stage < a.stage, mine = squad.reduce((n, p) => n + p.power, 0), locked = a.stage >= a.open, boss = isBoss(stage), ch = chapterOf(stage), times = again ? 1 / R.REPLAY_DIV : boss ? R.BOSS_TIMES : 1, gift = [!again && `${good(35)}${R.STAGE_GOLD[ch]! * times} vàng`, `${good(34)}${num(Math.floor(R.STAGE_SILVER[ch]! * times))} bạc`, `${good(16)}${Math.floor(R.STAGE_STONES[ch]! * times)} linh thạch`, `${good(14)}${Math.floor(R.STAGE_HERBS[ch]! * times)} dược liệu`, `${icon(25)}${again ? `${R.REPLAY_BOOK_PCT}% ra ` : ""}một cuốn công pháp`].filter(Boolean).join(", ");
     body.innerHTML = `${locked ? `<p class="note">Đã qua hết ải của cấp này. Lên ${TIER_NAMES[v.tier.index + 1] ?? "cấp tiếp theo"} để mở chương mới.</p>` : ""}
       <div class="row pager"><button id="prev"${stage ? "" : " disabled"} aria-label="Ải trước">‹</button><span><b>${esc(stageName(stage))}</b><small>${again ? "Đã thắng" : boss ? "Ải thăng cấp" : "Chưa đánh"}</small></span><button id="next"${stage < last ? "" : " disabled"} aria-label="Ải sau">›</button></div>
+      <button class="scout-mobs" id="monster-book">${monsterIcon(stage*2)}<b>Sổ quái · 100 loài</b>${monsterIcon(stage*2+1)}</button>
+      <button class="wide" id="effects">Diễn võ · Xem thử chiêu thức</button>
       <p>${esc(c.text)} Địch: ${[...foes].map(([n, k]) => `${k} ${esc(n)}`).join(", ")}. Lực chiến địch ${num(foePower(stage))}.</p><p class="loot">Thưởng: ${gift}, ${essenceReward(!again, isBoss(stage))} linh phách.${again ? "" : " Thêm một trang bị khi thắng lần đầu."}${again ? ` Hôm nay còn ${a.replaysLeft} lần đánh lại.` : ""}</p>
       <h3>Đội ${squad.length}/${max}, lực chiến ${num(mine)}</h3>${squad.map((p, k) => `<div class="man">${portrait(p)}<span><button class="link" data-who="${p.id}">${esc(p.name)}</button><small>${armBadge(p)}${esc(p.way >= 0 && p.realm ? `${PATHS[p.way]} · ${p.realmText}` : p.soldier ? `Lính ${p.soldier.toLowerCase()}` : "Dân")} · lực chiến ${num(p.power)}</small></span><select data-row="${k}" aria-label="Chỗ đứng của ${esc(p.name)}">${ROWS.map((n, r) => `<option value="${r}"${r === p.row ? " selected" : ""}>${n}</option>`).join("")}</select><button data-drop="${k}" aria-label="Bỏ ${esc(p.name)}">×</button></div>`).join("") || "<p>Chưa có ai trong đội.</p>"}
       <div class="row acts"><button id="add"${squad.length < max ? "" : " disabled"}>Thêm người</button><button id="best">Chọn ${max} người lực chiến cao nhất</button></div>
@@ -480,6 +486,16 @@ export async function play(src: Source): Promise<void> {
     $<HTMLSelectElement>("#ret").onchange = (e) => { retreat = Number((e.target as HTMLSelectElement).value); panel(); };
     on(body, "#add", () => void pick("Ai đi đánh ải?", { filter: "fighters", sort: "power", voc: 0, page: 0 }, (x) => !squad!.some((p) => p.id === x.id), (x) => { squad!.push(x); $<HTMLDialogElement>("dialog").close(); panel(); }));
     on(body, "#fight", () => void act({ type: "fight", stage, team: seats(), retreat }, (r) => { if (r?.battle) theatre(r.battle, r); }));
+    on(body,"#effects",()=>{
+      const d=show(`<div class="head"><h2>Diễn võ</h2><button data-close>×</button></div><canvas width="640" height="360" style="width:100%;border-radius:14px"></canvas>
+        <div class="chests moves">${MOVES.map((x,i)=>`<button data-effect="${i}" aria-pressed="${i===0}">${icon([0,2,6,5,7,4][i]!,"skills")}${x}</button>`).join("")}</div>`);
+      rehearsal(d);
+    });
+    const openBook=(region:number)=>{
+      const d=show(monsterBook(region,a.stage));
+      on(d,"[data-region]",b=>openBook(Number(b.dataset.region)));
+    };
+    on(body,"#monster-book",()=>openBook(Math.floor(stage*2/25)));
     if (squad.length && asked !== key() && !root.querySelector("dialog[open]")) void tryOut();
   }
   const key = () => JSON.stringify([stage, retreat, v.version, seats()]);
@@ -503,16 +519,22 @@ export async function play(src: Source): Promise<void> {
   }
 
   // Quay
-  let tier=0;
+  let tier=0, summoning=false;
   function pullPanel(body: HTMLElement) {
     const g = v.gacha, m = v.money, afford = g.free + Math.floor(m.gold / g.cost), names = ["nhân vật", "thẻ Thiên phẩm", "thẻ tăng tốc", "thẻ Thần phẩm"];
-    body.innerHTML = `${v.bag?drawMenu(v,tier):""}<div ${tier?"hidden":""}><h3>${icon(27)} Quà trong hũ</h3><p class="sum"><b>${g.cost}</b> vàng/lượt · <b>${g.items}</b> món${g.free ? ` · <b class="good">${g.free}</b> lượt miễn phí` : ""}</p><p class="hint">Chắc chắn có trong: ${names.map((n, k) => `${n} ${g.pity[k]} lượt`).join(", ")}.</p>
+    body.innerHTML = `${v.bag?.draws?`<div class="row"><button data-altar="0" class="${summoning?"":"main"}">Vòng quay</button><button data-altar="1" class="${summoning?"main":""}">Triệu hồi</button></div>`:""}
+      ${summoning?summonMenu(v):""}<div ${summoning?"hidden":""}>${v.bag?drawMenu(v,tier):""}<div ${tier?"hidden":""}><h3>${icon(27)} Quà trong hũ</h3><p class="sum"><b>${g.cost}</b> vàng/lượt · <b>${g.items}</b> món${g.free ? ` · <b class="good">${g.free}</b> lượt miễn phí` : ""}</p><p class="hint">Chắc chắn có trong: ${names.map((n, k) => `${n} ${g.pity[k]} lượt`).join(", ")}.</p>
       <div class="row"><button data-pull="1" class="main"${afford ? "" : " disabled"}>Quay 1 lượt</button><button data-pull="10"${afford >= 10 ? "" : " disabled"}>Quay 10 lượt</button></div>
       <details><summary>Tỉ lệ từng món</summary><div class="bars">${["Hàng hóa", "Bạc", "Nguyên liệu đan", "Thẻ công trình", "Nhân vật", "Thẻ 1 năm", "Thẻ 5 năm", "Thẻ thể chất"].map((n, k) => `<span>${n}</span><i><u style="width:${R.PULL_PERMILLE[k]! / 5}%"></u></i><b>${R.PULL_PERMILLE[k]! / 10}%</b>`).join("")}</div></details>
-      </div>${v.bag?festival(v):""}<h3>Rương miễn phí</h3><div class="man">${icon(27)}<span><b>Rương dân sinh ×${v.chests.home}</b><small class="hint">Nhà, ruộng và công trình cơ bản. Có thêm mỗi ${R.HOME_CHEST_YEARS} năm.</small></span><button id="home" class="main"${v.chests.home ? "" : " disabled"}>Mở</button></div>
+      </div></div>${v.bag?festival(v):""}<h3>Rương miễn phí</h3><div class="man">${icon(27)}<span><b>Rương dân sinh ×${v.chests.home}</b><small class="hint">Nhà, ruộng và công trình cơ bản. Có thêm mỗi ${R.HOME_CHEST_YEARS} năm.</small></span><button id="home" class="main"${v.chests.home ? "" : " disabled"}>Mở</button></div>
       <div class="man">${icon(4)}<span><b>Rương nghề ×${v.chests.trade}</b><small class="hint">${R.TRADE_CHEST_CARDS} thẻ, ít nhất ${R.TRADE_CHEST_CHAIN} thẻ theo mặt hàng bạn chọn. Có thêm mỗi ngày thật.</small></span></div><div class="row"><select id="good" aria-label="Mặt hàng">${GOODS.map((x, k) => k > 2 ? `<option value="${k}">${x.name}</option>` : "").join("")}</select><button id="trade" class="main"${v.chests.trade ? "" : " disabled"}>Mở</button></div>
       <h3>Đổi bạc lấy vàng</h3><p>1 vàng giá ${m.goldPrice} bạc. Hôm nay còn đổi được ${m.goldLeftToday} vàng.</p><button id="gold"${Math.min(m.goldLeftToday, Math.floor(m.silver / m.goldPrice)) ? "" : " disabled"}>Đổi ${Math.min(m.goldLeftToday, Math.floor(m.silver / m.goldPrice))} vàng</button>
       <h3>${icon(29)} Thẻ đang có</h3><p>${v.speedCards.map((s) => `${icon(29)}Tăng tốc ${s.years} năm ×${s.count}`).join(", ")}. Mở một người đang tu để dùng.</p>${v.traitCards.map((t) => `<div class="man">${icon(28)}<span><b>${esc(t.name)}</b><small>${esc(t.note)}</small></span></div>`).join("")}`;
+    on(body,"[data-altar]",b=>{summoning=b.dataset.altar==="1";pullPanel(body);body.scrollTop=0;});
+    on(body,"[data-summon]",b=>{
+      const pool=b.dataset.summon==="0"?0:1, times=b.dataset.times==="1"?1:5;
+      void act({type:"summon",pool,times},r=>prizes(pool?"Trang bị nhận được":"Nhân tài gia nhập",r));
+    });
     on(body,"[data-tier]", b=>{tier=Number(b.dataset.tier);pullPanel(body);body.scrollTop=0;});
     on(body,"[data-festival]",()=>void act({type:"festival"},"Đã nhận chìa Tử Kim."));
     const turn = (times:number) => {
@@ -540,6 +562,10 @@ export async function play(src: Source): Promise<void> {
     for (const x of list) if (x.kind === "goods") white.set(GOODS[x.good]!.name, (white.get(GOODS[x.good]!.name) ?? 0) + x.count); else if (x.kind === "silver") white.set("Bạc", (white.get("Bạc") ?? 0) + x.count);
     const item = (cls: string, img: string, name: string, small: string, who = "") => `<div class="prize ${cls}"${who}>${img}<b>${esc(name)}</b><small>${esc(small)}</small></div>`;
     const d = show(`<h2>${title}</h2><div class="prizes">${list.map((x) => {
+      if(x.kind==="gear"){
+        const info=gearInfo(x.code);
+        return item((info.fine?"g4":"g2")+" summoned",icon(info.image,"gear"),info.name,info.text);
+      }
       if (x.kind === "building") { const b = BUILDINGS.get(x.id)!; return item(`g${x.grade}`, `<img alt="" src="${map.icon(b.id, 1)}">`, b.name, GRADES[x.grade]!); }
       if (x.kind === "hero") return `<button class="prize g${x.grade + 1}" data-who="${x.id}"><span class="glyph">…</span><b>Người mới</b><small>${HERO_GRADES[x.grade]}</small></button>`;
       if (x.kind === "speed") return item("g2", icon(29), `Tăng tốc ${x.years} năm`, "Thẻ tăng tốc"); if (x.kind === "trait") return item("g3", icon(28), TRAITS.get(x.id)!.name, "Thẻ thể chất"); return "";

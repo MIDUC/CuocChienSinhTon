@@ -256,3 +256,23 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 .tribe .trait-tags img.painted{width:20px;height:20px}
 .tribe .manual img:first-child{border-radius:7px}
 @media(max-width:760px){.tribe nav button{flex:1;min-width:0;font-size:11px}.tribe nav button[data-tab=book]{flex:1.35}}
+
+.altars,.monster-grid{display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0}
+.altars section,.monster-grid>div{display:grid;gap:4px;text-align:center;align-items:center;justify-items:center;padding:9px 4px;background:linear-gradient(#e4efe2,#faf4e2);border:1px solid #c9b78a;border-radius:12px}
+.altars section+section{background:linear-gradient(#f6e2bb,#faf4e2)}
+.tribe .altars section>img.painted{width:60px;height:52px}
+.tribe .altars button{width:94%;font-size:13px;min-height:36px}
+.tribe .altars button img.painted{width:23px;height:20px}
+.tribe .altars small{min-height:38px;font-size:12px}
+.monster-grid{grid-template-columns:repeat(4,minmax(0,1fr));font-size:12px}
+.monster-grid>div{align-content:start}
+.monster-grid small{font-size:11px}
+.mob-art{width:100%;aspect-ratio:1;object-fit:contain}
+.tribe .scout-mobs{display:flex;align-items:center;justify-content:space-around;gap:6px;width:100%;margin:8px 0;background:#efe7cc;color:#504628}
+.scout-mobs img.mob-art{width:54px;height:54px}
+.tribe .summoned{animation:reveal .42s ease-out both}
+@keyframes reveal{from{transform:translateY(14px) scale(.85);opacity:.1}to{transform:none;opacity:1}}
+@media(max-width:390px){.monster-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.tribe .moves{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tribe .moves img{border-radius:9px}

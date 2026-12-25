@@ -1,3 +1,4 @@
+import { monsterArt } from "./monsterArt.js";
 import { Texture } from "pixi.js";
 import type { BuildingRow, ArtRow } from "../../../server/src/clan/catalog.js";
 
@@ -99,7 +100,7 @@ function effect(a: ArtRow) {
 export const spell = (a: ArtRow) => skills[effect(a)];
 export function beast(name:string) {
   const kinds: Record<string,number> = {"Sói xám":0,"Lợn rừng":1,"Vượn núi":2,"Gấu đen":3,"Hổ vằn":4,"Hổ Vương":5,"Xà tinh":6,"Báo ma":7,"Thanh xà":6,"Lang yêu":0,"Yêu Vương":7};
-  return beasts[kinds[name] ?? 7];
+  return monsterArt(name) ?? beasts[kinds[name] ?? 7];
 }
 export function manual(a: ArtRow) {
   const main = effect(a);

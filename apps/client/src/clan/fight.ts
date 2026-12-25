@@ -6,6 +6,7 @@ import { STEP_MS } from "../../../server/src/clan/rules.js";
 /** Màu áo theo PATHS. */
 const PATH_COLOR = ["#3f7fd1", "#d79a1c", "#5b6b78", "#7a3fa8", "#1f8a70", "#c9508c", "#b8602f", "#2f9fb0", "#6a8f2d", "#4f7a3a"];
 const MINE = "#2f5d8c", FOE = "#a8443a", INK = "#2b2f33";
+import { BattleFX } from "./battleFx.js";
 import { spell, beast } from "./illustrations.js";
 import { figure, loadPortraits } from "./portraits.js";
 interface Pop { icon?: HTMLCanvasElement; x: number; y: number; text: string; color: string; size: number; age: number }
@@ -15,6 +16,7 @@ export interface Show { speed: number; /** Tua tới hết trận. */ skip(): vo
 export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, done: () => void): Show {
   void loadPortraits();
   const ctx = canvas.getContext("2d")!, b = new Battle(setup), pops: Pop[] = [], beams: Beam[] = [], old = new Map<Unit, [number, number]>(), fell = new Map<Unit, number>(), bounce = new Map<Unit, number>();
+  const effects=new BattleFX();
   let frame = 0, last = 0, wait = 0, ended = false, view = 1300, depth = 260, clock = 0;
   const show: Show = { speed: 1, skip: () => { while (!b.over) b.step(); note(false); finish(); }, stop: () => { ended = true; cancelAnimationFrame(frame); } };
   const finish = () => { if (ended) return; ended = true; cancelAnimationFrame(frame); draw(1); done(); };
@@ -24,9 +26,10 @@ export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, done: () =>
     for (const u of b.units) if (u.state === 2 && !fell.has(u)) fell.set(u, clock);
     if (!fx) { pops.length = beams.length = 0; return; }
     for (const e of b.events) {
+      effects.add(e,clock);
       if (e.kind === "hit" || e.kind === "miss") {
         bounce.set(e.by, clock);
-        if (e.by.f.range > 200) beams.push({ a: e.by, b: e.to, color: tint(e.by), age: 0 });
+        if (!e.art && e.by.f.range > 200) beams.push({ a: e.by, b: e.to, color: tint(e.by), age: 0 });
         if (pops.filter((p) => p.age < 350 && p.age >= 0).length < 7) pops.push({ x: e.to.x, y: e.to.y, text: e.kind === "miss" ? "trượt" : e.n ? String(e.n) : "0", color: e.kind === "miss" || !e.n ? "#7b8580" : e.to.side ? "#c2571a" : "#b3261e", size: e.art ? 15 : 12, age: 0 });
       } else if (e.kind === "art" && e.art && !pops.some((p) => p.age < -400 + 250 && p.size === 16) && pops.filter((p) => p.size === 16).length < 3) pops.push({ x: e.by.x, y: e.by.y - 260, text: e.art.name, icon: spell(e.art), color: tint(e.by), size: 16, age: -400 });
       else if (e.kind === "heal" && e.n) pops.push({ x: e.to.x, y: e.to.y, text: `+${e.n}`, color: "#1a7f4b", size: 13, age: 0 });
@@ -55,6 +58,7 @@ export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, done: () =>
     const list = b.units.filter((u) => u.state !== 1).map((u) => ({ u, at: spot(u) })).sort((a, z) => (a.u.state === 2 ? -1 : 0) - (z.u.state === 2 ? -1 : 0) || a.at[1] - z.at[1]);
     for (const { u, at } of list) body(u, at[0], at[1], size);
     for (const l of beams) { const [x1, y1] = spot(l.a), [x2, y2] = spot(l.b); ctx.globalAlpha = 1 - l.age / 160; ctx.strokeStyle = l.color; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x1, y1 - 20 * size); ctx.lineTo(x2, y2 - 20 * size); ctx.stroke(); }
+    ctx.globalAlpha=1; effects.draw(ctx,spot,size,clock);
     ctx.textAlign = "center";
     for (const p of pops) { if (p.age < -400) continue; const t = Math.max(0, p.age) / 900; ctx.globalAlpha = 1 - t * t; ctx.font = `800 ${p.size}px "Nunito","Segoe UI",system-ui,sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = "#fffdf6"; const x = Math.max(40, Math.min(w - 40, w / 2 + p.x * k)), y = Math.max(16, mid + p.y * ky - 46 * size - t * 22); if (p.icon) {
         const offset = ctx.measureText(p.text).width / 2;

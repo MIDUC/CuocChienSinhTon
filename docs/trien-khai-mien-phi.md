@@ -46,4 +46,4 @@ Làm xong thì xóa dòng đó khỏi `.env`, nếu không `pnpm dev:server` s�
 | Google Cloud e2-micro | gần 0đ | có | không ngủ | [Máy ở Mỹ, 1 GB truyền ra một tháng](https://docs.cloud.google.com/free): xa và quá ít |
 | VPS rẻ ở Việt Nam | khoảng 110.000 đến 160.000đ một tháng, chưa VAT | không | không ngủ | [CloudNest](https://cloudnest.vn/vps-linux): 2 GB tới 4 GB RAM. Chưa kiểm chứng chất lượng nhà cung cấp |
 
-Khi mở máy của mình ra internet: chạy với `NODE_ENV=production` (tắt công cụ tua thời gian, bật cookie an toàn), đặt `ALLOWED_ORIGINS` là địa chỉ `https://….ts.net`, và chỉ mở đúng cổng của game.
+Khi mở máy của mình ra internet: chạy với `NODE_ENV=production` (tắt công cụ tua thời gian, bật cookie an toàn), và chỉ mở đúng cổng của game.

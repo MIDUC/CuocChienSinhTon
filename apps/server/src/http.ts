@@ -43,7 +43,8 @@ export function gameServer(db:Database,executor:Executor,opt:Options={}){
     const send=(status:number,value:unknown)=>{res.statusCode=status;res.setHeader("content-type","application/json; charset=utf-8");const body=json(value);if(body.length>16384&&/\bgzip\b/.test(req.headers["accept-encoding"]??"")){gzip(body,{level:3},(error,data)=>{if(res.destroyed)return;if(error){res.end(body);return;}res.setHeader("content-encoding","gzip");res.setHeader("vary",origin?"Origin, Accept-Encoding":"Accept-Encoding");res.end(data);});}else res.end(body);};
     res.setHeader("x-content-type-options","nosniff");res.setHeader("referrer-policy","same-origin");res.setHeader("cache-control","no-store");
     const origin=req.headers.origin;
-    if(origin){if(!origins.has(origin)){send(403,{error:"Nguồn truy cập chưa được cho phép."});return;}res.setHeader("access-control-allow-origin",origin);res.setHeader("access-control-allow-credentials","true");res.setHeader("vary","Origin");}
+    // Trang do chính máy chủ này phục vụ thì luôn được phép; trình duyệt không cho trang khác giả Host hay Origin.
+    if(origin){if(!origins.has(origin)&&origin.replace(/^https?:\/\//,"")!==req.headers.host){send(403,{error:"Nguồn truy cập chưa được cho phép."});return;}res.setHeader("access-control-allow-origin",origin);res.setHeader("access-control-allow-credentials","true");res.setHeader("vary","Origin");}
     if(req.method==="OPTIONS"){res.setHeader("access-control-allow-methods","GET, POST, OPTIONS");res.setHeader("access-control-allow-headers","Content-Type, Authorization, X-Game-Native, If-None-Match");res.statusCode=204;res.end();return;}
     res.setHeader("access-control-expose-headers","ETag");
     try{

@@ -9,6 +9,7 @@
     "config": "python3 tools/xuat_cau_hinh.py",
     "dev:server": "pnpm --filter @gameque/server dev",
     "dev:client": "pnpm --filter @gameque/client dev",
+    "quan-tri": "pnpm --filter @gameque/server quan-tri",
     "sim": "pnpm --filter @gameque/server sim",
     "sim:quet": "pnpm --filter @gameque/server sim:quet",
     "sim:bo-lac": "pnpm --filter @gameque/server sim:bo-lac",
@@ -24,6 +25,7 @@
     "bench": "tsx tools/benchmark.ts",
     "bench:battle": "tsx tools/benchmark-battle.ts",
     "bench:game": "tsx tools/benchmark-game.ts",
+    "bench:bo-lac": "tsx tools/benchmark-bo-lac.ts",
     "bench:social": "tsx tools/benchmark-social.ts"
   },
   "devDependencies": {

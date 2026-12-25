@@ -22,7 +22,7 @@ export async function collect(tx: Sql, account: string, s: StoredClan): Promise<
   for (const r of rows) { const silver = Number(r.silver); s.clan.silver += silver; s.clan.goods[r.good]! += r.amount * R.CENT; s.report.totals.market += silver; }
   return rows.length > 0;
 }
-const crowd = async (tx: Sql, now: number): Promise<number> => merchantPct(Number((await tx.query("SELECT COUNT(*) AS n FROM game_clans WHERE last_year_at>$1", [now - R.MARKET_DAYS * DAY_MS])).rows[0]!.n));
+const crowd = async (tx: Sql, now: number): Promise<number> => merchantPct(Number((await tx.query("SELECT COUNT(*) AS n FROM game_clans WHERE last_year_at>$1 AND NOT npc", [now - R.MARKET_DAYS * DAY_MS])).rows[0]!.n));
 /** Trả lại các lệnh của mình đã hết hạn. */
 export async function expire(tx: Sql, account: string, s: StoredClan, now: number): Promise<boolean> {
   const { rows } = await tx.query("DELETE FROM game_market WHERE account_id=$1 AND expires_at<=$2 RETURNING *", [account, now]);

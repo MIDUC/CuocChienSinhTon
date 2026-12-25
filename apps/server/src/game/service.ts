@@ -16,17 +16,22 @@ import type { Snapshot } from "./view.js";
 
 export class GameService{
   constructor(readonly db:Database,readonly executor:Executor){}
-  async register(input:unknown,now:number){
+  /** `world`: tạo luôn lãnh thổ của bản sinh vật cũ. Người chơi bộ lạc không cần, vào `?sinh-vat` thì tạo sau. */
+  async register(input:unknown,now:number,world=true){
     const data=credentials(input),hash=await passwordHash(data.password),id=randomUUID(),seed=randomBytes(4).readUInt32LE();
     return this.db.transaction(async(tx)=>{
       try{await tx.query("INSERT INTO game_accounts(id,username,display_name,password_hash,created_at) VALUES($1,$2,$3,$4,$5)",[id,data.username,data.name,hash,now]);}
       catch(error){if((error as {code?:string}).code==="23505")throw new GameError("Tên đăng nhập đã được sử dụng.",409);throw error;}
-      const g=newGame(id,data.username,data.name,seed,now);await saveGame(tx,g);
+      if(world)await saveGame(tx,newGame(id,data.username,data.name,seed,now));
       return{id,...await createSession(tx,id,now)};
     });
   }
   private async advance(g:PlayerGame,now:number):Promise<{game:PlayerGame;ticks:number}>{return this.executor.run({type:"advance",game:g,now});}
   async state(id:string,now:number):Promise<Snapshot>{
+    if(!(await this.db.query("SELECT 1 FROM game_worlds WHERE account_id=$1",[id])).rows.length)await this.db.transaction(async(tx)=>{
+      const a=(await tx.query("SELECT username,display_name FROM game_accounts WHERE id=$1 FOR UPDATE",[id])).rows[0];
+      if(a&&!(await tx.query("SELECT 1 FROM game_worlds WHERE account_id=$1",[id])).rows.length)await saveGame(tx,newGame(id,a.username,a.display_name,randomBytes(4).readUInt32LE(),now));
+    });
     const g=await this.db.transaction(async(tx)=>{let g=await loadGame(tx,id);const result=await this.advance(g,now);g=result.game;const newDay=syncQuestDay(g,now);if(result.ticks||newDay)await saveGame(tx,g);return g;});
     return this.executor.run({type:"view",game:g,now});
   }
@@ -133,5 +138,7 @@ export class GameService{
       const g=await loadGame(tx,c.challenger);grant(g,"CHALLENGE");await saveGame(tx,g);await tx.query("UPDATE game_challenges SET status='expired' WHERE id=$1",[item.id]);
     });
     await this.db.query("DELETE FROM game_sessions WHERE expires_at<=$1",[now]);
+    // Mã yêu cầu chỉ để chống gửi lại; giữ 3 ngày là đủ.
+    await this.db.query("DELETE FROM game_commands WHERE created_at<$1",[now-3*86400000]);
   }
 }

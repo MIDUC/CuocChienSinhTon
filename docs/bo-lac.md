@@ -23,7 +23,10 @@ Game chính. Luật và API ở `apps/server/src/clan/`, màn hình ở `apps/cl
 | `actions.ts` | Mọi thao tác của người chơi |
 | `codec.ts` | Trạng thái ↔ dãy byte lưu trong DB |
 | `play.ts`, `report.ts` | Tính bù, dữ liệu màn hình, báo cáo lúc vắng |
-| `service.ts` | Lưu, khóa, kiểm tra dữ liệu gửi lên |
+| `bot.ts` | Người chơi máy, dùng cho mô phỏng và cho bộ lạc máy trong game |
+| `world-service.ts` | Xếp hạng, hàng xóm, tin giang hồ, nuôi bộ lạc máy |
+| `store.ts` | Đọc, ghi một bộ lạc trong DB |
+| `service.ts` | Khóa, kiểm tra dữ liệu gửi lên |
 
 Dữ liệu công trình, thể chất, công pháp: sửa `cong-trinh-chon.csv`, `the-chat.csv`, `cong-phap.csv` trong `design/bo-lac` rồi chạy `pnpm bo-lac`.
 
@@ -82,6 +85,21 @@ Xếp người quản lý → luyện đan → sản xuất → xây → cướp
 - Khớp lệnh chỉ khóa món hàng đó, không khóa bộ lạc của người kia: phần của họ vào `game_market_inbox` và được nhận khi họ vào game.
 - Các con số trên là **đề xuất**, sửa ở `MARKET_*`, `MERCHANT_*` trong `rules.ts`.
 
+## Bộ lạc máy và thế giới chung
+
+Để game đông và có cạnh tranh ngay từ ngày đầu, máy chủ nuôi sẵn một số bộ lạc máy (`NPC_CLANS`).
+
+- **Chơi đúng luật:** `bot.ts` tự xây, quay thẻ, tu luyện, đánh ải bằng đúng các thao tác của người chơi, không được cho thêm gì.
+- **Mạnh yếu khác nhau:** bốn kiểu, vào chơi mỗi 6 giờ, 12 giờ, 1 ngày hoặc 2 ngày thật. Tuổi rải đều từ 0 tới 60 ngày, nên người mới hay người cũ đều có đối thủ ngang sức.
+- **Luôn có lớp mới:** quá 60 ngày mà không thuộc nhóm 10% mạnh nhất của máy thì giải tán, bộ lạc máy mới lập thế chỗ.
+- **Có mặt ở chợ đen:** bán món thừa, mua món thiếu, giá quanh giá gốc, chịu đúng phí và hạn mức. Không tính vào số người khi giảm hàng của thương nhân.
+- **Gây áp lực:** bảng xếp hạng theo lực chiến (tổng sức 10 người mạnh nhất) và theo dân số, 5 bộ lạc ngay trên và ngay dưới mình, số bậc lên hay bị vượt so với hôm trước, tin giang hồ (bộ lạc nào lên cấp, ai có Kim Đan đầu tiên).
+- **Chưa có:** đánh nhau giữa các bộ lạc, nên bộ lạc máy chưa kéo quân sang được.
+
+Trong database, bộ lạc máy có `game_clans.npc = true`, tài khoản tên `#số`, không ai đăng nhập được. API trả `npc` cho từng dòng. Người chơi thật vắng quá 14 ngày thì ẩn khỏi bảng.
+
+Chi phí: một bộ lạc máy tốn khoảng 0,1 đến 0,3 giây CPU mỗi ngày, nên 200 bộ lạc chưa tới 1 phút CPU mỗi ngày và khoảng 30 MB. Mỗi lúc chỉ một bộ lạc máy chạy, ở luồng riêng.
+
 ## Chạy thử
 
 - `pnpm sim:bo-lac 1 60`: xem bộ lạc seed 1 trong 60 ngày thật.
@@ -123,10 +141,13 @@ Mọi đường dẫn cần đăng nhập. Thao tác kèm `requestId` (uuid); g�
 | `POST /api/clan/scout` `{stage, team, retreat}` | Chỉ số hai bên để đánh thử, không đổi gì |
 | `GET /api/clan/market` | Bảng giá tốt nhất từng món, lệnh của mình, hạn mức, phí |
 | `POST /api/clan/market` `{requestId, action}` | `{type:"trade", side, good, count, price, post}` hoặc `{type:"cancel", id}` |
+| `GET /api/clan/world?board=power\|population` | Bảng xếp hạng 50 hạng đầu, hàng xóm, bậc lên xuống, tin giang hồ |
 | `POST /api/clan/seen` `{year}` | Đã xem báo cáo |
 | `POST /api/clan/skip` `{requestId, years}` | Tua, chỉ khi bật công cụ chơi thử |
 
 Hệ hợp, tên thể chất, tư chất chưa đo **không bao giờ** có trong dữ liệu trả về; tốc độ tu và tỉ lệ đột phá chỉ hiện khi đã biết hệ hợp, vì hai số đó làm lộ hệ. Có test giữ việc này.
+
+Tài khoản: `POST /api/auth/password` `{password, next}` đổi mật khẩu và đăng xuất máy khác; `POST /api/auth/delete` `{password}` xóa hẳn tài khoản.
 
 ## Đang tạm
 

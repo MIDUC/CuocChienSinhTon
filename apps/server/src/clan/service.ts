@@ -3,6 +3,9 @@ import { randomBytes } from "node:crypto";
 import type { Database, Sql } from "../db.js";
 import { GameError } from "../game/model.js";
 import { integer, object, text } from "../game/validation.js";
+import type { Executor } from "../tasks/pool.js";
+import { loadClan, saveClan } from "./store.js";
+import { BOARDS, world, type WorldView } from "./world-service.js";
 import type { ActionResult, ClanAction } from "./actions.js";
 import { prepare, type Seat } from "./army.js";
 import { ROWS, type BattleSetup } from "./battle.js";
@@ -11,27 +14,30 @@ import * as market from "./market-service.js";
 import type { MarketView, TradeResult } from "./market.js";
 import { newClan } from "./clan.js";
 import { decode, encode } from "./codec.js";
-import { PEOPLE_FILTERS, PEOPLE_SORTS, catchUp, clanView, markSeen, peopleView, perform, personView, runYears, type ClanView, type StoredClan } from "./play.js";
+import { MAX_CATCHUP_YEARS, PEOPLE_FILTERS, PEOPLE_SORTS, YEAR_MS, catchUp, clanView, markSeen, peopleView, perform, personView, runYears, type ClanView, type StoredClan } from "./play.js";
 import { startReport } from "./report.js";
 import { STAGES } from "./stages.js";
 import * as R from "./rules.js";
 
-export async function loadClan(sql: Sql, account: string): Promise<StoredClan | undefined> {
-  const row = (await sql.query("SELECT name,last_year_at,version,state FROM game_clans WHERE account_id=$1 FOR UPDATE", [account])).rows[0];
-  return row && { ...decode(row.state as Uint8Array), name: row.name, lastYearAt: Number(row.last_year_at), version: row.version };
-}
-const saveClan = (sql: Sql, account: string, s: StoredClan) => sql.query("UPDATE game_clans SET year=$2,last_year_at=$3,tier=$4,population=$5,version=$6,state=$7 WHERE account_id=$1",
-  [account, s.clan.year, s.lastYearAt, s.clan.tier, s.clan.people.length, ++s.version, Buffer.from(encode(s.clan, s.report))]);
+/** Từ chừng này lượt người × năm (khoảng 10 ms) thì giao cho luồng khác. */
+const HEAVY = 4000;
 
 export class ClanService {
-  constructor(private readonly db: Database) {}
+  /** `pool`: tính bù nặng thì chạy ở luồng khác để người chơi khác không phải chờ. */
+  constructor(private readonly db: Database, private readonly pool?: Executor) {}
+  private async catchUp(s: StoredClan, now: number): Promise<number> {
+    const years = Math.min(MAX_CATCHUP_YEARS, Math.floor((now - s.lastYearAt) / YEAR_MS));
+    if (!this.pool || years * s.clan.people.length < HEAVY) return catchUp(s, now);
+    const done = await this.pool.run<{ state: Uint8Array; lastYearAt: number; years: number }>({ type: "clan", state: encode(s.clan, s.report), lastYearAt: s.lastYearAt, now });
+    Object.assign(s, decode(done.state), { lastYearAt: done.lastYearAt }); return done.years;
+  }
 
   /** Khóa dòng, tính bù, làm việc, rồi mới lưu: hai yêu cầu cùng lúc không tính một năm hai lần. Lỗi thì cả giao dịch bị bỏ. `run` trả về true nếu có đổi gì. */
   private change<T>(account: string, now: number, run: (s: StoredClan, tx: Sql) => boolean | Promise<boolean>, view: (s: StoredClan) => T): Promise<T> {
     return this.db.transaction(async (tx) => {
       const s = await loadClan(tx, account); if (!s) throw new GameError("Bạn chưa lập bộ lạc.", 404);
-      const years = catchUp(s, now), mail = await market.collect(tx, account, s), changed = await run(s, tx);
-      if (years || mail || changed) await saveClan(tx, account, s);
+      const years = await this.catchUp(s, now), mail = await market.collect(tx, account, s), changed = await run(s, tx);
+      if (years || mail || changed) await saveClan(tx, account, s, now);
       return view(s);
     });
   }
@@ -69,6 +75,17 @@ export class ClanService {
       if (first) result = await market.run(tx, account, s, action, now);
       board = await market.view(tx, account, s, now); return back || first;
     }, (s) => ({ clan: clanView(s, now), market: board, result }));
+  }
+  /** Bảng xếp hạng, hàng xóm ngang sức và tin giang hồ. Tính tới hiện tại trước để thứ hạng của mình là mới nhất. */
+  async world(account: string, board: string | null, now: number): Promise<WorldView> {
+    const by = BOARDS.find((b) => b === (board ?? BOARDS[0])); if (!by) throw new GameError("Không có bảng xếp hạng này.");
+    const last = (await this.db.query("SELECT last_year_at FROM game_clans WHERE account_id=$1", [account])).rows[0];
+    if (last && Number(last.last_year_at) <= now - YEAR_MS) await this.read(account, now, () => null);
+    return world(this.db, account, by, now);
+  }
+  /** Quản trị tặng vàng hoặc bạc, ví dụ đền bù. */
+  gift(account: string, gift: { gold?: number; silver?: number }, now: number): Promise<{ gold: number; silver: number }> {
+    return this.change(account, now, (s) => { s.clan.gold += gift.gold ?? 0; s.clan.silver += (gift.silver ?? 0) * R.CENT; return true; }, (s) => ({ gold: s.clan.gold, silver: Math.floor(s.clan.silver / R.CENT) }));
   }
   seen(account: string, input: unknown, now: number): Promise<ClanView> { const year = integer(object(input).year, 0); return this.change(account, now, (s) => markSeen(s, year), (s) => clanView(s, now)); }
   /** Chỉ gọi được khi máy chủ bật công cụ chơi thử. */

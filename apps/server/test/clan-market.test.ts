@@ -5,7 +5,7 @@ import { newClan, stepYear, type Clan } from "../src/clan/clan.js";
 import { decode, encode } from "../src/clan/codec.js";
 import { band, closed, feeOf, gameDay, merchant, merchantPct, orderSlots, refund, trade, type Offer, type TradeInput } from "../src/clan/market.js";
 import { startReport } from "../src/clan/report.js";
-import { loadClan } from "../src/clan/service.js";
+import { loadClan } from "../src/clan/store.js";
 import * as R from "../src/clan/rules.js";
 import { openDatabase, type Database } from "../src/db.js";
 import { gameServer } from "../src/http.js";
@@ -54,7 +54,7 @@ describe("chợ đen giữa người chơi qua API", () => {
     await db.query("UPDATE game_clans SET state=$2,year=$3,tier=1 WHERE account_id=$1", [s.id, Buffer.from(encode(t, startReport(t))), t.year]); return s;
   };
   const clan = async (id: string) => (await db.transaction((tx) => loadClan(tx, id)))!.clan;
-  beforeAll(async () => { db = await openDatabase("", ":memory:"); pool = new TaskPool(1); app = gameServer(db, pool, { clock: () => now }); await new Promise<void>((r) => app.server.listen(0, "127.0.0.1", r)); base = `http://127.0.0.1:${(app.server.address() as { port: number }).port}`; }, 60000);
+  beforeAll(async () => { db = await openDatabase(process.env.TEST_DATABASE_URL ?? "", ":memory:"); pool = new TaskPool(1); app = gameServer(db, pool, { clock: () => now }); await new Promise<void>((r) => app.server.listen(0, "127.0.0.1", r)); base = `http://127.0.0.1:${(app.server.address() as { port: number }).port}`; }, 60000);
   afterAll(async () => { if (app) await new Promise<void>((r) => app.server.close(() => r())); await pool?.close(); await db?.close(); });
   const sell = (count: number, price = P) => ({ type: "trade", side: "sell", good: WOOD, count, price, post: true }), buy = (count: number, price = P, post = false) => ({ type: "trade", side: "buy", good: WOOD, count, price, post });
 

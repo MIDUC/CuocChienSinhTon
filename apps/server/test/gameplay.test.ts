@@ -23,10 +23,10 @@ describe("vòng chơi lưu thật",()=>{
     return{status:res.status,body:await res.json(),cookie:res.headers.get("set-cookie")};
   };
   beforeAll(async()=>{
-    db=await openDatabase("",":memory:");pool=new TaskPool(2);app=gameServer(db,pool,{clock:()=>now});
+    db=await openDatabase(process.env.TEST_DATABASE_URL??"",":memory:");pool=new TaskPool(2);app=gameServer(db,pool,{clock:()=>now});
     await new Promise<void>((r)=>app.server.listen(0,"127.0.0.1",r));const address=app.server.address() as {port:number};base=`http://127.0.0.1:${address.port}`;
-    a=(await request("/api/auth/register",{username:"player_a",password:"test-local-123",name:"Mầm A"},undefined,{"X-Game-Native":"1"})).body;
-    b=(await request("/api/auth/register",{username:"player_b",password:"test-local-123",name:"Mầm B"},undefined,{"X-Game-Native":"1"})).body;
+    a=(await request("/api/auth/register",{world:true,username:"player_a",password:"test-local-123",name:"Mầm A"},undefined,{"X-Game-Native":"1"})).body;
+    b=(await request("/api/auth/register",{world:true,username:"player_b",password:"test-local-123",name:"Mầm B"},undefined,{"X-Game-Native":"1"})).body;
   },60000);
   afterAll(async()=>{if(app)await new Promise<void>((r)=>app.server.close(()=>r()));await pool?.close();await db?.close();});
   it("đăng ký qua HTTP tạo lãnh thổ và typed arrays qua worker thật",()=>{
@@ -194,7 +194,7 @@ it("tài khoản trước migration 005 mở được và chạy tiếp sau khi 
     const app=gameServer(db,pool,{clock:()=>now});
     const session=await app.service.register({username:"legacy",password:"local-password",name:"Đàn cũ"},now);
     // Đưa riêng DB tạm của test về lược đồ 004, giữ nguyên tài khoản và đàn.
-    await db.query("DROP TABLE game_social_groups, game_relations, game_social_events");
+    await db.query("DROP TABLE game_schema, game_social_groups, game_relations, game_social_events");
     await db.query("ALTER TABLE game_worlds DROP COLUMN social_policy, DROP COLUMN social_migration, DROP COLUMN social_seq");
     await db.query("ALTER TABLE game_individuals DROP COLUMN last_migration_tick");
     await db.close();

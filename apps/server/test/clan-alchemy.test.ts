@@ -10,7 +10,7 @@ import { child, expToFill, lifeOf } from "../src/clan/people.js";
 import { clanView, personView } from "../src/clan/play.js";
 import { startReport } from "../src/clan/report.js";
 import * as R from "../src/clan/rules.js";
-import { visit } from "../src/sim-bo-lac.js";
+import { visit } from "../src/clan/bot.js";
 import { Rng } from "@gameque/shared";
 
 const log = (): YearLog => ({ births: 0, deaths: 0, starved: 0, settlers: 0, weddings: 0, built: 0, fed: 100, pills: 0, burst: 0, events: [] });

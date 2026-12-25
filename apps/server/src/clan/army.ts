@@ -66,6 +66,13 @@ export function seatOf(t: Clan, p: Person, m: Muster): Seat & { power: number } 
 export function bestTeam(t: Clan, size: number, m: Muster = muster(t)): Seat[] {
   return t.people.filter((p) => !cannotFight(t, p)).map((p) => seatOf(t, p, m)).sort((a, b) => b.power - a.power || a.id - b.id).slice(0, size).map(({ id, row }) => ({ id, row }));
 }
+/** Lực chiến để xếp hạng: tổng sức của 10 người mạnh nhất, kể cả người đang dưỡng thương, nên không tụt sau mỗi trận.
+ *  Tính mỗi lần lưu nên chỉ xét 60 người đứng đầu theo cảnh giới, tầng rồi tới lính luyện lâu; dân thường không bao giờ lọt vào. */
+export function strengthOf(t: Clan): number {
+  const m = muster(t);
+  const key = (p: Person) => (p.realm * 100 + p.layer) * 1000 + p.drill;
+  return t.people.filter((p) => isAdult(p, t.year)).sort((a, b) => key(b) - key(a) || a.id - b.id).slice(0, 60).map((p) => seatOf(t, p, m).power).sort((a, b) => b - a).slice(0, 10).reduce((n, x) => n + x, 0);
+}
 const fail = (why: string): never => { throw new GameError(why); };
 /** Kiểm tra đội và dựng trận; không đổi gì trong bộ lạc. */
 export function prepare(t: Clan, stage: number, team: readonly Seat[], retreat: number, seed: number): BattleSetup {

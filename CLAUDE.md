@@ -27,6 +27,7 @@ Luật chơi đầy đủ: `design/GameQue_QuyTac_Gene.xlsx`. Kế hoạch: `doc
 - `pnpm bo-lac` — xuất `config/clan-buildings.json`, `clan-traits.json`, `clan-arts.json` từ ba bảng CSV trong `design/bo-lac`
 - `pnpm --filter @gameque/client build:thu` — bản bộ lạc chơi thử không cần máy chủ, ra `apps/client/dist-thu`
 - `pnpm dev:server` · `pnpm dev:client`
+- `pnpm quan-tri <lệnh>` — thống kê, đặt lại mật khẩu, khóa, tặng · `pnpm bench:bo-lac` — đo tải · đưa lên mạng: `docs/trien-khai.md`
 - `docker compose up -d db` — PostgreSQL cục bộ (tự chạy `apps/server/sql`)
 - `pnpm run config` — xuất lại `config/*.json` từ `design/GameQue_QuyTac_Gene.xlsx` (cần `pip install openpyxl`)
 

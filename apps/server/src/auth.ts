@@ -34,16 +34,41 @@ export async function createSession(tx: Sql, id: string, now: number): Promise<{
 }
 export async function authenticate(db: Sql, token: string | undefined, now: number): Promise<string> {
   if (!token || !/^[a-f0-9]{64}$/.test(token)) throw new GameError("Bạn cần đăng nhập.", 401);
-  const { rows } = await db.query("SELECT account_id FROM game_sessions WHERE token_hash=$1 AND expires_at>$2", [tokenHash(token),now]);
+  const { rows } = await db.query("SELECT s.account_id FROM game_sessions s JOIN game_accounts a ON a.id=s.account_id WHERE s.token_hash=$1 AND s.expires_at>$2 AND a.locked_at IS NULL", [tokenHash(token),now]);
   if (!rows[0]) throw new GameError("Phiên đã hết hạn. Vui lòng đăng nhập lại.", 401);
   return rows[0].account_id;
 }
 export async function login(db: Database, input: unknown, now: number) {
   const data = credentials(input);
-  const { rows } = await db.query("SELECT id,password_hash FROM game_accounts WHERE username=$1", [data.username]);
+  const { rows } = await db.query("SELECT id,password_hash,locked_at FROM game_accounts WHERE username=$1", [data.username]);
   // Hash giả giữ chi phí kiểm tra tương tự khi tài khoản không tồn tại.
   const stored = rows[0]?.password_hash ?? "00000000000000000000000000000000:" + "0".repeat(128);
   if (!await verifyPassword(data.password, stored) || !rows[0]) throw new GameError("Tên đăng nhập hoặc mật khẩu chưa đúng.", 401);
+  if (rows[0].locked_at !== null) throw new GameError("Tài khoản đang bị khóa.", 403);
   return db.transaction(async (tx) => ({ id: rows[0]!.id as string, ...await createSession(tx, rows[0]!.id, now) }));
+}
+const readPassword = (v: unknown): string => { if (typeof v !== "string" || v.length < 8 || v.length > 128) throw new GameError("Mật khẩu cần từ 8 đến 128 ký tự."); return v; };
+async function confirm(db: Sql, id: string, password: unknown): Promise<void> {
+  const row = (await db.query("SELECT password_hash FROM game_accounts WHERE id=$1", [id])).rows[0];
+  if (!row || typeof password !== "string" || password.length > 128 || !await verifyPassword(password, row.password_hash)) throw new GameError("Mật khẩu hiện tại chưa đúng.", 403);
+}
+/** Đổi mật khẩu và đăng xuất mọi máy khác. */
+export async function changePassword(db: Database, id: string, token: string, input: { password?: unknown; next?: unknown }): Promise<void> {
+  const next = readPassword(input.next); await confirm(db, id, input.password); await setPassword(db, id, next, token);
+}
+export async function setPassword(db: Database, id: string, next: string, keep = ""): Promise<void> {
+  const hash = await passwordHash(readPassword(next));
+  await db.transaction(async (tx) => { await tx.query("UPDATE game_accounts SET password_hash=$2 WHERE id=$1", [id, hash]); await tx.query("DELETE FROM game_sessions WHERE account_id=$1 AND token_hash<>$2", [id, keep && tokenHash(keep)]); });
+}
+/** Xóa hẳn tài khoản và mọi dữ liệu của nó. App Store và Google Play bắt buộc có chức năng này. */
+export async function deleteAccount(db: Database, id: string, input: { password?: unknown }): Promise<void> {
+  await confirm(db, id, input.password);
+  await db.transaction(async (tx) => {
+    await tx.query("DELETE FROM game_challenges WHERE challenger=$1 OR defender=$1", [id]);
+    await tx.query("UPDATE game_battles SET opponent_id=NULL WHERE opponent_id=$1", [id]);
+    await tx.query("UPDATE game_challenges SET battle_id=NULL WHERE battle_id IN (SELECT id FROM game_battles WHERE account_id=$1)", [id]);
+    await tx.query("DELETE FROM game_battles WHERE account_id=$1", [id]);
+    await tx.query("DELETE FROM game_accounts WHERE id=$1", [id]);
+  });
 }
 export { randomUUID };

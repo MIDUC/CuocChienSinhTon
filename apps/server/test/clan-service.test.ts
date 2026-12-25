@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { newClan, stepYear } from "../src/clan/clan.js";
 import { YEAR_MS } from "../src/clan/play.js";
-import { loadClan, parseAction } from "../src/clan/service.js";
+import { parseAction } from "../src/clan/service.js";
+import { loadClan } from "../src/clan/store.js";
 import { openDatabase, type Database } from "../src/db.js";
 import { gameServer } from "../src/http.js";
 import { TaskPool } from "../src/tasks/pool.js";
@@ -18,7 +19,7 @@ describe("bộ lạc từng người qua API", () => {
   const player = async (username: string, seed?: number) => { const s = await app.service.register({ username, password: "test-local-123", name: username }, now); if (seed !== undefined) await app.clans.create(s.id, { name: "Lạc Việt" }, now, seed); return s; };
   const act = (token: string, action: unknown, requestId: string = randomUUID()) => call("/api/clan/act", token, { requestId, action });
   beforeAll(async () => {
-    db = await openDatabase("", ":memory:"); pool = new TaskPool(1); app = gameServer(db, pool, { clock: () => now });
+    db = await openDatabase(process.env.TEST_DATABASE_URL ?? "", ":memory:"); pool = new TaskPool(1); app = gameServer(db, pool, { clock: () => now });
     await new Promise<void>((r) => app.server.listen(0, "127.0.0.1", r)); base = `http://127.0.0.1:${(app.server.address() as { port: number }).port}`;
   }, 60000);
   afterAll(async () => { if (app) await new Promise<void>((r) => app.server.close(() => r())); await pool?.close(); await db?.close(); });

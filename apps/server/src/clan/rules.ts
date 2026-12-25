@@ -119,6 +119,8 @@ export const MARKET_TIER = 1, MARKET_DAYS = 3; // cấp mở; số ngày chơi t
 export const MARKET_QUOTA = [0, 5000, 30000, 60000, 90000] as const;
 /** % phí người bán chịu; công trình buôn bán giảm phí và cho treo thêm lệnh. */
 export const MARKET_FEE = 5, MARKET_FEE_MIN = 2, MARKET_FEE_STEP = 10, MARKET_SLOTS = 5, MARKET_SLOT_STEP = 6;
+// Bộ lạc máy: quá chừng này ngày thì giải tán, trừ nhóm mạnh nhất (%).
+export const NPC_LIFE = 60, NPC_KEEP_PCT = 10;
 export const MARKET_DEPTH = 100, MARKET_MAX_COUNT = 100000;
 /** Thương nhân bán đắt hơn, mua rẻ hơn giá gốc bấy nhiêu %; mỗi ngày mỗi món trị giá từng này bạc; đủ MERCHANT_FADE bộ lạc đang chơi thì nghỉ. */
 export const MERCHANT_GAP_PCT = 30, MERCHANT_VALUE = [0, 100, 300, 600, 1000] as const, MERCHANT_FADE = 500;

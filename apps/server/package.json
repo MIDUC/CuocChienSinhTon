@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
+    "quan-tri": "tsx src/quan-tri.ts",
     "sim": "tsx src/sim.ts",
     "sim:quet": "tsx src/sim-quet.ts",
     "sim:bo-lac": "tsx src/sim-bo-lac.ts",

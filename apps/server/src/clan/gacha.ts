@@ -15,7 +15,7 @@ export type Prize =
 const HOMES_POOL = [B.house, B.floatHouse, B.stoneHouse], FIELDS_POOL = [B.field, B.terrace];
 export const BASICS: readonly number[] = [...HOMES_POOL, B.apartment, ...FIELDS_POOL, 40, 73, 75, 111, B.store, 470, 471, 472, B.logging, B.quarry, 685];
 /** Bộ lạc đang dùng được loại này: đã mở cấp, đã có hệ thống, đúng hệ đã chọn. */
-export const allowed = (t: Clan, b: BuildingRow): boolean => b.tier <= t.tier && isOpen(b) && (!b.path || b.path === "all" || b.path.some((p) => t.paths.includes(p)));
+export const allowed = (t: Clan, b: BuildingRow): boolean => b.tier <= t.tier && isOpen(b);
 const others = (t: Clan): BuildingRow[] => [...BUILDINGS.values()].filter((b) => !BASICS.includes(b.id) && allowed(t, b));
 
 /** Ô trống theo địa hình, trừ các ô đã đặt trong danh sách chờ xây. */

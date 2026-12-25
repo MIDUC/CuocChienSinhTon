@@ -20,7 +20,8 @@ export const TIERS = [
 export const TIER_POP_PCT = 80;
 /** Phải thắng ải thứ 10 của chương mới lên cấp. Tắt đi thì chỉ cần đủ dân, người tu, gỗ đá. */
 export const TIER_NEEDS_TRIAL = true;
-export const PATHS_PER_TIER = 2;
+/** Không dùng nữa: bộ lạc không chọn hệ tu, mỗi người tự chọn trong cả mười hệ (Duc chốt 25/12). */
+export const PATHS_PER_TIER = 0;
 
 // ── Khởi đầu ──
 export const START_FAMILIES = 5, START_CHILDREN = 10;
@@ -95,6 +96,8 @@ export const ARMOURY_PCT = 30;
 /** Công trình tu luyện phục vụ người tu, ít người hơn nhiều so với cả bộ lạc. */
 export const TU_SERVE_DIV = 4;
 export const FIRST_SLOTS = [6, 8, 10, 12, 15] as const, MAIN_SLOTS = [12, 18, 30, 45, 60] as const;
+/** Chỗ tu (chùa, đạo quán…) không còn là điều kiện để tu: chỉ cộng tốc độ tu cho người cùng hệ, phục vụ đủ số chỗ ở trên. Đề xuất, cộng dồn với công trình tốc độ tu. */
+export const SITE_SPEED_PCT = 30;
 export const VEIN_TIMES = 2; // ô linh mạch
 /** Hệ số quy mô theo cấp công trình, ×10: cho hàng làm ra và bạc. */
 export const SCALE = [10, 16, 30, 45, 60] as const;

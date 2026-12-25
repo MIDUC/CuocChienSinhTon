@@ -19,13 +19,15 @@ export function breakChance(p: Person, place: number): number {
   const fx = activeFx(p);
   return Math.max(5, Math.min(R.BREAK_MAX, R.BREAK_PCT[p.realm]! + R.ROOT_BREAK[kind]! + p.fails * R.BREAK_FAIL_ADD + sumFx(fx, "break") + (p.realm >= 2 ? sumFx(fx, "breakHigh") : 0) + place + p.aid * R.PILL_BREAK + (right ? 0 : R.WRONG_BREAK)));
 }
-/** Công trình của hệ cộng thêm bao nhiêu %, theo số người tu hệ đó. */
-export function placeBonus(sum: Tally, key: "speed" | "breaks", way: number, tuPeople: readonly number[]): number {
+/** Công trình của hệ cộng thêm bao nhiêu %, theo số người tu hệ đó. `slots` là chỗ tu (chùa, đạo quán…), chỉ còn cộng tốc độ. */
+export function placeBonus(sum: Tally, key: "speed" | "breaks" | "slots", way: number, tuPeople: readonly number[]): number {
   const all = tuPeople.reduce((a, b) => a + b, 0), own = tuPeople[way] ?? 0;
   if (!own) return 0;
-  const max = R.MAX_BONUS[key === "speed" ? "toc_do_tu" : "dot_pha"], shared = Math.floor((sum[key][PATHS.length]! * own) / all);
+  const max = key === "slots" ? R.SITE_SPEED_PCT : R.MAX_BONUS[key === "speed" ? "toc_do_tu" : "dot_pha"], shared = Math.floor((sum[key][PATHS.length]! * own) / all);
   return Math.floor((max * Math.min(own, sum[key][way]! + shared)) / own);
 }
+/** Tốc độ tu công trình cộng cho một hệ: công trình tốc độ tu cộng chỗ tu của hệ đó. */
+export const speedBonus = (sum: Tally, way: number, tuPeople: readonly number[]): number => placeBonus(sum, "speed", way, tuPeople) + placeBonus(sum, "slots", way, tuPeople);
 export function peopleByWay(t: Clan): number[] { const n = PATHS.map(() => 0); for (const p of t.people) if (p.realm > 0 && p.way >= 0) n[p.way]!++; return n; }
 
 export interface Pace { speed: number; closed: boolean; stonePct: number; /** % của tâm pháp đang vận. */ art?: number }
@@ -72,20 +74,14 @@ export function cultivateOne(t: Clan, rng: Rng, p: Person, speed: number, place:
   return tryBreak(rng, p, place);
 }
 
-/** Người cần chỗ tu của mỗi hệ, xếp theo ai được trước: đang bế quan, được ghim, cảnh giới cao, tư chất cao. */
-function seated(t: Clan, sum: Tally): Set<number> {
-  const out = new Set<number>(), want = PATHS.map((): Person[] => []); let shared = sum.slots[PATHS.length]!;
-  for (const p of t.people) if (p.roots && p.way >= 0 && sum.open[p.way] && ageOf(p, t.year) >= R.WAY_FROM) want[p.way]!.push(p);
-  const rank = (p: Person) => (t.secluded.includes(p.id) ? 1e9 : 0) + (has(p, FLAG.PINNED) ? 1e8 : 0) + p.realm * 1e6 + p.layer * 1e4 + p.apt;
-  want.forEach((list, way) => {
-    let room = sum.slots[way]!;
-    if (list.length > room) { const more = Math.min(shared, list.length - room); room += more; shared -= more; if (list.length > room) list.sort((a, b) => rank(b) - rank(a) || a.id - b.id); }
-    for (const p of list.slice(0, room)) out.add(p.id);
-  });
+/** Ai đang tu: mọi người có linh căn, đã chọn hệ và đủ tuổi. Không cần chỗ tu (Duc chốt 25/12). */
+function seated(t: Clan): Set<number> {
+  const out = new Set<number>();
+  for (const p of t.people) if (p.roots && p.way >= 0 && ageOf(p, t.year) >= R.WAY_FROM) out.add(p.id);
   return out;
 }
 export function cultivateYear(t: Clan, sum: Tally, log: YearLog): void {
-  const rng = stream(t, 0x3c6ef372), seats = seated(t, sum), ways = peopleByWay(t), speed = PATHS.map((_, w) => placeBonus(sum, "speed", w, ways)), breaks = PATHS.map((_, w) => placeBonus(sum, "breaks", w, ways));
+  const rng = stream(t, 0x3c6ef372), seats = seated(t), ways = peopleByWay(t), speed = PATHS.map((_, w) => speedBonus(sum, w, ways)), breaks = PATHS.map((_, w) => placeBonus(sum, "breaks", w, ways));
   const dead = new Set<number>(), books = library(t), pens = new Set(t.writings.map((x) => x.id));
   for (const p of t.people) {
     if (!p.roots) continue;
@@ -110,7 +106,7 @@ const markFound = (p: Person): void => { p.known |= KNOWN.MEASURED | KNOWN.PATH;
 export const tried = (p: Person, way: number): boolean => ((p.known >> TRIED_SHIFT) & (1 << way)) !== 0;
 /** Trắc Linh Đài đo linh căn; người Trúc Cơ trở lên nhận ra ai hợp hệ của mình; tới 16 tuổi chưa ai chỉ thì tự chọn. */
 export function discover(t: Clan, sum: Tally, log: YearLog): void {
-  const rng = stream(t, 0x4cf5ad43), open = PATHS.map((_, k) => k).filter((k) => sum.open[k]), kids: Person[] = [], elders = PATHS.map(() => 0);
+  const rng = stream(t, 0x4cf5ad43), open = PATHS.map((_, k) => k), kids: Person[] = [], elders = PATHS.map(() => 0);
   for (const p of t.people) {
     if (p.realm >= R.ELDER_REALM && p.way >= 0 && suits(p, p.way)) elders[p.way]! += R.ELDER_FINDS;
     if (p.roots && ageOf(p, t.year) >= R.SIGN_FROM && !(p.known & KNOWN.PATH)) kids.push(p);
@@ -141,7 +137,7 @@ export function trial(p: Person, way: number): boolean {
 }
 /** Dùng thẻ tăng tốc: tua `years` năm tu cho một người, người đó già đi đúng bấy nhiêu tuổi. */
 export function speedUp(t: Clan, p: Person, years: number, sum: Tally, log: YearLog): void {
-  const rng = actionRng(t), ways = peopleByWay(t), speed = placeBonus(sum, "speed", p.way, ways), place = placeBonus(sum, "breaks", p.way, ways), books = library(t);
+  const rng = actionRng(t), ways = peopleByWay(t), speed = speedBonus(sum, p.way, ways), place = placeBonus(sum, "breaks", p.way, ways), books = library(t);
   for (let k = 0; k < years; k++) {
     p.born--;
     const r = cultivateOne(t, rng, p, speed, place, books);

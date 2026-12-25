@@ -142,7 +142,7 @@ describe("tu luyện", () => {
     p.roots = 3; p.way = 0; p.realm = 2; const before = breakChance(p, 0); p.fails++; expect(breakChance(p, 0)).toBe(before + R.BREAK_FAIL_ADD);
   });
   it("thẻ tăng tốc cho đúng bấy nhiêu năm tu và người đó già đi bấy nhiêu tuổi", () => {
-    const t = newClan(1); rich(t); go(t, { type: "paths", paths: [0] }); const at = spot(t, FIRST_SITE[0]!), p = cultivator(t); p.realm = 2; p.layer = 1; p.exp = 0;
+    const t = newClan(1); rich(t); const at = spot(t, FIRST_SITE[0]!), p = cultivator(t); p.realm = 2; p.layer = 1; p.exp = 0;
     t.cells = t.cells.slice(); t.cells[at] = pack(FIRST_SITE[0]!, 0, 1); t.runs = t.runs.slice(); t.runs[at] = 100; t.speed = [0, 1];
     const age = ageOf(p, t.year), year = t.year; go(t, { type: "speed", id: p.id, years: 5, count: 1 });
     expect([ageOf(p, t.year), t.year, t.speed[1]]).toEqual([age + 5, year, 0]); expect(p.exp + (p.layer - 1) * R.EXP_UNIT[2]!).toBeGreaterThan(0);

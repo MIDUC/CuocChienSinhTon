@@ -7,7 +7,7 @@ import { canWrite, heartExp, learned, missing, writeSpeed } from "./books.js";
 import { armoury, cannotFight, muster, seatOf, soldiers } from "./army.js";
 import { act, type ActionResult, type ClanAction } from "./actions.js";
 import { EVENTS, families, foodNeed, handsOf, lodgers, nextTier, pathsLeft, person, raidPct, stepYear, storeCap, sumOf, type Clan, type YearLog } from "./clan.js";
-import { breakChance, peopleByWay, placeBonus, realmCap, signsOf, tried, yearExp } from "./cultivate.js";
+import { breakChance, peopleByWay, placeBonus, realmCap, speedBonus, signsOf, tried, yearExp } from "./cultivate.js";
 import { activeArt, grown, skillLevel, skillOf } from "./fighters.js";
 import { pinned } from "./gacha.js";
 import { cellId, parcelAt, parcelOf } from "./land.js";
@@ -69,7 +69,7 @@ export function personView(t: Clan, id: number) {
     suits: row.pathKnown ? PATHS.map((_, k) => k).filter((k) => suits(p, k)) : null, tried: PATHS.map((_, k) => k).filter((k) => tried(p, k)), hold: has(p, FLAG.HOLD), manual: has(p, FLAG.MANUAL),
     cultivation: active ? { layer: p.layer, exp: p.exp, need: expNeed(p), ready: isMaxed(p), canRise: p.realm < realmCap(p), fails: p.fails, /** % chết nếu đột phá hỏng. */ deathPct: p.realm >= R.TRIBULATION_FROM && !has(p, FLAG.SUMMONED) ? R.TRIBULATION_DEATH_PCT : 0,
       // Tốc độ và tỉ lệ sẽ lộ ra có đúng hệ hay không nên chỉ báo khi đã biết hệ hợp.
-      perYear: sure ? yearExp(p, { speed: placeBonus(sum, "speed", p.way, ways), closed, stonePct: closed ? R.STONE_PCT : 0, art: heartExp(p, m.books) }) : null, chance: sure ? breakChance(p, placeBonus(sum, "breaks", p.way, ways)) : null } : null,
+      perYear: sure ? yearExp(p, { speed: speedBonus(sum, p.way, ways), closed, stonePct: closed ? R.STONE_PCT : 0, art: heartExp(p, m.books) }) : null, chance: sure ? breakChance(p, placeBonus(sum, "breaks", p.way, ways)) : null } : null,
     /** Đan trong kho uống được ngay, và số Phá Cảnh Đan đã uống sẵn. */
     pills: PILLS.flatMap((x, k) => t.pills[k] && !cannotTake(p, x) ? [k] : []), aid: p.aid,
     // Tuổi thọ còn lại chỉ là ước chừng: người ghim thì biết còn khoảng mấy chục năm.
@@ -103,13 +103,8 @@ function todo(t: Clan) {
   const out: { code: string; text: string; id?: number }[] = [], sum = sumOf(t), next = nextTier(t), add = (code: string, text: string, id?: number) => { out.push(id === undefined ? { code, text } : { code, text, id }); };
   const nm = (p: Person) => nameOf(t.seed, p.id, p.sex, p.surname);
   if (t.goods[0]! < foodNeed(t)) add("food", "Lương thực không đủ ăn một năm. Đặt thêm ruộng.");
-  if (pathsLeft(t) > 0) add("paths", `Được chọn thêm ${pathsLeft(t)} hệ tu.`);
   for (const [a, b] of t.proposals) add("proposal", `${nm(person(t, a)!)} và ${nm(person(t, b)!)} xin cưới.`, a);
   for (const p of t.people) if (has(p, FLAG.MANUAL) && isMaxed(p) && !p.rest && p.realm < realmCap(p)) add("break", `${nm(p)} đã tới bình cảnh, chờ bạn cho đột phá.`, p.id);
-  if (t.paths.length && !sum.open.some(Boolean) && !t.queue.some((q) => BUILDINGS.get(q.id)!.effect === "cho_tu")) {
-    const built = t.cells.some((c) => c && BUILDINGS.get(cellId(c))!.effect === "cho_tu");
-    add("site", built ? "Chỗ tu chưa chạy. Cho người lớn đến quản lý." : "Dựng chỗ tu để người có linh căn bắt đầu tu.");
-  }
   if (sum.homes <= families(t) && !t.queue.some((q) => isHome(BUILDINGS.get(q.id)!))) add("homes", "Hết nhà trống nên chưa ai cưới được.");
   if (!t.queue.length && t.cards.size) add("build", "Có thẻ trong kho. Đủ vật liệu là đặt được ngay.");
   if (t.homeChests || t.tradeChests) add("chest", `Có ${t.homeChests + t.tradeChests} rương chưa mở.`);
@@ -142,7 +137,7 @@ export function clanView(s: StoredClan, now: number) {
     /** Mỗi ô một số: 0 trống, còn lại là mã × 64 + phẩm × 8 + cấp. runs là % đang chạy. */
     land: { cells: t.cells, runs: t.runs, keepers: t.keepers, parcels },
     queue: t.queue, cards: [...t.cards].map(([key, count]) => ({ id: key >> 3, grade: key & 7, count })), traitCards: t.traitCards.map(card), speedCards: R.SPEED_YEARS.map((years, k) => ({ years, count: t.speed[k]! })),
-    paths: { chosen: t.paths, left: pathsLeft(t), open: PATHS.map((_, k) => k).filter((k) => sum.open[k]), slots: sum.slots },
+    paths: { chosen: PATHS.map((_, k) => k), left: pathsLeft(t), open: PATHS.map((_, k) => k).filter((k) => sum.open[k]), slots: sum.slots },
     gacha: { cost: R.PULL_GOLD, items: R.PULL_ITEMS, free: t.freePulls, pity: t.pity.map((n, k) => Math.max(1, R.PITY[k]! - n)) }, chests: { home: t.homeChests, trade: t.tradeChests },
     secluded: t.secluded, seclusionSlots: R.SECLUSION_SLOTS, proposals: t.proposals.map(([a, b]) => ({ a: personRow(t, person(t, a)!), b: personRow(t, person(t, b)!) })),
     pinned: t.people.filter((p) => has(p, FLAG.PINNED)).map((p) => personRow(t, p)),

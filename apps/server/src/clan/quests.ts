@@ -13,7 +13,7 @@ export const dailyQuests = (t: Clan): Quest[] => ([["Mở một rương dân sin
 const total = (t: Clan, key: Counter) => t.counters[COUNTERS.indexOf(key)]!;
 const realm = (t: Clan, r: number) => t.people.some((p) => p.realm >= r);
 export const quests = (t: Clan): Quest[] => ([
-  ["Chọn hệ tu đầu tiên", t.paths.length > 0, { gold: 100 }],
+  ["Có người bắt đầu tu luyện", t.people.some((p) => p.realm > 0), { gold: 100 }],
   ["Xây xong 3 công trình", total(t, "built") >= 3, { gold: 100 }],
   ["Có người lên Luyện Khí", realm(t, 1), { gold: 100 }],
   ["Qua ngày đầu tiên", t.year >= R.YEARS_PER_DAY, { pulls: 10, hero: 1 }],

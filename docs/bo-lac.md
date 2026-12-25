@@ -58,6 +58,13 @@ Xếp người quản lý → luyện đan → sản xuất → xây → cướp
 
 **Đề xuất, Duc chưa duyệt** (sửa trong `rules.ts`): máu gấp 3 so với kế hoạch (`HP_PER_BODY = 30`), tự lui mặc định 50% (`RETREAT_DEFAULT`), 40% chết khi gục (`FALL_DEATH_PCT`), số người mỗi đội 5/8/10/12/15 (`TEAM_MAX`), mức thưởng ải.
 
+## Hệ tu
+
+- **Duc chốt 25/12:** bộ lạc không chọn hệ tu. Mỗi người có linh căn, từ 12 tuổi, chọn một trong mười hệ và tu được ngay, không cần chỗ tu. Đổi hệ vẫn phải tu lại từ Luyện Khí tầng 1.
+- Chùa, đạo quán và các chỗ tu khác chỉ cộng tốc độ tu cho người cùng hệ: **+30%** (`SITE_SPEED_PCT`, đề xuất) cho số người bằng số chỗ của công trình, cộng dồn với công trình tốc độ tu (tối đa +60%). Chỗ tu chung cộng cho mọi hệ.
+- Quay, rương, phần thưởng ải và công pháp Phàm phẩm mở cho cả mười hệ. Nhiệm vụ đầu tiên đổi thành "Có người bắt đầu tu luyện".
+- Bộ lạc lưu từ trước chơi tiếp được: danh sách hệ đã chọn vẫn lưu nhưng không còn dùng.
+
 ## Tốc độ tu
 
 - **Duc chốt 24/12:** người chỉ số trung bình đi hết Luyện Khí mất 20 năm, Trúc Cơ thêm 70 năm, Kim Đan thêm 180 năm. Thiên tài nhanh hơn. Mốc "Kim Đan đầu tiên quanh ngày 15" không còn dùng.

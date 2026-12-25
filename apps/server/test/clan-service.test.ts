@@ -43,8 +43,9 @@ describe("bộ lạc từng người qua API", () => {
     expect(one.body.result.prizes[0]).toHaveLength(5); expect(two.body).toMatchObject({ duplicate: true, result: null, clan: { version: one.body.clan.version, gacha: { free: 0 } } });
     const bad = await act(token, { type: "pull", times: 1 }); expect([bad.status, bad.body.error]).toEqual([400, "Chưa đủ vàng: cần 100, đang có 0."]); expect((await call("/api/clan", token)).body.clan.version).toBe(one.body.clan.version);
   });
-  it("chọn hệ, xem danh sách dân và từng người", async () => {
-    now = start; const { token } = await player("clan_dan", 24); expect((await act(token, { type: "paths", paths: [0, 2] })).body.clan.paths.chosen).toEqual([0, 2]);
+  it("bộ lạc không chọn hệ, xem danh sách dân và từng người", async () => {
+    now = start; const { token } = await player("clan_dan", 24); expect((await act(token, { type: "paths", paths: [0, 2] })).status).toBe(400);
+    expect((await call("/api/clan", token)).body.clan.paths).toMatchObject({ chosen: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], left: 0 });
     const list = (await call("/api/clan/people?filter=rooted&sort=age", token)).body; expect(list).toMatchObject({ total: 2, pages: 1 });
     expect((await call(`/api/clan/person/${list.people[0].id}`, token)).body.person).toMatchObject({ rooted: true, apt: null, suits: null });
     expect((await call("/api/clan/person/99999", token)).status).toBe(404); expect((await call("/api/clan/people?filter=la", token)).status).toBe(400);

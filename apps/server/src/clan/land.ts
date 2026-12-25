@@ -102,14 +102,15 @@ export interface Tally {
   served: Partial<Record<EffectKey, number>>;
   /** Theo hệ; phần tử cuối là loại dùng cho mọi hệ. */
   slots: number[]; speed: number[]; breaks: number[];
-  /** Hệ nào có chỗ tu đang chạy. */
+  /** Hệ nào tu được. Luôn mở cả mười hệ; giữ lại cho màn hình và bản lưu cũ. */
   open: boolean[];
   tuSites: number; mansions: number; meters: number;
 }
 /** Cộng tác dụng của cả bộ lạc. `runs` là % đang chạy của từng ô: chưa có người quản lý hoặc thiếu hàng thì 0. */
 export function tally(seed: number, cells: readonly number[], runs: readonly number[], power: readonly number[] = strengths(cells)): Tally {
   const zero = () => Array<number>(PATHS.length + 1).fill(0);
-  const out: Tally = { homes: 0, served: {}, slots: zero(), speed: zero(), breaks: zero(), open: PATHS.map(() => false), tuSites: 0, mansions: 0, meters: 0 };
+  // Ai có linh căn cũng tu được ngay, không cần chỗ tu: mọi hệ luôn mở.
+  const out: Tally = { homes: 0, served: {}, slots: zero(), speed: zero(), breaks: zero(), open: PATHS.map(() => true), tuSites: 0, mansions: 0, meters: 0 };
   cells.forEach((cell, at) => {
     const b = cell ? BUILDINGS.get(cellId(cell)) : undefined;
     if (!b) return;
@@ -123,7 +124,7 @@ export function tally(seed: number, cells: readonly number[], runs: readonly num
     if (b.id === B.meter) out.meters++;
     if (b.effect === "cho_tu") {
       const n = share((b.path !== "all" && FIRST_SITE.includes(b.id) ? R.FIRST_SLOTS : R.MAIN_SLOTS)[level]! * (isVein(seed, at) ? R.VEIN_TIMES : 1), pct);
-      for (const p of paths) { out.slots[p]! += n; if (p < PATHS.length) out.open[p] = true; }
+      for (const p of paths) out.slots[p]! += n;
     } else if (b.effect === "toc_do_tu" || b.effect === "dot_pha") {
       const list = b.effect === "toc_do_tu" ? out.speed : out.breaks;
       for (const p of paths) list[p]! += share(Math.floor(R.SERVE[level]! / R.TU_SERVE_DIV) * (isVein(seed, at) ? R.VEIN_TIMES : 1), pct);

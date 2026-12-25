@@ -136,7 +136,7 @@ export async function play(src: Source): Promise<void> {
     if (brush && !stock(brush.id, brush.grade)) stop();
     const small = innerWidth <= 760; map.inset = { top: $("header").offsetHeight + (small ? 80 : 0), right: small || !tab ? 0 : 380, bottom: 96 };
     map.setState(v, v.year % 4); panel(); card(); bar(); tick();
-    if (tierUp) toast(`Bộ lạc đã lên ${v.tier.name}! Có thêm đất, thêm hệ tu và công trình mới.`);
+    if (tierUp) toast(`Bộ lạc đã lên ${v.tier.name}! Có thêm đất và công trình mới.`);
   }
 
   // ── Bản đồ: đặt, xem, dời, dỡ ──
@@ -321,15 +321,15 @@ export async function play(src: Source): Promise<void> {
   // Tu luyện
   function cultPanel(body: HTMLElement) {
     const p = v.paths, tu = v.population.realms, slot = p.slots;
-    body.innerHTML = `${p.left ? `<h3>Chọn thêm ${p.left} hệ tu</h3><p>${p.chosen.length ? "Quay sẽ ra thêm công trình của hệ mới chọn." : "Hệ đầu tiên bạn bấm được tặng thẻ chỗ tu. Quay và rương chỉ ra công trình của các hệ đã chọn, và người có linh căn sinh ra cũng nghiêng về các hệ đó."}</p><div class="chips">${PATHS.map((n, k) => p.chosen.includes(k) ? "" : `<button data-path="${k}">${icon(k+6)}${n}</button>`).join("")}</div>` : ""}
-      <h3>Hệ của bộ lạc</h3>${p.chosen.length ? p.chosen.map((k) => `<div class="man">${icon(k+6)}<span><b>${PATHS[k]}</b><small>${p.open.includes(k) ? `${slot[k]} chỗ tu riêng` : "Chưa có chỗ tu đang chạy. Dựng chỗ tu và có người quản lý."}</small></span></div>`).join("") : "<p>Chưa chọn hệ nào.</p>"}${slot[PATHS.length] ? `<p>Thêm ${slot[PATHS.length]} chỗ dùng chung cho mọi hệ.</p>` : ""}
+    const sites = PATHS.map((n, k) => slot[k] ? `<div class="man">${icon(k+6)}<span><b>${n}</b><small>Chỗ tu cộng +${R.SITE_SPEED_PCT}% tốc độ cho ${slot[k]} người tu hệ này</small></span></div>` : "").join("");
+    body.innerHTML = `<h3>Hệ tu</h3><p>Người có linh căn từ ${R.WAY_FROM} tuổi tu được ngay, chọn một trong mười hệ ở hồ sơ từng người. Chùa, đạo quán và các chỗ tu khác chỉ cộng tốc độ tu cho người cùng hệ.</p>${sites}${slot[PATHS.length] ? `<p>Chỗ tu chung cộng +${R.SITE_SPEED_PCT}% cho thêm ${slot[PATHS.length]} người mọi hệ.</p>` : ""}
       <h3>Bế quan</h3><p>Người bế quan tu nhanh gấp đôi khi đủ linh thạch, không làm việc khác.</p>${v.secluded.map((id) => `<button class="line" data-sec="${id}"><span id="sec-${id}">Đang bế quan</span><em>Xem</em></button>`).join("") || `<button id="secpick">Chọn người bế quan</button>`}
       ${brewHtml()}
       ${v.proposals.length ? `<h3>Xin cưới</h3>${v.proposals.map((x, k) => `<div class="man"><span><b>${esc(x.a.name)} và ${esc(x.b.name)}</b><small>${esc(sub(x.a))}<br>${esc(sub(x.b))}</small></span><button data-yes="${k}" class="main">Cho cưới</button><button data-no="${k}">Không</button></div>`).join("")}` : ""}
       <h3>Đang ghim ${v.tier.pins.used}/${v.tier.pins.max}</h3>${v.pinned.map((x) => manRow({ ...x, voc: [], row: 0, power: 0 }, x.secluded ? "bế quan" : x.rest ? `nghỉ ${x.rest} năm` : x.way >= 0 ? PATHS[x.way]! : x.rooted ? "chưa có hệ" : "")).join("") || "<p>Ghim người bạn muốn theo dõi. Người được ghim mới lên cao hơn Trúc Cơ, và chỉ cưới khi bạn đồng ý.</p>"}<button id="seek">Tìm người có linh căn để ghim</button>
       <h3>Cảnh giới</h3><div class="bars">${tu.map((n, k) => k ? `<span>${REALMS[k]}</span><i><u style="width:${(n / Math.max(1, ...tu.slice(1))) * 100}%"></u></i><b>${num(n)}</b>` : "").join("")}</div>`;
     on(body, "[data-brew]", (b) => chooseBrew(Number(b.dataset.brew))); on(body, "[data-mats]", (b) => void buyFor(Number(b.dataset.mats))); on(body, "[data-post]", (b) => { const cell = Number(b.dataset.post); void pick("Ai làm đan sư?", { filter: "cultivators", sort: "realm", voc: 0, page: 0 }, (x) => !x.secluded, (x) => void act({ type: "keeper", cell, id: x.id }, `${x.name} làm đan sư.`).then((ok) => { if (ok) $<HTMLDialogElement>("dialog").close(); })); });
-    on(body, "[data-path]", (b) => void act({ type: "paths", paths: [Number(b.dataset.path)] }, `Bộ lạc theo hệ ${PATHS[Number(b.dataset.path)]}.`)); on(body, "[data-who]", (b) => void openPerson(Number(b.dataset.who))); on(body, "[data-sec]", (b) => void openPerson(Number(b.dataset.sec)));
+    on(body, "[data-who]", (b) => void openPerson(Number(b.dataset.who))); on(body, "[data-sec]", (b) => void openPerson(Number(b.dataset.sec)));
     for (const id of v.secluded) void src.person(id).then((x) => { const el = body.querySelector(`#sec-${id}`); if (el) el.innerHTML = `${esc(x.name)}<small>${esc(x.realmText)}</small>`; }).catch(() => {});
     on(body, "#secpick", () => void pick("Ai vào bế quan?", { filter: "cultivators", sort: "realm", voc: 0, page: 0 }, (x) => x.way >= 0, (x) => void act({ type: "seclude", id: x.id, on: true }, `${x.name} đã vào bế quan.`).then((ok) => { if (ok) $<HTMLDialogElement>("dialog").close(); })));
     on(body, "#seek", () => { people = { filter: "rooted", sort: "apt", voc: 0, page: 0 }; tab = "people"; panel(); });

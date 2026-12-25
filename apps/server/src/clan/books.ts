@@ -10,7 +10,7 @@ import * as R from "./rules.js";
 const fail = (why: string): never => { throw new GameError(why); };
 const running = (t: Clan, id: number): boolean => t.cells.some((c, at) => c && cellId(c) === id && t.runs[at]! > 0);
 /** Sách phẩm Phàm có sẵn khi theo hệ; sách khác lấy từ ải hoặc do cao thủ viết. */
-export const library = (t: Clan): ArtRow[] => [...ARTS.values()].filter((a) => (a.grade === 0 && t.paths.includes(a.path)) || t.books.includes(a.id));
+export const library = (t: Clan): ArtRow[] => [...ARTS.values()].filter((a) => a.grade === 0 || t.books.includes(a.id));
 export const learned = (p: Person, books: readonly ArtRow[]): ArtRow[] => p.way < 0 || !p.realm ? [] : books.filter((a) => canLearn(a, p.way, p.roots, p.realm, p.layer));
 /** Tâm pháp đang vận giúp tu nhanh thêm bấy nhiêu %. */
 export const heartExp = (p: Person, books: readonly ArtRow[]): number => activeArt(learned(p, books), 0, p.heart)?.fx.exp ?? 0;

@@ -49,7 +49,7 @@ describe("ải", () => {
     for (let c = 1; c < R.CHAPTERS; c++) expect(foePower(c * 10 + 9)).toBeGreaterThan(foePower(c * 10 - 1));
   });
   it("thắng lần đầu mở ải sau và có thưởng; đánh lại có giới hạn mỗi ngày", () => {
-    const t = strong(), gold = t.gold; go(t, { type: "paths", paths: [0] }); const team = bestTeam(t, 5), r = go(t, { type: "fight", stage: 0, team, retreat: 50 });
+    const t = strong(), gold = t.gold; const team = bestTeam(t, 5), r = go(t, { type: "fight", stage: 0, team, retreat: 50 });
     expect(r?.battle).toMatchObject({ win: true, first: true, losses: [] }); expect([t.stage, t.gold - gold, t.books.length]).toEqual([1, R.STAGE_GOLD[0]!, 1]);
     for (let k = 0; k < R.REPLAYS_PER_DAY; k++) go(t, { type: "fight", stage: 0, team, retreat: 50 });
     expect(t.gold - gold).toBe(R.STAGE_GOLD[0]!); expect(t.stage).toBe(1); expect(() => go(t, { type: "fight", stage: 0, team, retreat: 50 })).toThrow("Hôm nay"); expect(() => go(t, { type: "fight", stage: 1, team, retreat: 50 })).not.toThrow();
@@ -83,7 +83,7 @@ describe("lính và lưu trữ", () => {
     t.cells[at] = 0; t.runs[at] = 0; trainYear(t); expect(soldiers(t)).toBe(0);
   });
   it("lưu rồi đọc lại giống hệt; đọc được bản lưu cũ và chơi tiếp được", () => {
-    const t = strong(); go(t, { type: "paths", paths: [0] }); go(t, { type: "fight", stage: 0, team: bestTeam(t, 5), retreat: 30 }); expect(decode(encode(t, startReport(t))).clan).toEqual(t);
+    const t = strong(); go(t, { type: "fight", stage: 0, team: bestTeam(t, 5), retreat: 30 }); expect(decode(encode(t, startReport(t))).clan).toEqual(t);
     const raw = Buffer.from(readFileSync(new URL("./fixtures/bo-lac-ban-1.b64", import.meta.url), "utf8"), "base64"), a = decode(raw), b = decode(raw); expect(a).toEqual(b);
     // Bản cũ cần nhiều kinh nghiệm hơn: đổi theo tỉ lệ nên không ai vượt quá mức cần của tầng đang tu.
     for (const p of a.clan.people) if (p.realm) expect(p.exp).toBeLessThanOrEqual(expNeed(p));

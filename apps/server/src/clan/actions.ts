@@ -113,12 +113,8 @@ function setJobs(t: Clan, jobs: Jobs | null): void {
   if (jobs && jobs.farm + jobs.gather + jobs.build + jobs.guard !== 100) fail("Tổng tỉ lệ nghề phải bằng 100%.");
   t.jobs = jobs ? { farm: jobs.farm, gather: jobs.gather, build: jobs.build, guard: jobs.guard } : undefined;
 }
-function choosePaths(t: Clan, paths: number[]): void {
-  if (!paths.length || new Set(paths).size !== paths.length || paths.some((p) => !PATHS[p] || t.paths.includes(p))) fail("Chọn hệ tu chưa có, không trùng nhau.");
-  if (paths.length > pathsLeft(t)) fail(`Cấp này chỉ chọn được thêm ${pathsLeft(t)} hệ.`);
-  // Hệ đầu tiên được tặng thẻ chỗ tu để tu được ngay.
-  if (!t.paths.length) addCard(t, FIRST_SITE[paths[0]!]!);
-  t.paths = [...t.paths, ...paths];
+function choosePaths(_t: Clan, _paths: number[]): void {
+  fail("Bộ lạc không cần chọn hệ tu nữa. Chọn hệ cho từng người trong hồ sơ của họ.");
 }
 /** Chỉ đường, hoặc tán công đổi hệ: về Luyện Khí tầng 1, nghỉ một năm. */
 function setWay(t: Clan, p: Person, way: number): void {

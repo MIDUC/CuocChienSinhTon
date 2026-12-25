@@ -448,4 +448,5 @@ function tierUp(t: Clan, log: YearLog): void {
 }
 
 /** Số hệ còn được chọn thêm. */
-export const pathsLeft = (t: Clan): number => Math.min(PATHS.length, (t.tier + 1) * R.PATHS_PER_TIER) - t.paths.length;
+/** Bộ lạc không còn chọn hệ tu (Duc chốt 25/12). Giữ hàm cho bản lưu cũ và màn hình. */
+export const pathsLeft = (_t: Clan): number => 0;

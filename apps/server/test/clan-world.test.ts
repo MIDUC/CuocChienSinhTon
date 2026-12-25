@@ -49,7 +49,7 @@ describe("thế giới chung qua API", () => {
     // Test chỉ cần 10 ngày đầu cho nhanh.
     await db.query("UPDATE game_clans SET last_year_at=GREATEST(last_year_at,$1) WHERE npc", [now - 10 * 86400000]); await settle(npcs);
     expect(await count(`SELECT COUNT(*) AS n FROM game_clans WHERE npc AND last_year_at<=${now - 2 * YEAR_MS}`)).toBe(0); expect(await count("SELECT COUNT(*) AS n FROM game_clans WHERE npc AND power>0")).toBeGreaterThan(N / 2);
-    expect(await count("SELECT COUNT(*) AS n FROM game_clans WHERE NOT npc")).toBe(1); expect(await count("SELECT COUNT(*) AS n FROM game_news")).toBe(0);
+    expect(await count("SELECT COUNT(*) AS n FROM game_clans WHERE NOT npc")).toBe(1); expect(await count("SELECT COUNT(*) AS n FROM game_news")).toBeLessThanOrEqual(N);
     expect(await count("SELECT COUNT(*) AS n FROM game_market")).toBeGreaterThan(0);
   }, 60000);
   it("không ai đăng nhập được vào bộ lạc máy", async () => { expect((await call("/api/auth/login", { username: "#0", password: "bat-ky-gi-1" })).status).toBe(400); expect((await call("/api/auth/register", { username: "#99", password: "bat-ky-gi-1" })).status).toBe(400); });

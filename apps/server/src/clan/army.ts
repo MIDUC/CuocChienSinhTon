@@ -113,7 +113,7 @@ function reward(t: Clan, rng: ReturnType<typeof actionRng>, stage: number, first
   if (first || rng.int(100) < R.REPLAY_BOOK_PCT) {
     // Hết sách phẩm này của các hệ đã chọn thì lấy phẩm thấp hơn.
     for (let grade = R.STAGE_BOOK[c]! + (isBoss(stage) ? 1 : 0); grade > 0; grade--) {
-      const list = [...ARTS.values()].filter((a) => a.grade === grade && t.paths.includes(a.path) && !t.books.includes(a.id)); if (!list.length) continue;
+      const list = [...ARTS.values()].filter((a) => a.grade === grade && !t.books.includes(a.id)); if (!list.length) continue;
       const a = rng.pick(list); t.books = [...t.books, a.id]; out.push({ kind: "book", id: a.id }); break;
     }
   }

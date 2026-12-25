@@ -7,16 +7,23 @@ import { snapshot } from "../game/view.js";
 import { army, settleArmy } from "../game/combat.js";
 import { individual, GameError } from "../game/model.js";
 import { charge } from "../game/economy.js";
+import { decode, encode } from "../clan/codec.js";
+import { npcTurn } from "../clan/bot.js";
+import { catchUp } from "../clan/play.js";
 
 export type Task =
   | {type:"advance";game:PlayerGame;now:number}
   | {type:"command";game:PlayerGame;command:GameCommand;now:number}
   | {type:"view";game:PlayerGame;now:number}
+  | {type:"clan";state:Uint8Array;lastYearAt:number;now:number}
+  | {type:"npc";state:Uint8Array;lastYearAt:number;pace:number;now:number}
   | {type:"battle";seed:number;fighters:Fighter[]};
 export interface BattleOutcome {winner:0|1|null;hp:[string,number][];kills:[string,number][];events:number}
 
 export async function execute(task:Task):Promise<unknown>{
   if(task.type==="view")return snapshot(task.game,task.now);
+  if(task.type==="clan"){const s={...decode(task.state),name:"",version:0,lastYearAt:task.lastYearAt},years=catchUp(s,task.now);return{state:encode(s.clan,s.report),lastYearAt:s.lastYearAt,years};}
+  if(task.type==="npc"){const s={...decode(task.state),name:"",version:0,lastYearAt:task.lastYearAt},turn=npcTurn(s,task.pace,task.now);return{state:encode(s.clan,s.report),lastYearAt:s.lastYearAt,turn};}
   if(task.type==="advance"){const ticks=await catchUpGame(task.game,task.now);return{game:task.game,ticks};}
   if(task.type==="command"){
     const ticks=await catchUpGame(task.game,task.now),g=task.game,c=task.command;

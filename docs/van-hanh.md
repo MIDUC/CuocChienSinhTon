@@ -2,15 +2,17 @@
 
 Node 22 trở lên và pnpm 10.28.0. Trong thư mục dự án chạy `pnpm install`, sau đó `pnpm dev:server` và `pnpm dev:client` ở hai terminal. Mở `http://127.0.0.1:5173/`. Trang `?demo=1` dành riêng cho thử hiển thị/chiến đấu tới 20.000 con. Đăng ký tài khoản riêng để chơi và lưu tiến trình thật.
 
-Không đặt `DATABASE_URL` thì máy chủ dùng PostgreSQL nhúng tại `data/game-db/`. Adapter dùng chung lược đồ `apps/server/sql/003_…006_…`. Các migration mới idempotent, chạy khi máy chủ khởi động. Các file dữ liệu cũ khác trong `data/` không thuộc cơ chế lưu này.
+**Đưa lên mạng cho người chơi thật: xem [trien-khai.md](trien-khai.md).** Tài liệu này nói về chạy tại máy và đóng gói.
+
+Không đặt `DATABASE_URL` thì máy chủ dùng PostgreSQL nhúng tại `data/game-db/`. Lược đồ là các file `apps/server/sql/003_…` trở đi (001 và 002 là bản nháp, không dùng). Khi khởi động, máy chủ chạy những file chưa chạy và ghi tên vào bảng `game_schema`, nên mỗi file chỉ chạy một lần. Thêm file mới thì thêm tên vào `MIGRATIONS` trong `db.ts`; không sửa file đã phát hành. Kiểm thử với PostgreSQL thật: đặt `TEST_DATABASE_URL` trỏ tới một database trống rồi chạy từng file test có dùng database.
+
+Bộ lạc máy: `NPC_CLANS` là số lượng (mặc định 60 khi chạy tại máy, 200 ở bản triển khai, 0 là tắt và dọn hết). Cách chúng chơi ở `docs/bo-lac.md`.
 
 Máy chủ đọc `.env` ở gốc dự án. Biến môi trường đã có được ưu tiên. Cấu hình mẫu ở `.env.example`; `.env` và dữ liệu không được commit. `HOST=127.0.0.1` là mặc định chạy tại máy. Client Web dùng cùng origin/proxy. Native nhập URL máy chủ tại màn đăng nhập, hoặc nhận `VITE_API_URL` khi build.
 
 Build Web bằng `pnpm build`. Máy chủ phục vụ luôn `apps/client/dist` tại cổng 3000 sau khi build, nên không cần Vite khi chạy bản sản phẩm. Cần HTTPS ở reverse proxy trước máy chủ khi dùng cookie Secure ở `NODE_ENV=production`. Đặt `ALLOWED_ORIGINS` gồm địa chỉ Web thực tế và origin Capacitor (`capacitor://localhost`, `https://localhost`, `http://localhost`).
 
-Docker: đặt `POSTGRES_PASSWORD` thành chuỗi riêng phù hợp URL và `ALLOWED_ORIGINS` trong `.env`, rồi chạy `docker compose -f docker-compose.prod.yml up --build -d`. PostgreSQL không công khai cổng; ứng dụng chỉ mở trên loopback cổng 3000 để reverse proxy tiếp nhận. Không có dịch vụ Internet được tạo sẵn trong repo.
-
-Sao lưu bản nhúng: dừng máy chủ bình thường, sao chép toàn bộ thư mục `data/game-db/`, rồi khởi động lại. Khôi phục cả thư mục vào đúng đường dẫn khi máy chủ đã dừng. Với PostgreSQL riêng dùng `pg_dump`/`pg_restore` theo hạ tầng của bạn. Kiểm thử có tình huống đóng/mở lại sau 12 nhịp, gồm quan hệ xã hội và mảng trạng thái công trình; việc sao lưu ngoài máy vẫn cần người vận hành thực hiện định kỳ.
+Sao lưu bản nhúng: dừng máy chủ bình thường, sao chép toàn bộ thư mục `data/game-db/`, rồi khởi động lại. Khôi phục cả thư mục vào đúng đường dẫn khi máy chủ đã dừng. Bản triển khai Docker tự sao lưu mỗi 6 giờ. Kiểm thử có tình huống đóng/mở lại sau 12 nhịp, gồm quan hệ xã hội và mảng trạng thái công trình; việc sao lưu ngoài máy vẫn cần người vận hành thực hiện định kỳ.
 
 Build Android trên Windows: có Android SDK API 36, JDK 21 và đặt `ANDROID_HOME`/`JAVA_HOME`, hoặc chạy `./tools/chuan-bi-android.ps1` để có JDK portable trong `tools/.jdk`. `./tools/build-android.ps1` build Web, sync Android/iOS và tạo `artifacts/GameQue-android-debug.apk`. `local.properties` là đường dẫn SDK cục bộ, không commit. Máy Android thật dùng URL HTTPS của máy chủ. Với emulator Android, APK debug cho phép riêng `http://10.0.2.2:3000` truy cập máy phát triển; bản release không có ngoại lệ HTTP debug.
 

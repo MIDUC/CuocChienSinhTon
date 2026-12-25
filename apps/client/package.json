@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:thu": "vite build --config vite.thu.config.ts",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit",
     "native:sync": "cap sync",

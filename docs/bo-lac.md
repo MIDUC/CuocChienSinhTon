@@ -1,0 +1,160 @@
+# Bộ lạc tu tiên
+
+Game chính. Luật và API ở `apps/server/src/clan/`, màn hình ở `apps/client/src/clan/`. Bản sinh vật cũ mở bằng `?sinh-vat`. Bản bộ lạc đầu tiên (tính dân theo nhóm) đã bỏ; hai bảng `game_tribes`, `game_tribe_named` còn trong DB nhưng không dùng.
+
+## Các file
+
+| File | Việc |
+|---|---|
+| `rules.ts` | **Mọi con số cân bằng**, sửa ở đây |
+| `catalog.ts` | Danh sách tĩnh: hệ tu, linh căn, cảnh giới, hàng hóa và giá, công trình, thể chất |
+| `people.ts` | Từng người: linh căn, tư chất, nghề, thể chất, di truyền, 4 đời, tuổi thọ |
+| `land.ts` | Địa hình, linh mạch, sức của công trình, giá xây |
+| `clan.ts` | Trạng thái bộ lạc và một năm (`stepYear`) |
+| `cultivate.ts` | Kinh nghiệm, bế quan, đột phá, phát hiện hệ hợp |
+| `battle.ts` | Một trận đánh: hàm thuần, cùng seed cùng kết quả |
+| `fighters.ts` | Chỉ số, chiêu, chỗ đứng của một người khi ra trận; sức hiển thị |
+| `stages.ts` | 5 chương × 10 ải và địch từng ải |
+| `army.ts` | Lính, công pháp của bộ lạc, đội đi ải, thương vong, phần thưởng |
+| `alchemy.ts` | Luyện đan: lò, đan sư, mẻ đan, uống đan. Công thức là `PILLS` trong `catalog.ts` |
+| `books.ts` | Công pháp của bộ lạc, cuốn đang vận, độ thuần thục, viết sách |
+| `market.ts`, `market-service.ts` | Chợ đen: luật thuần (khung giá, hạn mức, thương nhân, khớp lệnh) và phần DB |
+| `gacha.ts`, `quests.ts` | Quay chung, rương, nhiệm vụ |
+| `actions.ts` | Mọi thao tác của người chơi |
+| `codec.ts` | Trạng thái ↔ dãy byte lưu trong DB |
+| `play.ts`, `report.ts` | Tính bù, dữ liệu màn hình, báo cáo lúc vắng |
+| `bot.ts` | Người chơi máy, dùng cho mô phỏng và cho bộ lạc máy trong game |
+| `world-service.ts` | Xếp hạng, hàng xóm, tin giang hồ, nuôi bộ lạc máy |
+| `store.ts` | Đọc, ghi một bộ lạc trong DB |
+| `service.ts` | Khóa, kiểm tra dữ liệu gửi lên |
+
+Dữ liệu công trình, thể chất, công pháp: sửa `cong-trinh-chon.csv`, `the-chat.csv`, `cong-phap.csv` trong `design/bo-lac` rồi chạy `pnpm bo-lac`.
+
+## Một năm (2 giờ thật)
+
+Xếp người quản lý → luyện đan → sản xuất → xây → cướp → ăn → chết → sinh → cưới → người mới đến → tu luyện → phát hiện hệ hợp → dưỡng thương, lính luyện → dân tâm → rương → lên cấp. Vắng tối đa bù 7 ngày thật.
+
+## Dân theo số nhà
+
+- Mỗi gia đình cần một nhà riêng: hết nhà trống thì không ai cưới được, nên không có thêm gia đình sinh con. Người ngoài đến ở nhờ, mỗi nhà nhận một người.
+- Ngừng dựng nhà từ ngày 14: dân chững ở khoảng 4,5 người mỗi nhà (267 nhà thì khoảng 1.200 dân) suốt 56 ngày. Dựng tiếp thì hai tuần sau tăng hơn gấp đôi. Trần theo cấp vẫn áp dụng.
+- Mất gần hết dân vẫn hồi được: còn 6 người ở ngày 2 thì 7 ngày sau có 197; còn 60 ở ngày 10 thì 7 ngày sau có 485.
+
+## Trận đánh và ải
+
+- Xếp đội, chọn hàng (trước, giữa, sau, sát thủ), rồi hai bên tự đánh, không điều quân. Mỗi người có chiêu nào hồi xong thì dùng chiêu mạnh nhất trước. Công không hơn thủ thì không mất máu.
+- Máu còn dưới mức đã chọn (30%, 50% hoặc không lui) thì người đó lui, nghỉ 1 năm. Gục thì 40% chết thật, còn lại nghỉ 3 năm. Nhân vật quay ra không chết.
+- Máy chủ tính trận một lần và gửi chỉ số hai bên kèm seed; máy người chơi chạy lại đúng trận đó để chiếu, và tự đánh thử 20 lần để báo % thắng. Vì vậy chỉ số ra trận (đã gồm thể chất) có trong gói `/api/clan/scout` và kết quả trận; sức hiện trên màn hình thì không tính thể chất khi chưa biết hệ hợp.
+- Ải thứ 10 của mỗi chương là ải thăng cấp: chưa thắng thì chưa lên cấp (`TIER_NEEDS_TRIAL`). Thắng lần đầu được vàng, bạc, linh thạch, dược liệu và một cuốn công pháp. Đánh lại 3 lần mỗi ngày, thưởng ít hơn.
+- Người đúng hệ, đủ cảnh giới và linh căn thì tự học công pháp của bộ lạc. Phẩm Phàm có sẵn.
+- Trại luyện nhận người lớn không linh căn, nhiều nhất 20% số người lớn. Mỗi năm mạnh thêm một ít.
+
+**Đề xuất, Duc chưa duyệt** (sửa trong `rules.ts`): máu gấp 3 so với kế hoạch (`HP_PER_BODY = 30`), tự lui mặc định 50% (`RETREAT_DEFAULT`), 40% chết khi gục (`FALL_DEATH_PCT`), số người mỗi đội 5/8/10/12/15 (`TEAM_MAX`), mức thưởng ải.
+
+## Tốc độ tu
+
+- **Duc chốt 24/12:** người chỉ số trung bình đi hết Luyện Khí mất 20 năm, Trúc Cơ thêm 70 năm, Kim Đan thêm 180 năm. Thiên tài nhanh hơn. Mốc "Kim Đan đầu tiên quanh ngày 15" không còn dùng.
+- Cách hiểu đang dùng: tính lúc tu bình thường, không bế quan, không đan, không công trình cộng tốc độ. Trung bình là tư chất 75, tứ linh căn, tâm pháp Phàm phẩm, tức 57 kinh nghiệm mỗi năm.
+- **Đề xuất:** Nguyên Anh 1.500 năm; bế quan +50% và linh thạch thêm +50% (`SECLUSION_PCT`, `STONE_PCT`), tức là nhanh gấp đôi. Mức cũ +350% và +200% làm Kim Đan tới trong khoảng hai ngày.
+- Tuổi thọ đủ: người trung bình đầy tầng 10 ở khoảng 33, 105 và 285 tuổi nếu không hỏng đột phá, còn tuổi thọ là 100–130, 200–230, 700–730. Thử 3.000 người trung bình, có tính hỏng và nghỉ: 83% lên Kim Đan (giữa 123 tuổi), 65% lên Nguyên Anh (373 tuổi), 43% lên Hóa Thần (2.209 tuổi). 3% chết già, 54% chết vì thiên kiếp.
+- Thiên kiếp: từ Trúc Cơ, mỗi lần đột phá hỏng có 15% chết (`TRIBULATION_DEATH_PCT`). Duc muốn chết nhiều hơn một chút nên tăng từ 10%, cùng lúc chết khi gục trong trận tăng từ 30% lên 40%. Hai con số là đề xuất. Mỗi bộ lạc trong 45 ngày mất khoảng 11 người vì thiên kiếp (trước là 7) và 3 người trong trận (trước là 2).
+- Bộ lạc lưu từ trước được đổi kinh nghiệm theo tỉ lệ (bản lưu 5), giữ nguyên cảnh giới và tầng.
+
+## Luyện đan
+
+- Đan Phòng luyện đan kinh nghiệm bốn cảnh giới, Tẩy Tủy (+5 tư chất), Diên Thọ (+30 năm). Đan Các luyện Phá Cảnh Đan (+10% cho lần đột phá kế tiếp). Lò Thủy Đan luyện Hồi Xuân Đan (lành vết thương; loại này mình thêm, kế hoạch chưa có). Lò Hắc Đan và Lò Hỏa Đan vẫn làm "đan thường" để bán.
+- Người chơi chọn loại đan cho từng lò, lò luyện tiếp loại đó tới khi đổi. Nguyên liệu lấy từ kho trước các xưởng khác.
+- Đan sư là người quản lý lò, phải đã tu luyện và không bế quan. Số lò chạy cùng lúc là 1/2/3/4 từ Bộ lạc tới Tiên triều. Thành công 70/80/90/95% theo cảnh giới đan sư, lò cao cấp và phẩm tốt cộng thêm, Hộ Đan Trận giảm nửa số lần hỏng. Hỏng thì lấy lại nửa nguyên liệu.
+- Uống không giới hạn. Đan kinh nghiệm loại cao không dùng được cho người cảnh giới thấp. Tư chất nhờ đan không truyền cho con (`aptUp`).
+- Nhiệm vụ tặng thẻ Đan Phòng và Vườn Linh Dược khi lên Bộ lạc, thẻ Đan Các khi lên Đại bộ lạc.
+
+## Công pháp
+
+- Mỗi người vận một tâm pháp và một bộ pháp. Mặc định là cuốn phẩm cao nhất học được, người chơi đổi được. Tâm pháp cộng tốc độ tu, số ghi ở từng cuốn.
+- Chiêu tung trong trận thì thuần thục thêm: 10 điểm mỗi trận cộng Ngộ tính/10, tối đa 40. Mốc 100/500/1.500 điểm thì mạnh thêm 15/30/50%. Tàng Kinh Các đang chạy thì nhanh hơn 20%.
+- Từ Trúc Cơ viết được sách cho bộ lạc: phẩm 1/2/3/4 mất 12/24/48/96 năm, không vượt cảnh giới người viết, ra một cuốn ngẫu nhiên bộ lạc chưa có của hệ đó. Trong lúc viết thì không tu, không đánh, không quản lý. Xưởng Ngọc Giản đang chạy thì nhanh gấp đôi. Số người viết cùng lúc: 0/1/1/2/3 theo cấp.
+- Các con số trên là **đề xuất**, sửa ở `SKILL_*`, `WRITE_*` trong `rules.ts`.
+
+## Chợ đen
+
+- Trả bằng bạc, chỉ bán hàng hóa. Không bán linh thạch, vàng, thẻ, đan có tên, nhân vật. Mở từ Bộ lạc và khi đã chơi đủ 3 ngày.
+- Đặt số lượng và giá: có giá tốt hơn thì khớp giá đó trước, theo giá của lệnh đang chờ. Phần chưa khớp thì treo tối đa 3 ngày, hàng hoặc bạc được giữ sẵn. Không thấy tên và không chọn được người mua bán. Không tự khớp với lệnh của mình.
+- Chống chuyển của giữa hai tài khoản: giá phải nằm giữa giá mua lại và giá bán của cửa hàng chung (20% tới 200% giá gốc), và mỗi ngày chỉ mua bán được 5.000/30.000/60.000/90.000 bạc từ Bộ lạc tới Tiên triều. Lệnh hủy trong ngày trả lại hạn mức.
+- Người bán chịu phí 5%. Công trình buôn bán giảm phí tới 2% và cho treo nhiều hơn 5 lệnh.
+- Thương nhân của game bán đắt hơn 30% và mua rẻ hơn 30%, mỗi ngày mỗi món trị giá 100/300/600/1.000 bạc. Càng đông bộ lạc đang chơi thì càng ít hàng, đủ 500 thì nghỉ. Màn hình ghi rõ đâu là thương nhân.
+- Khớp lệnh chỉ khóa món hàng đó, không khóa bộ lạc của người kia: phần của họ vào `game_market_inbox` và được nhận khi họ vào game.
+- Các con số trên là **đề xuất**, sửa ở `MARKET_*`, `MERCHANT_*` trong `rules.ts`.
+
+## Bộ lạc máy và thế giới chung
+
+Để game đông và có cạnh tranh ngay từ ngày đầu, máy chủ nuôi sẵn một số bộ lạc máy (`NPC_CLANS`).
+
+- **Chơi đúng luật:** `bot.ts` tự xây, quay thẻ, tu luyện, đánh ải bằng đúng các thao tác của người chơi, không được cho thêm gì.
+- **Mạnh yếu khác nhau:** bốn kiểu, vào chơi mỗi 6 giờ, 12 giờ, 1 ngày hoặc 2 ngày thật. Tuổi rải đều từ 0 tới 60 ngày, nên người mới hay người cũ đều có đối thủ ngang sức.
+- **Luôn có lớp mới:** quá 60 ngày mà không thuộc nhóm 10% mạnh nhất của máy thì giải tán, bộ lạc máy mới lập thế chỗ.
+- **Có mặt ở chợ đen:** bán món thừa, mua món thiếu, giá quanh giá gốc, chịu đúng phí và hạn mức. Không tính vào số người khi giảm hàng của thương nhân.
+- **Gây áp lực:** bảng xếp hạng theo lực chiến (tổng sức 10 người mạnh nhất) và theo dân số, 5 bộ lạc ngay trên và ngay dưới mình, số bậc lên hay bị vượt so với hôm trước, tin giang hồ (bộ lạc nào lên cấp, ai có Kim Đan đầu tiên).
+- **Chưa có:** đánh nhau giữa các bộ lạc, nên bộ lạc máy chưa kéo quân sang được.
+
+Trong database, bộ lạc máy có `game_clans.npc = true`, tài khoản tên `#số`, không ai đăng nhập được. API trả `npc` cho từng dòng. Người chơi thật vắng quá 14 ngày thì ẩn khỏi bảng.
+
+Chi phí: một bộ lạc máy tốn khoảng 0,1 đến 0,3 giây CPU mỗi ngày, nên 200 bộ lạc chưa tới 1 phút CPU mỗi ngày và khoảng 30 MB. Mỗi lúc chỉ một bộ lạc máy chạy, ở luồng riêng.
+
+## Chạy thử
+
+- `pnpm sim:bo-lac 1 60`: xem bộ lạc seed 1 trong 60 ngày thật.
+- `pnpm sim:bo-lac quet 12 60`: 12 bộ lạc × 60 ngày. Máy chơi thử vào game 4 lần mỗi ngày, không nạp.
+
+| Mốc (ngày thật) | Sớm nhất | Giữa | Muộn nhất |
+|---|---|---|---|
+| Bộ lạc | 0,8 | 1,4 | 2,7 |
+| Đại bộ lạc | 5,2 | 6,0 | 6,3 |
+| Tông tộc | 10,6 | 12,5 | 14,0 |
+| Tiên triều | 19,1 | 19,9 | 22,3 |
+| Trúc Cơ đầu tiên | 1,1 | 1,3 | 2,1 |
+| Kim Đan đầu tiên | 2,2 | 3,9 | 5,3 |
+| Nguyên Anh đầu tiên | 6,6 | 8,1 | 11,1 |
+| Hóa Thần đầu tiên | 23,8 | 28,6 | 33,6 |
+
+Dân ở mức giữa: ngày 3 có 107, ngày 7 có 245, ngày 14 có 774, ngày 21 có 1.718, ngày 32 có 3.027, ngày 45 có 3.984, ngày 60 có 5.000. Mỗi bộ lạc đánh khoảng 228 trận, qua đủ 50 ải ở khoảng ngày 21. Máy chơi thử có viết sách nhưng không dùng chợ đen.
+
+Đo với 5.000 dân: lưu khoảng 300 KB, tính bù 7 ngày mất 0,8 giây, dữ liệu một lần mở game khoảng 9 KB sau khi nén.
+
+## Màn hình
+
+- `/`: đăng nhập rồi lập bộ lạc. `?choi-thu`: chơi không cần tài khoản, lưu trong trình duyệt.
+- `pnpm --filter @gameque/client build:thu` ra `apps/client/dist-thu/`, một trang đứng riêng chạy đúng code mô phỏng của máy chủ.
+- `app.ts` là các bảng, `map.ts` là bản đồ Pixi, `art.ts` là hình tạm, `fight.ts` chiếu trận đánh, `source.ts` nối với máy chủ hoặc bản chơi thử.
+- Hình thật: đặt ảnh vào `apps/client/src/clan/hinh/` theo mã, ví dụ `BL0006.png` (nền trong, công trình chạm hai mép ngang, đáy ảnh là mép trước của ô). Chưa có ảnh thì game vẽ hình tạm.
+
+## API
+
+Mọi đường dẫn cần đăng nhập. Thao tác kèm `requestId` (uuid); gửi lại cùng mã thì không chạy lần hai.
+
+| Đường dẫn | Việc |
+|---|---|
+| `GET /api/clan` | Tính bù rồi trả trạng thái; `clan: null` nếu chưa lập |
+| `POST /api/clan` `{name}` | Lập bộ lạc |
+| `POST /api/clan/act` `{requestId, action}` | Mọi thao tác, xem `ClanAction` trong `actions.ts`; trả `clan` và `result` (món quay ra, kết quả đột phá, tu thử) |
+| `GET /api/clan/people?filter&sort&voc&page` | Danh sách dân, 50 người một trang |
+| `GET /api/clan/person/:id` | Chi tiết một người |
+| `POST /api/clan/scout` `{stage, team, retreat}` | Chỉ số hai bên để đánh thử, không đổi gì |
+| `GET /api/clan/market` | Bảng giá tốt nhất từng món, lệnh của mình, hạn mức, phí |
+| `POST /api/clan/market` `{requestId, action}` | `{type:"trade", side, good, count, price, post}` hoặc `{type:"cancel", id}` |
+| `GET /api/clan/world?board=power\|population` | Bảng xếp hạng 50 hạng đầu, hàng xóm, bậc lên xuống, tin giang hồ |
+| `POST /api/clan/seen` `{year}` | Đã xem báo cáo |
+| `POST /api/clan/skip` `{requestId, years}` | Tua, chỉ khi bật công cụ chơi thử |
+
+Hệ hợp, tên thể chất, tư chất chưa đo **không bao giờ** có trong dữ liệu trả về; tốc độ tu và tỉ lệ đột phá chỉ hiện khi đã biết hệ hợp, vì hai số đó làm lộ hệ. Có test giữ việc này.
+
+Tài khoản: `POST /api/auth/password` `{password, next}` đổi mật khẩu và đăng xuất máy khác; `POST /api/auth/delete` `{password}` xóa hẳn tài khoản.
+
+## Đang tạm
+
+- Phần trang bị trong quay chung (4%) tạm nhập vào thẻ công trình.
+- Chưa có: bảo vật, binh khí giáp trang bị, viễn chinh, thương đội, Tín Ngưỡng, tác dụng riêng của Thần phẩm. Công trình của các phần đó chưa ra trong quay.
+- Trận đánh chưa có: đại chiến và thủ nhà (cướp vẫn tính theo tỉ lệ), trận pháp, rút quân giữa trận. Tác dụng phụ của tâm pháp như thêm chí mạng chưa có.
+- Bản chơi thử không có người chơi khác nên chợ đen chỉ có thương nhân và không treo lệnh được.
+- Người que trong trận vẽ bằng nét, chưa dùng ảnh thật.
+- Thiên kiếp từ Trúc Cơ lên Kim Đan trở đi: đột phá hỏng có 15% chết, trừ nhân vật quay ra (`TRIBULATION_*`).
+- Khác bảng của Duc: chung cư mở từ Đại bộ lạc (bảng ghi Tông tộc); mỗi hệ có một chỗ tu mở ngay từ Thôn trại.

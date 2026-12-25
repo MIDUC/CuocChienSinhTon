@@ -1,0 +1,89 @@
+/** Chiếu một trận đánh: chạy lại đúng luật của máy chủ từ chỉ số hai bên, vẽ mỗi người một người que. Hình tạm bằng nét. */
+import { Battle, type BattleSetup, type Unit } from "../../../server/src/clan/battle.js";
+import { ARMS, PATHS } from "../../../server/src/clan/catalog.js";
+import { STEP_MS } from "../../../server/src/clan/rules.js";
+
+/** Màu áo theo PATHS. */
+const PATH_COLOR = ["#3f7fd1", "#d79a1c", "#5b6b78", "#7a3fa8", "#1f8a70", "#c9508c", "#b8602f", "#2f9fb0", "#6a8f2d", "#4f7a3a"];
+const MINE = "#2f5d8c", FOE = "#a8443a", INK = "#2b2f33";
+interface Pop { x: number; y: number; text: string; color: string; size: number; age: number }
+interface Beam { a: Unit; b: Unit; color: string; age: number }
+export interface Show { speed: number; /** Tua tới hết trận. */ skip(): void; stop(): void }
+
+export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, done: () => void): Show {
+  const ctx = canvas.getContext("2d")!, b = new Battle(setup), pops: Pop[] = [], beams: Beam[] = [], old = new Map<Unit, [number, number]>(), fell = new Map<Unit, number>(), bounce = new Map<Unit, number>();
+  let frame = 0, last = 0, wait = 0, ended = false, view = 1300, clock = 0;
+  const show: Show = { speed: 1, skip: () => { while (!b.over) b.step(); note(false); finish(); }, stop: () => { ended = true; cancelAnimationFrame(frame); } };
+  const finish = () => { if (ended) return; ended = true; cancelAnimationFrame(frame); draw(1); done(); };
+
+  /** Ghi lại chuyện vừa xảy ra để vẽ. */
+  function note(fx: boolean) {
+    for (const u of b.units) if (u.state === 2 && !fell.has(u)) fell.set(u, clock);
+    if (!fx) { pops.length = beams.length = 0; return; }
+    for (const e of b.events) {
+      if (e.kind === "hit" || e.kind === "miss") {
+        bounce.set(e.by, clock);
+        if (e.by.f.range > 200) beams.push({ a: e.by, b: e.to, color: tint(e.by), age: 0 });
+        if (pops.filter((p) => p.age < 350 && p.age >= 0).length < 7) pops.push({ x: e.to.x, y: e.to.y, text: e.kind === "miss" ? "trượt" : e.n ? String(e.n) : "0", color: e.kind === "miss" || !e.n ? "#7b8580" : e.to.side ? "#c2571a" : "#b3261e", size: e.art ? 15 : 12, age: 0 });
+      } else if (e.kind === "art" && e.art && !pops.some((p) => p.age < -400 + 250 && p.size === 16) && pops.filter((p) => p.size === 16).length < 3) pops.push({ x: e.by.x, y: e.by.y - 260, text: e.art.name, color: tint(e.by), size: 16, age: -400 });
+      else if (e.kind === "heal" && e.n) pops.push({ x: e.to.x, y: e.to.y, text: `+${e.n}`, color: "#1a7f4b", size: 13, age: 0 });
+    }
+  }
+  function loop(at: number) {
+    const dt = Math.min(100, last ? at - last : 16) * show.speed; last = at; wait += dt; clock += dt;
+    while (wait >= STEP_MS && !b.over) { wait -= STEP_MS; for (const u of b.units) old.set(u, [u.x, u.y]); b.step(); note(true); }
+    for (const list of [pops, beams] as { age: number }[][]) { for (const p of list) p.age += dt; for (let i = list.length - 1; i >= 0; i--) if (list[i]!.age > (list === beams ? 160 : 900)) list.splice(i, 1); }
+    draw(b.over ? 1 : wait / STEP_MS);
+    if (b.over && clock > 0 && wait > 700) return finish();
+    frame = requestAnimationFrame(loop);
+  }
+
+  function draw(part: number) {
+    const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const sky = h * 0.3, g = ctx.createLinearGradient(0, sky, 0, h); g.addColorStop(0, "#b9d79a"); g.addColorStop(1, "#8fbc74");
+    ctx.fillStyle = "#cfe9f0"; ctx.fillRect(0, 0, w, sky + 1); ctx.fillStyle = "#9cc2ad"; ctx.beginPath(); ctx.moveTo(0, sky + 1); for (let x = 0; x <= w; x += 20) ctx.lineTo(x, sky - 14 - 9 * Math.sin(x / 47) - 6 * Math.sin(x / 19 + 2)); ctx.lineTo(w, sky + 1); ctx.fill(); ctx.fillStyle = g; ctx.fillRect(0, sky, w, h);
+    // Khung hình ôm vừa những người còn đánh, đổi từ từ cho đỡ giật.
+    let far = 160, deep = 170; for (const u of b.units) if (u.state === 0) { far = Math.max(far, Math.abs(u.x)); deep = Math.max(deep, Math.abs(u.y)); }
+    view += (far + 170 - view) * 0.06;
+    const k = w / 2 / view, tall = (h - sky - 60) / 2, ky = Math.min(k * 0.8, tall / (deep + 60)), size = Math.max(0.55, Math.min(1.9, k * 2.6)), mid = sky + 40 + tall;
+    const spot = (u: Unit): [number, number] => { const p = old.get(u) ?? [u.x, u.y]; return [w / 2 + (p[0] + (u.x - p[0]) * part) * k, mid + (p[1] + (u.y - p[1]) * part) * ky]; };
+    const list = b.units.filter((u) => u.state !== 1).map((u) => ({ u, at: spot(u) })).sort((a, z) => (a.u.state === 2 ? -1 : 0) - (z.u.state === 2 ? -1 : 0) || a.at[1] - z.at[1]);
+    for (const { u, at } of list) body(u, at[0], at[1], size);
+    for (const l of beams) { const [x1, y1] = spot(l.a), [x2, y2] = spot(l.b); ctx.globalAlpha = 1 - l.age / 160; ctx.strokeStyle = l.color; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x1, y1 - 20 * size); ctx.lineTo(x2, y2 - 20 * size); ctx.stroke(); }
+    ctx.textAlign = "center";
+    for (const p of pops) { if (p.age < -400) continue; const t = Math.max(0, p.age) / 900; ctx.globalAlpha = 1 - t * t; ctx.font = `800 ${p.size}px "Nunito","Segoe UI",system-ui,sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = "#fffdf6"; const x = Math.max(40, Math.min(w - 40, w / 2 + p.x * k)), y = Math.max(16, mid + p.y * ky - 46 * size - t * 22); ctx.strokeText(p.text, x, y); ctx.fillStyle = p.color; ctx.fillText(p.text, x, y); }
+    ctx.globalAlpha = 1;
+  }
+  const tint = (u: Unit) => u.f.path >= 0 ? PATH_COLOR[u.f.path]! : u.kind === "corpse" ? "#5f6f52" : u.side ? FOE : MINE;
+  function body(u: Unit, x: number, y: number, s: number) {
+    const dir = u.side ? -1 : 1, dead = fell.get(u), swing = Math.max(0, 1 - (clock - (bounce.get(u) ?? -1e9)) / 220), p = old.get(u), moving = !!p && (p[0] !== u.x || p[1] !== u.y), step = moving ? Math.sin(clock / 70 + u.at) : 0, color = tint(u);
+    ctx.save(); ctx.translate(x, y); ctx.scale(s * dir, s); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    if (dead !== undefined) { ctx.globalAlpha = Math.max(0.25, 1 - (clock - dead) / 4000); ctx.rotate((u.f.beast ? -Math.PI : -Math.PI / 2) * Math.min(1, (clock - dead) / 250)); } else { ctx.globalAlpha = u.hidden ? 0.35 : 1; ctx.fillStyle = "#1d3a4030"; ctx.beginPath(); ctx.ellipse(0, 1, 11, 3.5, 0, 0, 7); ctx.fill(); }
+    const line = (...n: number[]) => { ctx.beginPath(); ctx.moveTo(n[0]!, n[1]!); for (let i = 2; i < n.length; i += 2) ctx.lineTo(n[i]!, n[i + 1]!); ctx.stroke(); };
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
+    if (u.f.beast) {
+      ctx.translate(swing * 6, 0); line(-10, -11, -12 + step * 4, 0); line(-7, -11, -7 - step * 4, 0); line(8, -11, 7 + step * 4, 0); line(10, -11, 12 - step * 4, 0); line(-12, -13, -19, -19);
+      ctx.strokeStyle = color; ctx.lineWidth = 9; line(-9, -14, 9, -14); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(15, -19, 6, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; line(12, -24, 11, -29); line(17, -24, 19, -29); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(17, -20, 1.5, 0, 7); ctx.fill();
+    } else {
+      line(0, -13, -4 - step * 4, 0); line(0, -13, 4 + step * 4, 0); ctx.strokeStyle = color; ctx.lineWidth = 6; line(0, -14, 0, -25); ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.fillStyle = "#fbe7cf"; ctx.beginPath(); ctx.arc(0, -33, 6.5, 0, 7); ctx.fill(); ctx.stroke();
+      const hand = 9 + swing * 7; line(0, -23, -7, -16); line(0, -23, hand, -21); ctx.strokeStyle = "#6f5a3c"; ctx.lineWidth = 2.4; const arm = ARMS[u.f.arm], way = u.f.path >= 0 ? PATHS[u.f.path] : "";
+      if (u.kind === "corpse") { ctx.strokeStyle = "#7f9a63"; line(0, -23, 11, -25); }
+      else if (arm === "Giáo") line(hand - 12, -17, hand + 16, -24); else if (arm === "Cung" || way === "Âm Luật") { ctx.beginPath(); ctx.arc(hand - 2, -21, 8, -1.3, 1.3); ctx.stroke(); }
+      else if (arm === "Khiên") { ctx.fillStyle = "#c49a4a"; ctx.beginPath(); ctx.ellipse(hand, -19, 4.5, 8, 0, 0, 7); ctx.fill(); ctx.stroke(); } else if (way === "Kiếm" || arm === "Đao" || arm === "Kỵ binh") { ctx.strokeStyle = "#8fa3b0"; line(hand, -21, hand + 11, -31 + swing * 14); }
+      else if (way && way !== "Thể") { line(hand, -10, hand, -34); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(hand, -36, 3.2, 0, 7); ctx.fill(); }
+    }
+    ctx.restore();
+    if (dead !== undefined) return;
+    const bar = 22 * s, top = y - (u.f.beast ? 36 : 46) * s; ctx.fillStyle = "#26343b66"; ctx.fillRect(x - bar / 2, top, bar, 3.5); ctx.fillStyle = u.side ? "#cf4a35" : "#2f9e62"; ctx.fillRect(x - bar / 2, top, bar * (u.hp / u.max), 3.5); if (u.shield > 0) { ctx.fillStyle = "#f0b73a"; ctx.fillRect(x - bar / 2, top - 2.5, bar * Math.min(1, u.shield / u.max), 2); }
+    if (u.stun > b.now) { ctx.fillStyle = "#8a5a00"; ctx.font = "700 11px system-ui"; ctx.textAlign = "center"; ctx.fillText("choáng", x, top - 5); }
+  }
+  frame = requestAnimationFrame(loop); return show;
+}
+/** Đánh thử nhiều lần ngay trên máy người chơi: % thắng và số người trung bình phải lui hoặc gục. */
+export function odds(setup: BattleSetup, times = 20): { win: number; hurt: number; fallen: number } {
+  let win = 0, hurt = 0, fallen = 0;
+  for (let k = 1; k <= times; k++) { const x = new Battle({ ...setup, seed: k * 7919 }); while (!x.over) x.step(); const r = x.result(); if (r.win) win++; for (const s of r.mine) if (s === 1) hurt++; else if (s === 2) fallen++; }
+  return { win: Math.round((win * 100) / times), hurt: hurt / times, fallen: fallen / times };
+}

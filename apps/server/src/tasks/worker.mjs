@@ -1,8 +1,4 @@
+// Lúc phát triển chạy thẳng TypeScript. Bản đóng gói thay file này bằng dist/worker.mjs dựng từ worker-run.ts.
 import { register } from "tsx/esm/api";
-import { parentPort } from "node:worker_threads";
 register();
-const { execute } = await import("./execute.ts");
-parentPort.on("message",async ({id,task})=>{
-  try{parentPort.postMessage({id,result:await execute(task)});}
-  catch(error){parentPort.postMessage({id,error:{message:error.message??String(error),status:error.status??500}});}
-});
+await import("./worker-run.ts");

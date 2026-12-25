@@ -95,7 +95,7 @@ function loginScreen(){
   root.querySelector<HTMLFormElement>("#auth")!.addEventListener("submit",async(e)=>{
     e.preventDefault();const f=e.currentTarget as HTMLFormElement,b=f.querySelector<HTMLButtonElement>("button[type=submit]")!,error=f.querySelector<HTMLElement>(".form-error")!;b.disabled=true;error.textContent="";
     try{const data=new FormData(f);if(native){const url=new URL(String(data.get("server")));if(url.protocol!=="https:"&&!["localhost","127.0.0.1","10.0.2.2"].includes(url.hostname))throw new Error("Máy chủ cần dùng HTTPS.");setApiServer(url.origin);}
-      const result=await api<{state:Snapshot}>(register?"/auth/register":"/auth/login",{username:data.get("username"),password:data.get("password"),name:register?data.get("name")||data.get("username"):undefined});await enterGame(result.state);
+      const result=await api<{state:Snapshot}>(register?"/auth/register":"/auth/login",{world:true,username:data.get("username"),password:data.get("password"),name:register?data.get("name")||data.get("username"):undefined});await enterGame(result.state);
     }catch(err){error.textContent=err instanceof Error?err.message:String(err);b.disabled=false;}
   });
 }

@@ -126,7 +126,8 @@ function todo(t: Clan) {
 export function clanView(s: StoredClan, now: number) {
   const t = s.clan, tier = R.TIERS[t.tier]!, sum = sumOf(t), hands = handsOf(t), next = nextTier(t), x = s.report.totals, realms = REALMS.map(() => 0), m = muster(t);
   let children = 0, rooted = 0; for (const p of t.people) { realms[p.realm]!++; if (ageOf(p, t.year) < R.WORK_FROM) children++; if (p.roots) rooted++; }
-  const parcels = Array.from({ length: t.cells.length / R.PARCEL_CELLS }, (_, n) => ({ at: parcelAt(n), ...parcelOf(t.seed, n) }));
+  const parcels = Array.from({ length: t.cells.length / R.PARCEL_CELLS }, (_, n) => ({ at: parcelAt(n), ...parcelOf(t.seed, n), terrain: parcelOf(t.seed,n).terrain.slice() }));
+  for (const at of t.extra.cleared) parcels[Math.floor(at / R.PARCEL_CELLS)]!.terrain[at % R.PARCEL_CELLS] = 0;
   return {
     name: s.name, version: s.version, year: t.year, now, nextYearAt: s.lastYearAt + YEAR_MS,
     tier: { index: t.tier, name: TIER_NAMES[t.tier]!, cap: tier.cap, pins: { used: pinned(t), max: R.PINS[t.tier]! } },
@@ -136,7 +137,8 @@ export function clanView(s: StoredClan, now: number) {
     goods: t.goods.map((n, k) => ({ have: units(n), cap: units(storeCap(t, k, sum)) })), foodPerYear: units(foodNeed(t)), stoneSilver: GOODS[SPIRIT_STONE]!.price,
     morale: t.morale, hands, autoJobs: !t.jobs, jobs: t.jobs ?? null, raidPct: raidPct(t, hands, sum), settings: { doors: t.doors, autoStone: t.autoStone, autoRice: t.autoRice },
     /** Mỗi ô một số: 0 trống, còn lại là mã × 64 + phẩm × 8 + cấp. runs là % đang chạy. */
-    land: { cells: t.cells, runs: t.runs, keepers: t.keepers, parcels },
+    bag: { items: t.extra.items.slice(), event: t.extra.event, stage:t.stage, gear:t.gear.slice(), relics:t.relics.slice(), essence:t.essence },
+    land: { plots: Object.fromEntries(t.extra.plots), cleared: t.extra.cleared.length, cells: t.cells, runs: t.runs, keepers: t.keepers, parcels },
     queue: t.queue, cards: [...t.cards].map(([key, count]) => ({ id: key >> 3, grade: key & 7, count })), traitCards: t.traitCards.map(card), speedCards: R.SPEED_YEARS.map((years, k) => ({ years, count: t.speed[k]! })),
     paths: { chosen: PATHS.map((_, k) => k), left: pathsLeft(t), open: PATHS.map((_, k) => k).filter((k) => sum.open[k]), slots: sum.slots },
     gacha: { cost: R.PULL_GOLD, items: R.PULL_ITEMS, free: t.freePulls, pity: t.pity.map((n, k) => Math.max(1, R.PITY[k]! - n)) }, chests: { home: t.homeChests, trade: t.tradeChests },

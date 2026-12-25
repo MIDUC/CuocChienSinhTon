@@ -1,3 +1,4 @@
+import { fresh } from "./adventure.js";
 import { initialRelics, emptyOwners, RELICS } from "./relic.js";
 import { starter, SLOTS } from "./gear.js";
 /**
@@ -13,7 +14,7 @@ import * as R from "./rules.js";
 
 // Bản 6 thêm hướng trong số nguyên của ô. Ô bản 1–5 mặc nhiên có hướng 0.
 // Bản 8 thêm kho trang bị và các ô đang mặc.
-const VERSION = 9;
+const VERSION = 10;
 /** Trước bản 5 mỗi cảnh giới cần nhiều kinh nghiệm hơn: đổi theo tỉ lệ để người chơi giữ nguyên phần tầng đã tu. */
 const OLD_EXP_UNIT = [0, 250, 1500, 6000, 30000];
 
@@ -75,6 +76,7 @@ export function encode(t: Clan, report: Report): Uint8Array {
   w.list(t.gear); w.int(t.worn.size);
   for (const [id, items] of t.worn) { w.int(id); w.list(items); }
   w.int(t.essence); w.list(t.relics); w.list(t.owners);
+  w.list(t.extra.items); w.list(t.extra.cleared); w.list([...t.extra.plots].flat()); w.int(t.extra.event);
   w.int(t.people.length); let before = 0;
   for (const p of t.people) { writePerson(w, p, before); before = p.id; }
   return w.done();
@@ -98,10 +100,16 @@ export function decode(bytes: Uint8Array): { clan: Clan; report: Report } {
   const gear = version >= 8 ? r.fit(SLOTS.length * 2) : starter(), worn = new Map<number, number[]>();
   if (version >= 8) for (let n = r.int(); n > 0; n--) worn.set(r.int(), r.fit(SLOTS.length));
   const essence = version >= 9 ? r.int() : 0, relics = version >= 9 ? r.fit(RELICS.length) : initialRelics(), owners = version >= 9 ? r.fit(RELICS.length) : emptyOwners();
+  const extra = fresh();
+  if (version >= 10) {
+    extra.items = r.fit(extra.items.length); extra.cleared = r.list();
+    for (const [at, kind] of chunk(r.list(), 2)) extra.plots.set(at!,kind!);
+    extra.event = r.int();
+  }
   const people: Person[] = [], count = r.int(); let before = 0;
   for (let k = 0; k < count; k++) { const p = readPerson(r, before, version, seed); before = p.id; people.push(p); }
   return {
-    clan: { essence, relics, owners, gear, worn, seed, year, tier, nextId, nextFamily, people, cells, runs, keepers, queue, cards, goods, silver, gold, morale, paths, secluded, proposals, jobs: farm === undefined ? undefined : { farm, gather: gather!, build: build!, guard: guard! },
+    clan: { extra, essence, relics, owners, gear, worn, seed, year, tier, nextId, nextFamily, people, cells, runs, keepers, queue, cards, goods, silver, gold, morale, paths, secluded, proposals, jobs: farm === undefined ? undefined : { farm, gather: gather!, build: build!, guard: guard! },
       doors: (bits & 1) !== 0, autoStone: (bits & 2) !== 0, autoRice: (bits & 4) !== 0, freePulls, pity, speed, traitCards, homeChests, tradeChests, nonce, goldBought, dailyClaimed, dayStart, questClaimed, counters, stage: stage!, replays: replays!, retreat: retreat!, team, books, pills, brews, writings, traded, bought, sold },
     report: { totals: Object.fromEntries(REPORT_FIELDS.map((k, i) => [k, totals[i]!])) as Report["totals"], events },
   };

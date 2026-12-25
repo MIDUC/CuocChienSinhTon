@@ -1,3 +1,4 @@
+import { ground } from "./adventure.js";
 /**
  * Người chơi máy: tự xây, tự tu, tự đánh ải bằng đúng luật và đúng thao tác của người chơi, không được cho thêm gì.
  * Dùng cho `pnpm sim:bo-lac` và cho các bộ lạc máy trong game thật (`npc-service.ts`). Hàm thuần, cùng đầu vào cùng kết quả.
@@ -11,7 +12,7 @@ import { B, BUILDINGS, FURNACES, GOODS, PATHS, PILLS, RICE, STONE, WOOD, isHome 
 import { families, foodNeed, nextTier, pathsLeft, person, storeCap, sumOf, stream, type Clan, type YearLog } from "./clan.js";
 import { realmCap, tried, yearsLeft } from "./cultivate.js";
 import { allowed, pinned } from "./gacha.js";
-import { cellId, cellLevel, fits, isVein, terrainAt } from "./land.js";
+import { cellId, cellLevel, fits, isVein } from "./land.js";
 import { band, closed, quotaLeft, tradable, type TradeInput } from "./market.js";
 import { FLAG, KNOWN, ageOf, has, isMaxed, rootKind, suits, type Person } from "./people.js";
 import { YEAR_MS, runYears, type StoredClan } from "./play.js";
@@ -46,8 +47,8 @@ function campaign(t: Clan, go: (a: ClanAction) => unknown): void {
   while (t.stage && t.replays < R.REPLAYS_PER_DAY) { const stage = t.stage - 1, team = bestTeam(t, teamMax(stage)); if (!team.length || odds(stage, team) < 4 || !go({ type: "fight", stage, team, retreat: t.retreat })) break; }
 }
 function buildUp(t: Clan, go: (a: ClanAction) => unknown): void {
-  const waiting = new Set(t.queue.map((q) => q.cell)), free = t.cells.map((_, at) => at).filter((at) => !t.cells[at] && !waiting.has(at));
-  const spot = (id: number, vein: boolean) => { const b = BUILDINGS.get(id)!, ok = free.filter((at) => fits(b, terrainAt(t.seed, at))); return ok.find((at) => isVein(t.seed, at) === vein) ?? ok[0]; };
+  const waiting = new Set(t.queue.map((q) => q.cell)), free = t.cells.map((_, at) => at).filter((at) => !t.cells[at] && !t.extra.plots.has(at) && !waiting.has(at));
+  const spot = (id: number, vein: boolean) => { const b = BUILDINGS.get(id)!, ok = free.filter((at) => fits(b, ground(t, at))); return ok.find((at) => isVein(t.seed, at) === vein) ?? ok[0]; };
   const put = (id: number, max: number) => {
     for (const grade of [4, 3, 2, 1, 0]) while (max > 0 && (t.cards.get(id * 8 + grade) ?? 0) > 0) {
       const at = spot(id, BUILDINGS.get(id)!.effect === "cho_tu"); if (at === undefined || !go({ type: "place", id, grade, cells: [at] })) return;

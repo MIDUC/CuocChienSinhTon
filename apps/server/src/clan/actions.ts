@@ -1,3 +1,4 @@
+import { ground, MILESTONES, plot, spin, YIELDS, type Special } from "./adventure.js";
 import { changeRelic, type RelicAction } from "./relic.js";
 import { changeGear, type GearAction } from "./gear.js";
 /** Mọi thao tác của người chơi. Sai điều kiện thì báo lỗi và không đổi gì; đúng thì đổi trạng thái và trả kết quả để màn hình diễn. */
@@ -9,12 +10,12 @@ import { runStage, type Seat, type StageResult } from "./army.js";
 import { actionRng, addCard, finishBuilding, bonusOf, byId, canKeep, canWed, families, gain, pathsLeft, person, remove, storeCap, sumOf, wed, type Clan, type Jobs, type YearLog } from "./clan.js";
 import { peopleByWay, placeBonus, realmCap, report, speedUp, trial, tried, tryBreak, yearsLeft, type BreakResult } from "./cultivate.js";
 import { addHero, allowed, openHomeChest, openTradeChest, pinned, pull, type Prize } from "./gacha.js";
-import { cellFacing, pack, cellGrade, cellId, cellLevel, costOf, fits, strengths, tally, terrainAt } from "./land.js";
+import { cellFacing, pack, cellGrade, cellId, cellLevel, costOf, fits, strengths, tally } from "./land.js";
 import { FLAG, KNOWN, ageOf, has, isMaxed, setFlag, type Person } from "./people.js";
 import { dailyQuests, quests } from "./quests.js";
 import * as R from "./rules.js";
 
-export type ClanAction = RelicAction | GearAction
+export type ClanAction = Special | RelicAction | GearAction
   | { type: "place"; facing?: number; id: number; grade: number; cells: number[] } | { type: "upgrade"; cells: number[] } | { type: "rotate"; cell: number } | { type: "move"; from: number; to: number } | { type: "demolish"; cells: number[] }
   | { type: "cancel"; cell: number } | { type: "reorder"; cell: number; to: number } | { type: "keeper"; cell: number; id: number }
   | { type: "fuse"; cards: { id: number; grade: number; count: number }[]; want: number }
@@ -28,7 +29,7 @@ export type ClanAction = RelicAction | GearAction
   | { type: "brew"; cell: number; pill: number } | { type: "pill"; id: number; pill: number; count: number }
   | { type: "art"; id: number; kind: number; art: number } | { type: "write"; id: number; grade: number }
   | { type: "fight"; stage: number; team: Seat[]; retreat: number };
-export interface ActionResult { prizes?: Prize[][]; match?: boolean; broke?: BreakResult; battle?: StageResult; /** Số viên đan đã uống. */ used?: number }
+export interface ActionResult { sectors?: number[]; prizes?: Prize[][]; match?: boolean; broke?: BreakResult; battle?: StageResult; /** Số viên đan đã uống. */ used?: number }
 
 const fail = (why: string): never => { throw new GameError(why); };
 const who = (t: Clan, id: number): Person => person(t, id) ?? fail("Không tìm thấy người này trong bộ lạc.");
@@ -46,8 +47,8 @@ function place(t: Clan, id: number, grade: number, cells: number[], log: YearLog
     inside(t, at);
     // Chung cư được thay nhà thường ngay trên ô đang ở.
     const over = id === B.apartment && t.cells[at] && isHome(buildingAt(t, at)) && cellId(t.cells[at]!) !== B.apartment;
-    if ((t.cells[at] && !over) || waiting(t, at)) fail("Ô này đã có công trình hoặc đang chờ xây.");
-    if (!fits(b, terrainAt(t.seed, at))) fail(`${b.name} phải xây trên ${TERRAINS[b.site! - 1]!.toLowerCase()}.`);
+    if (t.extra.plots.has(at) || (t.cells[at] && !over) || waiting(t, at)) fail("Ô này đã có công trình hoặc đang chờ xây.");
+    if (!fits(b, ground(t, at))) fail(`${b.name} phải xây trên ${TERRAINS[b.site! - 1]!.toLowerCase()}.`);
   }
   // Kiểm tra cả lượt quét trước khi trừ thẻ và vật liệu.
   const cost = costOf(b, 1), wood = cost.wood * cells.length, stone = cost.stone * cells.length;
@@ -74,9 +75,10 @@ function upgrade(t: Clan, cells: number[]): void {
 function move(t: Clan, from: number, to: number): void {
   inside(t, from); inside(t, to);
   const a = buildingAt(t, from), b = t.cells[to] ? buildingAt(t, to) : undefined;
+  if (t.extra.plots.has(to)) fail("Hãy thu hồi vườn hoặc cầu trước.");
   if (from === to) fail("Chọn một ô khác.");
   if (waiting(t, from) || waiting(t, to)) fail("Ô này đang có việc trong danh sách chờ xây.");
-  if (!fits(a, terrainAt(t.seed, to)) || (b && !fits(b, terrainAt(t.seed, from)))) fail("Địa hình ô mới không hợp với công trình.");
+  if (!fits(a, ground(t, to)) || (b && !fits(b, ground(t, from)))) fail("Địa hình ô mới không hợp với công trình.");
   t.cells = t.cells.slice();
   for (const list of [t.cells, t.runs, t.keepers]) [list[from], list[to]] = [list[to]!, list[from]!];
   t.brews = t.brews.map((x) => ({ ...x, cell: x.cell === from ? to : x.cell === to ? from : x.cell }));
@@ -212,9 +214,28 @@ export function act(t: Clan, a: ClanAction, log: YearLog): ActionResult {
       if (a.accept) marry(t, a.a, a.b); else t.proposals.splice(at, 1); return {};
     }
     case "dismiss": { const p = who(t, a.id); if (!p.hero) fail("Chỉ cho nhân vật quay ra rời đi được."); if (p.spouse) fail("Người này đã có gia đình ở đây."); remove(t, new Set([p.id]), byId(t)); return {}; }
+    case "festival": {
+      if (t.stage < (MILESTONES[t.extra.event] ?? Infinity)) fail("Chưa đạt mốc sự kiện.");
+      t.extra.event++; t.extra.items[2]!++; return {};
+    }
+    case "plot": plot(t,a.cell,a.mode); return {};
+    case "processHerb": {
+      const amount = YIELDS[a.herb];
+      if (!amount || !t.extra.items[a.herb+7]) throw new GameError("Không có dược liệu.");
+      const sum = sumOf(t);
+      if (amount.some((n,i)=>n && t.goods[14+i]! + n*R.CENT > storeCap(t,14+i,sum))) fail("Kho thuốc đã đầy.");
+      t.extra.items[a.herb+7]!--;
+      amount.forEach((n,i)=>gain(t,14+i,n*R.CENT,storeCap(t,14+i,sum))); return {};
+    }
+    case "chest": {
+      if (a.tier < 1 || a.tier > 3 || !t.extra.items[a.tier-1]) fail("Thiếu chìa khóa.");
+      t.extra.items[a.tier-1]!--;
+      return {sectors:[spin(t,a.tier,actionRng(t).int(8))]};
+    }
     case "pull": {
       const free = Math.min(t.freePulls, a.times), cost = (a.times - free) * R.PULL_GOLD; if (t.gold < cost) fail(`Chưa đủ vàng: cần ${cost}, đang có ${t.gold}.`);
-      t.freePulls -= free; t.gold -= cost; return { prizes: Array.from({ length: a.times }, () => pull(t)) };
+      t.freePulls -= free; t.gold -= cost; const prizes = Array.from({ length: a.times }, () => pull(t));
+      return { prizes, sectors: prizes.map(() => spin(t,0,actionRng(t).int(8))) };
     }
     case "homeChest": if (!t.homeChests) fail("Chưa có rương dân sinh."); return { prizes: [openHomeChest(t)] };
     case "tradeChest": if (!t.tradeChests) fail("Chưa có rương nghề."); if (!GOODS[a.good]) fail("Chọn một món hàng."); return { prizes: [openTradeChest(t, a.good)] };

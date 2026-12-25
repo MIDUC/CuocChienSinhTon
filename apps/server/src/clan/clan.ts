@@ -1,3 +1,4 @@
+import { fresh, harvest, type Adventure } from "./adventure.js";
 import { initialRelics, emptyOwners } from "./relic.js";
 import { starter, returnGear } from "./gear.js";
 /**
@@ -47,7 +48,7 @@ export interface Clan {
   jobs?: Jobs;
   /** Nhận người ngoài; tự đổi bạc lấy linh thạch khi bế quan; tự mua lúa khi thiếu ăn. */
   doors: boolean; autoStone: boolean; autoRice: boolean;
-  freePulls: number; pity: number[]; speed: number[]; traitCards: number[]; essence: number; relics: number[]; owners: number[]; gear: number[]; worn: Map<number, number[]>;
+  freePulls: number; pity: number[]; speed: number[]; traitCards: number[]; extra: Adventure; essence: number; relics: number[]; owners: number[]; gear: number[]; worn: Map<number, number[]>;
   homeChests: number; tradeChests: number;
   /** Số lần người chơi đã gieo, để mỗi lần quay ra khác nhau mà vẫn tính lại được. */
   nonce: number;
@@ -99,7 +100,7 @@ export function newClan(seed: number): Clan {
   const t: Clan = {
     seed: s, year: 0, tier: 0, nextId: 1, nextFamily: 1, people: [], cells: Array<number>(size).fill(0), runs: Array<number>(size).fill(0), keepers: Array<number>(size).fill(0), queue: [], cards: new Map(),
     goods: GOODS.map(() => 0), silver: R.START_SILVER * R.CENT, gold: 0, morale: R.MORALE_START, paths: [], secluded: [], proposals: [], doors: true, autoStone: true, autoRice: true,
-    freePulls: 1, pity: R.PITY.map(() => 0), speed: R.SPEED_YEARS.map(() => 0), traitCards: [], essence: 0, relics: initialRelics(), owners: emptyOwners(), gear: starter(), worn: new Map(), homeChests: 1, tradeChests: 0, nonce: 0, goldBought: 0, dailyClaimed: 0, dayStart: COUNTERS.map(() => 0), questClaimed: 0, counters: COUNTERS.map(() => 0),
+    freePulls: 1, pity: R.PITY.map(() => 0), speed: R.SPEED_YEARS.map(() => 0), traitCards: [], extra: fresh(), essence: 0, relics: initialRelics(), owners: emptyOwners(), gear: starter(), worn: new Map(), homeChests: 1, tradeChests: 0, nonce: 0, goldBought: 0, dailyClaimed: 0, dayStart: COUNTERS.map(() => 0), questClaimed: 0, counters: COUNTERS.map(() => 0),
     stage: 0, replays: 0, team: [], retreat: R.RETREAT_DEFAULT, books: [], pills: PILLS.map(() => 0), brews: [], writings: [], traded: 0, bought: GOODS.map(() => 0), sold: GOODS.map(() => 0),
   };
   t.goods[RICE] = R.START_FOOD * R.CENT; t.goods[WOOD] = R.START_WOOD * R.CENT; t.goods[STONE] = R.START_STONE * R.CENT;
@@ -356,6 +357,7 @@ export function stepYear(t: Clan): YearLog {
   if (log.fed < 100) log.events.push({ kind: "hunger", n: log.fed });
 
   t.year++;
+  harvest(t);
   const year = t.year, cap = R.TIERS[t.tier]!.cap, alive = byId(t);
   // 3. Chết già, chết đói
   const gone = new Set<number>(), hunger = Math.floor((R.STARVE_DEATH_PCT * (100 - log.fed) * 10) / 100);

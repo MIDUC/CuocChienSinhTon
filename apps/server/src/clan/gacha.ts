@@ -2,7 +2,7 @@
 import type { Rng } from "@gameque/shared";
 import { ALCHEMY_GOODS, B, BUILDINGS, GOODS, type BuildingRow, isHome, isOpen } from "./catalog.js";
 import { actionRng, addCard, count, storeCap, type Clan } from "./clan.js";
-import { terrainAt } from "./land.js";
+import { ground } from "./adventure.js";
 import { FLAG, newHero, rollCardTrait, setFlag, weighted, type Person } from "./people.js";
 import * as R from "./rules.js";
 
@@ -21,7 +21,7 @@ const others = (t: Clan): BuildingRow[] => [...BUILDINGS.values()].filter((b) =>
 /** Ô trống theo địa hình, trừ các ô đã đặt trong danh sách chờ xây. */
 export function freeCells(t: Clan): number[] {
   const out = [0, 0, 0], waiting = new Set(t.queue.map((q) => q.cell));
-  t.cells.forEach((cell, at) => { if (!cell && !waiting.has(at)) { const k = terrainAt(t.seed, at); out[k] = out[k]! + 1; } });
+  t.cells.forEach((cell, at) => { if (!cell && !t.extra.plots.has(at) && !waiting.has(at)) { const k = ground(t, at); out[k] = out[k]! + 1; } });
   return out;
 }
 

@@ -133,6 +133,10 @@ export function parseAction(input: unknown): ClanAction {
     case "break": case "dismiss": return { type: o.type, id: id() };
     case "wed": return { type: o.type, a: integer(o.a), b: integer(o.b) };
     case "proposal": if (typeof o.accept !== "boolean") throw new GameError("Thiếu câu trả lời cho lời xin cưới."); return { type: o.type, a: integer(o.a), b: integer(o.b), accept: o.accept };
+    case "chest": return {type:o.type,tier:integer(o.tier,1,3)};
+    case "festival": return {type:o.type};
+    case "plot": return {type:o.type,cell:cell(o.cell),mode:integer(o.mode,0,6)};
+    case "processHerb": return {type:o.type,herb:integer(o.herb,0,2)};
     case "pull": return { type: o.type, times: integer(o.times, 1, R.MAX_PULLS) };
     case "homeChest": return { type: o.type };
     case "tradeChest": return { type: o.type, good: good() };

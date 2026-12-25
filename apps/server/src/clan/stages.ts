@@ -1,4 +1,5 @@
 /** Năm chương ải, mỗi chương 10 ải, ải thứ 10 là ải thăng cấp. Danh sách sinh từ vài mốc sức mạnh nên chỉnh độ khó ở bảng CHAPTERS. */
+import { specialize } from "./monsters.js";
 import { Rng } from "@gameque/shared";
 import { ARTS, ATTRS, PATHS, type ArtRow } from "./catalog.js";
 import type { Fighter } from "./battle.js";
@@ -40,6 +41,7 @@ export function foesOf(stage: number): readonly Fighter[] {
   for (let i = 0; i < heads; i++) add(c.heads[(k + i) % c.heads.length]!, between(c.head, k) - (isBoss(stage) ? 2 : i), 8);
   if (isBoss(stage)) add(c.boss, c.head[1], 15);
   for (let i = between(c.count, k); i > 0; i--) add(c.mobs[(i + k) % c.mobs.length]!, between(c.mob, k), 0);
+  for (let i=0; i<2; i++) specialize(out[heads + Number(isBoss(stage)) + i]!,stage*2+i);
   known.set(stage, out); return out;
 }
 export const foePower = (stage: number): number => foesOf(stage).reduce((n, f) => n + power(f), 0);

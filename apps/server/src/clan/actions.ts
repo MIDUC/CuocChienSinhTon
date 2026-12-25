@@ -1,3 +1,4 @@
+import { summon, type Summon } from "./summon.js";
 import { ground, MILESTONES, plot, spin, YIELDS, type Special } from "./adventure.js";
 import { changeRelic, type RelicAction } from "./relic.js";
 import { changeGear, type GearAction } from "./gear.js";
@@ -15,7 +16,7 @@ import { FLAG, KNOWN, ageOf, has, isMaxed, setFlag, type Person } from "./people
 import { dailyQuests, quests } from "./quests.js";
 import * as R from "./rules.js";
 
-export type ClanAction = Special | RelicAction | GearAction
+export type ClanAction = Summon | Special | RelicAction | GearAction
   | { type: "place"; facing?: number; id: number; grade: number; cells: number[] } | { type: "upgrade"; cells: number[] } | { type: "rotate"; cell: number } | { type: "move"; from: number; to: number } | { type: "demolish"; cells: number[] }
   | { type: "cancel"; cell: number } | { type: "reorder"; cell: number; to: number } | { type: "keeper"; cell: number; id: number }
   | { type: "fuse"; cards: { id: number; grade: number; count: number }[]; want: number }
@@ -227,6 +228,7 @@ export function act(t: Clan, a: ClanAction, log: YearLog): ActionResult {
       t.extra.items[a.herb+7]!--;
       amount.forEach((n,i)=>gain(t,14+i,n*R.CENT,storeCap(t,14+i,sum))); return {};
     }
+    case "summon": return { prizes:summon(t,a) };
     case "chest": {
       if (a.tier < 1 || a.tier > 3 || !t.extra.items[a.tier-1]) fail("Thiếu chìa khóa.");
       t.extra.items[a.tier-1]!--;

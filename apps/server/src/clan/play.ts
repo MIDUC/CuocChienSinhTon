@@ -137,7 +137,7 @@ export function clanView(s: StoredClan, now: number) {
     goods: t.goods.map((n, k) => ({ have: units(n), cap: units(storeCap(t, k, sum)) })), foodPerYear: units(foodNeed(t)), stoneSilver: GOODS[SPIRIT_STONE]!.price,
     morale: t.morale, hands, autoJobs: !t.jobs, jobs: t.jobs ?? null, raidPct: raidPct(t, hands, sum), settings: { doors: t.doors, autoStone: t.autoStone, autoRice: t.autoRice },
     /** Mỗi ô một số: 0 trống, còn lại là mã × 64 + phẩm × 8 + cấp. runs là % đang chạy. */
-    bag: { items: t.extra.items.slice(), event: t.extra.event, stage:t.stage, gear:t.gear.slice(), relics:t.relics.slice(), essence:t.essence },
+    bag: { draws:t.extra.draws.slice(), dry:t.extra.dry.slice(), items: t.extra.items.slice(), event: t.extra.event, stage:t.stage, gear:t.gear.slice(), relics:t.relics.slice(), essence:t.essence },
     land: { plots: Object.fromEntries(t.extra.plots), cleared: t.extra.cleared.length, cells: t.cells, runs: t.runs, keepers: t.keepers, parcels },
     queue: t.queue, cards: [...t.cards].map(([key, count]) => ({ id: key >> 3, grade: key & 7, count })), traitCards: t.traitCards.map(card), speedCards: R.SPEED_YEARS.map((years, k) => ({ years, count: t.speed[k]! })),
     paths: { chosen: PATHS.map((_, k) => k), left: pathsLeft(t), open: PATHS.map((_, k) => k).filter((k) => sum.open[k]), slots: sum.slots },

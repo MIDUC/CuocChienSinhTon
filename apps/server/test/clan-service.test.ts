@@ -24,6 +24,20 @@ describe("bộ lạc từng người qua API", () => {
   }, 60000);
   afterAll(async () => { if (app) await new Promise<void>((r) => app.server.close(() => r())); await pool?.close(); await db?.close(); });
 
+  it("triệu hồi qua API chỉ ghi nhận một lần cho cùng yêu cầu", async () => {
+    now=start;
+    const {id,token}=await player("clan_trieu",7);
+    const key=randomUUID(), hero={type:"summon",pool:0,times:1};
+    const first=await act(token,hero,key);
+    expect(first.body.result.prizes[0][0].kind).toBe("hero");
+    expect((await act(token,hero,key)).body.duplicate).toBe(true);
+    expect((await act(token,hero)).status).toBe(400);
+    expect((await act(token,{...hero,pool:1})).body.result.prizes[0][0].kind).toBe("gear");
+    const view=await app.clans.state(id,now);
+    expect(view.bag.draws).toEqual([1,1]);
+    expect(view.population.total).toBe(newClan(7).people.length+1);
+  });
+
   it("đeo bảo vật qua API, từ chối lệnh chuyển chủ lỗi thời", async () => {
     now = start;
     const { id, token } = await player("clan_relic", 7);

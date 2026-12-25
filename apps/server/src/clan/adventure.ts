@@ -14,7 +14,7 @@ export const WHEELS: [number,number][][] = [
   [[12,8],[11,60],[10,2000],[1,4],[12,10],[11,80],[1,5],[10,3000]]
 ];
 export const MILESTONES = [1,5,10,20,30,40,50];
-export const fresh = () => ({ items: [0,0,0,0,1,0,0,0,0,0], cleared: [] as number[], plots: new Map<number,number>(), event: 0 });
+export const fresh = () => ({ items: [0,0,0,0,1,0,0,0,0,0], cleared: [] as number[], plots: new Map<number,number>(), event: 0, draws: [0,0], dry: [0,0] });
 export type Adventure = ReturnType<typeof fresh>;
 export type Special = { type:"chest"; tier:number } | {type:"festival"} | {type:"plot"; cell:number; mode:number} | {type:"processHerb"; herb:number};
 export const ground = (t: Clan, at: number) => t.extra.cleared.includes(at) ? 0 : terrainAt(t.seed,at);

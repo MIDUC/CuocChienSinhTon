@@ -21,7 +21,7 @@ import type { PeopleView, PersonView, Source } from "./source.js";
 const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const num = (n: number) => Math.round(n).toLocaleString("vi-VN");
 /** Số trên thanh đầu trang, gọn lại khi lớn. */
-const brief = (n: number) => n < 100000 ? num(n) : n < 1e6 ? `${num(n / 1000)}k` : `${(Math.floor(n / 1e5) / 10).toLocaleString("vi-VN")}tr`;
+const brief = (n: number) => n < 10000 ? num(n) : n < 1e6 ? `${Math.floor(n / 1000)}k` : `${(Math.floor(n / 1e5) / 10).toLocaleString("vi-VN")}tr`;
 const signed = (n: number) => `<span class="${n < 0 ? "bad" : "good"}">${n > 0 ? "+" : ""}${num(n)}</span>`;
 const JOBS: Record<JobKey, string> = { farm: "Làm ruộng", gather: "Khai thác", build: "Xây dựng", guard: "Canh gác" };
 const TABS = { build: "Xây", people: "Dân", cult: "Tu luyện", war: "Đánh", pull: "Quay", book: "Sổ" } as const;
@@ -94,7 +94,7 @@ export async function play(src: Source): Promise<void> {
     v = first;
     await loadIllustrations();
     root.innerHTML = `<div class="map"><div class="zoom"><button id="center-village" aria-label="Căn giữa làng" title="Căn giữa làng">⌖</button><button id="out" aria-label="Thu nhỏ">−</button><button id="in" aria-label="Phóng to">+</button></div></div>
-      <header><div class="who"><h1></h1><span id="when"></span></div><div class="res"></div>${testTools ? `<div class="skip"><span>Tua thử</span>${[1, 4, 12].map((n) => `<button data-skip="${n}" title="Tua thử ${n} năm" aria-label="Tua thử ${n} năm">⏩${n}</button>`).join("")}</div>` : ""}<button id="leave">${src.trial ? "Chơi lại" : "Thoát"}</button></header>
+      <header><button id="crest" aria-label="Thông tin bộ lạc và cài đặt" title="Thông tin bộ lạc và cài đặt"><span aria-hidden="true"></span></button><h1 class="vh"></h1><div class="res"></div>${testTools ? `<div class="skip"><span>Tua thử</span>${[1, 4, 12].map((n) => `<button data-skip="${n}" title="Tua thử ${n} năm" aria-label="Tua thử ${n} năm">⏩${n}</button>`).join("")}</div>` : ""}<button id="year" aria-label="Năm"><small>Năm</small><b></b></button></header>
       <section class="goal${innerWidth <= 760 ? " shut" : ""}"></section><nav>${Object.entries(TABS).map(([k, t], i) => `<button data-tab="${k}">${icon(i)}${t}</button>`).join("")}</nav>
       <aside hidden><div class="head"><h2></h2><button id="tips" aria-label="Hiện giải thích" aria-pressed="false">?</button><button id="close" aria-label="Đóng bảng">×</button></div><div class="body"></div></aside>
       <div class="card" hidden></div><div class="bar" hidden></div><dialog></dialog><div class="toast" role="status"></div>`;
@@ -107,7 +107,7 @@ export async function play(src: Source): Promise<void> {
     const tips = (on: boolean) => { root.classList.toggle("hints", on); $("#tips").setAttribute("aria-pressed", String(on)); $("#tips").setAttribute("aria-label", on ? "Ẩn giải thích" : "Hiện giải thích"); };
     tips(localStorage.getItem("gq-hints") === "1");
     $("#tips").onclick = () => { const on = !root.classList.contains("hints"); localStorage.setItem("gq-hints", on ? "1" : "0"); tips(on); };
-    $("#leave").onclick = () => src.trial ? confirmReset() : void signOut().then(() => location.reload());
+    $("#crest").onclick = () => info(); $("#year").onclick = () => info();
     on(root, "[data-tab]", (b) => { stop(); tab = tab === b.dataset.tab ? undefined : b.dataset.tab as Tab; panel(); });
     on(root, "[data-skip]", (b) => void reload(() => src.skip(Number(b.dataset.skip))).then((ok) => { if (ok) report(); }));
     $<HTMLDialogElement>("dialog").addEventListener("close", () => { if (v.report && seenYear === v.report.toYear) void reload(() => src.seen(seenYear)); seenYear = -1; const f = after; after = undefined; f?.(); });
@@ -119,16 +119,33 @@ export async function play(src: Source): Promise<void> {
   function show(html: string): HTMLDialogElement { const d = $<HTMLDialogElement>("dialog"); d.innerHTML = html; on(d, "[data-close]", () => d.close()); if (!d.open) d.showModal(); d.scrollTop = 0; return d; }
   function confirmReset() { const d = show(`<h2>Chơi lại từ đầu?</h2><p>Bộ lạc ${esc(v.name)} ở năm ${v.year} sẽ mất.</p><div class="row"><button id="yes" class="danger">Chơi lại</button><button data-close class="main">Giữ lại</button></div>`); on(d, "#yes", () => { (src as Source & { reset(): void }).reset(); location.reload(); }); }
 
+  const when = () => { const m = Math.max(0, Math.floor((v.nextYearAt - (Date.now() + skew)) / 60000)); return m >= 60 ? `${Math.floor(m / 60)} giờ ${m % 60} phút` : `${m} phút`; };
+  /** Bảng thông tin chung của bộ lạc, cài đặt và nút thoát. */
+  function info() {
+    const g = (k: number) => v.goods[k]!, p = v.population, row = (ic: string, name: string, value: string, note = "", warn = false) => `<div class="${warn ? "warn" : ""}">${ic}<span>${name}<small>${note}</small></span><b>${value}</b></div>`;
+    const set = (id: string, name: string, note: string, checked: boolean) => `<label class="switch"><input type="checkbox" id="${id}"${checked ? " checked" : ""}><span>${name}<small>${note}</small></span></label>`;
+    const d = show(`<div class="head"><span class="crest big" aria-hidden="true">${esc(v.name.trim().charAt(0).toUpperCase())}</span><div><h2>${esc(v.name)}</h2><small>${esc(v.tier.name)} · Năm ${v.year}</small></div><button data-close aria-label="Đóng">×</button></div>
+      <p>Năm mới sau <b id="info-when">${when()}</b>.</p>
+      <div class="stats">${row(icon(1), "Dân", num(p.total), `${p.families}/${p.homes} nhà có gia đình`, p.families >= p.homes)}${row(good(RICE), "Lúa", num(g(RICE).have), `ăn ${num(v.foodPerYear)} mỗi năm`, g(RICE).have < v.foodPerYear)}${row(good(WOOD), "Gỗ", num(g(WOOD).have), `kho chứa ${num(g(WOOD).cap)}`)}${row(good(STONE), "Đá", num(g(STONE).have), `kho chứa ${num(g(STONE).cap)}`)}${row(good(34), "Bạc", num(v.money.silver), `dân tâm ${v.morale}%`, v.morale < 40)}${row(good(35), "Vàng", num(v.money.gold), v.gacha.free ? `${v.gacha.free} lượt quay miễn phí` : `đủ quay ${Math.floor(v.money.gold / v.gacha.cost)} lượt`)}</div>
+      <h3>Cài đặt</h3>${set("doors", "Nhận người ngoài đến ở", "Mỗi ngày thật có khoảng 6 người tìm đến khi còn nhà.", v.settings.doors)}${set("autoRice", "Tự mua lúa khi thiếu ăn", "Mua ở cửa hàng chung bằng bạc.", v.settings.autoRice)}${set("autoStone", "Tự mua linh thạch cho người bế quan", `1 linh thạch giá ${v.stoneSilver} bạc.`, v.settings.autoStone)}${set("hintsOn", "Hiện giải thích trong các bảng", "Giống nút ? ở đầu mỗi bảng.", root.classList.contains("hints"))}
+      <div class="row"><button id="leave" class="danger">${src.trial ? "Chơi lại" : "Thoát"}</button><button data-close class="main">Đóng</button></div>`);
+    d.classList.add("info");
+    for (const key of ["doors", "autoRice", "autoStone"] as const) d.querySelector<HTMLInputElement>(`#${key}`)!.onchange = (e) => void act({ type: "settings", [key]: (e.target as HTMLInputElement).checked });
+    d.querySelector<HTMLInputElement>("#hintsOn")!.onchange = () => $("#tips").click();
+    on(d, "#leave", () => src.trial ? confirmReset() : void signOut().then(() => location.reload()));
+  }
+
   let skew = 0;
   function tick() {
-    const left = v.nextYearAt - (Date.now() + skew), m = Math.max(0, Math.floor(left / 60000)), el = $("#when");
-    const text = `${v.tier.name} · Năm ${v.year} · năm mới sau ${m >= 60 ? `${Math.floor(m / 60)} giờ ${m % 60} phút` : `${m} phút`}`; if (el.textContent !== text) el.textContent = text;
+    const left = v.nextYearAt - (Date.now() + skew), el = $("#year");
+    const text = `${v.tier.name} · Năm ${v.year} · năm mới sau ${when()}`; if (el.title !== text) { el.title = text; el.setAttribute("aria-label", text); el.querySelector("b")!.textContent = String(v.year); }
+    const iw = document.getElementById("info-when"); if (iw && iw.textContent !== when()) iw.textContent = when();
     if (left < -1000 && !timer && !document.hidden) timer = window.setTimeout(() => { timer = 0; }, 30000), void reload(async () => (await src.load()).clan ?? v);
   }
   function update(next: ClanView) {
     const tierUp = v.name === next.name && next.tier.index > v.tier.index;
     v = next; skew = v.now - Date.now();
-    $("header h1").textContent = v.name;
+    $("header h1").textContent = v.name; $("#crest span").textContent = v.name.trim().charAt(0).toUpperCase();
     const chip = (label: string, value: string, extra = "", warn = false) => `<div class="${warn ? "warn" : ""}" role="button" tabindex="0" title="${label}" aria-label="${label} ${value}" data-chip="${label}"><span>${label === "Dân" ? icon(1) : good(label === "Bạc" ? 34 : label === "Vàng" ? 35 : GOODS.findIndex(g => g.name === label))}<i class="lbl">${label}</i></span><b>${value}</b><small>${extra}</small></div>`, g = (k: number) => v.goods[k]!, p = v.population;
     $(".res").innerHTML = chip("Dân", brief(p.total), `${p.families}/${p.homes} nhà`, p.families >= p.homes) + chip("Lúa", brief(g(RICE).have), `ăn ${brief(v.foodPerYear)}<em> mỗi năm</em>`, g(RICE).have < v.foodPerYear) + chip("Gỗ", brief(g(WOOD).have), `<em>kho </em>${brief(g(WOOD).cap)}`) + chip("Đá", brief(g(STONE).have), `<em>kho </em>${brief(g(STONE).cap)}`) + chip("Bạc", brief(v.money.silver), `<em>dân tâm </em>${v.morale}%`, v.morale < 40) + chip("Vàng", brief(v.money.gold), `${v.gacha.free ? `${v.gacha.free} lượt miễn phí` : `<em>quay </em>${Math.floor(v.money.gold / v.gacha.cost)} lượt`}`);
     on($(".res"), "[data-chip]", (el) => toast(`${el.dataset.chip}: ${el.querySelector("b")!.textContent} · ${el.querySelector("small")!.textContent}`));
@@ -442,11 +459,9 @@ export async function play(src: Source): Promise<void> {
     const goods = v.goods.map((x, k) => ({ ...x, k })).filter((x) => x.have > 0 || x.k < 3), set = (id: string, name: string, note: string, checked: boolean) => `<label class="switch"><input type="checkbox" id="${id}"${checked ? " checked" : ""}><span>${name}<small>${note}</small></span></label>`;
     body.innerHTML = `${v.todo.length ? `<h3>Việc cần bạn</h3><ul class="plain">${v.todo.map((t) => `<li>${esc(t.text)}</li>`).join("")}</ul>` : ""}<h3>Nhiệm vụ hôm nay</h3>${v.daily.map(quest("daily")).join("") || "<p>Đã nhận hết. Sang ngày mới sẽ có tiếp.</p>"}<h3>Cột mốc</h3>${v.quests.map(quest("quest")).join("") || "<p>Đã nhận hết.</p>"}
       <h3>Chia nghề</h3><p>${num(h.all)} người đang tuổi lao động. Khả năng bị cướp mỗi năm: ${v.raidPct}%.</p>${set("auto", "Quản sự tự chia nghề", "Lo đủ ăn trước, luôn giữ người canh gác.", v.autoJobs)}${JOB_KEYS.map((k) => `<label class="job"><span>${JOBS[k]}</span><output id="o-${k}"></output><input type="range" min="0" max="100" id="j-${k}"></label>`).join("")}
-      <h3>Cài đặt</h3>${set("doors", "Nhận người ngoài đến ở", "Mỗi ngày thật có khoảng 6 người tìm đến khi còn nhà.", v.settings.doors)}${set("autoRice", "Tự mua lúa khi thiếu ăn", "Mua ở cửa hàng chung bằng bạc.", v.settings.autoRice)}${set("autoStone", "Tự mua linh thạch cho người bế quan", `1 linh thạch giá ${v.stoneSilver} bạc.`, v.settings.autoStone)}
-      <h3>Chợ đen</h3><p>Mua bán với bộ lạc khác, giá tốt hơn cửa hàng chung.</p><button id="market" class="wide">Vào chợ đen</button>
+            <h3>Chợ đen</h3><p>Mua bán với bộ lạc khác, giá tốt hơn cửa hàng chung.</p><button id="market" class="wide">Vào chợ đen</button>
       <h3>${icon(27)} Hàng hóa</h3><p>Cửa hàng chung bán gấp đôi giá gốc và mua lại bằng một phần năm.</p>${goods.map((x) => `<button class="line" data-good="${x.k}">${good(x.k)}<span>${GOODS[x.k]!.name}<small>Kho chứa ${num(x.cap)}</small></span><em>${num(x.have)}</em></button>`).join("")}`;
     on(body, "#market", () => void openMarket()); on(body, "[data-daily]", (b) => void act({ type: "daily", index: Number(b.dataset.daily) }, "Đã nhận thưởng.")); on(body, "[data-quest]", (b) => void act({ type: "quest", index: Number(b.dataset.quest) }, (r) => r?.prizes ? prizes("Phần thưởng", r) : toast("Đã nhận thưởng."))); on(body, "[data-good]", (b) => trade(Number(b.dataset.good)));
-    for (const key of ["doors", "autoRice", "autoStone"] as const) $<HTMLInputElement>(`#${key}`).onchange = (e) => void act({ type: "settings", [key]: (e.target as HTMLInputElement).checked });
     const showJobs = () => { for (const k of JOB_KEYS) { $<HTMLInputElement>("#j-" + k).value = String(jobs![k]); $("#o-" + k).textContent = `${jobs![k]}% · ${num(Math.floor((h.all * jobs![k]) / 100))} người`; } }, base = jobs; showJobs();
     for (const k of JOB_KEYS) { const el = $<HTMLInputElement>("#j-" + k); el.oninput = () => { held = k; jobs = balance(base, k, Number(el.value)); $<HTMLInputElement>("#auto").checked = false; showJobs(); }; el.onchange = () => { held = ""; void act({ type: "jobs", jobs: jobs! }, "Đã chia lại nghề."); }; }
     $<HTMLInputElement>("#auto").onchange = (e) => void act({ type: "jobs", jobs: (e.target as HTMLInputElement).checked ? null : base });

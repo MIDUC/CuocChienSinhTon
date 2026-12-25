@@ -24,6 +24,7 @@ export class ClanMap {
   private app = new Application(); private root = new Container(); private ground = new Container(); private river = new Container(); private patches = new Container(); private alerts = new Graphics(); private marks = new Graphics(); private things = new Container();
   private cache = new Map<string, Baked>(); private icons = new Map<string, string>(); private built = new Map<number, { cell: number; sprite: Sprite }>(); private walkers: Walker[] = [];
   private parcels: (readonly number[])[] = []; private free: (k: number) => boolean = (k) => !this.cells[k]; private cells: readonly number[] = []; private zoom = 1; private x = 0; private y = 0; private span = { x0: 0, x1: 0, y0: 0, y1: 0 };
+  private cleared = -1;
   private water = new Set<string>();
   private wet = (i: number,j: number) => this.water.has(i + "," + j);
   private landKey = ""; private patchKey = ""; private crowdKey = ""; private pointers = new Map<number, { x: number; y: number }>(); private moved = 0; private ready = false;
@@ -42,7 +43,7 @@ export class ClanMap {
     await loadPortraits();
     this.ready = true; this.controls();
     new ResizeObserver(() => this.view()).observe(this.host);
-    document.addEventListener("visibilitychange", () => { if (document.hidden) this.app.stop(); else this.app.start(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden || this.fighting) this.app.stop(); else this.app.start(); });
   }
   /** Ảnh thật: đáy ảnh đặt ở mép trước của ô, bề ngang bằng đúng một ô. */
   private async loadPicture(id: number, url: string): Promise<void> {
@@ -55,7 +56,8 @@ export class ClanMap {
     const seed = nameSeed(v.name), landKey = `${v.name}:${season}:${v.land.parcels.length}`, grown = v.land.parcels.length !== this.parcels.length || !this.landKey.startsWith(v.name + ":");
     this.parcels = v.land.parcels.map((p) => p.at); this.cells = v.land.cells;
     if (landKey !== this.landKey) { this.landKey = landKey; this.drawLand(season, seed); }
-    if (grown) {
+    if (grown || this.cleared !== v.land.cleared) {
+      this.cleared = v.land.cleared;
       this.water.clear();
       const cells: [number,number][] = [];
       v.land.parcels.forEach((p,n) => p.terrain.forEach((kind,k) => {
@@ -108,6 +110,8 @@ export class ClanMap {
   }
   private place(b: Baked, x: number, y: number): Sprite { const s = new Sprite(b.tex); s.scale.set(b.scale); s.position.set(x + b.x, y + b.y); s.zIndex = y; return s; }
 
+  private fighting = false;
+  combat(active:boolean) { this.fighting=active; if(active) this.app.stop(); else if(!document.hidden) this.app.start(); }
   private drawLand(season: number, seed: number): void {
     for (const c of this.ground.removeChildren()) c.destroy();
     for (const [k, b] of this.cache) if (k.startsWith("land:") && !k.startsWith(`land:${season}:`)) { b.tex.destroy(true); this.cache.delete(k); }
@@ -122,8 +126,37 @@ export class ClanMap {
   }
   /** Nước, núi, linh mạch trên từng ô. Dựng lại khi có ô vừa xây hoặc vừa dỡ. */
   private drawPatches(v: ClanView): void {
-    const key = v.land.parcels.length + ":" + v.land.cells.map((c) => c ? 1 : 0).join(""); if (key === this.patchKey) return; this.patchKey = key;
+    const key = JSON.stringify(v.land.plots) + v.land.parcels.length + ":" + v.land.cells.map((c) => c ? 1 : 0).join(""); if (key === this.patchKey) return; this.patchKey = key;
     for (const c of this.patches.removeChildren()) c.destroy();
+    for (const [at,mode] of Object.entries(v.land.plots ?? {})) {
+      const [i,j]=cellXY(Number(at));
+      const tile=this.bake("plot:"+mode,()=>{
+        const g=new Graphics();
+        if(mode<=2){
+          // Cầu vồng nhẹ, mỗi tấm ván chạy ngang mặt cầu.
+          const pos=(x:number,y:number)=>[(x-y)*CELL_HW*(mode===1?1:-1),(x+y)*CELL_HH-1.8*(1-4*x*x)];
+          for(let a=-5;a<5;a++){
+            const x=a/10,z=(a+1)/10;
+            g.poly([...pos(x,-.22),...pos(z,-.22),...pos(z,.22),...pos(x,.22)]).fill(a%2?0xe8bd78:0xd49c62).stroke({color:0x68452c,width:.18});
+          }
+          for(const y of [-.22,.22]){
+            for(let a=-2;a<=2;a++){
+              const [x,h]=pos(a/4,y) as [number,number];
+              g.moveTo(x,h).lineTo(x,h-2).stroke({color:0x8a3323,width:.48}).circle(x,h-2,.36).fill(0xf4c66d);
+              if(a>-2){const [u,v]=pos((a-1)/4,y) as [number,number];g.moveTo(u,v-1.5).lineTo(x,h-1.5).stroke({color:0x9b3727,width:.34});}
+            }
+          }
+        }else{
+          g.poly([-9,0,0,-4.5,9,0,0,4.5]).fill(0x946643).stroke({color:0xe6be88,width:.6});
+          for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){
+            const x=(a-b)*1.65,y=(a+b)*.82;
+            g.ellipse(x,y,1.25,.78).fill(0x346742).circle(x-.44,y-.48,.63).fill(0x82ae54).circle(x+.3,y-.84,.66).fill([0xf07428,0xc82b21,0xc6f8ff][mode-3]!);
+          }
+        }
+        return g;
+      });
+      this.patches.addChild(this.place(tile,...point(i+.5,j+.5)));
+    }
     v.land.parcels.forEach((p, n) => p.terrain.forEach((kind, c) => {
       const k = n * 100 + c, vein = p.veins.includes(c), built = !!v.land.cells[k]; if (kind !== 2 && !vein) return;
       const [i, j] = cellXY(k), look = k % 4;

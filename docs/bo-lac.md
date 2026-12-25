@@ -179,3 +179,11 @@ Tài khoản: `POST /api/auth/password` `{password, next}` đổi mật khẩu v
 - Người que trong trận vẽ bằng nét, chưa dùng ảnh thật.
 - Thiên kiếp từ Trúc Cơ lên Kim Đan trở đi: đột phá hỏng có 15% chết, trừ nhân vật quay ra (`TRIBULATION_*`).
 - Khác bảng của Duc: chung cư mở từ Đại bộ lạc (bảng ghi Tông tộc); mỗi hệ có một chỗ tu mở ngay từ Thôn trại.
+
+## Khai hoang, vườn thuốc và vòng quay (bản lưu 10)
+
+- Hũ giữ năm món và mốc đảm bảo cũ. Mỗi lượt thêm một phần trên vòng tám ô đồng xác suất. Hũ có 3 ô chìa bạc và 3 ô thẻ vườn. Rương bạc có 3 ô chìa vàng. Rương vàng có 5 ô thẻ mở đất. Quay nhiều lượt hiện kết quả từng lượt, kim dừng ở phần đầu tiên.
+- Sự kiện Vượt thiên môn trong Thành tựu phát một chìa Tử Kim khi nhận từng mốc 1, 5, 10, 20, 30, 40, 50 ải. Làng cũ nhận được các mốc đã vượt. Mỗi rương dùng một chìa tương ứng.
+- Chạm ô núi hoặc nước trống để dùng một thẻ chuyển thành đồng bằng vĩnh viễn, không mở thêm mảnh ngoài biên. Cầu gỗ là trang trí miễn phí trên ô nước, có hai hướng. Dỡ cầu trước khi lấp sông.
+- Làng bắt đầu với một thẻ vườn Linh chi. Chọn đồng bằng trống để trồng. Vườn cho một cây mỗi năm và hoàn thẻ khi thu hồi. Trong Túi đồ, chế Linh chi thành 4 dược liệu, Nhân sâm thành 2 dược liệu và 1 linh dược, Tuyết liên thành 2 linh dược. Lò đan vẫn dùng nguyên liệu đã chế.
+- Túi đồ hiển thị kho chung. Thẻ thể chất trong hồ sơ mở mô tả khi chạm. Thành tựu giữ lại mục quản lý nghề, nhiệm vụ và chợ.

@@ -2,6 +2,8 @@ import { Texture } from "pixi.js";
 import type { BuildingRow, ArtRow } from "../../../server/src/clan/catalog.js";
 
 const sheets = {
+  skills: [new URL("./atlas/skills.webp", import.meta.url),[313,627,941],[313,627,941]],
+  adventure: [new URL("./atlas/adventure.webp", import.meta.url),[318,627,926],[302,615,931]],
   gear: [new URL("./atlas/gear.png", import.meta.url), [250,501,751,1002], [251,502,752,999]],
   v2: [new URL("./atlas/v2.png", import.meta.url), [204,414,619,831,1041], [206,408,621,832,1030]],
   villageback: [new URL("./atlas/villageback.png", import.meta.url), [244,492,743,995], [245,471,719,970]],
@@ -13,7 +15,7 @@ const sheets = {
 } as const;
 type Sheet = keyof typeof sheets;
 const urls = new Map<string, string>();
-const symbols: HTMLCanvasElement[] = [];
+const skills: HTMLCanvasElement[] = [], beasts: HTMLCanvasElement[] = [];
 const textures = new Map<string, Texture>();
 
 /** Tách theo khe trống thực tế giữa các hình, chỉ làm một lần cho cả làng. */
@@ -30,7 +32,8 @@ async function unpack(sheet: Sheet) {
     const w = xs[col+1]! - xs[col]!, h = ys[row+1]! - ys[row]!;
     const pixels = ctx.getImageData(xs[col]!, ys[row]!, w, h), d = pixels.data;
     let left = w, right = 0, top = h, bottom = 0;
-    for (let i = 0; i < d.length; i += 4) {
+    if (sheet === "skills" || sheet === "adventure") { left = top = 0; right = w-1; bottom = h-1; }
+    else for (let i = 0; i < d.length; i += 4) {
       const spill = Math.min(d[i]!, d[i+2]!) - d[i+1]!;
       if (spill > 150 && d[i]! > 195 && d[i+2]! > 180) { d[i+3] = 0; continue; }
       if ((spill > 32 && sheet !== "symbols" && sheet !== "goods") || (spill > 60 && d[i]! > 205 && d[i+2]! > 180)) {
@@ -42,7 +45,14 @@ async function unpack(sheet: Sheet) {
     const tile = document.createElement("canvas"), key = sheet + (row * (xs.length - 1) + col);
     tile.width = right - left + 1; tile.height = bottom - top + 1;
     tile.getContext("2d")!.putImageData(pixels,-left,-top);
-    if (sheet === "symbols") symbols[row * 6 + col] = tile;
+    if (sheet === "skills" || sheet === "adventure") {
+      const thumb = document.createElement("canvas");
+      thumb.width = thumb.height = 128;
+      thumb.getContext("2d")!.drawImage(tile,0,0,128,128);
+      (sheet === "skills" ? skills : beasts)[row*4+col] = thumb;
+      urls.set(key, thumb.toDataURL("image/webp",.91));
+      continue;
+    }
     if (sheet !== "goods" && sheet !== "symbols" && sheet !== "gear") {
       const texture = Texture.from(tile);
       texture.source.autoGenerateMipmaps = true;
@@ -83,13 +93,17 @@ const distinct = new Map([
 export const icon = (index: number, sheet: Sheet = "symbols") => urls.has(sheet + index) ? `<img class="painted" alt="" src="${urls.get(sheet + index)}">` : "";
 export const good = (index: number) => icon(index, "goods");
 function effect(a: ArtRow) {
-  const fx = { one: 18, many: 19, heal: 20, control: 21, buff: 22, summon: 23 };
-  return a.type ? fx[a.type] : [25, 24, 19, 26][a.kind]!;
+  const fx = { one: a.path===3 ? 6 : a.path===1 ? 9 : 0, many: a.path===2 ? 10 : a.path===9 ? 7 : 1, heal: 2, control: 3, buff: 4, summon: a.path===8 ? 15 : 5 };
+  return a.type ? fx[a.type] : [8,9,10,11,12,13,4,14,15,7][a.path] ?? 8;
 }
-export const spell = (a: ArtRow) => symbols[effect(a)];
+export const spell = (a: ArtRow) => skills[effect(a)];
+export function beast(name:string) {
+  const kinds: Record<string,number> = {"Sói xám":0,"Lợn rừng":1,"Vượn núi":2,"Gấu đen":3,"Hổ vằn":4,"Hổ Vương":5,"Xà tinh":6,"Báo ma":7,"Thanh xà":6,"Lang yêu":0,"Yêu Vương":7};
+  return beasts[kinds[name] ?? 7];
+}
 export function manual(a: ArtRow) {
   const main = effect(a);
-  return `<i class="manual g${a.grade}">${icon(main)}${icon(6 + a.path)}</i>`;
+  return `<i class="manual g${a.grade}">${icon(main,"skills")}${icon(6 + a.path)}</i>`;
 }
 
 /** Mỗi loại dùng chung hình nền theo công dụng, ưu tiên ảnh riêng theo mã nếu có. */

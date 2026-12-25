@@ -234,3 +234,25 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 .tribe .relic-panel .gear-slots img.painted{width:min(10vw,54px);height:min(10vw,54px)}
 .relic-panel .gear-title{flex-wrap:wrap;color:#815521}
 .relic-panel small{line-height:1.45}
+
+/* Túi đồ, vòng quay và mốc sự kiện. */
+.tribe .baggrid,.tribe .chests{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}
+.baggrid>div,.tribe .chests button{display:flex;align-items:center;justify-content:center;flex-direction:column;border:1px solid #d7c69e;border-radius:9px;background:#f6f0df;min-width:0;font-size:12px;line-height:1.25;text-align:center;padding:6px 1px;gap:3px;color:#594126}
+.tribe .chests button[aria-pressed=true]{background:#ffedb5;border:2px solid #26735f;color:#234337}
+.tribe .baggrid img.painted,.tribe .baggrid .key,.tribe .chests img.painted{width:44px;height:44px;object-fit:contain}
+.tribe .turn{position:relative;margin:19px auto 8px;width:250px;height:250px;display:grid;place-items:center;isolation:isolate}
+.turn:before{content:"";position:absolute;z-index:2;top:-10px;border:12px solid transparent;border-top:24px solid #b23720;filter:drop-shadow(0 1px 1px #60341d)}
+.disc{position:absolute;inset:0;background:repeating-conic-gradient(from -22.5deg,#f9e4b4 0 44deg,#a87a38 44deg 45deg,#c7e1ca 45deg 89deg,#a87a38 89deg 90deg);border:6px double #ae7634;box-shadow:0 3px 7px #65422240,inset 0 0 11px #b27a40;border-radius:50%;display:grid;place-items:center}
+.disc span{display:grid;justify-items:center;position:absolute;color:#54361b;font:700 12px Georgia}
+.tribe .disc img.painted,.disc svg,.tribe .won img.painted,.won svg{width:34px;height:34px;object-fit:contain}
+.tribe .turn>img.painted{width:76px;height:76px;background:#204e48;border:4px double #edbe61;border-radius:50%;padding:6px;z-index:1}
+.festival,.won>div{display:flex;gap:8px;align-items:center;margin:10px 0;background:#f5e6ca;border-radius:10px;padding:8px;color:#613a20}
+.festival div{flex:1}.festival small{display:block}.tribe .festival img.painted{width:46px;height:46px}
+.tribe .odds{font-size:13px;text-align:center;color:#645033}
+.tribe #land-tools img.painted{width:28px;height:28px}
+.tribe .trait-tags,.achieved{display:flex;flex-wrap:wrap;gap:5px;padding:0;list-style:none}
+.tribe .trait-tags button,.achieved span,.tribe #trait-note{color:#235747;background:#e2efdf;border:1px solid #b3ccb2;padding:5px 9px;font-size:13px;border-radius:14px}
+.tribe .trait-tags button[aria-expanded=true]{color:white;background:#226551}
+.tribe .trait-tags img.painted{width:20px;height:20px}
+.tribe .manual img:first-child{border-radius:7px}
+@media(max-width:760px){.tribe nav button{flex:1;min-width:0;font-size:11px}.tribe nav button[data-tab=book]{flex:1.35}}

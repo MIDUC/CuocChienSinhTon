@@ -1,3 +1,4 @@
+import { traitTags } from "./traitTags.js";
 import type { ClanView } from "../../../server/src/clan/play.js";
 import { CHESTS, HERBS, ITEMS, MILESTONES, WHEELS, YIELDS } from "../../../server/src/clan/adventure.js";
 import { GOODS, PILLS, ARTS } from "../../../server/src/clan/catalog.js";
@@ -31,7 +32,8 @@ export function spinResult(tier:number,sectors:number[]) {
 export function inventory(v: ClanView) {
   const tile=(img:string,name:string,n:number)=> n ? `<div>${img}<b>${name}</b><small>×${n}</small></div>`:"";
   const section=(name:string,html:string)=>html?`<h3>${name}</h3><div class="baggrid">${html}</div>`:"";
-  return section("Vật phẩm",v.bag.items.map((n,i)=>tile(picture(i),ITEMS[i]!,n)).join("") + tile(art(8),"Lượt hũ",v.gacha.free)+tile(icon(8,"skills"),"Linh phách",v.bag.essence)+tile(icon(27),"Rương dân sinh",v.chests.home)+tile(icon(27),"Rương nghề",v.chests.trade)+v.speedCards.map(x=>tile(icon(29),"Tăng "+x.years+" năm",x.count)).join("")+v.traitCards.map(x=>tile(icon(28),x.name,1)).join(""))+
+  return section("Vật phẩm",v.bag.items.map((n,i)=>tile(picture(i),ITEMS[i]!,n)).join("") + tile(art(8),"Lượt hũ",v.gacha.free)+tile(icon(8,"skills"),"Linh phách",v.bag.essence)+tile(icon(27),"Rương dân sinh",v.chests.home)+tile(icon(27),"Rương nghề",v.chests.trade)+v.speedCards.map(x=>tile(icon(29),"Tăng "+x.years+" năm",x.count)).join(""))+
+    (v.traitCards.length?"<h3>Thẻ thể chất</h3>"+traitTags(v.traitCards):"")+
     '<p>Chạm ô đất để trồng vườn. Chạm núi hoặc nước để dùng thẻ mở đất.</p>'+
     HERBS.map((h,i)=>v.bag.items[7+i]?`<button class="wide" data-process="${i}">Chế ${h} → ${YIELDS[i]![0]} dược liệu + ${YIELDS[i]![1]} linh dược</button>`:"").join("")+
     section("Đan dược",v.alchemy.pills.map((n,i)=>tile(icon(30+i%6),PILLS[i]!.name,n)).join(""))+

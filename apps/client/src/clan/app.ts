@@ -1,3 +1,4 @@
+import {loadScenes} from "./motion.js";
 import { MOVES, rehearsal } from "./battleFx.js";
 import { MONSTERS, roleText } from "../../../server/src/clan/monsters.js";
 import { traitTags, toggleTrait } from "./traitTags.js";
@@ -102,7 +103,7 @@ export async function play(src: Source): Promise<void> {
 
   async function start(first: ClanView) {
     v = first;
-    await Promise.all([loadIllustrations(),loadMonsters().catch(e=>console.warn("Thiếu hình quái",e))]);
+    await Promise.all([loadScenes(),loadIllustrations(),loadMonsters().catch(e=>console.warn("Thiếu hình quái",e))]);
     root.innerHTML = `<div class="map"><div class="zoom"><button id="center-village" aria-label="Căn giữa làng" title="Căn giữa làng">⌖</button><button id="out" aria-label="Thu nhỏ">−</button><button id="in" aria-label="Phóng to">+</button></div></div>
       <header><button id="crest" aria-label="Thông tin bộ lạc và cài đặt" title="Thông tin bộ lạc và cài đặt"><span aria-hidden="true"></span></button><h1 class="vh"></h1><div class="res"></div>${testTools ? `<div class="skip"><span>Tua thử</span>${[1, 4, 12].map((n) => `<button data-skip="${n}" title="Tua thử ${n} năm" aria-label="Tua thử ${n} năm">⏩${n}</button>`).join("")}</div>` : ""}<button id="year" aria-label="Năm"><small>Năm</small><b></b></button></header>
       <section class="goal${innerWidth <= 760 ? " shut" : ""}"></section><nav>${Object.entries(TABS).map(([k, t], i) => `<button data-tab="${k}">${k==="bag"?icon(12,"adventure"):icon(k==="book"?5:i)}${t}</button>`).join("")}</nav>
@@ -180,7 +181,23 @@ export async function play(src: Source): Promise<void> {
   const terrain = (cell: number) => v.land.parcels[Math.floor(cell / 100)]!.terrain[cell % 100]!;
   /** Ô đặt được công trình này: trống, đúng địa hình; riêng chung cư đè được lên nhà thường. */
   const can = (b: BuildingRow) => (k: number) => { const c = v.land.cells[k]; return !v.land.plots?.[k] && !queued(k) && fits(b, terrain(k)) && (!c || (b.id === B.apartment && cellId(c) !== B.apartment && isHome(BUILDINGS.get(cellId(c))!))); };
-  function stop() { brush = undefined; moving = -1; hideCard(); map.setMode("tap"); bar(); }
+  let expanding=false;
+  function expandMode(){
+    if(!v.land.lots)return toast("Cần khởi động lại máy chủ để mở đất.");
+    stop();tab=undefined;panel();expanding=true;map.startExpand();bar();
+  }
+  function expansionBar(el:HTMLElement){
+    el.hidden=false;root.classList.add("placing");
+    el.innerHTML='<div><b>Mở đất 5 × 5</b><small>Kéo mảnh vàng hoặc chạm một dấu + bên cạnh làng.</small></div><button id="abort-lot">Hủy</button><button id="buy-lot" class="main">Mở · 1 thẻ</button>';
+    on(el,"#abort-lot",()=>{stop();map.fit();});
+    on(el,"#buy-lot",()=>{
+      const edge=map.selected;
+      if(!edge)return toast("Chọn mảnh liền cạnh làng.");
+      const [x,y]=edge;
+      void act({type:"expand",x,y},"Đã mở thêm 25 ô đất.").then(ok=>{if(ok){stop();map.fit();}});
+    });
+  }
+  function stop() { expanding=false; brush = undefined; moving = -1; hideCard(); map.setMode("tap"); bar(); }
   function hideCard() { picked = -1; wrecking = false; $(".card").hidden = true; }
   function tap(cell: number) {
     if (moving >= 0) { const from = moving; if (cell >= 0 && cell !== from) void act({ type: "move", from, to: cell }, "Đã dời công trình.").then((ok) => { if (ok) stop(); }); return; }
@@ -193,9 +210,10 @@ export async function play(src: Source): Promise<void> {
     const b = BUILDINGS.get(id)!, at = picked >= 0 && can(b)(picked) ? picked : -1; hideCard(); brush = { id, grade: g, facing: 0 }; map.setMode("place", id, can(b)); bar();
     if (at >= 0) void place([at]);
   }
-  const price = (b: BuildingRow, level: number) => { const c = costOf(b, level); return `${num(c.wood)} gỗ${c.stone ? `, ${num(c.stone)} đá` : ""}${level > 1 ? `, ${num(c.work)} công` : ""}`; };
+  const price = (b: BuildingRow, level: number) => { const c = costOf(b, level); if(!c.wood&&!c.stone)return "Miễn vật liệu"; return `${num(c.wood)} gỗ${c.stone ? `, ${num(c.stone)} đá` : ""}${level > 1 ? `, ${num(c.work)} công` : ""}`; };
   async function place(cells: number[]) {
     if (!brush) return; const { id, grade: g } = brush, n = Math.min(cells.length, stock(id, g)), b = BUILDINGS.get(id)!;
+    if(isHome(b)&&!v.land.lots)return toast("Máy chủ cũ vẫn tính phí nhà ở. Hãy khởi động lại máy chủ trước khi đặt.");
     await act({ type: "place", id, grade: g, facing: brush.facing, cells: cells.slice(0, n) }, n < cells.length ? `Kho chỉ còn ${n} thẻ, đã đặt ${n} ô.` : `Đã đặt ${n > 1 ? `${n} ` : ""}${b.name}.`);
   }
   function preview(count: number): boolean {
@@ -206,11 +224,12 @@ export async function play(src: Source): Promise<void> {
     const line = root.querySelector<HTMLElement>("#estimate");
     if (line) {
       line.classList.toggle("bad", !ok);
-      line.textContent = `${count ? n + " ô" : "Mỗi ô"} · ${num(wood)} gỗ · ${num(stone)} đá${ok ? "" : " · Thiếu vật liệu"}`;
+      line.textContent = wood+stone===0 ? n+" thẻ · Miễn vật liệu" : `${count ? n + " ô" : "Mỗi ô"} · ${num(wood)} gỗ · ${num(stone)} đá${ok ? "" : " · Thiếu vật liệu"}`;
     }
     return ok;
   }
   function bar() {
+    if(expanding)return expansionBar($(".bar"));
     const el = $(".bar"), show = !!brush || moving >= 0; el.hidden = !show; root.classList.toggle("placing", show); if (!show) return;
     const b = BUILDINGS.get(brush ? brush.id : cellId(v.land.cells[moving]!))!;
     el.innerHTML = brush ? `<img class="painted" alt="" src="${map.icon(b.id, 1, brush.facing)}" style="transform:scaleX(${brush.facing % 2 ? -1 : 1})"><div><b>${esc(b.name)} ×${stock(brush.id, brush.grade)}</b><small id="estimate"></small></div><button id="turn" aria-label="Xoay trước khi đặt">↻ Xoay</button><button class="main">Xong</button>` : `<div><b>Dời ${esc(b.name)}</b><small>Chạm ô mới. Ô đã có công trình thì hai cái đổi chỗ.</small></div><button>Thôi</button>`;
@@ -257,7 +276,9 @@ export async function play(src: Source): Promise<void> {
     if (!first && held) return;
     drawn = tab;
     if (tab === "build") { if (first) buildShell(body); buildList(); } else if (tab === "people") { if (first) peopleShell(body); void peopleList(); } else if (tab === "cult") cultPanel(body); else if (tab === "war") warPanel(body); else if (tab === "pull") pullPanel(body); else if(tab==="bag") {
-      body.innerHTML=v.bag ? inventory(v)+'<h3>Thẻ công trình</h3><div class="baggrid">'+v.cards.filter(x=>x.count).map(x=>`<div><img class="painted" src="${map.icon(x.id,1)}" alt=""><b>${esc(BUILDINGS.get(x.id)!.name)}</b><small>${GRADES[x.grade]} ×${x.count}</small></div>`).join("")+'</div>':"Cần khởi động lại máy chủ.";
+      body.innerHTML=v.bag ? inventory(v)+'<h3>Thẻ công trình</h3><div class="baggrid">'+v.cards.filter(x=>x.count).map(x=>`<button class="stock-card" data-stock="${x.id}" data-grade="${x.grade}" ${BUILDINGS.get(x.id)!.tier>v.tier.index?"disabled":""}><img class="painted" src="${map.icon(x.id,1)}" alt=""><b>${esc(BUILDINGS.get(x.id)!.name)}</b><small>${GRADES[x.grade]} ×${x.count}</small></button>`).join("")+'</div>':"Cần khởi động lại máy chủ.";
+      on(body,"[data-expand]",expandMode);
+      on(body,"[data-stock]",b=>{tab=undefined;panel();picked=-1;choose(Number(b.dataset.stock),Number(b.dataset.grade));});
       on(body,"[data-process]",b=>void act({type:"processHerb",herb:Number(b.dataset.process)},"Đã chế thuốc vào kho."));
     } else bookPanel(body);
     body.scrollTop = top;
@@ -266,7 +287,8 @@ export async function play(src: Source): Promise<void> {
   // Xây
   const all = [...BUILDINGS.values()], groups = [...new Set(all.map((b) => b.group))];
   function buildShell(body: HTMLElement) {
-    body.innerHTML = `<div id="land-tools"></div><div id="queue"></div><h3>Thẻ trong kho</h3><input type="search" id="find-card" aria-label="Tìm thẻ công trình" placeholder="Tìm tên, ngành hoặc sản phẩm…" value="${esc(filter.text)}"><div class="row"><select id="terrain" aria-label="Địa hình"><option value="">Mọi địa hình</option>${TERRAINS.map((t, k) => `<option value="${k}"${filter.terrain === String(k) ? " selected" : ""}>Hợp ${t.toLowerCase()}</option>`).join("")}</select><select id="group" aria-label="Ngành"><option value="">Mọi ngành</option>${groups.map((g) => `<option${g === filter.group ? " selected" : ""}>${esc(g)}</option>`).join("")}</select></div><div class="list"></div><button id="fuse">Ghép 3 thẻ thừa lấy 1 thẻ khác</button>`;
+    body.innerHTML = `${v.bag?.items[3]?`<button class="wide" data-expand>Mở đất 5 × 5 · Còn ${v.bag.items[3]} thẻ</button>`:""}<div id="land-tools"></div><div id="queue"></div><h3>Thẻ trong kho</h3><input type="search" id="find-card" aria-label="Tìm thẻ công trình" placeholder="Tìm tên, ngành hoặc sản phẩm…" value="${esc(filter.text)}"><div class="row"><select id="terrain" aria-label="Địa hình"><option value="">Mọi địa hình</option>${TERRAINS.map((t, k) => `<option value="${k}"${filter.terrain === String(k) ? " selected" : ""}>Hợp ${t.toLowerCase()}</option>`).join("")}</select><select id="group" aria-label="Ngành"><option value="">Mọi ngành</option>${groups.map((g) => `<option${g === filter.group ? " selected" : ""}>${esc(g)}</option>`).join("")}</select></div><div class="list"></div><button id="fuse">Ghép 3 thẻ thừa lấy 1 thẻ khác</button>`;
+    on(body,"[data-expand]",expandMode);
     const tools = body.querySelector<HTMLElement>("#land-tools")!;
     tools.innerHTML = picked>=0 && !v.land.cells[picked] && !queued(picked) && v.bag ? landTools(v,picked,terrain(picked)) : "";
     on(tools,"[data-plot]",b=>{
@@ -287,7 +309,7 @@ export async function play(src: Source): Promise<void> {
     const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replaceAll("đ", "d");
     const query = fold(filter.text.trim());
     const list = v.cards.map((c) => ({ ...c, b: BUILDINGS.get(c.id)! })).filter(({ b }) => (!query || fold(b.name + " " + b.group + " " + does(b)).includes(query)) && (!filter.group || b.group === filter.group) && (!filter.terrain || fits(b, Number(filter.terrain)))).sort((a, z) => (v.paths.open.length ? 0 : Number(z.b.effect === "cho_tu") - Number(a.b.effect === "cho_tu")) || Number(isHome(z.b)) - Number(isHome(a.b)) || Number(z.b.makes === RICE) - Number(a.b.makes === RICE) || z.grade - a.grade || a.id - z.id);
-    $(".list").innerHTML = (list.slice(0, shown).map(({ b, count, grade: g }) => { const locked = b.tier > v.tier.index; return `<button class="item" data-id="${b.id}" data-grade="${g}" title="${esc(b.name)}: ${esc(does(b))}. ${locked ? `Mở ở ${TIER_NAMES[b.tier]}` : siteText(b)}"${locked ? " disabled" : ""}><img alt="" src="${map.icon(b.id, 1)}"><span><b>${esc(b.name)}</b>${g ? ` ${grade(g)}` : ""}<small class="does">${esc(does(b))}</small>${locked ? `<small class="lock">Mở ở ${TIER_NAMES[b.tier]}</small>` : `<small class="site">${siteText(b)}</small>`}</span><em aria-label="Có ${count} thẻ">×${count}</em></button>`; }).join("") || (filter.text ? "<p>Không tìm thấy thẻ phù hợp.</p>" : "<p>Không có thẻ nào hợp. Mở rương hoặc quay ở bảng Quay để có thêm thẻ.</p>")) + (list.length > shown ? `<button id="more">Xem thêm ${list.length - shown} loại</button>` : "");
+    $(".list").innerHTML = (list.slice(0, shown).map(({ b, count, grade: g }) => { const locked = b.tier > v.tier.index; return `<button class="item" data-id="${b.id}" data-grade="${g}" title="${esc(b.name)}: ${esc(does(b))}. ${locked ? `Mở ở ${TIER_NAMES[b.tier]}` : siteText(b)}"${locked ? " disabled" : ""}><img alt="" src="${map.icon(b.id, 1)}"><span><b>${esc(b.name)}</b>${isHome(b)?"<small>Miễn vật liệu</small>":""}${g ? ` ${grade(g)}` : ""}<small class="does">${esc(does(b))}</small>${locked ? `<small class="lock">Mở ở ${TIER_NAMES[b.tier]}</small>` : `<small class="site">${siteText(b)}</small>`}</span><em aria-label="Có ${count} thẻ">×${count}</em></button>`; }).join("") || (filter.text ? "<p>Không tìm thấy thẻ phù hợp.</p>" : "<p>Không có thẻ nào hợp. Mở rương hoặc quay ở bảng Quay để có thêm thẻ.</p>")) + (list.length > shown ? `<button id="more">Xem thêm ${list.length - shown} loại</button>` : "");
     on($(".list"), ".item:not(:disabled)", (b) => choose(Number(b.dataset.id), Number(b.dataset.grade))); on($(".list"), "#more", () => { shown += PAGE; buildList(); });
   }
   function fuse(g = 0, use = new Map<number, number>(), want = 0) {
@@ -307,7 +329,7 @@ export async function play(src: Source): Promise<void> {
   const SORTS: [string, string][] = [["id", "Mới đến trước"], ["realm", "Cảnh giới"], ["apt", "Tư chất"], ["age", "Tuổi"], ["power", "Lực chiến"], ...VOCATIONS.map((n, k): [string, string] => [`voc${k}`, n])];
   const options = (rows: readonly (readonly [string, string])[], now: string) => rows.map(([k, t]) => `<option value="${k}"${k === now ? " selected" : ""}>${t}</option>`).join("");
   const sub = (p: Pick<Row, "writes" | "soldier" | "hurt" | "sex" | "age" | "rooted" | "root" | "apt" | "realm" | "realmText">) => [p.sex ? "Nam" : "Nữ", `${p.age} tuổi`, p.realm ? p.realmText : "", p.soldier ? `lính ${p.soldier.toLowerCase()}` : "", p.hurt ? `${p.hurt > R.HEAVY_PCT ? "bị thương nặng" : "bị thương"}, máu ${100 - p.hurt}%` : "", p.writes ? `đang viết sách phẩm ${ART_GRADES[p.writes]}` : "", p.rooted ? p.root ? `${p.root}, tư chất ${p.apt}` : "có linh căn, chưa đo" : ""].filter(Boolean).join(" · ");
-  const manRow = (p: Row, extra = "") => `<button class="line" data-who="${p.id}">${portrait(p)}<span>${p.pinned ? "★ " : ""}${esc(p.name)}${p.hero ? ` <i class="grade g${HERO_GRADES.indexOf(p.hero as never) + 1}">${esc(p.hero)}</i>` : ""}<small>${esc(sub(p))}</small></span><em>${extra}</em></button>`;
+  const manRow = (p: Row, extra = "") => `<button class="line" data-who="${p.id}">${portrait(p)||icon(1)}<span>${p.pinned ? "★ " : ""}${esc(p.name)}${p.hero ? ` <i class="grade g${HERO_GRADES.indexOf(p.hero as never) + 1}">${esc(p.hero)}</i>` : ""}<small>${esc(sub(p))}</small></span><em>${extra}</em></button>`;
   const vocText = (p: Row, q: PeopleQuery) => { if (q.sort === "power" || q.filter === "soldiers") return `lực chiến ${num(p.power)}`; const k = q.sort === "voc" ? q.voc : p.voc.indexOf(Math.max(...p.voc)); return `${VOCATIONS[k]} ${p.voc[k]}`; };
   function peopleShell(body: HTMLElement) {
     body.innerHTML = `<div id="life"></div><div class="row"><select id="pf" aria-label="Lọc">${options(FILTERS, people.filter)}</select><select id="ps" aria-label="Xếp theo">${options(SORTS, people.sort === "voc" ? `voc${people.voc}` : people.sort)}</select></div><div class="people"></div>`;

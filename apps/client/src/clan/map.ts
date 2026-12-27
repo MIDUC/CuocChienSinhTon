@@ -1,3 +1,4 @@
+import {gardens} from "./motion.js";
 /** Bản đồ bộ lạc. Đất và công trình nướng thành texture dùng chung, chỉ dựng lại khi ô đổi; dân đi lại trên đường giữa các ô. */
 import "pixi.js/unsafe-eval";
 import { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture } from "pixi.js";
@@ -5,6 +6,7 @@ import { MONSTERS } from "../../../server/src/clan/monsters.js";
 import { monsterArt } from "./monsterArt.js";
 import { Rng } from "@gameque/shared";
 import { BUILDINGS, isHome } from "../../../server/src/clan/catalog.js";
+import { openEdges, lotXY, type Lot } from "../../../server/src/clan/land.js";
 import { cellFacing, cellId, cellLevel, pack } from "../../../server/src/clan/land.js";
 import type { ClanView } from "../../../server/src/clan/play.js";
 import { CELL_HH, CELL_HW } from "../render/plots.js";
@@ -19,13 +21,60 @@ const point = (i: number, j: number): [number, number] => [(i - j) * CELL_HW, (i
 const SIZE = .18;
 interface Visit { k: number; cell: number; i: number; j: number; field: boolean }
 interface Baked { tex: Texture; x: number; y: number; scale: number }
-interface Walker { look: Look; box: Container; i: number; j: number; ti: number; tj: number; visit?: Visit; route?: [number,number][]; elapsed: number; duration: number; t: number; pace: number; rest: number; rng: Rng }
+interface Walker { side:number; look: Look; box: Container; i: number; j: number; ti: number; tj: number; visit?: Visit; route?: [number,number][]; elapsed: number; duration: number; t: number; pace: number; rest: number; rng: Rng }
 export interface MapEvents { encounter:()=>void; limit: () => number; preview: (count: number) => boolean; tap: (cell: number) => void; paint: (cells: number[]) => void }
 
 export class ClanMap {
   private app = new Application(); private root = new Container(); private ground = new Container(); private river = new Container(); private patches = new Container(); private alerts = new Graphics(); private marks = new Graphics(); private things = new Container();
   private cache = new Map<string, Baked>(); private icons = new Map<string, string>(); private built = new Map<number, { cell: number; sprite: Sprite }>(); private walkers: Walker[] = [];
   private parcels: (readonly number[])[] = []; private free: (k: number) => boolean = (k) => !this.cells[k]; private cells: readonly number[] = []; private zoom = 1; private x = 0; private y = 0; private span = { x0: 0, x1: 0, y0: 0, y1: 0 };
+  private lots: Lot[]=[];
+  private lotIndex=new Map<string,number>();
+  private xy(k:number):[number,number]{
+    return k<this.parcels.length*100 ? cellXY(k) : lotXY(k,this.cells.length,this.lots);
+  }
+  private at(i:number,j:number) {
+    const base=cellAt(this.parcels,i,j);
+    if(base>=0)return base;
+    const x=Math.floor(i/5),y=Math.floor(j/5), n=this.lotIndex.get(x+","+y);
+    return n===undefined ? -1 : this.parcels.length*100+n*25+5*(j-5*y)+i-5*x;
+  }
+  private borders=new Graphics();
+  private edges:[number,number][]=[];
+  selected?:[number,number];
+  private dragLot=false;
+  private landCell(g:Graphics,x:number,y:number,n:number,color:number,alpha:number,line:number) {
+    g.poly([...point(x,y),...point(x+n,y),...point(x+n,y+n),...point(x,y+n)])
+      .fill({color,alpha}).stroke({color:line,width:.38,alpha:.95});
+  }
+  startExpand(){
+    this.edges=openEdges(this.parcels.length,this.lots);
+    this.scouts.visible=false;
+    this.fit();
+    this.zoomBy(.68);
+    this.highlight(this.edges[0]);
+  }
+  endExpand(){
+    this.edges=[]; this.selected=undefined; this.borders.clear(); this.dragLot=false;
+    this.scouts.visible=true;
+  }
+  private highlight(edge?:[number,number]){
+    this.selected=edge;
+    const g=this.borders.clear();
+    for(const [x,y] of this.edges){
+      this.landCell(g,x*5,y*5,5,0xa5f6df,.37,0x267666);
+      const [u,v]=point(x*5+2.5,y*5+2.5);
+      g.circle(u,v,5).fill(0x246553).moveTo(u-2.6,v).lineTo(u+2.6,v).moveTo(u,v-2.6).lineTo(u,v+2.6).stroke({color:0xfff5d6,width:1});
+    }
+    if(!edge)return;
+    const [x,y]=edge;
+    for(let i=0;i<25;i++)this.landCell(g,x*5+i%5,y*5+Math.floor(i/5),1,0xffd570,.9,0xb48737);
+    this.landCell(g,x*5,y*5,5,0xffcf44,.1,0xfffae1);
+  }
+  private edgeAt(p:{x:number;y:number}){
+    const a=(p.x-this.root.x)/this.zoom/CELL_HW,b=(p.y-this.root.y)/this.zoom/CELL_HH;
+    return this.edges.find(([x,y])=>x===Math.floor((a+b)/10) && y===Math.floor((b-a)/10));
+  }
   private cleared = -1;
   private water = new Set<string>();
   private wet = (i: number,j: number) => this.water.has(i + "," + j);
@@ -39,7 +88,7 @@ export class ClanMap {
   async init(): Promise<void> {
     await this.app.init({ resizeTo: this.host, backgroundAlpha: 0, antialias: true, resolution: Math.min(devicePixelRatio, 2), autoDensity: true, preference: "webgl" });
     this.host.prepend(this.app.canvas); this.things.sortableChildren = true;
-    this.root.addChild(this.ground, this.river, this.patches, this.marks, this.things, this.scouts, this.previewLayer, this.alerts); this.app.stage.addChild(this.root); this.app.ticker.maxFPS = 30;
+    this.root.addChild(this.ground, this.river, this.patches, this.marks, this.things, this.scouts, this.previewLayer, this.alerts, this.borders); this.app.stage.addChild(this.root); this.app.ticker.maxFPS = 60;
     this.app.ticker.add((t) => this.walk(Math.min(100, t.deltaMS)));
     for (const b of BUILDINGS.values()) { const url = pictureOf(b.id); if (url) await this.loadPicture(b.id, url); }
     await loadPortraits();
@@ -55,8 +104,10 @@ export class ClanMap {
 
   setState(v: ClanView, season: number): void {
     if (!this.ready) return;
-    const seed = nameSeed(v.name), landKey = `${v.name}:${season}:${v.land.parcels.length}`, grown = v.land.parcels.length !== this.parcels.length || !this.landKey.startsWith(v.name + ":");
-    this.parcels = v.land.parcels.map((p) => p.at); this.cells = v.land.cells;
+    const seed=nameSeed(v.name), lots=v.land.lots??[], base=(v.land.cells.length-25*lots.length)/100;
+    const landKey=`${v.name}:${season}:${base}:${JSON.stringify(lots)}`, grown=this.cells.length!==v.land.cells.length || !this.landKey.startsWith(v.name+":");
+    this.lots=lots;this.lotIndex=new Map(lots.map(([x,y],n)=>[x+","+y,n]));
+    this.parcels = v.land.parcels.slice(0,base).map((p) => p.at); this.cells = v.land.cells;
     if (landKey !== this.landKey) { this.landKey = landKey; this.drawLand(season, seed); }
     if (grown || this.cleared !== v.land.cleared) {
       this.cleared = v.land.cleared;
@@ -64,7 +115,7 @@ export class ClanMap {
       const cells: [number,number][] = [];
       v.land.parcels.forEach((p,n) => p.terrain.forEach((kind,k) => {
         if (kind !== 1) return;
-        const xy = cellXY(n * 100 + k);
+        const xy = this.xy(n * 100 + k);
         this.water.add(xy.join(",")); cells.push(xy);
       }));
       this.river.removeChildren().forEach(c => c.destroy({ children:true }));
@@ -81,6 +132,7 @@ export class ClanMap {
   /** Chọn cách chạm: xem ô, đặt công trình `id`, hoặc chọn chỗ mới cho ô `from`. */
   setMode(mode: "tap" | "place" | "move", value = -1, free: (k: number) => boolean = (k) => !this.cells[k]): void {
     this.scouts.visible=mode==="tap";
+    this.endExpand();this.scouts.visible=mode==="tap";
     this.facing = 0; this.free = free;
     this.mode = mode; this.brush = mode === "place" ? { id: value, stroke: new Set(), painting: false, hover: -1 } : undefined;
     this.picked = mode === "place" ? -1 : value; this.host.dataset.mode = mode; this.drawMarks();
@@ -120,11 +172,30 @@ export class ClanMap {
     for (const c of this.ground.removeChildren()) c.destroy();
     for (const [k, b] of this.cache) if (k.startsWith("land:") && !k.startsWith(`land:${season}:`)) { b.tex.destroy(true); this.cache.delete(k); }
     const tiles = landTiles(this.parcels, seed), xs: number[] = [], ys: number[] = [];
+    // Chỉ vẽ thêm vành rừng sát đất mua, kể cả khi làng mở dài về một phía.
+    const seen=new Set(tiles.map(t=>t.x+","+t.y));
+    for(const [i,j] of this.lots){
+      const px=Math.floor(i/2),py=Math.floor(j/2);
+      for(let x=px-1;x<=px+1;x++)for(let y=py-1;y<=py+1;y++){
+        if(seen.has(x+","+y))continue;
+        seen.add(x+","+y);tiles.push({x,y,parcel:-1,variant:1+Math.abs(x+y)%3,terrain:"RUNG"});
+      }
+    }
     for (const t of tiles) {
       const [x, y] = point((t.x + .5) * SIDE, (t.y + .5) * SIDE);
       const s = this.place(this.bake(`land:${season}:${t.terrain}:${t.variant}:${t.parcel >= 0}`, () => landscape(t.terrain, t.parcel >= 0, season, t.variant), new Rectangle(-103, -90, 206, 145), 4), x, y);
       if (t.parcel < 0) s.alpha = .78; else { xs.push(x); ys.push(y); }
       this.ground.addChild(s);
+    }
+    for(const [x,y] of this.lots){
+      const [u,v]=point(x*5+2.5,y*5+2.5);
+      xs.push(u);ys.push(v);
+      const lot=this.bake("opened-lot",()=>{
+        const g=new Graphics();
+        for(let i=0;i<25;i++)this.landCell(g,i%5-2.5,Math.floor(i/5)-2.5,1,i%2?0xd5dfa6:0xdde5ae,1,0xe7e6be);
+        return g;
+      });
+      this.ground.addChild(this.place(lot,u,v));
     }
     this.span = { x0: Math.min(...xs) - 100, x1: Math.max(...xs) + 100, y0: Math.min(...ys) - 62, y1: Math.max(...ys) + 56 };
   }
@@ -133,7 +204,13 @@ export class ClanMap {
     const key = JSON.stringify(v.land.plots) + v.land.parcels.length + ":" + v.land.cells.map((c) => c ? 1 : 0).join(""); if (key === this.patchKey) return; this.patchKey = key;
     for (const c of this.patches.removeChildren()) c.destroy();
     for (const [at,mode] of Object.entries(v.land.plots ?? {})) {
-      const [i,j]=cellXY(Number(at));
+      const [i,j]=this.xy(Number(at));
+      const garden=gardens[mode-3];
+      if(garden){
+        const bed=new Sprite(Texture.from(garden));
+        bed.width=20;bed.height=16;bed.anchor.set(.5,.62);
+        bed.position.set(...point(i+.5,j+.5));this.patches.addChild(bed);continue;
+      }
       const tile=this.bake("plot:"+mode,()=>{
         const g=new Graphics();
         if(mode<=2){
@@ -163,7 +240,7 @@ export class ClanMap {
     }
     v.land.parcels.forEach((p, n) => p.terrain.forEach((kind, c) => {
       const k = n * 100 + c, vein = p.veins.includes(c), built = !!v.land.cells[k]; if (kind !== 2 && !vein) return;
-      const [i, j] = cellXY(k), look = k % 4;
+      const [i, j] = this.xy(k), look = k % 4;
       this.patches.addChild(this.place(this.bake(`patch:${kind}:${vein}:${built}:${look}`, () => patch(kind === 2 ? 2 : 0, vein, built, look)), ...point(i + .5, j + .5)));
     }));
   }
@@ -173,7 +250,7 @@ export class ClanMap {
     for (const [k, old] of this.built) if (look[k] !== old.cell) { old.sprite.destroy(); this.built.delete(k); }
     look.forEach((cell, k) => {
       if (!cell || this.built.has(k)) return;
-      const [i, j] = cellXY(k), real = Math.abs(cell), sprite = this.place(this.building(cellId(real), cellLevel(real), cellFacing(real)), ...point(i + .5, j + .5));
+      const [i, j] = this.xy(k), real = Math.abs(cell), sprite = this.place(this.building(cellId(real), cellLevel(real), cellFacing(real)), ...point(i + .5, j + .5));
       if (cellFacing(real) % 2) {
         sprite.anchor.x = 1;
         sprite.scale.x *= -1;
@@ -183,15 +260,15 @@ export class ClanMap {
     });
     // Dấu than đỏ: công trình không chạy vì chưa có người quản lý hoặc thiếu hàng. Mũi tên vàng: đang chờ nâng cấp.
     const g = this.alerts; g.clear();
-    v.land.cells.forEach((cell, k) => { if (!cell || v.land.runs[k] || isHome(BUILDINGS.get(cellId(cell))!)) return; const [i, j] = cellXY(k), [x, y] = point(i + .5, j + .5); g.circle(x + 5, y - 12, 2.6).fill(0xd8432f).stroke({ color: 0xffffff, width: .6 }).rect(x + 4.6, y - 13.5, .8, 1.9).fill(0xffffff).circle(x + 5, y - 10.7, .45).fill(0xffffff); });
-    for (const q of v.queue) if (q.level > 1) { const [i, j] = cellXY(q.cell), [x, y] = point(i + .5, j + .5); g.poly([x - 5, y - 15, x - 2.4, y - 11.8, x - 4, y - 11.8, x - 4, y - 9.4, x - 6, y - 9.4, x - 6, y - 11.8, x - 7.6, y - 11.8]).fill(0xf0b73a).stroke({ color: 0x3b4466, width: .5 }); }
+    v.land.cells.forEach((cell, k) => { if (!cell || v.land.runs[k] || isHome(BUILDINGS.get(cellId(cell))!)) return; const [i, j] = this.xy(k), [x, y] = point(i + .5, j + .5); g.circle(x + 5, y - 12, 2.6).fill(0xd8432f).stroke({ color: 0xffffff, width: .6 }).rect(x + 4.6, y - 13.5, .8, 1.9).fill(0xffffff).circle(x + 5, y - 10.7, .45).fill(0xffffff); });
+    for (const q of v.queue) if (q.level > 1) { const [i, j] = this.xy(q.cell), [x, y] = point(i + .5, j + .5); g.poly([x - 5, y - 15, x - 2.4, y - 11.8, x - 4, y - 11.8, x - 4, y - 9.4, x - 6, y - 9.4, x - 6, y - 11.8, x - 7.6, y - 11.8]).fill(0xf0b73a).stroke({ color: 0x3b4466, width: .5 }); }
   }
   turnPreview(facing: number) { this.facing = facing; this.drawMarks(); }
 
   private drawMarks(): void {
     for (const item of this.previewLayer.removeChildren()) item.destroy();
     const g = this.marks; g.clear();
-    const quad = (k: number) => { const [i, j] = cellXY(k); return [...point(i, j), ...point(i + 1, j), ...point(i + 1, j + 1), ...point(i, j + 1)]; };
+    const quad = (k: number) => { const [i, j] = this.xy(k); return [...point(i, j), ...point(i + 1, j), ...point(i + 1, j + 1), ...point(i, j + 1)]; };
     if (this.mode !== "tap") for (let k = 0; k < this.cells.length; k++) if (this.free(k)) g.poly(quad(k)).fill({ color: 0xffffff, alpha: .16 }).stroke({ color: 0xffffff, width: .5, alpha: .7 });
     if (this.brush) {
       const { hover, stroke, id } = this.brush;
@@ -200,7 +277,7 @@ export class ClanMap {
       if (hover >= 0 && !this.free(hover)) g.poly(quad(hover)).fill({ color: 0xff6b5a, alpha: .6 });
       const b = this.building(id, 1, this.facing);
       for (const k of cells) {
-        const [i,j] = cellXY(k), s = this.place(b, ...point(i+.5,j+.5));
+        const [i,j] = this.xy(k), s = this.place(b, ...point(i+.5,j+.5));
         if (this.facing % 2) { s.anchor.x = 1; s.scale.x *= -1; }
         s.alpha = .76;
         if (!valid) s.tint = 0xff7566;
@@ -212,7 +289,7 @@ export class ClanMap {
   }
 
   /** Đường đi là các mép ô, nên làng xây kín vẫn đi được. */
-  private onRoad(i: number, j: number): boolean { return cellAt(this.parcels, i, j) >= 0 && cellAt(this.parcels, i - 1, j - 1) >= 0; }
+  private onRoad(i: number, j: number): boolean { return this.at(i, j) >= 0 && this.at(i - 1, j - 1) >= 0; }
   /** Giữ người đang đi, chỉ thêm bớt phần chênh, để làng không nháy khi số liệu đổi. */
   private populate(looks: Look[], seed: number): void {
     const want = new Map<Look, number>(); for (const l of looks) want.set(l, (want.get(l) ?? 0) + 1);
@@ -223,38 +300,50 @@ export class ClanMap {
     });
     let k = this.walkers.length;
     for (const [look, n] of want) for (let c = 0; c < n; c++) {
-      const rng = new Rng((seed + Math.imul(++k, 0x9e3779b1)) >>> 0), [px, py] = rng.pick(this.parcels) as [number, number], x = px * SIDE, y = py * SIDE;
-      let i = x + 1 + rng.int(9), j = y + 1 + rng.int(9);
+      const rng = new Rng((seed + Math.imul(++k, 0x9e3779b1)) >>> 0), index=rng.int(this.cells.length), side=index<this.parcels.length*100?SIDE:5;
+      const [x,y]=this.xy(index-index%(side*side));
+      let i = x + 1 + rng.int(side-1), j = y + 1 + rng.int(side-1);
       for (let tries = 0; tries < 81 && this.wet(i,j) && this.wet(i-1,j) && this.wet(i,j-1) && this.wet(i-1,j-1); tries++) {
-        if (++i === x + SIDE) { i = x + 1; j = y + 1 + (j-y)%9; }
+        if (++i === x + side) { i = x + 1; j = y + 1 + (j-y)%(side-1); }
       }
       const body = look === "child" ? undefined : walkerTexture(seed + k, look === "elder");
       const b = this.bake(`person:${look}:${body?.uid ?? 0}`, () => person(look, body), undefined, 8), art = new Sprite(b.tex), box = new Container();
-      art.position.set(b.x, b.y); box.addChild(art); box.scale.set(SIZE); this.things.addChild(box);
-      const w: Walker = { look, box, i, j, ti: i, tj: j, elapsed: 0, duration: 0, t: 1, pace: 2950 + rng.int(1550), rest: rng.int(3600), rng };
+      art.position.set(b.x,b.y);box.addChild(art);
+      if(!flies(look)){
+        // Tách gấu áo và hai chân trên cùng một texture, không đổi mặt hay nghề.
+        const bottom=-b.y-3, split=-b.x;
+        const part=(x:number,y:number,width:number,height:number)=>new Texture({source:b.tex.source,frame:new Rectangle(x,y,width,height)});
+        art.texture=part(0,0,b.tex.width,bottom+.2);
+        for(const [x,width] of [[0,split],[split,b.tex.width-split]] as const){
+          const foot=new Sprite(part(x,bottom,width,b.tex.height-bottom));
+          foot.position.set(x+b.x,-3);box.addChild(foot);
+        }
+      }
+      box.scale.set(SIZE);this.things.addChild(box);
+      const w: Walker = { side, look, box, i, j, ti: i, tj: j, elapsed: 0, duration: 0, t: 1, pace: 2950 + rng.int(1550), rest: rng.int(3600), rng };
       this.walkers.push(w); this.put(w, 0);
     }
   }
   /** Đi trong mảnh đang sống. Đường nằm trên mép các ô, kể cả giữa hai ô đã xây. */
   private destination(w: Walker): Visit {
-    const px = Math.floor(w.i / SIDE) * SIDE, py = Math.floor(w.j / SIDE) * SIDE;
-    const start = cellAt(this.parcels, px, py);
+    const {side}=w, px=Math.floor(w.i/side)*side, py=Math.floor(w.j/side)*side;
+    const start = this.at(px, py);
     const places: Visit[] = [], fields: Visit[] = [];
-    for (let k = start; k < start + 100; k++) {
+    for (let k = start; k < start + side*side; k++) {
       const cell = this.cells[k]; if (!cell) continue;
       const b = BUILDINGS.get(cellId(cell))!, field = b.group === "Trồng trọt" && !/kho|phân/i.test(b.name);
       if (field ? w.look !== "farm" : !isHome(b) && (w.look === "child" || b.site === 2)) continue;
-      const [x, y] = cellXY(k);
-      const site = { k, cell, field, i: Math.min(x + 1, px + 9), j: Math.min(y + 1, py + 9) };
+      const [x, y] = this.xy(k);
+      const site = { k, cell, field, i: Math.min(x + 1, px + side-1), j: Math.min(y + 1, py + side-1) };
       (field ? fields : places).push(site);
     }
     if (fields.length && w.rng.int(4)) return w.rng.pick(fields);
     if (places.length && w.rng.int(3)) return w.rng.pick(places);
-    return { i: px + 1 + w.rng.int(9), j: py + 1 + w.rng.int(9), k: -1, field: false, cell: 0 };
+    return { i: px + 1 + w.rng.int(side-1), j: py + 1 + w.rng.int(side-1), k: -1, field: false, cell: 0 };
   }
 
   private visit(w: Walker, site: Visit, ms: number) {
-    const [x, y] = cellXY(site.k);
+    const [x, y] = this.xy(site.k);
     w.elapsed += ms;
     const f = Math.min(1, w.elapsed / 1800, Math.max(0, (w.duration - w.elapsed) / 1800));
     const work = f === 1 && site.field;
@@ -279,7 +368,7 @@ export class ClanMap {
   // Chọn hai cạnh biên nhìn thấy từ cổng làng. Không chiếm ô đất hay cản đặt nhà.
   private patrol(v:ClanView){
     const stage=Math.min(v.army.stage,v.army.open-1);
-    const key=stage+":"+this.parcels.length;
+    const key=stage+":"+this.cells.length;
     if(this.patrolKey===key)return;
     this.patrolKey=key;
     this.scouts.removeChildren().forEach(c=>c.destroy({children:true}));
@@ -287,11 +376,11 @@ export class ClanMap {
     for(const dir of [-1,1]){
       const picture=monsterArt(MONSTERS[stage*2+(dir===1?1:0)]!);
       if(!picture)continue;
-      const edges=this.parcels.map(p=>[p[0]!*SIDE,p[1]!*SIDE] as const)
-        .filter(([i,j])=>cellAt(this.parcels,i+(dir===1?SIDE:0),j+(dir===-1?SIDE:0))<0)
+      const edges=[...this.parcels.map(p=>[p[0]!*SIDE,p[1]!*SIDE,10] as const),...this.lots.map(([x,y])=>[x*5,y*5,5] as const)]
+        .filter(([i,j,w])=>this.at(i+(dir===1?w:0),j+(dir===-1?w:0))<0)
         .sort(([a,b],[c,d])=>dir*((c-d)-(a-b)));
-      const [i,j]=edges[0]!;
-      const [x,y]=point(i+(dir===1?SIDE+1.25:3.5),j+(dir===-1?SIDE+1.25:3.5));
+      const [i,j,width]=edges[0]!;
+      const [x,y]=point(i+(dir===1?width+1.25:width*.35),j+(dir===-1?width+1.25:width*.35));
       const box=new Container(), body=new Sprite(Texture.from(picture));
       body.anchor.set(.5,.9);
       body.scale.set(-dir*17/picture.width,17/picture.height);
@@ -327,10 +416,10 @@ export class ClanMap {
       }
       w.t += ms / (flies(w.look) ? w.pace * .5 : w.pace);
       if (w.t >= 1) {
-        w.i = w.ti; w.j = w.tj; w.t = 0;
+        w.i = w.ti; w.j = w.tj; w.t -= 1;
         if (!w.visit) {
           w.visit = this.destination(w);
-          if (!flies(w.look)) w.route = roadPath(w.i, w.j, w.visit.i, w.visit.j, this.wet);
+          if (!flies(w.look)) w.route = roadPath(w.i, w.j, w.visit.i, w.visit.j, this.wet,w.side);
         }
         const target = w.visit;
         const di = target.i - w.i, dj = target.j - w.j;
@@ -351,6 +440,12 @@ export class ClanMap {
   }
   private put(w: Walker, now: number): void {
     const moving = w.rest <= 0 && (w.ti !== w.i || w.tj !== w.j), [x, y] = point(w.i + (w.ti - w.i) * w.t, w.j + (w.tj - w.j) * w.t), fly = flies(w.look);
+    if(!fly){
+      const stride=moving?Math.sin(now/211+w.pace):0;
+      w.box.children[1]!.rotation=stride*.43;
+      w.box.children[2]!.rotation=-stride*.43;
+      w.box.children[0]!.skew.x=.032*stride;
+    }
     w.box.position.set(x, fly ? y - 9 + Math.sin(now / 500 + w.pace) * .5 : y - (moving ? Math.abs(Math.sin(now / 235 + w.pace)) * .095 : 0));
     w.box.zIndex = fly ? y + 40 : y;
     const dx = (w.ti - w.i) - (w.tj - w.j); if (dx) w.box.scale.x = dx > 0 ? SIZE : -SIZE;
@@ -381,10 +476,10 @@ export class ClanMap {
     this.root.scale.set(this.zoom); this.root.position.set(this.app.screen.width / 2 - this.x * this.zoom, this.app.screen.height / 2 - this.y * this.zoom);
   }
   /** Vị trí ô trên trang, để kiểm thử và để cuộn tới ô. */
-  screenOf(cell: number): { x: number; y: number } { const [i, j] = cellXY(cell), [x, y] = point(i + .5, j + .5), r = this.app.canvas.getBoundingClientRect(); return { x: r.left + this.app.screen.width / 2 + (x - this.x) * this.zoom, y: r.top + this.app.screen.height / 2 + (y - this.y) * this.zoom }; }
+  screenOf(cell: number): { x: number; y: number } { const [i, j] = this.xy(cell), [x, y] = point(i + .5, j + .5), r = this.app.canvas.getBoundingClientRect(); return { x: r.left + this.app.screen.width / 2 + (x - this.x) * this.zoom, y: r.top + this.app.screen.height / 2 + (y - this.y) * this.zoom }; }
   private hit(p: { x: number; y: number }): number {
     const x = ((p.x - this.app.screen.width / 2) / this.zoom + this.x) / CELL_HW, y = ((p.y - this.app.screen.height / 2) / this.zoom + this.y) / CELL_HH;
-    return cellAt(this.parcels, Math.floor((x + y) / 2), Math.floor((y - x) / 2));
+    return this.at(Math.floor((x + y) / 2), Math.floor((y - x) / 2));
   }
   private controls(): void {
     const c = this.app.canvas, at = (e: { clientX: number; clientY: number }) => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
@@ -399,6 +494,7 @@ export class ClanMap {
       const p = at(e); this.pointers.set(e.pointerId, p); c.setPointerCapture(e.pointerId);
       // Hai ngón là phóng to: bỏ nét đang tô.
       if (this.pointers.size > 1) { if (this.brush) { this.brush.painting = false; this.brush.stroke.clear(); this.drawMarks(); } return; }
+      if(this.edges.length){const edge=this.edgeAt(p);this.dragLot=!!edge;if(edge)this.highlight(edge);return;}
       const k = this.hit(p); if (this.brush && k >= 0 && this.free(k)) { this.brush.painting = true; paint(k); }
     });
     c.addEventListener("pointermove", (e) => {
@@ -406,12 +502,14 @@ export class ClanMap {
       if (!old) { if (this.brush && e.pointerType === "mouse") { const k = this.hit(p); if (k !== this.brush.hover) { this.brush.hover = k; this.drawMarks(); } } return; }
       const before = spread(); this.pointers.set(e.pointerId, p);
       if (before) { const after = spread()!; this.moved = 99; if (before.d > 0) this.zoomBy(after.d / before.d, after.x, after.y); return; }
+      if(this.dragLot){const edge=this.edgeAt(p);if(edge!==this.selected)this.highlight(edge);return;}
       if (this.brush?.painting) { paint(this.hit(p)); return; }
       this.moved += Math.hypot(p.x - old.x, p.y - old.y);
       this.x -= (p.x - old.x) / this.zoom; this.y -= (p.y - old.y) / this.zoom; this.view();
     });
     c.addEventListener("pointerup", (e) => {
       if (!this.pointers.delete(e.pointerId) || this.pointers.size) return;
+      if(this.edges.length){if(this.dragLot)this.highlight(this.edgeAt(at(e)));this.dragLot=false;return;}
       if (this.brush?.painting) { const cells = [...this.brush.stroke]; this.brush.hover = -1; this.brush.painting = false; this.brush.stroke.clear(); this.drawMarks(); if (cells.length) this.on.paint(cells); return; }
       if (this.moved <= 8) {
         const p=at(e),cell=this.hit(p);

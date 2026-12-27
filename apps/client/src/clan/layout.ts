@@ -59,9 +59,9 @@ export function balance(jobs: Record<JobKey, number>, key: JobKey, value: number
 }
 
 /** Không đi qua mép nằm giữa hai ô nước. Tìm đường một lần khi chọn đích. */
-export function roadPath(i: number, j: number, ti: number, tj: number, wet: (x: number,y: number) => boolean): [number, number][] {
-  const x0 = Math.floor(i/SIDE)*SIDE, y0 = Math.floor(j/SIDE)*SIDE;
-  const index = (x: number,y: number) => (y-y0)*SIDE+x-x0;
+export function roadPath(i: number, j: number, ti: number, tj: number, wet: (x: number,y: number) => boolean, side:number=SIDE): [number, number][] {
+  const x0 = Math.floor(i/side)*side, y0 = Math.floor(j/side)*side;
+  const index = (x: number,y: number) => (y-y0)*side+x-x0;
   const todo: [number,number][] = [[i,j]], back = new Map<number,number>([[index(i,j),-1]]);
   for (let k=0;k<todo.length;k++) {
     const [x,y] = todo[k]!;
@@ -71,7 +71,7 @@ export function roadPath(i: number, j: number, ti: number, tj: number, wet: (x: 
       return out.reverse();
     }
     for (const [a,b] of [[x+1,y],[x-1,y],[x,y+1],[x,y-1]] as const) {
-      if (a<=x0 || b<=y0 || a>=x0+SIDE || b>=y0+SIDE || back.has(index(a,b))) continue;
+      if (a<=x0 || b<=y0 || a>=x0+side || b>=y0+side || back.has(index(a,b))) continue;
       const u = Math.min(x,a), v = Math.min(y,b);
       if (wet(u,v) && wet(u-Number(a===x),v-Number(b===y))) continue;
       back.set(index(a,b),k); todo.push([a,b]);

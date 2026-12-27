@@ -288,3 +288,30 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 .encounter{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .encounter>div{display:grid;justify-items:center;align-content:start;text-align:center;gap:5px;border-radius:12px;background:linear-gradient(#e4ecd9,#f8edd7);padding:10px 4px}
 .encounter img.mob-art{width:min(125px,32vw)}
+
+/* Thẻ xây dựng và dân cư xếp theo hàng, phân trang nằm dưới cả hàng. */
+.tribe .body .list:not(.tall),.tribe .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,108px),1fr));gap:7px;align-items:stretch}
+.tribe .people>:not([data-who]),.tribe .list>p,.tribe #more{grid-column:1/-1}
+.tribe .list button.item,.tribe .people button[data-who],.tribe .baggrid .stock-card{
+ display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:flex-start;
+ position:relative;padding:8px 4px;gap:4px;min-width:0;line-height:1.25;font-size:13px;
+ background:linear-gradient(155deg,#fffdf2,#ede6cc);color:#483b2c;border:1px solid #c8b488;border-radius:10px;overflow-wrap:anywhere
+}
+.tribe .people button[data-who] span,.tribe .list .item span{width:100%;white-space:normal}
+.tribe .list .item img{width:60px;height:60px}
+.tribe .list .item em{position:absolute;top:3px;right:4px;background:#305c52;color:#fff6db;padding:1px 5px;border-radius:10px;font-size:12px}
+.tribe .people button[data-who] em{white-space:normal;color:var(--jade);font-size:12px}
+.tribe .people button[data-who] small,.tribe .list .item small{font-size:11px;white-space:normal}
+.tribe .people .villager{width:39px}
+.tribe .baggrid .stock-card{justify-content:center;font-size:12px}
+.tribe .garden-art{display:block;margin:auto;width:134px;aspect-ratio:1;background:url("./atlas/gardens.webp") no-repeat;background-size:300% 100%}
+.tribe button .garden-art{display:inline-block;vertical-align:middle;width:68px;margin-right:8px}
+.tribe dialog:has(.turn){background:transparent;border:0;box-shadow:none;color:#fff6ce;text-align:center}
+.tribe dialog:has(.turn)::backdrop{background:#071923c9}
+.tribe dialog:has(.turn) h2,.tribe dialog:has(.turn) .won{color:#fff6ce;text-shadow:0 1px 3px #221606}
+.tribe .turn .disc,.tribe .turn>img.painted{border:0;box-shadow:none}
+
+.tribe #land-tools:has(button .garden-art){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tribe #land-tools button:has(.garden-art){display:flex;flex-direction:column;justify-content:flex-start;align-items:center;line-height:1.25;font-size:13px;text-align:center;padding:6px;min-width:0}
+.tribe #land-tools button .garden-art{margin:0 auto;width:min(100%,94px)}
+.tribe:has(dialog[open] .turn) aside .turn{visibility:hidden}

@@ -14,7 +14,7 @@ import * as R from "./rules.js";
 
 // Bản 6 thêm hướng trong số nguyên của ô. Ô bản 1–5 mặc nhiên có hướng 0.
 // Bản 8 thêm kho trang bị và các ô đang mặc.
-const VERSION = 11;
+const VERSION = 12;
 /** Trước bản 5 mỗi cảnh giới cần nhiều kinh nghiệm hơn: đổi theo tỉ lệ để người chơi giữ nguyên phần tầng đã tu. */
 const OLD_EXP_UNIT = [0, 250, 1500, 6000, 30000];
 
@@ -77,7 +77,7 @@ export function encode(t: Clan, report: Report): Uint8Array {
   for (const [id, items] of t.worn) { w.int(id); w.list(items); }
   w.int(t.essence); w.list(t.relics); w.list(t.owners);
   w.list(t.extra.items); w.list(t.extra.cleared); w.list([...t.extra.plots].flat()); w.int(t.extra.event);
-  w.list(t.extra.draws); w.list(t.extra.dry);
+  w.list(t.extra.draws); w.list(t.extra.dry); w.list(t.extra.lots.flat());
   w.int(t.people.length); let before = 0;
   for (const p of t.people) { writePerson(w, p, before); before = p.id; }
   return w.done();
@@ -107,6 +107,7 @@ export function decode(bytes: Uint8Array): { clan: Clan; report: Report } {
     for (const [at, kind] of chunk(r.list(), 2)) extra.plots.set(at!,kind!);
     extra.event = r.int();
     if (version >= 11) { extra.draws=r.fit(2); extra.dry=r.fit(2); }
+    if (version>=12) extra.lots=chunk(r.list(),3).map(([x,y,a])=>[x!,y!,a!]);
   }
   const people: Person[] = [], count = r.int(); let before = 0;
   for (let k = 0; k < count; k++) { const p = readPerson(r, before, version, seed); before = p.id; people.push(p); }

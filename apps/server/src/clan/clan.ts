@@ -1,4 +1,4 @@
-import { fresh, harvest, type Adventure } from "./adventure.js";
+import { growLand, fresh, harvest, type Adventure } from "./adventure.js";
 import { initialRelics, emptyOwners } from "./relic.js";
 import { starter, returnGear } from "./gear.js";
 /**
@@ -179,7 +179,7 @@ const sums = new WeakMap<readonly number[], { runs: string; sum: Tally }>();
 export function sumOf(t: Clan): Tally {
   const runs = t.runs.join(), old = sums.get(t.cells);
   if (old && old.runs === runs) return old.sum;
-  const sum = tally(t.seed, t.cells, t.runs);
+  const sum = tally(t.seed, t.cells, t.runs,strengths(t.cells,t.extra.lots),t.extra.lots);
   sums.set(t.cells, { runs, sum });
   return sum;
 }
@@ -259,7 +259,7 @@ export function handsOf(t: Clan, sites: readonly Site[] = sitesOf(t)): Hands {
 const valueQty = (value: number, good: number) => Math.floor((value * R.CENT) / GOODS[good]!.price);
 /** Mỗi công trình sản xuất: lấy hàng vào, làm hàng ra, thu bạc. Nơi làm nguyên liệu chạy trước để xưởng có hàng ngay trong năm. */
 function produce(t: Clan, rng: Rng, hands: Hands, sites: Site[], sum: Tally, log: YearLog): void {
-  const alive = byId(t), power = strengths(t.cells), pop = t.people.length, need = foodNeed(t);
+  const alive = byId(t), power = strengths(t.cells,t.extra.lots), pop = t.people.length, need = foodNeed(t);
   const raw = bonusOf(t, sum, "san_luong", pop), craft = bonusOf(t, sum, "che_bien", pop), trade = bonusOf(t, sum, "buon_ban", pop), mood = t.morale >= 70 ? 10 : t.morale < 20 ? -30 : t.morale < 40 ? -15 : 0;
   const drought = rng.int(100) < R.DROUGHT_PCT, harvest = drought ? R.DROUGHT_YIELD : rng.range(...R.HARVEST);
   if (drought) log.events.push({ kind: "drought", n: 0 });
@@ -448,8 +448,7 @@ function tierUp(t: Clan, log: YearLog): void {
   if (!c || !c.trial || c.pop < c.popNeed || c.have < c.need || t.goods[WOOD]! < c.cost * R.CENT || t.goods[STONE]! < c.cost * R.CENT) return;
   t.goods[WOOD] = t.goods[WOOD]! - c.cost * R.CENT; t.goods[STONE] = t.goods[STONE]! - c.cost * R.CENT;
   t.tier++;
-  const more = Array<number>(R.TIERS[t.tier]!.parcels * R.PARCEL_CELLS - t.cells.length).fill(0);
-  t.cells = [...t.cells, ...more]; t.runs = [...t.runs, ...more]; t.keepers = [...t.keepers, ...more];
+  growLand(t,R.TIERS[t.tier]!.parcels - R.TIERS[t.tier-1]!.parcels);
   log.events.push({ kind: "tier", n: t.tier });
 }
 

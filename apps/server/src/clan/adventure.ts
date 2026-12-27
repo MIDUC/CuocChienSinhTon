@@ -1,5 +1,5 @@
 import type { Clan } from "./clan.js";
-import { terrainAt } from "./land.js";
+import { terrainAt, openEdges, type Lot } from "./land.js";
 import { GameError } from "../game/model.js";
 import { CENT } from "./rules.js";
 
@@ -14,10 +14,10 @@ export const WHEELS: [number,number][][] = [
   [[12,8],[11,60],[10,2000],[1,4],[12,10],[11,80],[1,5],[10,3000]]
 ];
 export const MILESTONES = [1,5,10,20,30,40,50];
-export const fresh = () => ({ items: [0,0,0,0,1,0,0,0,0,0], cleared: [] as number[], plots: new Map<number,number>(), event: 0, draws: [0,0], dry: [0,0] });
+export const fresh = () => ({ lots: [] as Lot[], items: [0,0,0,0,1,0,0,0,0,0], cleared: [] as number[], plots: new Map<number,number>(), event: 0, draws: [0,0], dry: [0,0] });
 export type Adventure = ReturnType<typeof fresh>;
-export type Special = { type:"chest"; tier:number } | {type:"festival"} | {type:"plot"; cell:number; mode:number} | {type:"processHerb"; herb:number};
-export const ground = (t: Clan, at: number) => t.extra.cleared.includes(at) ? 0 : terrainAt(t.seed,at);
+export type Special = {type:"expand";x:number;y:number} | { type:"chest"; tier:number } | {type:"festival"} | {type:"plot"; cell:number; mode:number} | {type:"processHerb"; herb:number};
+export const ground = (t: Clan, at: number) => t.extra.cleared.includes(at) || (at>=baseSize(t) && !t.extra.lots[Math.floor((at-baseSize(t))/25)]?.[2]) ? 0 : terrainAt(t.seed,at);
 export function spin(t: Clan, tier: number, sector: number) {
   const [id,n] = WHEELS[tier]![sector]!;
   if (id === 10) t.silver += n * CENT;
@@ -45,3 +45,27 @@ export function harvest(t: Clan) {
   for (const kind of t.extra.plots.values()) if (kind >= 3) t.extra.items[kind+4]!++;
 }
 export const YIELDS = [[4,0],[2,1],[0,2]] as const;
+
+export const baseSize=(t:Clan)=>t.cells.length-t.extra.lots.length*25;
+export function extend(t:Clan,x:number,y:number,automatic=false){
+  const {items,lots}=t.extra;
+  if(!automatic && !items[3])throw new GameError("Cần thẻ mở đất từ rương vàng.");
+  if(!openEdges(baseSize(t)/100,lots).some(([i,j])=>i===x && j===y))
+    throw new GameError("Chọn mảnh trống kề cạnh đất đã có.");
+  if(!automatic)items[3]!--;
+  lots.push([x,y,Number(automatic)]);
+  const blank=Array<number>(25).fill(0);
+  t.cells=t.cells.concat(blank); t.runs=t.runs.concat(blank); t.keepers=t.keepers.concat(blank);
+}
+export function growLand(t:Clan,count:number){
+  if(!t.extra.lots.length){
+    const more=Array<number>(count*100).fill(0);
+    t.cells=t.cells.concat(more); t.runs=t.runs.concat(more); t.keepers=t.keepers.concat(more);
+    return;
+  }
+  // Đất thưởng lên cấp vẫn đủ 100 ô mỗi mảnh ngay cả khi vị trí cũ đã được mua.
+  for(let k=0;k<count*4;k++){
+    const [x,y]=openEdges(baseSize(t)/100,t.extra.lots).sort(([a,b],[c,d])=>a*a+b*b-c*c-d*d)[0]!;
+    extend(t,x,y,true);
+  }
+}

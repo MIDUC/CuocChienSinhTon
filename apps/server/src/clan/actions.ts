@@ -1,5 +1,5 @@
 import { summon, type Summon } from "./summon.js";
-import { ground, MILESTONES, plot, spin, YIELDS, type Special } from "./adventure.js";
+import { extend, ground, MILESTONES, plot, spin, YIELDS, type Special } from "./adventure.js";
 import { changeRelic, type RelicAction } from "./relic.js";
 import { changeGear, type GearAction } from "./gear.js";
 /** Mọi thao tác của người chơi. Sai điều kiện thì báo lỗi và không đổi gì; đúng thì đổi trạng thái và trả kết quả để màn hình diễn. */
@@ -219,6 +219,7 @@ export function act(t: Clan, a: ClanAction, log: YearLog): ActionResult {
       if (t.stage < (MILESTONES[t.extra.event] ?? Infinity)) fail("Chưa đạt mốc sự kiện.");
       t.extra.event++; t.extra.items[2]!++; return {};
     }
+    case "expand": extend(t,a.x,a.y); return {};
     case "plot": plot(t,a.cell,a.mode); return {};
     case "processHerb": {
       const amount = YIELDS[a.herb];

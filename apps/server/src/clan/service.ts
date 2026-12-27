@@ -101,7 +101,7 @@ async function fresh(tx: Sql, account: string, requestId: string, now: number): 
   return (await tx.query("INSERT INTO game_commands(account_id,id,created_at) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING id", [account, requestId, now])).rows.length > 0;
 }
 
-const MAX_TEAM = Math.max(...R.TEAM_MAX), MAX_CELL = R.TIERS.at(-1)!.parcels * R.PARCEL_CELLS - 1, MAX_COUNT = 100000;
+const MAX_TEAM = Math.max(...R.TEAM_MAX), MAX_CELL = 2147483646, MAX_COUNT = 100000;
 /** Đội đi ải gửi lên: ai đứng hàng nào. */
 function parseTeam(o: Record<string, unknown>): { stage: number; team: Seat[]; retreat: number } {
   if (!Array.isArray(o.team) || o.team.length > MAX_TEAM) throw new GameError(`Đội có tối đa ${MAX_TEAM} người.`);
@@ -139,6 +139,7 @@ export function parseAction(input: unknown): ClanAction {
     }
     case "chest": return {type:o.type,tier:integer(o.tier,1,3)};
     case "festival": return {type:o.type};
+    case "expand": return {type:o.type,x:integer(o.x,-100000,100000),y:integer(o.y,-100000,100000)};
     case "plot": return {type:o.type,cell:cell(o.cell),mode:integer(o.mode,0,6)};
     case "processHerb": return {type:o.type,herb:integer(o.herb,0,2)};
     case "pull": return { type: o.type, times: integer(o.times, 1, R.MAX_PULLS) };

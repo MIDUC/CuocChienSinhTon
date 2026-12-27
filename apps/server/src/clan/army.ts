@@ -17,7 +17,7 @@ import { GameError } from "../game/model.js";
 const TRAIN: EffectKey = "huan_luyen";
 /** Chỗ luyện theo từng binh chủng, của các trại đang chạy. */
 function camps(t: Clan): number[] {
-  const out: number[] = [], pow = strengths(t.cells);
+  const out: number[] = [], pow = strengths(t.cells,t.extra.lots);
   t.cells.forEach((cell, at) => {
     if (!cell) return;
     const b = BUILDINGS.get(cellId(cell))!; if (b.effect !== TRAIN || !t.runs[at]) return;

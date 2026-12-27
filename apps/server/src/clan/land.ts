@@ -65,9 +65,9 @@ const MA = PATHS.indexOf("Ma"), HOLY = [PATHS.indexOf("Phật"), PATHS.indexOf("
 const onPath = (b: BuildingRow, p: number) => Array.isArray(b.path) && b.path.includes(p);
 const clash = (a: BuildingRow, b: BuildingRow) => onPath(a, MA) && HOLY.some((p) => onPath(b, p));
 /** % thưởng hoặc phạt vì các ô kề. */
-export function nearPct(cells: readonly number[], at: number, b: BuildingRow): number {
+export function nearPct(cells: readonly number[], at: number, b: BuildingRow, near=neighbours(at)): number {
   let pct = 0;
-  for (const k of neighbours(at)) {
+  for (const k of near) {
     const other = cells[k] ? BUILDINGS.get(cellId(cells[k]!)) : undefined;
     if (!other) continue;
     if (clash(b, other) || clash(other, b)) pct -= R.NEAR_CLASH_PCT; else if (other.group === b.group) pct += R.NEAR_SAME_PCT;
@@ -75,7 +75,8 @@ export function nearPct(cells: readonly number[], at: number, b: BuildingRow): n
   return pct;
 }
 /** Vị trí ô → % sức nhờ phẩm, ô kề, bộ công trình và trùng loại. Nhà ở và ruộng không bị giảm vì trùng loại. */
-export function strengths(cells: readonly number[]): number[] {
+export function strengths(cells: readonly number[],lots: readonly Lot[]=[]): number[] {
+  const links=lots.length?lotLinks(cells.length,lots):undefined;
   const out = Array<number>(cells.length).fill(0), same = new Map<number, number[]>(), kinds = new Map<string, Set<number>>();
   const setKey = (at: number, b: BuildingRow) => `${Math.floor(at / R.PARCEL_CELLS)}:${b.group}`;
   cells.forEach((cell, at) => {
@@ -86,7 +87,7 @@ export function strengths(cells: readonly number[]): number[] {
   cells.forEach((cell, at) => {
     const b = cell ? BUILDINGS.get(cellId(cell)) : undefined;
     if (!b) return;
-    out[at] = share(R.GRADE_PCT[cellGrade(cell)]!, Math.max(25, 100 + nearPct(cells, at, b) + (kinds.get(setKey(at, b))!.size >= R.SET_KINDS ? R.SET_PCT : 0)));
+    out[at] = share(R.GRADE_PCT[cellGrade(cell)]!, Math.max(25, 100 + nearPct(cells, at, b,links?.[at]) + (kinds.get(setKey(at, b))!.size >= R.SET_KINDS ? R.SET_PCT : 0)));
     if (isHome(b) || b.id === B.field || b.id === B.terrace) return;
     const list = same.get(b.id); if (list) list.push(at); else same.set(b.id, [at]);
   });
@@ -107,7 +108,7 @@ export interface Tally {
   tuSites: number; mansions: number; meters: number;
 }
 /** Cộng tác dụng của cả bộ lạc. `runs` là % đang chạy của từng ô: chưa có người quản lý hoặc thiếu hàng thì 0. */
-export function tally(seed: number, cells: readonly number[], runs: readonly number[], power: readonly number[] = strengths(cells)): Tally {
+export function tally(seed: number, cells: readonly number[], runs: readonly number[], power: readonly number[] = strengths(cells), lots: readonly Lot[]=[]): Tally {
   const zero = () => Array<number>(PATHS.length + 1).fill(0);
   // Ai có linh căn cũng tu được ngay, không cần chỗ tu: mọi hệ luôn mở.
   const out: Tally = { homes: 0, served: {}, slots: zero(), speed: zero(), breaks: zero(), open: PATHS.map(() => true), tuSites: 0, mansions: 0, meters: 0 };
@@ -123,17 +124,51 @@ export function tally(seed: number, cells: readonly number[], runs: readonly num
     if (!pct) return;
     if (b.id === B.meter) out.meters++;
     if (b.effect === "cho_tu") {
-      const n = share((b.path !== "all" && FIRST_SITE.includes(b.id) ? R.FIRST_SLOTS : R.MAIN_SLOTS)[level]! * (isVein(seed, at) ? R.VEIN_TIMES : 1), pct);
+      const n = share((b.path !== "all" && FIRST_SITE.includes(b.id) ? R.FIRST_SLOTS : R.MAIN_SLOTS)[level]! * ((at<cells.length-lots.length*25 || lots[Math.floor((at-cells.length+lots.length*25)/25)]?.[2]) && isVein(seed, at) ? R.VEIN_TIMES : 1), pct);
       for (const p of paths) out.slots[p]! += n;
     } else if (b.effect === "toc_do_tu" || b.effect === "dot_pha") {
       const list = b.effect === "toc_do_tu" ? out.speed : out.breaks;
-      for (const p of paths) list[p]! += share(Math.floor(R.SERVE[level]! / R.TU_SERVE_DIV) * (isVein(seed, at) ? R.VEIN_TIMES : 1), pct);
+      for (const p of paths) list[p]! += share(Math.floor(R.SERVE[level]! / R.TU_SERVE_DIV) * ((at<cells.length-lots.length*25 || lots[Math.floor((at-cells.length+lots.length*25)/25)]?.[2]) && isVein(seed, at) ? R.VEIN_TIMES : 1), pct);
     } else out.served[b.effect] = (out.served[b.effect] ?? 0) + share(R.SERVE[level]!, pct);
   });
   return out;
 }
 /** Gỗ, đá, công để đưa công trình lên cấp `level` (1 là xây mới). */
 export function costOf(b: BuildingRow, level: number): { wood: number; stone: number; work: number } {
+  if (level===1 && isHome(b)) return {wood:0,stone:0,work:0};
   const [wood, stone, work] = isHome(b) ? R.HOME_COST : R.COST[level - 1]!, k = b.id === B.apartment ? R.APARTMENT_COST_TIMES : 1;
   return { wood: wood * k, stone: stone * k, work: work * k };
+}
+
+// Mảnh gốc 10×10 giữ nguyên chỉ mục. Phần mở rộng nối thêm 25 ô, không di chuyển nhà cũ.
+export type Lot = [x:number,y:number,automatic:number];
+export const LOT_SIZE=25;
+export function lotXY(at:number,total:number,lots:readonly Lot[]):[number,number] {
+  const local=at-(total-lots.length*LOT_SIZE);
+  if(local<0){
+    const [x,y]=parcelAt(Math.floor(at/100));
+    return [x*10+at%10,y*10+Math.floor(at/10)%10];
+  }
+  const [x,y]=lots[Math.floor(local/25)]!;
+  return [x*5+local%5,y*5+Math.floor(local/5)%5];
+}
+export function openEdges(base:number,lots:readonly Lot[]) {
+  const occupied=new Map<string,[number,number]>(), edges=new Map<string,[number,number]>();
+  for(let n=0;n<base;n++){
+    const [x,y]=parcelAt(n);
+    for(let k=0;k<4;k++){
+      const pair:[number,number]=[x*2+k%2,y*2+Math.floor(k/2)];
+      occupied.set(pair.join(),pair);
+    }
+  }
+  for(const [x,y] of lots)occupied.set(x+","+y,[x,y]);
+  for(const [x,y] of occupied.values())for(const pair of [[x+1,y],[x,y+1],[x-1,y],[x,y-1]] as [number,number][]){
+    if(!occupied.has(pair.join()))edges.set(pair.join(),pair);
+  }
+  return [...edges.values()];
+}
+function lotLinks(total:number,lots:readonly Lot[]) {
+  const spots=Array.from({length:total},(_,i)=>lotXY(i,total,lots));
+  const index=new Map(spots.map(([x,y],k)=>[x+","+y,k]));
+  return spots.map(([x,y])=>[[x+1,y],[x,y+1],[x-1,y],[x,y-1]].flatMap(pair=>index.get(pair.join())??[]));
 }

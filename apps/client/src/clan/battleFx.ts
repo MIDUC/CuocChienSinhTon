@@ -1,3 +1,4 @@
+import {backdrop,warrior} from "./motion.js";
 import type { BattleEvent, Unit } from "../../../server/src/clan/battle.js";
 import { beast } from "./illustrations.js";
 
@@ -11,6 +12,31 @@ function paint(c:Paint,kind:number,t:number,[x,y]:Point,[u,v]:Point,s:number) {
   const d=u<x?-1:1, wave=Math.sin(Math.PI*t), hit=Math.min(1,t/.72);
   c.save(); c.globalAlpha=Math.min(1,t*10,(1-t)*5);
   c.lineJoin="round";c.lineCap="round";
+  // Pháp trận xoay dưới chân, các tia linh khí tỏa ra khi chiêu chạm đích.
+  const ink=["#66ecff","#ff99cd","#ff5765","#ffba5b","#ad98ff","#ffdc76"][kind]!;
+  c.save();c.translate(x,y+26*s);c.scale(s,s*.38);c.rotate(t*2);
+  c.strokeStyle=ink;c.lineWidth=2;
+  for(const radius of [23,30]){
+    c.beginPath();c.arc(0,0,radius*wave,0,tau);c.stroke();
+  }
+  c.strokeStyle="#fff9cc";c.lineWidth=1.3;
+  for(let i=0;i<8;i++){
+    c.rotate(tau/8);c.beginPath();c.moveTo(18*wave,0);c.lineTo(27*wave,-4);c.lineTo(35*wave,0);c.lineTo(27*wave,4);c.closePath();c.stroke();
+  }
+  c.restore();
+  if(t>.53){
+    const f=(t-.53)/.47;
+    c.save();c.translate(u,v);c.scale(s,s);c.globalAlpha*=1-f;
+    const halo=c.createRadialGradient(0,0,0,0,0,42);
+    halo.addColorStop(0,"#fffdec");halo.addColorStop(.36,ink+"ab");halo.addColorStop(1,ink+"00");
+    c.fillStyle=halo;c.fillRect(-42,-42,84,84);
+    for(let i=0;i<13;i++){
+      c.rotate(tau/13);c.fillStyle=i%2?ink:"#fffce6";
+      const r=(32+i%4*9)*Math.sqrt(f);
+      c.beginPath();c.moveTo(r*.56,0);c.lineTo(r,-1.7);c.lineTo(r+9,0);c.lineTo(r,1.7);c.fill();
+    }
+    c.restore();
+  }
   if(kind===0){
     for(let j=-1;j<=1;j++){
       const a=Math.min(1,Math.max(0,(t-.07*(j+1))/.65)), arc=(j*30-18)*s;
@@ -100,6 +126,9 @@ export function rehearsal(d:HTMLDialogElement){
     const sky=ctx.createLinearGradient(0,0,0,180);
     sky.addColorStop(0,"#12213c");sky.addColorStop(1,"#38736e");
     ctx.fillStyle=sky;ctx.fillRect(0,0,320,180);
+    backdrop(ctx,320,180);
+    ctx.save();ctx.translate(44,151);ctx.scale(1.2,1.2);
+    warrior(ctx,0,now,false,1000,(now-start)%1500,1000,"#428991");ctx.restore();
     const target=beast("Gấu đen");
     ctx.fillStyle="#122c3a88";ctx.beginPath();ctx.ellipse(222,150,43,7,0,0,tau);ctx.fill();
     if(target){ctx.save();ctx.translate(265,70);ctx.scale(-1,1);ctx.drawImage(target,0,0,86,86);ctx.restore();}

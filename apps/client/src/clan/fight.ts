@@ -1,3 +1,4 @@
+import {backdrop,warrior} from "./motion.js";
 /** Chiếu một trận đánh: chạy lại đúng luật của máy chủ từ chỉ số hai bên. Người dùng ảnh nhân vật vẽ tay; thú, xác và vật gọi ra vẫn vẽ bằng nét. */
 import { Battle, type BattleSetup, type Unit } from "../../../server/src/clan/battle.js";
 import { ARMS, PATHS } from "../../../server/src/clan/catalog.js";
@@ -16,8 +17,8 @@ export interface Show { speed: number; /** Tua tới hết trận. */ skip(): vo
 export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, done: () => void): Show {
   void loadPortraits();
   const ctx = canvas.getContext("2d")!, b = new Battle(setup), pops: Pop[] = [], beams: Beam[] = [], old = new Map<Unit, [number, number]>(), fell = new Map<Unit, number>(), bounce = new Map<Unit, number>();
-  const effects=new BattleFX();
-  let frame = 0, last = 0, wait = 0, ended = false, view = 1300, depth = 260, clock = 0;
+  const effects=new BattleFX(), cast=new Map<Unit,number>(), hurt=new Map<Unit,number>();
+  let elapsed=16, frame = 0, last = 0, wait = 0, ended = false, view = 1300, depth = 260, clock = 0;
   const show: Show = { speed: 1, skip: () => { while (!b.over) b.step(); note(false); finish(); }, stop: () => { ended = true; cancelAnimationFrame(frame); } };
   const finish = () => { if (ended) return; ended = true; cancelAnimationFrame(frame); draw(1); done(); };
 
@@ -27,6 +28,8 @@ export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, done: () =>
     if (!fx) { pops.length = beams.length = 0; return; }
     for (const e of b.events) {
       effects.add(e,clock);
+      if(e.kind==="art"||e.kind==="heal")cast.set(e.by,clock);
+      if(e.kind==="hit")hurt.set(e.to,clock);
       if (e.kind === "hit" || e.kind === "miss") {
         bounce.set(e.by, clock);
         if (!e.art && e.by.f.range > 200) beams.push({ a: e.by, b: e.to, color: tint(e.by), age: 0 });
@@ -36,10 +39,10 @@ export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, done: () =>
     }
   }
   function loop(at: number) {
-    const dt = Math.min(100, last ? at - last : 16) * show.speed; last = at; wait += dt; clock += dt;
+    const dt = Math.min(100, last ? at - last : 16) * show.speed; elapsed=dt/show.speed; last = at; wait += dt; clock += dt;
     while (wait >= STEP_MS && !b.over) { wait -= STEP_MS; for (const u of b.units) { const prev = old.get(u); if (prev) {prev[0]=u.x; prev[1]=u.y;} else old.set(u,[u.x,u.y]); } b.step(); note(true); }
     for (const list of [pops, beams] as { age: number }[][]) { for (const p of list) p.age += dt; for (let i = list.length - 1; i >= 0; i--) if (list[i]!.age > (list === beams ? 160 : 900)) list.splice(i, 1); }
-    draw(b.over ? 1 : wait / STEP_MS);
+    draw(Math.min(1,wait / STEP_MS));
     if (b.over && clock > 0 && wait > 700) return finish();
     frame = requestAnimationFrame(loop);
   }
@@ -48,11 +51,10 @@ export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, done: () =>
     const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
     if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const sky = h * 0.3, g = ctx.createLinearGradient(0, sky, 0, h); g.addColorStop(0, "#b9d79a"); g.addColorStop(1, "#8fbc74");
-    ctx.fillStyle = "#cfe9f0"; ctx.fillRect(0, 0, w, sky + 1); ctx.fillStyle = "#9cc2ad"; ctx.beginPath(); ctx.moveTo(0, sky + 1); for (let x = 0; x <= w; x += 20) ctx.lineTo(x, sky - 14 - 9 * Math.sin(x / 47) - 6 * Math.sin(x / 19 + 2)); ctx.lineTo(w, sky + 1); ctx.fill(); ctx.fillStyle = g; ctx.fillRect(0, sky, w, h);
+    const sky=h*.30; if(!backdrop(ctx,w,h)){ctx.fillStyle="#92b6ab";ctx.fillRect(0,0,w,h);}
     // Khung hình ôm vừa những người còn đánh, đổi từ từ cho đỡ giật.
     let far = 160, deep = 170; for (const u of b.units) if (u.state === 0) { far = Math.max(far, Math.abs(u.x)); deep = Math.max(deep, Math.abs(u.y)); }
-    view += (far + 170 - view) * 0.06; depth += (deep - depth) * .08;
+    view += (far + 170 - view) * (1-Math.exp(-elapsed/270)); depth += (deep - depth) * (1-Math.exp(-elapsed/200));
     const k = w / 2 / view, tall = (h - sky - 60) / 2, ky = Math.min(k * 1.15, tall / (depth + 60)), size = Math.max(0.55, Math.min(1.6, k * 2.15, h / 550)), mid = sky + 40 + tall;
     const spot = (u: Unit): [number, number] => { const p = old.get(u) ?? [u.x, u.y]; return [w / 2 + (p[0] + (u.x - p[0]) * part) * k, mid + (p[1] + (u.y - p[1]) * part) * ky]; };
     const list = b.units.filter((u) => u.state !== 1).map((u) => ({ u, at: spot(u) })).sort((a, z) => (a.u.state === 2 ? -1 : 0) - (z.u.state === 2 ? -1 : 0) || a.at[1] - z.at[1]);
@@ -69,14 +71,16 @@ export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, done: () =>
   }
   const tint = (u: Unit) => u.f.path >= 0 ? PATH_COLOR[u.f.path]! : u.kind === "corpse" ? "#5f6f52" : u.side ? FOE : MINE;
   function body(u: Unit, x: number, y: number, s: number) {
-    const dir = u.side ? -1 : 1, dead = fell.get(u), swing = Math.max(0, 1 - (clock - (bounce.get(u) ?? -1e9)) / 220), p = old.get(u), moving = !!p && (p[0] !== u.x || p[1] !== u.y), step = moving ? Math.sin(clock / 70 + u.at) : 0, color = tint(u);
+    const dir = u.side ? -1 : 1, dead = fell.get(u), swing = Math.sin(Math.PI*Math.max(0,1-(clock-(bounce.get(u)??-1e9))/360)), p = old.get(u), moving = !!p && (p[0] !== u.x || p[1] !== u.y), step = moving ? Math.sin(clock / 70 + u.at) : 0, color = tint(u);
     ctx.save(); ctx.translate(x, y); ctx.scale(s * dir, s); ctx.lineCap = "round"; ctx.lineJoin = "round";
     if (dead !== undefined) { ctx.globalAlpha = Math.max(0.25, 1 - (clock - dead) / 4000); ctx.rotate((u.f.beast ? -Math.PI : -Math.PI / 2) * Math.min(1, (clock - dead) / 250)); } else { ctx.globalAlpha = u.hidden ? 0.35 : 1; ctx.fillStyle = "#1d3a4030"; ctx.beginPath(); ctx.ellipse(0, 1, 11, 3.5, 0, 0, 7); ctx.fill(); }
     const line = (...n: number[]) => { ctx.beginPath(); ctx.moveTo(n[0]!, n[1]!); for (let i = 2; i < n.length; i += 2) ctx.lineTo(n[i]!, n[i + 1]!); ctx.stroke(); };
     ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
     // Người thật: ảnh nhân vật, vòng màu dưới chân là hệ tu hoặc phe. Địch không có mã nên chọn mẫu theo chỗ đứng.
     const art = u.kind === "man" && !u.f.beast ? figure(u.f.id || 7919 * (u.at + 1) + u.side * 104729) : undefined;
-    if (art) {
+    if (u.kind==="man" && !u.f.beast && warrior(ctx,u.f.id||u.at+u.side,clock,moving,clock-(bounce.get(u)??-1e9),clock-(cast.get(u)??-1e9),clock-(hurt.get(u)??-1e9),color)) {
+      // Đã vẽ cả vệt kiếm cùng với người.
+    } else if (art) {
       ctx.lineWidth = 2.5; ctx.strokeStyle = color; ctx.beginPath(); ctx.ellipse(0, 0, 12, 4, 0, 0, 7); ctx.stroke();
       ctx.translate(swing * 5, -Math.abs(step) * 1.6); ctx.drawImage(art.image, art.sx, art.sy, art.w, art.h, -15, -60, 30, 60);
     } else if (u.f.beast && beast(u.f.name)) {

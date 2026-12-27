@@ -208,7 +208,8 @@ export class ClanMap {
       const garden=gardens[mode-3];
       if(garden){
         const bed=new Sprite(Texture.from(garden));
-        bed.width=20;bed.height=16;bed.anchor.set(.5,.62);
+        // Giữ trọn một ô đất, chừa lối đi thoáng giữa các luống thuốc.
+        bed.width=10;bed.height=8;bed.anchor.set(.5,.62);
         bed.position.set(...point(i+.5,j+.5));this.patches.addChild(bed);continue;
       }
       const tile=this.bake("plot:"+mode,()=>{

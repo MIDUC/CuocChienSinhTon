@@ -17,8 +17,8 @@ export function impact(key:number){
 export const originals=["Phi kiếm","Liên hoa","Huyết liêm","Mãnh hổ vồ","Thiên lôi","Hộ pháp"];
 export const additions=[...ARTS.values()].filter(a=>extra(a.id));
 const rotate=new Set([2,202,204,226]);
-const dash=new Set([0,3,205,206,213,217,225,227,228,233,238,239]);
-const fall=new Set([203,214,223,230,231]);
+const dash=new Set([3,205,206,217,227,228,233,238,239]);
+const fall=new Set([214,223,230,231]);
 const colors=["#1ab5bb","#ed779f","#cc2f47","#ed8d26","#894fce","#eab743"];
 const paths=["#249996","#e79a30","#428ddb","#ae3056","#d49948","#48796b","#ec6921","#a071d4","#518e8a","#6d46cc"];
 const artFor=(key:number)=>extra(key)?ARTS.get(key):undefined;
@@ -33,7 +33,7 @@ function mist(c:Paint,x:number,y:number,t:number,s:number,color:string){
   stamp(c,7,x,y-23*t*s,-radius*2,radius*1.7,-t,.40);
 }
 
-// Kiếm khí lướt theo đường cong. Khói tách khỏi mũi kiếm khi chạm đích.
+// Khói tách khỏi mũi kiếm khi chạm đích.
 export function paint(c:Paint,key:number,t:number,[x,y]:Point,[u,v]:Point,s:number,opacity=1,foot=25*s){
   if(t<0||t>=1)return;
   const dir=u<x?-1:1, tone=colorOf(key);
@@ -45,6 +45,49 @@ export function paint(c:Paint,key:number,t:number,[x,y]:Point,[u,v]:Point,s:numb
   const cy=fly?y+(v-y)*q-height*Math.sin(q*Math.PI):drop?v-(1-q)*70*s:v;
   c.save();c.globalAlpha*=opacity*smooth(t/.14)*smooth((1-t)/.29);
   // Tọa độ tại đích, trục dọc giữ hướng từ trời xuống đất ở cả hai phe.
+  // Xoay cả hệ trục theo đường nối hai người, kể cả khi bắn chéo hoặc từ phải qua trái.
+  if(key===0||key===203||key===213||key===225){
+    c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));c.scale(s,s);
+    const len=Math.hypot(u-x,v-y)/s;
+    // Đầu vũ khí đến đích đúng nhịp, kể cả ở cự ly gần.
+    const size=Math.min(96,len*1.6),head=(len-size*.39)*smooth((t-.09)/.56);
+    const hit=smooth((t-.65)/.31),tail=Math.min(head,105)*(1-hit);
+    const color=key===203?"#ffbd35":key===213?"#629dff":key===225?"#ff4a14":"#5beace";
+    const trail=c.createLinearGradient(head-tail-1,0,head,0);
+    trail.addColorStop(0,color+"00");trail.addColorStop(.7,color+"85");trail.addColorStop(1,"#fffede");
+    c.fillStyle=trail;
+    c.beginPath();c.moveTo(head-tail,0);c.lineTo(head,-8);c.lineTo(head,8);c.fill();
+    for(let i=0;i<3;i++){
+      const f=(i/3+t*2)%1;
+      stamp(c,key===213?317:7,head-tail*f,0,tail,24+14*f,0,.6*(1-f));
+    }
+    glow(c,head,0,37,color+"ba");
+    if(key===0)for(const side of [-1,1])stamp(c,0,head-size*.18,side*size*.16,size*.65,size*.65,0,.83*(1-hit));
+    stamp(c,key,head,0,size,size,key===203?Math.PI/2:0,1-hit);
+    if(key===213){
+      // Hồ quang bám quanh nắm đấm và giật ngược theo luồng khí.
+      c.save();c.translate(head,0);c.scale(size/96,size/96);c.globalAlpha*=1-hit;
+      for(const side of [-1,1]){
+        c.beginPath();c.moveTo(39,0);
+        for(let j=1;j<=18;j++){
+          const d=j/18,arc=Math.sin(d*Math.PI)**.45;
+          const phase=Math.floor(t*32)*5+side;
+          const jitter=4*Math.cos(j*j*1.3+phase)+2*Math.sin(5*j+phase);
+          const px=39-5*j,py=side*arc*(14+4*Math.cos(13*d)+jitter);
+          if(j===7||j===14)c.moveTo(px,py);else c.lineTo(px,py);
+          if(j%6===3){c.lineTo(px-4,py+side*4);c.lineTo(px-11,py+side*5+jitter);c.moveTo(px,py);}
+        }
+        c.strokeStyle="#4765f879";c.lineWidth=2.4;c.stroke();
+        c.strokeStyle="#efffff";c.lineWidth=.65;c.stroke();
+      }
+      c.restore();
+    }
+    if(t>.65){
+      stamp(c,8,len,0,50+75*hit,55+55*hit,hit,.9*(1-hit));
+      mist(c,len,0,hit,1,color);
+    }
+    c.restore();return;
+  }
   const ground=v+foot;
   if(key===4||key===222||key===201){
     if(key===201) stamp(c,201,u,v-37*s,49*s,49*s,-.25,1-smooth(t/.3));
@@ -107,7 +150,8 @@ export function paint(c:Paint,key:number,t:number,[x,y]:Point,[u,v]:Point,s:numb
     c.restore();return;
   }
   if(key===238){
-    c.translate(cx,cy);c.scale(s*dir,s);dragon(c,t);c.restore();return;
+    c.translate(cx-dir*q*Math.min(34*s,reach*.3),cy);c.scale(s*dir,s);dragon(c,t);
+    if(t>.62)mist(c,u,v,(t-.62)/.38,s,"#32bfbb");c.restore();return;
   }
   if(key===207||key===227){
     if(key===227){
@@ -144,7 +188,7 @@ export function paint(c:Paint,key:number,t:number,[x,y]:Point,[u,v]:Point,s:numb
   if(fly){
     for(let i=1;i<=3;i++){
       const k=Math.max(0,q-.085*i);
-      stamp(c,key===0?6:7,x+(u-x)*k-dir*i*7*s,y+(v-y)*k-height*Math.sin(k*Math.PI),
+      stamp(c,7,x+(u-x)*k-dir*i*7*s,y+(v-y)*k-height*Math.sin(k*Math.PI),
         dir*(61+i*10)*s,(43+i*6)*s,angle,.42-i*.065);
     }
   }
@@ -166,14 +210,7 @@ export function paint(c:Paint,key:number,t:number,[x,y]:Point,[u,v]:Point,s:numb
     if(t>.55)stamp(c,8,u,v,dir*86*s,76*s,dir*(t-.65)*3,pulse);
     c.restore();return;
   }
-  if(key===0){
-    // Hai kiếm hộ tống tách dần rồi thu về hai bên chính kiếm.
-    for(const j of [-1,1]){
-      const a=angle*.42+j*dir*(.42-q*.88);
-      stamp(c,0,cx-15*s*dir,cy+j*24*s*pulse,65*dir*s,65*s,a,.78*pulse);
-    }
-    w=h=101;
-  }else if(key===3||key===217){
+  if(key===3||key===217){
     // Thu mình lấy đà, duỗi chân giữa cú vồ và hạ thấp vai khi tiếp đất.
     const land=Math.exp(-(((t-.71)*13)**2)), leap=Math.sin(q*Math.PI);
     w=80+leap*13+land*7;h=78+leap*5-land*16;

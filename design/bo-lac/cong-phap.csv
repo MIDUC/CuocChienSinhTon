@@ -199,3 +199,43 @@ CP197,Vu,Ảnh Độn Vu Bộ,Bộ pháp,Huyền,Không cần,Luôn có tác d�
 CP198,Vu,Vạn Độc Quy Nguyên,Tuyệt kỹ,Địa,Không cần,Đánh nhiều người,"Mọi độc trên sân phát tác cùng lúc, bỏ qua thủ",216%,60
 CP199,Vu,Diệt Hồn Đại Chú,Tuyệt kỹ,Thiên,Âm,Đánh nhiều người,"Cả sân bị nguyền, ai chết thì lời nguyền lan sang người bên cạnh",270%,60
 CP200,Vu,Cực Hàn Vu Trận,Tuyệt kỹ,Thiên,Băng,Khống chế,"Cả sân dính độc lạnh, sau 3 giây đóng băng 2 giây",225%,60
+CP201,Đạo,Lôi Phù Phá Chướng,Chiêu thức,Hoàng,Không cần,Đánh một người,Lôi phù đánh thẳng mục tiêu và bỏ qua 12% thủ,145%,8
+CP202,Đạo,Bích Hải Hồi Lưu,Chiêu thức,Huyền,Không cần,Khống chế,Xoáy nước làm địch đánh chậm 30% trong 4 giây,96%,13
+CP203,Phật,Kim Cang Phá Ấn,Chiêu thức,Hoàng,Không cần,Đánh một người,Chày kim cang giáng xuống làm choáng 1 giây,150%,9
+CP204,Phật,Hồng Liên Niệm Châu,Chiêu thức,Huyền,Không cần,Cứu người,Tràng hạt hồi máu cho đồng đội yếu nhất bằng 180% công,,13
+CP205,Kiếm,Thanh Sương Nhất Kiếm,Chiêu thức,Hoàng,Không cần,Đánh một người,Kiếm khí xuyên giáp bỏ qua 15% thủ,148%,8
+CP206,Kiếm,Tam Tinh Kiếm Vũ,Chiêu thức,Huyền,Không cần,Đánh nhiều người,Ba đường kiếm quét qua nhóm địch và bỏ qua 12% thủ,120%,13
+CP207,Ma,Xích Ảnh Trảo,Chiêu thức,Hoàng,Không cần,Đánh một người,Móng vuốt hút sinh lực. Hồi cho mình 15% sát thương,144%,8
+CP208,Ma,U Minh Diễm,Chiêu thức,Huyền,Không cần,Đánh nhiều người,Tử hỏa lan quanh mục tiêu khiến địch cháy thêm 4 giây,110%,14
+CP209,Nho,Chính Khí Thư,Chiêu thức,Hoàng,Không cần,Tăng sức đồng đội,Văn khí lan khắp cả đội tăng chính xác +12% trong 6 giây,,11
+CP210,Nho,Kim Phiến Tàng Phong,Chiêu thức,Huyền,Không cần,Khống chế,Quạt vàng cuốn gió khiến địch đánh chậm 25% trong 5 giây,106%,12
+CP211,Họa,Mặc Triều,Chiêu thức,Hoàng,Không cần,Đánh nhiều người,Sóng mực tràn qua nhóm địch và bỏ qua 10% thủ,90%,9
+CP212,Họa,Phong Diệp Hồi Xuân,Chiêu thức,Huyền,Không cần,Cứu người,Lá phong hồi máu cho đồng đội yếu nhất bằng 195% công,,14
+CP213,Thể,Bôn Lôi Quyền,Chiêu thức,Hoàng,Không cần,Đánh một người,Nắm đấm chấn động có 35% làm choáng 2 giây,145%,9
+CP214,Thể,Nham Sơn Trụy,Chiêu thức,Huyền,Không cần,Khống chế,Núi đá đổ xuống làm địch ngã 1 giây,110%,14
+CP215,Âm Luật,Trúc Tiêu Dẫn Khí,Chiêu thức,Hoàng,Không cần,Tăng sức đồng đội,Tiếng sáo giúp cả đội đánh nhanh hơn 8% trong 5 giây,,10
+CP216,Âm Luật,Tử Âm Ba,Chiêu thức,Huyền,Không cần,Khống chế,Sóng âm làm địch đánh chậm 35% trong 4 giây,100%,13
+CP217,Ngự Thú,Thương Lang Tập,Chiêu thức,Hoàng,Không cần,Đánh một người,Sói xanh vồ đối thủ và bỏ qua 15% thủ,152%,9
+CP218,Ngự Thú,Phượng Vũ Liệu Nguyên,Chiêu thức,Huyền,Không cần,Đánh nhiều người,Phượng hoàng lướt qua làm địch cháy thêm 3 giây,115%,14
+CP219,Vu,Lục Độc Ấn,Chiêu thức,Hoàng,Không cần,Đánh một người,Ấn xanh khiến mục tiêu dính độc 4 giây,127%,9
+CP220,Vu,Băng Tinh Bạo,Chiêu thức,Huyền,Không cần,Khống chế,Băng vỡ thành chùm khiến địch đóng băng 2 giây,94%,14
+CP221,Đạo,Ly Hỏa Hồ Lô,Chiêu thức,Địa,Không cần,Đánh nhiều người,Hồ lô nhả lửa làm địch cháy thêm 5 giây,141%,16
+CP222,Đạo,Tử Vân Kiếp Lôi,Tuyệt kỹ,Thiên,Không cần,Khống chế,Mây tím giáng sét khắp sân làm choáng 2 giây,184%,42
+CP223,Phật,Đại Nhật Phật Thủ,Chiêu thức,Địa,Không cần,Đánh nhiều người,Phật chưởng ép xuống làm địch ngã 1 giây,146%,17
+CP224,Phật,Phạn Âm Cổ Chung,Tuyệt kỹ,Thiên,Không cần,Tăng sức đồng đội,Chuông ngân bảo vệ cả đội tăng thủ +35% trong 8 giây,,45
+CP225,Kiếm,Xích Tiêu Kiếm,Chiêu thức,Địa,Không cần,Đánh một người,Lưỡi kiếm rực lửa bỏ qua 30% thủ,236%,17
+CP226,Kiếm,Nguyệt Luân Trảm,Tuyệt kỹ,Thiên,Không cần,Đánh nhiều người,Vầng trăng quét cả sân bỏ qua 20% thủ,258%,50
+CP227,Ma,Câu Hồn Tỏa,Chiêu thức,Địa,Không cần,Khống chế,Xích đỏ trói địch 2 giây,127%,17
+CP228,Ma,Hắc Long Thôn Nhật,Tuyệt kỹ,Thiên,Không cần,Đánh nhiều người,Long ảnh nuốt sinh khí trên cả sân. Hồi cho mình 12% sát thương,235%,48
+CP229,Nho,Trúc Giản Hộ Thân,Chiêu thức,Địa,Không cần,Tăng sức đồng đội,Thẻ trúc bao bọc cả đội tăng thủ +20% trong 7 giây,,19
+CP230,Nho,Hạo Nhiên Ngọc Tỷ,Tuyệt kỹ,Thiên,Không cần,Tăng sức đồng đội,Ấn ngọc giúp cả đội tăng công và thủ +22% trong 8 giây,,44
+CP231,Họa,Sơn Thủy Trấn Yêu,Chiêu thức,Địa,Không cần,Khống chế,Núi mực khiến địch đánh chậm 45% trong 6 giây,124%,16
+CP232,Họa,Mẫu Đơn Tái Sinh,Tuyệt kỹ,Thiên,Không cần,Cứu người,Hoa nở hồi máu cả đội bằng 200% công,,48
+CP233,Thể,Kim Thương Xuyên Vân,Chiêu thức,Địa,Không cần,Đánh một người,Mũi thương xuyên giáp bỏ qua 35% thủ,228%,15
+CP234,Thể,Huyền Đồng Thiết Bích,Tuyệt kỹ,Thiên,Không cần,Tăng sức đồng đội,Khiên đồng bảo vệ cả đội tăng thủ +40% trong 7 giây,,40
+CP235,Âm Luật,Dao Cầm An Hồn,Chiêu thức,Địa,Không cần,Cứu người,Tiếng đàn hồi máu cả đội bằng 105% công,,18
+CP236,Âm Luật,Chấn Thiên Chiến Cổ,Tuyệt kỹ,Thiên,Không cần,Tăng sức đồng đội,Trống trận giúp cả đội đánh nhanh hơn 28% trong 9 giây,,46
+CP237,Ngự Thú,Bạch Hạc Xuyên Không,Chiêu thức,Địa,Không cần,Đánh một người,Hạc trắng mổ vào điểm yếu bỏ qua 32% thủ,226%,16
+CP238,Ngự Thú,Thanh Long Xuất Hải,Tuyệt kỹ,Thiên,Không cần,Đánh nhiều người,Thanh long lao qua cả sân làm choáng 1 giây,260%,55
+CP239,Vu,Huyễn Điệp Mê Tâm,Chiêu thức,Địa,Không cần,Khống chế,Đàn bướm làm địch ngủ 2 giây,118%,17
+CP240,Vu,Sương Thiên Ngưng Phách,Tuyệt kỹ,Thiên,Không cần,Khống chế,Băng tuyết phủ sân khiến địch đóng băng 3 giây,203%,55

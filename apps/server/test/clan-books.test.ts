@@ -51,3 +51,22 @@ describe("công pháp", () => {
     p.skills = [5, 120]; p.heart = 1; expect(decode(encode(t, startReport(t))).clan).toEqual(t); p.born = -5000; stepYear(t); expect(t.writings).toEqual([]);
   });
 });
+
+it("40 chiêu mới chia đều cho mười hệ, truyền được và giữ nguyên khi nạp lại",()=>{
+  const batch=[...ARTS.values()].filter(a=>a.id>=201&&a.id<=240);
+  expect(new Set(batch.map(a=>a.name)).size).toBe(40);
+  for(let path=0;path<10;path++){
+    const {t,p}=sage(4);p.way=path;
+    const arts=batch.filter(a=>a.path===path);
+    expect(arts.map(a=>a.grade)).toEqual([1,2,3,4]);
+    t.books=arts.map(a=>a.id);
+    for(const a of arts){
+      expect(a.cd).toBeGreaterThan(0);
+      expect(Object.keys(a.fx).length).toBeGreaterThan(0);
+      go(t,{type:"teach",id:p.id,art:a.id});
+    }
+    const saved=decode(encode(t,startReport(t))).clan.people.find(x=>x.id===p.id)!;
+    expect(saved.arts).toEqual(arts.map(a=>a.id));
+    expect(makeFighter({name:"A",attrs:Array(7).fill(50),path,realm:p.realm,layer:1,roots:31,arts}).arts).toEqual(saved.arts);
+  }
+});

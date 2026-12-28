@@ -1,0 +1,20 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diễn võ · Bộ lạc tu tiên</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5efdf;color:#193f39;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1330px;margin:auto;padding:3vw;display:grid;grid-template-columns:minmax(0,1fr) minmax(325px,32%);gap:24px}
+section,aside{min-width:0}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1,h2{font-family:system-ui,sans-serif;margin:0}h1{font-size:clamp(23px,3vw,42px)}small{color:#976127;font-weight:bold}
+canvas{width:100%;display:block;border-radius:15px;box-shadow:0 6px 18px #443a2120;margin:16px 0}
+button,select{background:#fffaf0;color:inherit;border:1px solid #cebea1;border-radius:10px;cursor:pointer;padding:10px;font:600 14px system-ui}
+button:hover,button[aria-pressed=true]{border-color:#217365;background:#d4e9dc}
+#play{background:#17594d;color:white;border:0;min-width:92px}input{accent-color:#17594d;width:100%;margin:4px 0 14px}
+#note{min-height:26px;margin:8px 0;color:#5b554a}
+#list{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:78vh;overflow:auto;align-content:start;margin-top:12px}
+#list button{display:flex;align-items:center;flex-direction:column;padding:5px 3px 9px;line-height:1.2;font-size:13px}
+img{width:min(100%,76px);aspect-ratio:1;object-fit:contain}footer{flex-wrap:wrap}
+@media(max-width:860px){main{display:block;padding:12px}section{position:sticky;top:0;background:#f5efdf;padding:6px 0;z-index:1}aside{margin-top:16px}#list{max-height:48vh;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}canvas{margin:6px 0;max-height:40vh;object-fit:contain}button,select{font-size:12px;padding:8px 6px}#note{font-size:13px;margin:4px 0}footer{gap:4px}#play{min-width:75px}}
+</style><main><section><small id="type">Bộ lạc tu tiên</small><h1 id="title">Đang chuẩn bị võ đài…</h1>
+<canvas width="1200" height="675" id="stage"></canvas>
+<input aria-label="Thời điểm" id="time" type="range" min="0" max="1000" value="0">
+<footer><button id="play">Tạm dừng</button><button id="again">Xem lại</button><select id="speed" aria-label="Tốc độ"><option value=".25">×0.25</option><option value=".5">×0.5</option><option value="1" selected>×1</option><option value="2">×2</option></select><button id="next">Chiêu sau ›</button></footer><p id="note"></p></section>
+<aside><header><h2>Diễn võ</h2><select id="path" aria-label="Hệ tu"></select></header><div id="list"></div></aside></main><script type="module" src="./src/clan/preview.ts"></script></html>

@@ -20,64 +20,117 @@ function line(c:C,ink:string,width:number){
 function ring(c:C,r:number,color:string){
   c.beginPath();c.ellipse(0,0,r,r*.26,0,0,tau);line(c,color,1.25);
 }
-// Đầu tia tiến xuống theo độ cao. Gốc vẫn nối với mây, nhánh chỉ sáng khi đầu tia đi qua.
-export function lightning(c:C,t:number,top:number,gold:boolean){
-  const ink=gold?"#e9901a":"#7750ec",core=gold?"#ffdd69":"#bbc5ff";
-  const p=clip((t-.15)/.215), surge=Math.exp(-Math.abs(t-.37)*13)+.7*Math.exp(-Math.abs(t-.58)*18);
+// Kênh dẫn điện phân nhánh ở nhiều thang độ dài. Tia hồi đi theo đúng kênh vừa mở.
+type Point=[number,number];
+function fracture(a:Point,b:Point,seed:number,depth:number):Point[]{
+  const points=[a];
+  function split(p:Point,q:Point,n:number,id:number){
+    if(!n){points.push(q);return;}
+    const f=.39+.22*noise(id),r=(noise(id+123)-.5)*.47;
+    const dx=q[0]-p[0],dy=q[1]-p[1];
+    const m:Point=[p[0]+dx*f+dy*r,p[1]+dy*f-dx*r];
+    split(p,m,n-1,id*2);split(m,q,n-1,id*2+1);
+  }
+  split(a,b,depth,seed);
+  return points;
+}
+function channel(seed:number){
+  const trunk=fracture([noise(seed)*.42-.21,0],[0,1],seed,6);
+  const forks:{at:number;path:Point[];thin:boolean}[]=[];
+  for(let j=0;j<10;j++){
+    const i=6+j*5+Math.floor(noise(seed+j)*4),p=trunk[i]!;
+    const k=seed*20+j,side=noise(k)>.46?1:-1;
+    const dx=side*(.064+.27*noise(k+43)),dy=Math.min(.98-p[1],.055+.25*noise(k+71));
+    const path=fracture(p,[p[0]+dx,p[1]+dy],k,4);
+    forks.push({at:i,path,thin:false});
+    for(const index of [5,10]){
+      const q=path[index]!;
+      forks.push({at:i+index*.6,path:fracture(q,[q[0]+dx*.42,q[1]+dy*(index===5?-.18:.74)],k+index,3),thin:true});
+    }
+  }
+  return {trunk,forks};
+}
+const channels=[channel(31),channel(48),channel(92),channel(67)];
+export function lightning(c:C,t:number,top:number,key:number){
+  const gold=key===201,purple=key===222;
+  const edge=gold?"#ffac38":purple?"#a67aff":"#519cfc";
+  const core=gold?"#fff1ab":purple?"#e0ccff":"#c8eeff";
+  const h=Math.max(1,-top),width=Math.min(230,h*1.12);
+  const leader=clip((t-.215)/.145);
+  const pulse=(start:number)=>t<start?0:Math.exp(-(t-start)*26);
+  const flash=pulse(.36)+.62*pulse(.487)+(purple?.77*pulse(.624):0);
+  const base=c.globalAlpha,fade=1-ease((t-.6)/.35);
   c.save();c.lineCap="round";c.lineJoin="round";
-  const base=c.globalAlpha;
-  const storm=c.createLinearGradient(0,top,0,0);
-  storm.addColorStop(0,"#151734ad");storm.addColorStop(1,"#37326500");
-  const w=c.canvas.width/c.getTransform().a;
-  const h=c.canvas.height/c.getTransform().d;
-  c.fillStyle=storm;c.globalAlpha=base*.64;c.fillRect(-Math.abs(w),top,2*Math.abs(w),h);
-  c.globalAlpha=base;
-  for(let i=-1;i<=1;i++)stamp(c,7,i*31+8*Math.sin(t*6+i),top+7,110,44,i*.1,.8);
-  for(let i=-1;i<=1;i++){
-    stamp(c,316,i*55+10*Math.sin(t*6+i),top+8,i===1?-134:134,72,i*.14,.88);
-    stamp(c,317,12*Math.sin(i*4+t*13),top*(1-p*(i+2)/3),56,72,t*6+i,.18+surge*.14);
+  // Mây che sáng cục bộ, tránh làm tối cả chiến trường khi nhiều người cùng gọi sét.
+  c.save();c.translate(0,top*.64);c.scale(1,(h+44)/165);
+  c.globalAlpha*=fade;
+  glow(c,0,0,175,"#080e27ec");c.restore();
+  for(let j=-1;j<=1;j++){
+    stamp(c,316,j*56+8*Math.sin(t*6+j),top+4,j===1?-150:145,66,j*.17,.81*fade);
   }
-  glow(c,0,top+7,45,ink+"b0");
-  const n=Math.max(26,Math.ceil(-top/4));
-  function segment(i:number){
-    const f=i/n;
-    return (Math.sin(f*12)*8+Math.sin(f*31+2)*4+(noise(i+Math.floor(t*17)*31)*2-1)*5)*Math.sin(f*Math.PI)**.45+surge*Math.sin(65*f)*2;
+  function trace(points:Point[],end:number,start=0){
+    if(end<=start)return;
+    const a=points[start]!;
+    c.moveTo(a[0]*width,top+a[1]*h);
+    for(let i=start+1;i<=end;i++){
+      const p=points[i]!;
+      c.lineTo(p[0]*width,top+p[1]*h);
+    }
   }
-  c.globalAlpha=base*(1-ease((t-.59)/.28));
-  c.beginPath();c.moveTo(0,top);
-  for(let i=1;i<=n*p;i++){
-    const x=segment(i),y=top*(1-i/n);
-    c.lineTo(x,y);
-    if(i%5===2&&i<n*.87){
-      const side=i%2?1:-1;
-      for(let j=1;j<=Math.min(7,n*p-i);j++){
-        const a=x+side*(4*j+noise(i+j)*6),b=y+j*(1+noise(i)*3)+noise(i*j)*3;
-        c.lineTo(a,b);
-        if(j===3){c.lineTo(a+side*12,b-3);c.moveTo(a,b);}
+  const main=channels[gold?1:purple?2:0]!;
+  const origin=main.trunk[0]![0]*width;
+  glow(c,origin,top+11,42+flash*50,edge+"aa");
+  c.save();c.globalCompositeOperation="lighter";
+  c.globalAlpha=base*clip(.18+flash*.72+.16*Math.sin(46*t))*fade;
+  glow(c,origin,top+10,73,core+"cf");c.restore();
+  function discharge(bolt:typeof main,progress:number,strength:number){
+    if(progress<=0||strength<.018)return;
+    const n=Math.floor(progress*64);
+    c.globalAlpha=base*strength;
+    for(const thin of [true,false]){
+      c.beginPath();
+      for(const f of bolt.forks){
+        if(f.thin!==thin||f.at>=n)continue;
+        trace(f.path,Math.min(f.path.length-1,Math.floor((n-f.at)*1.5)));
       }
-      c.moveTo(x,y);
+      line(c,edge+"64",thin?1:2.3);line(c,"#effaff",thin?.34:.66);
+    }
+    c.beginPath();trace(bolt.trunk,n);
+    const power=.38+.62*strength;
+    line(c,edge+"20",19*power);line(c,edge+"44",8*power);line(c,edge+"99",3.6*power);
+    line(c,core,1.97*power);line(c,"#ffffff",1.18*power);
+    if(progress<1){
+      const p=bolt.trunk[n]!;
+      glow(c,p[0]*width,top+p[1]*h,4,"#e4faffbc");
+    }else{
+      c.save();c.globalCompositeOperation="lighter";c.globalAlpha*=.65;
+      line(c,core+"51",5);
+      for(let i=4;i<64;i+=9){
+        const p=bolt.trunk[i]!;
+        glow(c,p[0]*width,top+p[1]*h,13+noise(i)*15,edge+"80");
+      }
+      c.restore();
     }
   }
-  line(c,ink+"83",2.1);line(c,"#f4f6ff",.66);
-  c.beginPath();c.moveTo(0,top);
-  for(let i=1;i<=n*p;i++)c.lineTo(segment(i),top*(1-i/n));
-  line(c,ink+"37",12+surge*7);line(c,ink+"d9",5+surge*2);line(c,core,3.3+surge);line(c,"#ffffff",1.5+surge);
-  glow(c,segment(Math.floor(n*p)),top*(1-p),10+surge*25,"#ffffffed");
-  if(t>.36){
-    const f=clip((t-.36)/.54);
+  discharge(main,leader,t<.36?.86:clip(.08*fade+flash*1.42));
+  if(purple)discharge(channels[3]!,clip((t-.45)/.037),clip(pulse(.487)*1.5+.8*pulse(.624)));
+  if(t>=.36){
+    const f=clip((t-.36)/.6);
     c.globalAlpha=base*(1-f);
-    stamp(c,317,0,-7,94+80*f,25+32*f,0,.95);
-    glow(c,0,-4,52,core+"ca");
-    ring(c,4+45*Math.sqrt(f),core);
-    for(let i=1;i<=18;i++){
-      const a=tau*noise(i),x=Math.cos(a)*f*55,y=-Math.sin(f*Math.PI)*(6+23*noise(i+30));
-      c.beginPath();c.moveTo(x,y);c.lineTo(x*1.15,y-2);line(c,ink,1.1);
+    stamp(c,7,0,-10*f,68+90*f,25+43*f,.05,.87);
+    c.save();c.scale(1,.26);glow(c,0,0,65+18*flash,edge+"e3");c.restore();
+    c.globalAlpha=base*clip(flash*1.4);
+    glow(c,0,-7,65,core+"cf");glow(c,0,-4,29,"#ffffff");
+    c.beginPath();
+    for(let j=0;j<11;j++){
+      const a=noise(j)*tau,r=19+noise(j+21)*41;
+      c.moveTo(0,0);
+      for(let k=1;k<=8;k++)c.lineTo(Math.cos(a)*r*k/8+5*noise(j*8+k),Math.sin(a)*r*k/30+3*noise(k*j));
     }
-    stamp(c,7,0,-f*16,88,43,0,.85);
+    line(c,edge+"aa",1.5);line(c,"#ffffff",.58);
   }
   c.restore();
 }
-
 // Mỗi lưỡi lửa có chân cố định và một chu kỳ bùng riêng, đầu ngọn bị gió kéo theo.
 export function fire(c:C,t:number,hot=false){
   const base=c.globalAlpha, power=ease((t-.06)/.26)*(1-ease((t-.64)/.35));

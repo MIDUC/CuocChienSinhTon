@@ -1,3 +1,4 @@
+import {charge,aftermath} from "./spellQi.js";
 import {glow,lightning,fire,ink,bird,waves,frost,dragon} from "./flow.js";
 import {ARTS} from "../../../server/src/clan/catalog.js";
 import {extra,stamp} from "./spirit.js";
@@ -33,8 +34,32 @@ function mist(c:Paint,x:number,y:number,t:number,s:number,color:string){
   stamp(c,7,x,y-23*t*s,-radius*2,radius*1.7,-t,.40);
 }
 
-// Khói tách khỏi mũi kiếm khi chạm đích.
-export function paint(c:Paint,key:number,t:number,[x,y]:Point,[u,v]:Point,s:number,opacity=1,foot=25*s){
+// Sân tập và trận thật dùng chung nhịp tụ khí, thi triển và dư âm.
+const accents=new Map<number,string>([
+  [4,"#70baff"],[201,"#ffc552"],[222,"#af8eff"],[208,"#a95bfa"],[218,"#ff7526"],
+  [220,"#73c8ff"],[221,"#ff731e"],[225,"#ff5520"],[238,"#0fbbb1"],[240,"#72ceff"],
+  [211,"#302535"],[213,"#6e99ff"],[207,"#bc324b"],[212,"#ed733e"],[232,"#fe829f"],
+]);
+export function paint(c:Paint,key:number,t:number,from:Point,to:Point,s:number,opacity=1,foot=25*s){
+  if(t<0||t>=1)return;
+  const dir=to[0]<from[0]?-1:1,tone=accents.get(key)??colorOf(key);
+  const hit=impact(key),windup=Math.min(.27,hit*.74);
+  if(t<windup){
+    c.save();c.translate(from[0]+dir*s*14,from[1]);c.scale(dir*s,s);
+    c.globalAlpha*=opacity*smooth(t/.06)*smooth((windup-t)/.11);
+    charge(c,t/windup,tone);c.restore();
+  }
+  release(c,key,t,from,to,s,opacity,foot);
+  if(t>=hit){
+    const type=artFor(key)?.type;
+    const support=key===1||key===5||type==="buff"||type==="heal";
+    c.save();c.translate(...to);c.scale(dir*s,s);
+    c.globalAlpha*=opacity*smooth((1-t)/.17);
+    aftermath(c,key,(t-hit)/(1-hit),tone,support,foot/s);c.restore();
+  }
+}
+
+function release(c:Paint,key:number,t:number,[x,y]:Point,[u,v]:Point,s:number,opacity=1,foot=25*s){
   if(t<0||t>=1)return;
   const dir=u<x?-1:1, tone=colorOf(key);
   const q=smooth((t-.09)/.59),pulse=Math.sin(t*Math.PI);
@@ -92,7 +117,7 @@ export function paint(c:Paint,key:number,t:number,[x,y]:Point,[u,v]:Point,s:numb
   if(key===4||key===222||key===201){
     if(key===201) stamp(c,201,u,v-37*s,49*s,49*s,-.25,1-smooth(t/.3));
     c.translate(u,ground);c.scale(s,s);
-    lightning(c,t,-ground/s,key===201);
+    lightning(c,t,-ground/s,key);
     c.restore();return;
   }
   if(key===208||key===221){
@@ -233,16 +258,5 @@ export function paint(c:Paint,key:number,t:number,[x,y]:Point,[u,v]:Point,s:numb
   }
   const z=s*(.68+.32*smooth(t/.22))*(1+.10*smooth((t-.65)/.35));
   stamp(c,key,cx,cy,dir*w*z,h*z,spin,.96);
-  if(t>.51){
-    const burst=(t-.51)/.49;
-    mist(c,u,v,burst,s,tone);
-    c.fillStyle=tone;
-    for(let i=0;i<13;i++){
-      const a=i*tau/13+burst*.6, r=(20+i%4*10)*s*Math.sqrt(burst);
-      const px=u+Math.cos(a)*r,py=v+Math.sin(a)*r*.7-burst*17*s;
-      c.beginPath();c.ellipse(px,py,2*s,s,a,0,tau);c.fill();
-      c.fillStyle=i%2?"#fff8d6":tone;
-    }
-  }
   c.restore();
 }

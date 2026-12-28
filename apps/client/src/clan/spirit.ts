@@ -15,6 +15,18 @@ async function sheet(url:string,first:number){
     const key=i+first;
     const n=256,c=canvas(n);
     c.drawImage(img,i%cols*w,Math.floor(i/cols)*h,w,h,0,0,n,n);
+    if(first===320){
+      // Chừa mép cho lông hổ, chóp sừng và ngọn bút ở sát góc ô.
+      // Hai cột đầu có sợi mực lấn qua mép ô. Chỉ làm mờ dải biên cần thiết.
+      const margin=[2,3,3,23,2,2,2,2,2][i]!;
+      c.globalCompositeOperation="destination-in";
+      const edge=c.createLinearGradient(0,0,n,0);
+      edge.addColorStop(0,"transparent");edge.addColorStop((i===3?12:4)/n,"white");
+      edge.addColorStop(1-(margin+4)/n,"white");edge.addColorStop(1-margin/n,"transparent");
+      c.fillStyle=edge;c.fillRect(0,0,n,n);
+      pictures.set(key,c.canvas);
+      continue;
+    }
     // Làm tan rìa khói một lần để không lộ đường cắt khi xoay và phóng to.
     c.globalCompositeOperation="destination-in";
     const mask=c.createRadialGradient(128,128,0,128,128,132);
@@ -27,12 +39,18 @@ async function sheet(url:string,first:number){
 }
 export async function loadSpirit(){
   await Promise.allSettled([
+    sheet(new URL("./atlas/ink.webp",import.meta.url).href,320),
     sheet(new URL("./atlas/phoenix.webp",import.meta.url).href,300),
     sheet(new URL("./atlas/magic.webp",import.meta.url).href,310),
     sheet(new URL("./atlas/spirit.webp",import.meta.url).href,0),
     sheet(new URL("./atlas/arts1.webp",import.meta.url).href,201),
     sheet(new URL("./atlas/arts2.webp",import.meta.url).href,221)
   ]);
+  for(const [key,id] of [[3,320],[210,321],[226,323],[228,322]] as const){
+    const pic=spirit(id);if(!pic)continue;
+    const icon=canvas(80);icon.drawImage(pic,0,0,80,80);
+    thumbs.set(key,icon.canvas.toDataURL("image/webp",.9));
+  }
 }
 
 // Gốc tọa độ ở giữa hình; lật ngang bằng chiều rộng âm.

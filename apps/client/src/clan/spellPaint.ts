@@ -1,4 +1,4 @@
-import {fan,moon,specter} from "./spellFlight.js";
+import {fan,moon,specter,inkHit} from "./spellFlight.js";
 import {charge,aftermath} from "./spellQi.js";
 import {glow,lightning,fire,ink,bird,waves,frost,dragon} from "./flow.js";
 import {ARTS} from "../../../server/src/clan/catalog.js";
@@ -44,11 +44,14 @@ const accents=new Map<number,string>([
 export function paint(c:Paint,key:number,t:number,from:Point,to:Point,s:number,opacity=1,foot=25*s){
   if(t<0||t>=1)return;
   const dir=to[0]<from[0]?-1:1,tone=accents.get(key)??colorOf(key);
+  const brush=key===3||key===210||key===226||key===228;
   const hit=impact(key),windup=Math.min(.27,hit*.74);
   if(t<windup){
     c.save();c.translate(from[0]+dir*s*14,from[1]);c.scale(dir*s,s);
     c.globalAlpha*=opacity*smooth(t/.06)*smooth((windup-t)/.11);
-    charge(c,t/windup,tone);c.restore();
+    if(brush)stamp(c,326,0,0,47,47,8*t,.42);
+    else charge(c,t/windup,tone);
+    c.restore();
   }
   release(c,key,t,from,to,s,opacity,foot);
   if(t>=hit){
@@ -56,7 +59,9 @@ export function paint(c:Paint,key:number,t:number,from:Point,to:Point,s:number,o
     const support=key===1||key===5||type==="buff"||type==="heal";
     c.save();c.translate(...to);c.scale(dir*s,s);
     c.globalAlpha*=opacity*smooth((1-t)/.17);
-    aftermath(c,key,(t-hit)/(1-hit),tone,support,foot/s);c.restore();
+    if(brush)inkHit(c,key,(t-hit)/(1-hit));
+    else aftermath(c,key,(t-hit)/(1-hit),tone,support,foot/s);
+    c.restore();
   }
 }
 
@@ -220,14 +225,14 @@ function release(c:Paint,key:number,t:number,[x,y]:Point,[u,v]:Point,s:number,op
   if(fly){
     for(let i=1;i<=3;i++){
       const k=Math.max(0,q-.085*i);
-      stamp(c,7,x+(u-x)*k-dir*i*7*s,y+(v-y)*k-height*Math.sin(k*Math.PI),
+      stamp(c,key===3?324:7,x+(u-x)*k-dir*i*7*s,y+(v-y)*k-height*Math.sin(k*Math.PI),
         dir*(61+i*10)*s,(43+i*6)*s,angle,.42-i*.065);
     }
   }
   if(!fly&&!drop){
     stamp(c,5,u,v+24*s,96*s,30*s,0,.56*pulse);
   }
-  mist(c,cx,cy,t,s,tone);
+  if(key!==3)mist(c,cx,cy,t,s,tone);
   const grow=smooth(t/.52);
   let w=fly?87:95,h=fly?87:95;
   let spin=angle;
@@ -264,6 +269,6 @@ function release(c:Paint,key:number,t:number,[x,y]:Point,[u,v]:Point,s:number,op
     c.restore();
   }
   const z=s*(.68+.32*smooth(t/.22))*(1+.10*smooth((t-.65)/.35));
-  stamp(c,key,cx,cy,dir*w*z,h*z,spin,.96);
+  stamp(c,key===3?320:key,cx,cy,dir*w*z,h*z,spin,key===3?.96*(1-smooth((t-.63)/.2)):.96);
   c.restore();
 }

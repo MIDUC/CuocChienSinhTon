@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { act, type ClanAction } from "../src/clan/actions.js";
-import { heartExp, library, missing, practise, writeYear } from "../src/clan/books.js";
+import { heartExp, practise, writable, writeYear } from "../src/clan/books.js";
 import { fight, type Fighter } from "../src/clan/battle.js";
 import { ARTS, B } from "../src/clan/catalog.js";
 import { newClan, stepYear, type Clan, type YearLog } from "../src/clan/clan.js";
@@ -18,9 +18,9 @@ const make = (skills: number[]): Fighter => makeFighter({ name: "A", attrs: Arra
 
 describe("công pháp", () => {
   it("tự vận cuốn phẩm cao nhất, chọn được cuốn khác, và tâm pháp giúp tu nhanh hơn", () => {
-    const { t, p } = sage(); expect(heartExp(p, library(t))).toBe(3); t.books = [2, 3]; expect(heartExp(p, library(t))).toBe(8);
-    go(t, { type: "art", id: p.id, kind: 0, art: 2 }); expect(heartExp(p, library(t))).toBe(5); expect(personView(t, p.id).arts.filter((a) => a.on).map((a) => a.id)).toContain(2);
-    expect(() => go(t, { type: "art", id: p.id, kind: 0, art: 4 })).toThrow("chưa học được"); expect(() => go(t, { type: "art", id: p.id, kind: 2, art: 2 })).toThrow(); go(t, { type: "art", id: p.id, kind: 0, art: 0 }); expect(heartExp(p, library(t))).toBe(8);
+    const { t, p } = sage(); expect(heartExp(p)).toBe(3); p.arts = [2, 3]; expect(heartExp(p)).toBe(8);
+    go(t, { type: "art", id: p.id, kind: 0, art: 2 }); expect(heartExp(p)).toBe(5); expect(personView(t, p.id).arts.filter((a) => a.on).map((a) => a.id)).toContain(2);
+    expect(() => go(t, { type: "art", id: p.id, kind: 0, art: 4 })).toThrow("chưa học được"); expect(() => go(t, { type: "art", id: p.id, kind: 2, art: 2 })).toThrow(); go(t, { type: "art", id: p.id, kind: 0, art: 0 }); expect(heartExp(p)).toBe(8);
   });
   it("dùng chiêu nhiều thì thuần thục, có trần, và chiêu mạnh lên", () => {
     const { t, p } = sage(); expect([0, 99, 100, 500, 1500].map(skillLevel)).toEqual([0, 0, 1, 2, 3]);
@@ -32,7 +32,19 @@ describe("công pháp", () => {
   it("viết sách: đủ năm ra một cuốn đúng hệ đúng phẩm, trong lúc viết không tu và không đánh", () => {
     const { t, p } = sage(); go(t, { type: "write", id: p.id, grade: 2 }); expect(() => go(t, { type: "seclude", id: p.id, on: true })).toThrow("viết sách"); expect(() => go(t, { type: "fight", stage: 0, team: [{ id: p.id, row: 0 }], retreat: 0 })).toThrow("viết sách");
     for (let k = 0; k < R.WRITE_YEARS[2]!; k++) writeYear(t, log()); expect(t.writings).toEqual([]); expect(t.books).toHaveLength(1); expect(ARTS.get(t.books[0]!)).toMatchObject({ path: 0, grade: 2 });
-    const all = missing(t, 0, 1); t.books = all.map((a) => a.id); expect(() => go(t, { type: "write", id: p.id, grade: 1 })).toThrow("đã có hết"); expect(() => go(t, { type: "write", id: p.id, grade: 4 })).toThrow("cảnh giới"); p.realm = 1; expect(() => go(t, { type: "write", id: p.id, grade: 1 })).toThrow("Trúc Cơ");
+    expect(writable(0, 1).length).toBeGreaterThan(0); expect(() => go(t, { type: "write", id: p.id, grade: 4 })).toThrow("cảnh giới"); p.realm = 1; expect(() => go(t, { type: "write", id: p.id, grade: 1 })).toThrow("Trúc Cơ");
+  });
+  it("truyền công pháp: sách vào túi, cộng dồn, truyền cho người đúng hệ thì túi bớt một (Duc chốt 28/12)", () => {
+    const { t, p } = sage(), q = t.people[1]!, r = t.people[2]!; Object.assign(q, { roots: 31, way: 0, realm: 1, layer: 1 }); Object.assign(r, { roots: 31, way: 1, realm: 3, layer: 1 });
+    const a = [...ARTS.values()].find((x) => x.path === 0 && x.grade === 3 && !x.roots)!;
+    t.books = [a.id, a.id];
+    expect(personView(t, p.id).teachable).toEqual([a.id]); expect(personView(t, r.id).teachable).toEqual([]);
+    go(t, { type: "teach", id: p.id, art: a.id }); expect(t.books).toEqual([a.id]); expect(p.arts).toEqual([a.id]); expect(personView(t, p.id).arts.map((x) => x.id)).toContain(a.id);
+    expect(() => go(t, { type: "teach", id: p.id, art: a.id })).toThrow("đã có"); expect(() => go(t, { type: "teach", id: r.id, art: a.id })).toThrow("hệ khác");
+    // Chưa đủ cảnh giới vẫn nhận được, tới Nguyên Anh mới tu.
+    go(t, { type: "teach", id: q.id, art: a.id }); expect(t.books).toEqual([]); expect(personView(t, q.id).waiting).toEqual([a.id]); expect(personView(t, q.id).arts.map((x) => x.id)).not.toContain(a.id);
+    expect(() => go(t, { type: "teach", id: q.id, art: a.id })).toThrow("không còn");
+    expect(decode(encode(t, startReport(t))).clan).toEqual(t);
   });
   it("Xưởng Ngọc Giản làm viết nhanh gấp đôi; người viết mất thì bỏ dở; lưu lại đủ", () => {
     const { t, p } = sage(), at = t.cells.findIndex((c) => !c); t.cells = t.cells.slice(); t.cells[at] = pack(B.jade, 0, 1); t.runs[at] = 100; go(t, { type: "write", id: p.id, grade: 3 }); writeYear(t, log()); expect(t.writings[0]!.left).toBe(46);

@@ -1,7 +1,7 @@
 /** Tu luyện: chỗ tu, kinh nghiệm mỗi năm, đột phá, phát hiện hệ hợp. */
 import type { Rng } from "@gameque/shared";
-import { heartExp, library } from "./books.js";
-import { GOODS, PATHS, SPIRIT_STONE, TRAITS, type ArtRow } from "./catalog.js";
+import { heartExp } from "./books.js";
+import { GOODS, PATHS, SPIRIT_STONE, TRAITS } from "./catalog.js";
 import { actionRng, count, person, remove, byId, share, stream, type Clan, type YearLog } from "./clan.js";
 import type { Tally } from "./land.js";
 import { FLAG, KNOWN, TRIED_SHIFT, activeFx, ageOf, climb, expNeed, has, hasFx, healOne, heavy, isMaxed, wound, lifeOf, rollTrait, rootKind, setFlag, suits, sumFx, type Person } from "./people.js";
@@ -61,7 +61,7 @@ export function tryBreak(rng: Rng, p: Person, place: number): BreakResult {
   return "fail";
 }
 /** Một năm tu của một người. Trả về kết quả đột phá nếu có thử. */
-export function cultivateOne(t: Clan, rng: Rng, p: Person, speed: number, place: number, books: readonly ArtRow[]): BreakResult | undefined {
+export function cultivateOne(t: Clan, rng: Rng, p: Person, speed: number, place: number): BreakResult | undefined {
   if (p.rest > 0) { p.rest--; return undefined; }
   if (p.realm >= R.EXP_UNIT.length) return undefined;
   if (heavy(p)) return undefined; // bị thương nặng: chờ hồi trên 50% máu
@@ -72,7 +72,7 @@ export function cultivateOne(t: Clan, rng: Rng, p: Person, speed: number, place:
   }
   if (!isMaxed(p)) {
     const closed = t.secluded.includes(p.id), leak = p.traits.length ? sumFx(activeFx(p), "leak") : 0;
-    p.exp += yearExp(p, { speed, closed, stonePct: closed ? payStones(t, p) : 0, art: heartExp(p, books) }, spouseBonus(t, p)) - share(p.exp, leak);
+    p.exp += yearExp(p, { speed, closed, stonePct: closed ? payStones(t, p) : 0, art: heartExp(p) }, spouseBonus(t, p)) - share(p.exp, leak);
     climb(p);
   }
   if (!isMaxed(p) || p.realm >= realmCap(p) || has(p, FLAG.MANUAL) || p.hurt) return undefined; // chờ đầy máu mới đột phá
@@ -87,7 +87,7 @@ function seated(t: Clan): Set<number> {
 }
 export function cultivateYear(t: Clan, sum: Tally, log: YearLog): void {
   const rng = stream(t, 0x3c6ef372), seats = seated(t), ways = peopleByWay(t), speed = PATHS.map((_, w) => speedBonus(sum, w, ways)), breaks = PATHS.map((_, w) => placeBonus(sum, "breaks", w, ways));
-  const dead = new Set<number>(), books = library(t), pens = new Set(t.writings.map((x) => x.id));
+  const dead = new Set<number>(), pens = new Set(t.writings.map((x) => x.id));
   for (const p of t.people) {
     if (!p.roots) continue;
     if (p.traits.length && !has(p, FLAG.LATE) && ageOf(p, t.year) >= R.LATE_AGE && hasFx(p, "late")) {
@@ -95,7 +95,7 @@ export function cultivateYear(t: Clan, sum: Tally, log: YearLog): void {
     }
     if (pens.has(p.id)) continue; // đang viết sách
     if (!seats.has(p.id)) { if (p.rest > 0) p.rest--; continue; }
-    const was = p.realm, r = cultivateOne(t, rng, p, speed[p.way]!, breaks[p.way]!, books);
+    const was = p.realm, r = cultivateOne(t, rng, p, speed[p.way]!, breaks[p.way]!);
     if (!was && p.realm === 1 && has(p, FLAG.PINNED)) log.events.push({ kind: "realm", who: p, n: 1 });
     if (r) report(t, p, r, log);
     if (r === "death") dead.add(p.id);
@@ -144,10 +144,10 @@ export function trial(p: Person, way: number): boolean {
 }
 /** Dùng thẻ tăng tốc: tua `years` năm tu cho một người, người đó già đi đúng bấy nhiêu tuổi. */
 export function speedUp(t: Clan, p: Person, years: number, sum: Tally, log: YearLog): void {
-  const rng = actionRng(t), ways = peopleByWay(t), speed = speedBonus(sum, p.way, ways), place = placeBonus(sum, "breaks", p.way, ways), books = library(t);
+  const rng = actionRng(t), ways = peopleByWay(t), speed = speedBonus(sum, p.way, ways), place = placeBonus(sum, "breaks", p.way, ways);
   for (let k = 0; k < years; k++) {
     p.born--; healOne(p);
-    const r = cultivateOne(t, rng, p, speed, place, books);
+    const r = cultivateOne(t, rng, p, speed, place);
     if (r) report(t, p, r, log);
     if (r === "death") { remove(t, new Set([p.id]), byId(t), log); return; }
   }

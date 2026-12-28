@@ -2,7 +2,7 @@ import { bless, essenceReward } from "./relic.js";
 import { equipped, SLOTS } from "./gear.js";
 /** Lính, đội đi ải, và việc xảy ra sau trận. */
 import { ARTS, BUILDINGS, TRAINS, type ArtRow, type EffectKey } from "./catalog.js";
-import { library, practise, writing } from "./books.js";
+import { known, practise, writing } from "./books.js";
 import { fight, type BattleSetup, type Fighter } from "./battle.js";
 import { actionRng, byId, count, gain, isAdult, person, remove, share, sumOf, type Clan, type YearLog } from "./clan.js";
 import { personFighter, power } from "./fighters.js";
@@ -56,9 +56,9 @@ export function cannotFight(t: Clan, p: Person): string | undefined {
   return undefined;
 }
 const named = (t: Clan, p: Person) => nameOf(t.seed, p.id, p.sex, p.surname);
-export interface Muster { books: readonly ArtRow[]; armoury: number }
-export const muster = (t: Clan): Muster => ({ books: library(t), armoury: armoury(t) });
-export const fighterOf = (t: Clan, p: Person, m: Muster, row?: number): Fighter => bless(t, p, equipped(personFighter(p, named(t, p), m.books, m.armoury, row), t.worn.get(p.id)));
+export interface Muster { armoury: number }
+export const muster = (t: Clan): Muster => ({ armoury: armoury(t) });
+export const fighterOf = (t: Clan, p: Person, m: Muster, row?: number): Fighter => bless(t, p, equipped(personFighter(p, named(t, p), known(p), m.armoury, row), t.worn.get(p.id)));
 /** Sức hiện cho người chơi: chưa biết hệ hợp thì không tính thể chất, để con số không làm lộ. */
 export const shownFighter = (t: Clan, p: Person, m: Muster): Fighter => fighterOf(t, p.known & KNOWN.PATH || !p.traits.length ? p : { ...p, traits: p.traits.filter((x) => x & 1) }, m);
 export function seatOf(t: Clan, p: Person, m: Muster): Seat & { power: number } {
@@ -121,9 +121,9 @@ function reward(t: Clan, rng: ReturnType<typeof actionRng>, stage: number, first
   const silver = part(R.STAGE_SILVER[c]!); t.silver += silver * R.CENT; out.push({ kind: "silver", count: silver });
   goods(16, part(R.STAGE_STONES[c]!)); goods(14, part(R.STAGE_HERBS[c]!));
   if (first || rng.int(100) < R.REPLAY_BOOK_PCT) {
-    // Hết sách phẩm này của các hệ đã chọn thì lấy phẩm thấp hơn.
+    // Sách vào túi, trùng cuốn đã có cũng được để truyền cho nhiều người. Phẩm chưa có sách thì lấy phẩm thấp hơn.
     for (let grade = R.STAGE_BOOK[c]! + (isBoss(stage) ? 1 : 0); grade > 0; grade--) {
-      const list = [...ARTS.values()].filter((a) => a.grade === grade && !t.books.includes(a.id)); if (!list.length) continue;
+      const list = [...ARTS.values()].filter((a) => a.grade === grade); if (!list.length) continue;
       const a = rng.pick(list); t.books = [...t.books, a.id]; out.push({ kind: "book", id: a.id }); break;
     }
   }

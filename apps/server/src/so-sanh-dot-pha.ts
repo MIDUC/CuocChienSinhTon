@@ -12,7 +12,7 @@ for (let k = 0; k < N; k++) {
   while (realmCap(p) < 4) { p = newcomer(rng, 100000 + k, t.year - 16, [0, 1, 2, 3, 4, 5], { age: 16, rootPct: 100 }); p.way = p.gift; p.known = 0xffff; }
   t.people = [p]; t.secluded = [];
   for (let y = 1; y <= YEARS; y++) {
-    const was = p.realm, r = cultivateOne(t, rng, p, SPEED, 0, []);
+    const was = p.realm, r = cultivateOne(t, rng, p, SPEED, 0);
     if (r === "death") { dead++; break; }
     if (p.realm > was) reach[p.realm]!.push(y);
     healYear(t);

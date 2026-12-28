@@ -8,7 +8,8 @@ import { fight } from "./battle.js";
 import { STAGES, chapterOf } from "./stages.js";
 import { cannotTake, lacking } from "./alchemy.js";
 import { act, type ClanAction } from "./actions.js";
-import { B, BUILDINGS, FURNACES, GOODS, PATHS, PILLS, RICE, STONE, WOOD, isHome } from "./catalog.js";
+import { cannotTeach } from "./books.js";
+import { ARTS, B, BUILDINGS, FURNACES, GOODS, PATHS, PILLS, RICE, STONE, WOOD, isHome } from "./catalog.js";
 import { families, foodNeed, nextTier, pathsLeft, person, storeCap, sumOf, stream, type Clan, type YearLog } from "./clan.js";
 import { realmCap, tried, yearsLeft } from "./cultivate.js";
 import { allowed, pinned } from "./gacha.js";
@@ -84,6 +85,8 @@ function tend(t: Clan, go: (a: ClanAction) => unknown): void {
     if (p.known & KNOWN.PATH) { const way = open.find((w) => suits(p, w)); if (way !== undefined && !suits(p, p.way)) go({ type: "way", id: p.id, way }); }
     else if (p.way < 0) { go({ type: "hold", id: p.id, on: true }); const way = open.find((w) => !tried(p, w)); if (way !== undefined) go({ type: "trial", id: p.id, way }); }
   }
+  // Sách trong túi truyền cho người cảnh giới cao nhất nhận được.
+  for (const id of new Set(t.books)) { const a = ARTS.get(id)!, to = rooted.filter((p) => !cannotTeach(p, a)).sort((x, y) => y.realm - x.realm || y.layer - x.layer)[0]; if (to) go({ type: "teach", id: to.id, art: id }); }
   // Người Trúc Cơ sắp già mà hết đường lên thì để lại sách cho đời sau.
   for (const p of t.people) if (p.realm >= 2 && !t.secluded.includes(p.id) && yearsLeft(t, p) < 60 && yearsLeft(t, p) > 26) go({ type: "write", id: p.id, grade: 2 });
   const able = rooted.filter((p) => has(p, FLAG.PINNED) && p.realm > 0 && p.realm < 5 && suits(p, p.way) && !(isMaxed(p) && p.realm >= realmCap(p)));

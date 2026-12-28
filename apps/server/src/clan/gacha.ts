@@ -1,6 +1,6 @@
 /** Quay chung, rương miễn phí và ghép thẻ. */
 import type { Rng } from "@gameque/shared";
-import { ALCHEMY_GOODS, B, BUILDINGS, GOODS, type BuildingRow, isHome, isOpen } from "./catalog.js";
+import { ALCHEMY_GOODS, ARTS, B, BUILDINGS, GOODS, type BuildingRow, isHome, isOpen } from "./catalog.js";
 import { actionRng, addCard, count, storeCap, type Clan } from "./clan.js";
 import { ground } from "./adventure.js";
 import { FLAG, newHero, rollCardTrait, setFlag, weighted, type Person } from "./people.js";
@@ -53,6 +53,7 @@ function roll(t: Clan, rng: Rng, kind: number, minGrade = 0): Prize {
     }
     case 4: { const grade = weighted(rng, R.HERO_PERMILLE), p = addHero(t, rng, grade); t.pity[0] = 0; return { kind: "hero", id: p.id, grade }; }
     case 5: case 6: t.speed[kind - 5] = t.speed[kind - 5]! + 1; t.pity[2] = 0; return { kind: "speed", years: R.SPEED_YEARS[kind - 5]! };
+    case 8: { const grade = weighted(rng, R.BOOK_PERMILLE), a = rng.pick([...ARTS.values()].filter((x) => x.grade === grade)); t.books = [...t.books, a.id]; return { kind: "book", id: a.id }; }
     default: { const id = rollCardTrait(rng); t.traitCards.push(id); return { kind: "trait", id }; }
   }
 }

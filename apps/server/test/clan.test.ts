@@ -4,7 +4,7 @@ import { act, type ClanAction } from "../src/clan/actions.js";
 import { B, BUILDINGS, FIRST_SITE, PATHS, RICE, STONE, TRAITS, WOOD, isHome } from "../src/clan/catalog.js";
 import { byId, families, newClan, remove, stepYear, sumOf, type Clan, type YearLog } from "../src/clan/clan.js";
 import { decode, encode } from "../src/clan/codec.js";
-import { heartExp, library } from "../src/clan/books.js";
+import { heartExp } from "../src/clan/books.js";
 import { breakChance, cultivateOne, yearExp } from "../src/clan/cultivate.js";
 import { pull } from "../src/clan/gacha.js";
 import { costOf, cellFacing, cellId, cellLevel, fits, pack, terrainAt } from "../src/clan/land.js";
@@ -143,7 +143,7 @@ describe("tu luyện", () => {
   });
   it("người mới tu ở Khai Linh, đủ kinh nghiệm trong bảng cấu hình mới lên Luyện Khí tầng 1", () => {
     const t = newClan(1), p = cultivator(t); p.roots = 16; p.realm = 0; p.layer = 1; p.exp = 0; p.born = t.year - 20; let n = 0;
-    while (!p.realm && n < 50) { cultivateOne(t, new Rng(1), p, 0, 0, []); n++; } expect(p.realm).toBe(1); expect(p.layer).toBe(1);
+    while (!p.realm && n < 50) { cultivateOne(t, new Rng(1), p, 0, 0); n++; } expect(p.realm).toBe(1); expect(p.layer).toBe(1);
     expect(n).toBe(Math.ceil(R.KHAI_LINH_EXP / yearExp({ ...p, realm: 0 }, { speed: 0, closed: false, stonePct: 0 }))); expect(R.LAYER_EXP.slice(1).every((row) => row.length === 10)).toBe(true);
   });
   it("thẻ tăng tốc cho đúng bấy nhiêu năm tu và người đó già đi bấy nhiêu tuổi", () => {
@@ -197,7 +197,7 @@ describe("dữ liệu màn hình", () => {
   it("tên hệ và chỗ tu đầu tiên đủ cho cả mười hệ", () => { expect(FIRST_SITE).toHaveLength(PATHS.length); expect(FIRST_SITE.every((id) => BUILDINGS.has(id))).toBe(true); expect(RICE).toBe(0); });
   it("người chỉ số trung bình đi hết ba cảnh giới đầu trong 20, 70, 180 năm; thiên tài nhanh hơn; đủ tuổi thọ", () => {
     const years = (apt: number, roots: number, closed = false) => [1, 2, 3, 4].map((realm) => {
-      const t = newClan(1), p = t.people[0]!; Object.assign(p, { apt, roots, way: 0, gift: 0, traits: [], realm, layer: 1, exp: 0 }); t.paths = [0]; const art = heartExp(p, library(t));
+      const t = newClan(1), p = t.people[0]!; Object.assign(p, { apt, roots, way: 0, gift: 0, traits: [], realm, layer: 1, exp: 0 }); t.paths = [0]; const art = heartExp(p);
       let n = 0; while (!isMaxed(p)) { p.exp += yearExp(p, { speed: 0, closed, stonePct: closed ? R.STONE_PCT : 0, art }); climb(p); n++; } return n;
     });
     const mid = years(75, 15), star = years(120, 1), shut = years(75, 15, true); [20, 70, 180].forEach((n, k) => expect(Math.abs(mid[k]! - n)).toBeLessThanOrEqual(1));

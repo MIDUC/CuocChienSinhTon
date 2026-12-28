@@ -6,7 +6,7 @@ import { starter, SLOTS } from "./gear.js";
  * Đổi cấu trúc thì tăng VERSION và đọc được bản cũ. Không đổi thứ tự các trường đã phát hành.
  */
 import { Rng } from "@gameque/shared";
-import { ATTRS, GOODS, PILLS, VOCATIONS } from "./catalog.js";
+import { ARTS, ATTRS, GOODS, PILLS, VOCATIONS } from "./catalog.js";
 import { COUNTERS, type Clan } from "./clan.js";
 import { rollAttrs, type Person } from "./people.js";
 import { REPORT_FIELDS, type Report } from "./report.js";
@@ -14,7 +14,7 @@ import * as R from "./rules.js";
 
 // Bản 6 thêm hướng trong số nguyên của ô. Ô bản 1–5 mặc nhiên có hướng 0.
 // Bản 8 thêm kho trang bị và các ô đang mặc.
-const VERSION = 12;
+const VERSION = 13;
 /** Trước bản 5 mỗi cảnh giới cần nhiều kinh nghiệm hơn: đổi theo tỉ lệ để người chơi giữ nguyên phần tầng đã tu. */
 const OLD_EXP_UNIT = [0, 250, 1500, 6000, 30000];
 
@@ -51,19 +51,19 @@ function writePerson(w: Writer, p: Person, before: number): void {
   for (const n of [p.spouse && p.id - p.spouse, p.family, p.kids, p.kidGoal, p.nextKid && p.nextKid - p.born, p.surname, p.roots, p.apt, ...p.voc, p.gift, p.way, p.flags, p.known]) w.int(n);
   w.list(p.traits);
   for (const n of [...p.attrs, p.drill, p.arm, p.hurt, p.aptUp, p.aid]) w.int(n);
-  if (p.roots) { for (const n of [p.realm, p.layer, p.exp, p.rest, p.fails, p.heart, p.feet]) w.int(n); w.list(p.skills); }
+  if (p.roots) { for (const n of [p.realm, p.layer, p.exp, p.rest, p.fails, p.heart, p.feet]) w.int(n); w.list(p.skills); w.list(p.arts); }
 }
 function readPerson(r: Reader, before: number, version: number, seed: number): Person {
   const id = before + r.int(), kind = r.int(), born = r.int(), life = r.int(), anc = Array<number>(14).fill(0);
   if (r.int()) for (let i = 0; i < 14; i++) { const d = r.int(); anc[i] = d && id - d; }
   const mate = r.int(), family = r.int(), kids = r.int(), kidGoal = r.int(), next = r.int(), surname = r.int(), roots = r.int(), apt = r.int(), voc = VOCATIONS.map(() => r.int());
-  const p: Person = { id, sex: kind % 2, hero: Math.floor(kind / 2), born, life, anc, spouse: mate && id - mate, family, kids, kidGoal, nextKid: next && next + born, surname, roots, apt, voc, gift: r.int(), way: r.int(), flags: r.int(), known: r.int(), traits: r.list(), realm: 0, layer: 0, exp: 0, rest: 0, fails: 0, attrs: [], drill: 0, arm: 0, hurt: 0, aptUp: 0, aid: 0, skills: [], heart: 0, feet: 0 };
+  const p: Person = { id, sex: kind % 2, hero: Math.floor(kind / 2), born, life, anc, spouse: mate && id - mate, family, kids, kidGoal, nextKid: next && next + born, surname, roots, apt, voc, gift: r.int(), way: r.int(), flags: r.int(), known: r.int(), traits: r.list(), realm: 0, layer: 0, exp: 0, rest: 0, fails: 0, attrs: [], drill: 0, arm: 0, hurt: 0, aptUp: 0, aid: 0, skills: [], heart: 0, feet: 0, arts: [] };
   // Bản 1 chưa có thuộc tính: rút theo seed và mã người nên đọc lại lần nào cũng như nhau.
   if (version < 2) p.attrs = rollAttrs(new Rng((seed ^ Math.imul(id, 0x2c1b3c6d)) >>> 0));
   else { p.attrs = ATTRS.map(() => r.int()); p.drill = r.int(); p.arm = r.int(); p.hurt = r.int(); }
   if (version < 7) p.hurt = Math.min(R.HURT_MAX, p.hurt * 30); // bản cũ lưu số năm dưỡng thương, giờ là % máu đang mất
   if (version >= 3) { p.aptUp = r.int(); p.aid = r.int(); }
-  if (roots) { p.realm = r.int(); p.layer = r.int(); p.exp = r.int(); p.rest = r.int(); if (version < 7) p.rest = 0; p.fails = r.int(); if (version < 5) p.exp = Math.floor((p.exp * (R.EXP_UNIT[p.realm] ?? 0)) / (OLD_EXP_UNIT[p.realm] || 1)); if (version >= 4) { p.heart = r.int(); p.feet = r.int(); p.skills = r.list(); } }
+  if (roots) { p.realm = r.int(); p.layer = r.int(); p.exp = r.int(); p.rest = r.int(); if (version < 7) p.rest = 0; p.fails = r.int(); if (version < 5) p.exp = Math.floor((p.exp * (R.EXP_UNIT[p.realm] ?? 0)) / (OLD_EXP_UNIT[p.realm] || 1)); if (version >= 4) { p.heart = r.int(); p.feet = r.int(); p.skills = r.list(); } if (version >= 13) p.arts = r.list(); }
   return p;
 }
 
@@ -111,6 +111,8 @@ export function decode(bytes: Uint8Array): { clan: Clan; report: Report } {
   }
   const people: Person[] = [], count = r.int(); let before = 0;
   for (let k = 0; k < count; k++) { const p = readPerson(r, before, version, seed); before = p.id; people.push(p); }
+  // Bản 13: sách thôi là thư viện chung. Ai đang dùng được cuốn nào (đúng hệ, hợp linh căn) thì giữ cuốn đó; túi vẫn còn một cuốn mỗi loại để truyền tiếp.
+  if (version < 13) for (const p of people) if (p.roots && p.way >= 0) p.arts = books.filter((id) => { const a = ARTS.get(id); return !!a && a.grade > 0 && a.path === p.way && (!a.roots || (a.roots & p.roots) !== 0); });
   return {
     clan: { extra, essence, relics, owners, gear, worn, seed, year, tier, nextId, nextFamily, people, cells, runs, keepers, queue, cards, goods, silver, gold, morale, paths, secluded, proposals, jobs: farm === undefined ? undefined : { farm, gather: gather!, build: build!, guard: guard! },
       doors: (bits & 1) !== 0, autoStone: (bits & 2) !== 0, autoRice: (bits & 4) !== 0, freePulls, pity, speed, traitCards, homeChests, tradeChests, nonce, goldBought, dailyClaimed, dayStart, questClaimed, counters, stage: stage!, replays: replays!, retreat: retreat!, team, books, pills, brews, writings, traded, bought, sold },

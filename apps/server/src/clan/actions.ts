@@ -6,7 +6,7 @@ import { changeGear, type GearAction } from "./gear.js";
 import { GameError } from "../game/model.js";
 import { B, BUILDINGS, FIRST_SITE, FURNACES, GOODS, WOOD, STONE, PATHS, SPIRIT_STONE, TERRAINS, TIER_NAMES, TRAITS, isHome } from "./catalog.js";
 import { setBrew, takePills } from "./alchemy.js";
-import { chooseArt, setWriting, writing } from "./books.js";
+import { chooseArt, setWriting, teach, writing } from "./books.js";
 import { runStage, type Seat, type StageResult } from "./army.js";
 import { actionRng, addCard, finishBuilding, bonusOf, byId, canKeep, canWed, families, gain, pathsLeft, person, remove, storeCap, sumOf, wed, type Clan, type Jobs, type YearLog } from "./clan.js";
 import { peopleByWay, placeBonus, realmCap, report, speedUp, trial, tried, tryBreak, yearsLeft, type BreakResult } from "./cultivate.js";
@@ -28,7 +28,7 @@ export type ClanAction = Summon | Special | RelicAction | GearAction
   | { type: "buyGold"; count: number } | { type: "buyStone"; count: number } | { type: "buy"; good: number; count: number } | { type: "sell"; good: number; count: number }
   | { type: "daily"; index: number } | { type: "quest"; index: number }
   | { type: "brew"; cell: number; pill: number } | { type: "pill"; id: number; pill: number; count: number }
-  | { type: "art"; id: number; kind: number; art: number } | { type: "write"; id: number; grade: number }
+  | { type: "art"; id: number; kind: number; art: number } | { type: "write"; id: number; grade: number } | { type: "teach"; id: number; art: number }
   | { type: "fight"; stage: number; team: Seat[]; retreat: number };
 export interface ActionResult { sectors?: number[]; prizes?: Prize[][]; match?: boolean; broke?: BreakResult; battle?: StageResult; /** Số viên đan đã uống. */ used?: number }
 
@@ -261,6 +261,7 @@ export function act(t: Clan, a: ClanAction, log: YearLog): ActionResult {
     }
     case "art": chooseArt(t, who(t, a.id), a.kind, a.art); return {};
     case "write": setWriting(t, who(t, a.id), a.grade); return {};
+    case "teach": teach(t, who(t, a.id), a.art); return {};
     case "brew": inside(t, a.cell); setBrew(t, a.cell, a.pill); return {};
     case "pill": return { used: takePills(t, who(t, a.id), a.pill, a.count) };
     case "fight": { const r = runStage(t, a.stage, a.team, a.retreat, log); return { battle: r.battle, prizes: [r.prizes] }; }

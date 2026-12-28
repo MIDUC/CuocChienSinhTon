@@ -1,4 +1,4 @@
-/** Công pháp: sách của bộ lạc, tâm pháp đang vận, độ thuần thục, và cao thủ viết sách. */
+/** Công pháp: sách trong túi, truyền cho từng người, tâm pháp đang vận, độ thuần thục, và cao thủ viết sách. */
 import { GameError } from "../game/model.js";
 import { ARTS, B, type ArtRow } from "./catalog.js";
 import { stream, type Clan, type YearLog } from "./clan.js";
@@ -9,14 +9,31 @@ import * as R from "./rules.js";
 
 const fail = (why: string): never => { throw new GameError(why); };
 const running = (t: Clan, id: number): boolean => t.cells.some((c, at) => c && cellId(c) === id && t.runs[at]! > 0);
-/** Sách phẩm Phàm có sẵn khi theo hệ; sách khác lấy từ ải hoặc do cao thủ viết. */
-export const library = (t: Clan): ArtRow[] => [...ARTS.values()].filter((a) => a.grade === 0 || t.books.includes(a.id));
-export const learned = (p: Person, books: readonly ArtRow[]): ArtRow[] => p.way < 0 || !p.realm ? [] : books.filter((a) => canLearn(a, p.way, p.roots, p.realm, p.layer));
+/** Sách phẩm Phàm ai theo hệ cũng có sẵn; cuốn khác phải được truyền từ túi (Duc chốt 28/12). */
+export const known = (p: Person): ArtRow[] => [...ARTS.values()].filter((a) => a.grade === 0 || p.arts.includes(a.id));
+/** Cuốn đã có và đủ cảnh giới để tu. */
+export const learned = (p: Person, books: readonly ArtRow[] = known(p)): ArtRow[] => p.way < 0 || !p.realm ? [] : books.filter((a) => canLearn(a, p.way, p.roots, p.realm, p.layer));
 /** Tâm pháp đang vận giúp tu nhanh thêm bấy nhiêu %. */
-export const heartExp = (p: Person, books: readonly ArtRow[]): number => activeArt(learned(p, books), 0, p.heart)?.fx.exp ?? 0;
+export const heartExp = (p: Person): number => activeArt(learned(p), 0, p.heart)?.fx.exp ?? 0;
 export function chooseArt(t: Clan, p: Person, kind: number, art: number): void {
-  if (art && !learned(p, library(t)).some((a) => a.id === art && a.kind === kind)) fail("Người này chưa học được cuốn đó.");
+  if (art && !learned(p).some((a) => a.id === art && a.kind === kind)) fail("Người này chưa học được cuốn đó.");
   if (kind === 0) p.heart = art; else p.feet = art;
+}
+/** Người này nhận được cuốn đó không: đúng hệ đang tu, hợp linh căn, chưa có. Chưa đủ cảnh giới vẫn nhận, tới cảnh giới thì tự tu. */
+export function cannotTeach(p: Person, a: ArtRow): string | undefined {
+  if (!p.roots) return "Người này không có linh căn.";
+  if (p.way < 0) return "Người này chưa chọn hệ tu.";
+  if (a.path !== p.way) return "Cuốn này thuộc hệ khác.";
+  if (a.roots && !(a.roots & p.roots)) return "Linh căn không hợp cuốn này.";
+  if (p.arts.includes(a.id)) return "Người này đã có cuốn này rồi.";
+}
+/** Truyền một cuốn trong túi cho người này, túi bớt một cuốn. */
+export function teach(t: Clan, p: Person, art: number): void {
+  const a = ARTS.get(art), at = t.books.indexOf(art);
+  if (!a || !a.grade) fail("Không có cuốn này.");
+  if (at < 0) fail("Trong túi không còn cuốn này.");
+  const why = cannotTeach(p, a!); if (why) fail(why);
+  t.books = t.books.filter((_, k) => k !== at); p.arts = [...p.arts, art];
 }
 /** Sau trận, chiêu nào đã tung thì thuần thục thêm. Ngộ tính cao lên nhanh hơn. */
 export function practise(t: Clan, p: Person, used: readonly number[]): void {
@@ -30,8 +47,8 @@ export function practise(t: Clan, p: Person, used: readonly number[]): void {
 // ── Viết sách ──
 export const writing = (t: Clan, id: number): boolean => t.writings.some((x) => x.id === id);
 export const canWrite = (p: Person): boolean => p.realm >= R.WRITE_REALM && p.way >= 0;
-/** Sách một hệ, một phẩm mà bộ lạc chưa có. */
-export const missing = (t: Clan, way: number, grade: number): ArtRow[] => [...ARTS.values()].filter((a) => a.path === way && a.grade === grade && !t.books.includes(a.id));
+/** Sách một hệ, một phẩm có thể viết ra. Viết trùng cuốn đã có cũng được: thêm một cuốn vào túi để truyền cho người khác. */
+export const writable = (way: number, grade: number): ArtRow[] => [...ARTS.values()].filter((a) => a.path === way && a.grade === grade);
 /** Cho người này viết sách phẩm `grade`, 0 là dừng. Trong lúc viết thì không tu, không đánh, không quản lý. */
 export function setWriting(t: Clan, p: Person, grade: number): void {
   if (!grade) { t.writings = t.writings.filter((x) => x.id !== p.id); return; }
@@ -40,7 +57,7 @@ export function setWriting(t: Clan, p: Person, grade: number): void {
   if (t.secluded.includes(p.id)) fail("Người này đang bế quan.");
   if (writing(t, p.id)) fail("Người này đang viết sách rồi.");
   if (t.writings.length >= R.WRITERS[t.tier]!) fail(`Cấp này chỉ có ${R.WRITERS[t.tier]} người viết sách cùng lúc.`);
-  if (!missing(t, p.way, grade).length) fail("Bộ lạc đã có hết sách phẩm này của hệ đó.");
+  if (!writable(p.way, grade).length) fail("Hệ này chưa có sách phẩm đó.");
   t.writings = [...t.writings, { id: p.id, grade, left: R.WRITE_YEARS[grade]! }]; t.keepers = t.keepers.map((id) => id === p.id ? 0 : id);
 }
 /** Số năm viết xong thật sự: Xưởng Ngọc Giản đang chạy thì nhanh gấp đôi. */
@@ -51,8 +68,7 @@ export function writeYear(t: Clan, log: YearLog): void {
   t.writings = t.writings.map((x) => ({ ...x, left: x.left - speed }));
   for (const x of t.writings) if (x.left <= 0) {
     done.add(x.id); const p = t.people.find((q) => q.id === x.id)!; let list: ArtRow[] = [];
-    // Cuốn cuối của phẩm này có thể vừa lấy được từ ải: khi đó viết phẩm thấp hơn.
-    for (let g = x.grade; g > 0 && !list.length; g--) list = missing(t, p.way, g);
+    for (let g = x.grade; g > 0 && !list.length; g--) list = writable(p.way, g);
     if (!list.length) continue;
     const a = rng.pick(list); t.books = [...t.books, a.id]; log.events.push({ kind: "book", who: p, n: a.id });
   }

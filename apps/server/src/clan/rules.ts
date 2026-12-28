@@ -193,8 +193,10 @@ export const PINS = [5, 10, 15, 20, 25] as const;
 
 // ── Quay chung (Duc chốt: không giới hạn lượt, 70% vật phẩm trắng, thẻ tăng tốc 1 và 5 năm) ──
 export const PULL_GOLD = 100, PULL_ITEMS = 5, MAX_PULLS = 10;
-/** Phần nghìn mỗi món: hàng, bạc, nguyên liệu đan, thẻ công trình, nhân vật, thẻ 1 năm, thẻ 5 năm, thẻ thể chất. Trang bị (40) tạm gộp vào thẻ công trình tới khi có binh khí, giáp, pháp bảo. */
-export const PULL_PERMILLE = [450, 150, 100, 190, 50, 40, 10, 10] as const;
+/** Phần nghìn mỗi món: hàng, bạc, nguyên liệu đan, thẻ công trình, nhân vật, thẻ 1 năm, thẻ 5 năm, thẻ thể chất, công pháp. Công pháp lấy 40 phần trước gộp vào thẻ công trình. */
+export const PULL_PERMILLE = [450, 150, 100, 150, 50, 40, 10, 10, 40] as const;
+/** Công pháp quay ra theo phẩm (Phàm ai cũng có sẵn nên không ra). */
+export const BOOK_PERMILLE = [0, 750, 200, 45, 5] as const;
 export const WHITE_VALUE = [30, 75, 150, 250, 350] as const;
 export const GRADE_PERMILLE = [600, 250, 110, 35, 5] as const;
 export const HERO_PERMILLE = [700, 245, 50, 5] as const;

@@ -32,7 +32,7 @@ export function spinResult(tier:number,sectors:number[]) {
 }
 export interface BagEntry {
   group:string; name:string; count:number; image:string; note:string;
-  action?: "expand"|"process"|"build"|"pull";
+  action?: "expand"|"process"|"build"|"pull"|"teach";
   id?:number; grade?:number; locked?:boolean;
 }
 export function inventory(v: ClanView) {
@@ -65,8 +65,10 @@ export function inventory(v: ClanView) {
     const g=gearInfo(i+1);add("Trang bị",g.name,n,icon(g.image,"gear"),g.text+". Chọn người trong mục Dân để trang bị.");
   });
   v.bag.relics.forEach((n,i)=>{if(n)add("Bảo vật",RELICS[i]![0],1,icon(10+i,"gear"),"Cấp "+n+" sao · "+PATHS[i]+". Quản lý trong mục Tu luyện.");});
-  for(const id of v.army.books){
-    const a=ARTS.get(id)!;add("Công pháp",a.name,1,manual(a),a.note);
+  const books=new Map<number,number>();
+  for(const id of v.army.books)books.set(id,(books.get(id)??0)+1);
+  for(const [id,n] of books){
+    const a=ARTS.get(id)!;add("Công pháp",a.name,n,manual(a),"Hệ "+PATHS[a.path]+". "+a.note.replace(/\.?$/,".")+" Truyền cho một tộc nhân đúng hệ thì túi bớt 1 cuốn.",{action:"teach",id});
   }
   v.goods.forEach((x,i)=>{if(x.have)add("Tài nguyên",GOODS[i]!.name,x.have,good(i),"Sản vật trong kho của bộ lạc.");});
   add("Tiền tệ","Bạc",v.money.silver,good(34),"Dùng để rèn trang bị và nâng sao bảo vật.");

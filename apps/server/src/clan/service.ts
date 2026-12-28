@@ -160,6 +160,7 @@ export function parseAction(input: unknown): ClanAction {
     case "buy": case "sell": return { type: o.type, good: good(), count: count() };
     case "art": return { type: o.type, id: id(), kind: known(o.kind, (n) => n === 0 || n === 2, "loại công pháp"), art: o.art === 0 ? 0 : known(o.art, (n) => ARTS.has(n), "công pháp") };
     case "write": return { type: o.type, id: id(), grade: integer(o.grade, 0, R.WRITE_YEARS.length - 1) };
+    case "teach": return { type: o.type, id: id(), art: known(o.art, (n) => ARTS.has(n), "công pháp") };
     case "brew": return { type: o.type, cell: cell(o.cell), pill: integer(o.pill, -1, PILLS.length - 1) };
     case "pill": return { type: o.type, id: id(), pill: integer(o.pill, 0, PILLS.length - 1), count: count(R.MAX_PILLS) };
     case "fight": return { type: o.type, ...parseTeam(o) };

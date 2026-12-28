@@ -1,3 +1,4 @@
+import {stamp} from "./spirit.js";
 import { Rectangle, Texture } from "pixi.js";
 import { WORK_FROM, WORK_TO } from "../../../server/src/clan/rules.js";
 
@@ -53,7 +54,7 @@ export function drawCitizen(c:CanvasRenderingContext2D,index:number,clock:number
       c.beginPath();c.moveTo(-6,0);c.lineTo(length,0);c.stroke();
       c.beginPath();c.moveTo(4,-2);c.lineTo(length+3,0);c.lineTo(4,2);c.fill();c.fillRect(3,-5,2,10);
       c.globalAlpha*=force;c.strokeStyle="#a7ffffbd";c.lineWidth=5;
-      c.beginPath();c.arc(0,0,length,-1.15,0);c.stroke();c.strokeStyle="#ffffff";c.lineWidth=1.4;c.stroke();
+      stamp(c,8,10,-9,57,62,-.5,.95);
     }
   }
   return true;

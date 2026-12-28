@@ -1,6 +1,7 @@
 import { HERBS } from "../../../server/src/clan/adventure.js";
 import {loadScenes} from "./motion.js";
-import { MOVES, rehearsal } from "./battleFx.js";
+import {loadSpirit} from "./spirit.js";
+import { rehearsal } from "./battleFx.js";
 import { MONSTERS, roleText } from "../../../server/src/clan/monsters.js";
 import { traitTags, toggleTrait } from "./traitTags.js";
 import { loadMonsters, monsterIcon } from "./monsterArt.js";
@@ -105,7 +106,7 @@ export async function play(src: Source): Promise<void> {
 
   async function start(first: ClanView) {
     v = first;
-    await Promise.all([loadScenes(),loadIllustrations(),loadMonsters().catch(e=>console.warn("Thiếu hình quái",e))]);
+    await Promise.all([loadSpirit(),loadScenes(),loadIllustrations(),loadMonsters().catch(e=>console.warn("Thiếu hình quái",e))]);
     root.innerHTML = `<div class="map"><div class="zoom"><button id="center-village" aria-label="Căn giữa làng" title="Căn giữa làng">⌖</button><button id="out" aria-label="Thu nhỏ">−</button><button id="in" aria-label="Phóng to">+</button></div></div>
       <header><button id="crest" aria-label="Thông tin bộ lạc và cài đặt" title="Thông tin bộ lạc và cài đặt"><span aria-hidden="true"></span></button><h1 class="vh"></h1><div class="res"></div>${testTools ? `<div class="skip"><span>Tua thử</span>${[1, 4, 12].map((n) => `<button data-skip="${n}" title="Tua thử ${n} năm" aria-label="Tua thử ${n} năm">⏩${n}</button>`).join("")}</div>` : ""}<button id="year" aria-label="Năm"><small>Năm</small><b></b></button></header>
       <div class="quick"><button id="events" aria-label="Sự kiện" title="Sự kiện">${icon(11, "adventure")}<i hidden></i></button></div>
@@ -610,7 +611,7 @@ export async function play(src: Source): Promise<void> {
     });
     on(body,"#effects",()=>{
       const d=show(`<div class="head"><h2>Diễn võ</h2><button data-close>×</button></div><canvas width="640" height="360" style="width:100%;border-radius:14px"></canvas>
-        <div class="chests moves">${MOVES.map((x,i)=>`<button data-effect="${i}" aria-pressed="${i===0}">${icon([0,2,6,5,7,4][i]!,"skills")}${x}</button>`).join("")}</div>`);
+        <select class="wide" aria-label="Nhóm chiêu thức"></select><div class="chests moves"></div><p class="effect-note"></p><a href="./dien-vo.html" target="_blank" rel="noopener">Xem toàn bộ 46 hiệu ứng ↗</a>`);
       rehearsal(d);
     });
     const openBook=(region:number)=>{

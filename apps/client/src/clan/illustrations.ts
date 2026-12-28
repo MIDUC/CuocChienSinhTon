@@ -1,3 +1,4 @@
+import {extra,spirit,spiritIcon} from "./spirit.js";
 import { monsterArt } from "./monsterArt.js";
 import { Texture } from "pixi.js";
 import type { BuildingRow, ArtRow } from "../../../server/src/clan/catalog.js";
@@ -97,14 +98,14 @@ function effect(a: ArtRow) {
   const fx = { one: a.path===3 ? 6 : a.path===1 ? 9 : 0, many: a.path===2 ? 10 : a.path===9 ? 7 : 1, heal: 2, control: 3, buff: 4, summon: a.path===8 ? 15 : 5 };
   return a.type ? fx[a.type] : [8,9,10,11,12,13,4,14,15,7][a.path] ?? 8;
 }
-export const spell = (a: ArtRow) => skills[effect(a)];
+export const spell = (a: ArtRow) => (extra(a.id)?spirit(a.id):undefined) ?? skills[effect(a)];
 export function beast(name:string) {
   const kinds: Record<string,number> = {"Sói xám":0,"Lợn rừng":1,"Vượn núi":2,"Gấu đen":3,"Hổ vằn":4,"Hổ Vương":5,"Xà tinh":6,"Báo ma":7,"Thanh xà":6,"Lang yêu":0,"Yêu Vương":7};
   return monsterArt(name) ?? beasts[kinds[name] ?? 7];
 }
 export function manual(a: ArtRow) {
   const main = effect(a);
-  return `<i class="manual g${a.grade}">${icon(main,"skills")}${icon(6 + a.path)}</i>`;
+  return `<i class="manual g${a.grade}">${(extra(a.id)?spiritIcon(a.id):"")||icon(main,"skills")}${icon(6 + a.path)}</i>`;
 }
 
 /** Mỗi loại dùng chung hình nền theo công dụng, ưu tiên ảnh riêng theo mã nếu có. */

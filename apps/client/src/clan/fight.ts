@@ -1,3 +1,4 @@
+import {stamp} from "./spirit.js";
 import { drawCitizen,portraitIndex,type Appearance } from "./portraits.js";
 import {backdrop,warrior} from "./motion.js";
 /** Chiếu một trận đánh: chạy lại đúng luật của máy chủ từ chỉ số hai bên. Người dùng ảnh nhân vật vẽ tay; thú, xác và vật gọi ra vẫn vẽ bằng nét. */
@@ -12,7 +13,7 @@ import { BattleFX } from "./battleFx.js";
 import { spell, beast } from "./illustrations.js";
 
 interface Pop { icon?: HTMLCanvasElement; x: number; y: number; text: string; color: string; size: number; age: number }
-interface Beam { a: Unit; b: Unit; color: string; age: number }
+interface Beam { a: Unit; b: Unit; age: number }
 export interface Show { speed: number; /** Tua tới hết trận. */ skip(): void; stop(): void }
 
 export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, team:readonly Appearance[], done: () => void): Show {
@@ -34,7 +35,7 @@ export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, team:readon
       if(e.kind==="hit")hurt.set(e.to,clock);
       if (e.kind === "hit" || e.kind === "miss") {
         bounce.set(e.by, clock);
-        if (!e.art && e.by.f.range > 200) beams.push({ a: e.by, b: e.to, color: tint(e.by), age: 0 });
+        if (!e.art && e.by.f.range > 200) beams.push({ a: e.by, b: e.to, age: 0 });
         if (pops.filter((p) => p.age < 350 && p.age >= 0).length < 7) pops.push({ x: e.to.x, y: e.to.y, text: e.kind === "miss" ? "trượt" : e.n ? String(e.n) : "0", color: e.kind === "miss" || !e.n ? "#7b8580" : e.to.side ? "#c2571a" : "#b3261e", size: e.art ? 15 : 12, age: 0 });
       } else if (e.kind === "art" && e.art && !pops.some((p) => p.age < -400 + 250 && p.size === 16) && pops.filter((p) => p.size === 16).length < 3) pops.push({ x: e.by.x, y: e.by.y - 260, text: e.art.name, icon: spell(e.art), color: tint(e.by), size: 16, age: -400 });
       else if (e.kind === "heal" && e.n) pops.push({ x: e.to.x, y: e.to.y, text: `+${e.n}`, color: "#1a7f4b", size: 13, age: 0 });
@@ -43,7 +44,7 @@ export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, team:readon
   function loop(at: number) {
     const dt = Math.min(100, last ? at - last : 16) * show.speed; elapsed=dt/show.speed; last = at; wait += dt; clock += dt;
     while (wait >= STEP_MS && !b.over) { wait -= STEP_MS; for (const u of b.units) { const prev = old.get(u); if (prev) {prev[0]=u.x; prev[1]=u.y;} else old.set(u,[u.x,u.y]); } b.step(); note(true); }
-    for (const list of [pops, beams] as { age: number }[][]) { for (const p of list) p.age += dt; for (let i = list.length - 1; i >= 0; i--) if (list[i]!.age > (list === beams ? 160 : 900)) list.splice(i, 1); }
+    for (const list of [pops, beams] as { age: number }[][]) { for (const p of list) p.age += dt; for (let i = list.length - 1; i >= 0; i--) if (list[i]!.age > (list === beams ? 340 : 900)) list.splice(i, 1); }
     draw(Math.min(1,wait / STEP_MS));
     if (b.over && clock > 0 && wait > 700) return finish();
     frame = requestAnimationFrame(loop);
@@ -61,8 +62,13 @@ export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, team:readon
     const spot = (u: Unit): [number, number] => { const p = old.get(u) ?? [u.x, u.y]; return [w / 2 + (p[0] + (u.x - p[0]) * part) * k, mid + (p[1] + (u.y - p[1]) * part) * ky]; };
     const list = b.units.filter((u) => u.state !== 1).map((u) => ({ u, at: spot(u) })).sort((a, z) => (a.u.state === 2 ? -1 : 0) - (z.u.state === 2 ? -1 : 0) || a.at[1] - z.at[1]);
     for (const { u, at } of list) body(u, at[0], at[1], size);
-    for (const l of beams) { const [x1, y1] = spot(l.a), [x2, y2] = spot(l.b); ctx.globalAlpha = 1 - l.age / 160; ctx.strokeStyle = l.color; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x1, y1 - 20 * size); ctx.lineTo(x2, y2 - 20 * size); ctx.stroke(); }
+    for (const l of beams) {
+      const [x,y]=spot(l.a),[u,v]=spot(l.b),t=l.age/340;
+      const q=Math.min(1,t*1.35),angle=Math.atan2(v-y,u-x);
+      stamp(ctx,6,x+(u-x)*q,y+(v-y)*q-20*size,68*size,42*size,angle,Math.sin(Math.PI*t));
+    }
     ctx.globalAlpha=1; effects.draw(ctx,spot,size,clock);
+    for(const {u,at} of list)if(!fell.has(u))health(u,at[0],at[1],size);
     ctx.textAlign = "center";
     for (const p of pops) { if (p.age < -400) continue; const t = Math.max(0, p.age) / 900; ctx.globalAlpha = 1 - t * t; ctx.font = `800 ${p.size}px "Nunito","Segoe UI",system-ui,sans-serif`; ctx.lineWidth = 3; ctx.strokeStyle = "#fffdf6"; const x = Math.max(40, Math.min(w - 40, w / 2 + p.x * k)), y = Math.max(16, mid + p.y * ky - 46 * size - t * 22); if (p.icon) {
         const offset = ctx.measureText(p.text).width / 2;
@@ -101,7 +107,8 @@ export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, team:readon
       else if (way && way !== "Thể") { line(hand, -10, hand, -34); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(hand, -36, 3.2, 0, 7); ctx.fill(); }
     }
     ctx.restore();
-    if (dead !== undefined) return;
+  }
+  function health(u:Unit,x:number,y:number,s:number){
     const bar = 22 * s, top = y - (u.f.beast ? (u.f.name === "Hổ Vương" ? 76 : 56) : u.kind === "man" ? 64 : 46) * s; ctx.fillStyle = "#26343b66"; ctx.fillRect(x - bar / 2, top, bar, 3.5); ctx.fillStyle = u.side ? "#cf4a35" : "#2f9e62"; ctx.fillRect(x - bar / 2, top, bar * (u.hp / u.max), 3.5); if (u.shield > 0) { ctx.fillStyle = "#f0b73a"; ctx.fillRect(x - bar / 2, top - 2.5, bar * Math.min(1, u.shield / u.max), 2); }
     if (u.stun > b.now) { ctx.fillStyle = "#8a5a00"; ctx.font = "700 11px system-ui"; ctx.textAlign = "center"; ctx.fillText("choáng", x, top - 5); }
   }

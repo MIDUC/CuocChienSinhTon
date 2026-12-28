@@ -12,7 +12,7 @@ import { actionRng, addCard, finishBuilding, bonusOf, byId, canKeep, canWed, fam
 import { peopleByWay, placeBonus, realmCap, report, speedUp, trial, tried, tryBreak, yearsLeft, type BreakResult } from "./cultivate.js";
 import { addHero, allowed, openHomeChest, openTradeChest, pinned, pull, type Prize } from "./gacha.js";
 import { cellFacing, pack, cellGrade, cellId, cellLevel, costOf, fits, strengths, tally } from "./land.js";
-import { FLAG, KNOWN, ageOf, has, isMaxed, setFlag, type Person } from "./people.js";
+import { FLAG, KNOWN, ageOf, has, isMaxed, setFlag, weighted, type Person } from "./people.js";
 import { dailyQuests, quests } from "./quests.js";
 import * as R from "./rules.js";
 
@@ -233,7 +233,7 @@ export function act(t: Clan, a: ClanAction, log: YearLog): ActionResult {
     case "chest": {
       if (a.tier < 1 || a.tier > 3 || !t.extra.items[a.tier-1]) fail("Thiếu chìa khóa.");
       t.extra.items[a.tier-1]!--;
-      return {sectors:[spin(t,a.tier,actionRng(t).int(8))]};
+      return {sectors:[spin(t,a.tier,weighted(actionRng(t),R.WHEEL_PERMILLE[a.tier]!))]};
     }
     case "pull": {
       const free = Math.min(t.freePulls, a.times), cost = (a.times - free) * R.PULL_GOLD; if (t.gold < cost) fail(`Chưa đủ vàng: cần ${cost}, đang có ${t.gold}.`);

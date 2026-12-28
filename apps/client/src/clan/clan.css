@@ -414,3 +414,4 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 .tribe .pack-tabs button[aria-selected=true]{background:#0d6b55;border-color:#0d6b55;color:#fff}
 .pack-tabs i{font-style:normal;font-size:11px;background:#0002;border-radius:999px;padding:0 6px}
 @media (max-width:600px){.pack .slots{grid-template-columns:repeat(4,minmax(0,1fr))}.tribe .pack-tabs button{padding:5px 10px;font-size:13px}}
+.disc span em{font:600 10px system-ui;font-style:normal;color:#7a4b16;background:#fff8e6d0;border-radius:6px;padding:0 3px;line-height:1.2}

@@ -289,6 +289,7 @@ export const CHAPTERS = 5, STAGES_PER_CHAPTER = 10;
 /** Số người tối đa đi ải theo chương. */
 export const TEAM_MAX = [5, 8, 10, 12, 15] as const;
 /** Số lần đánh lại ải đã thắng để lấy thưởng, mỗi ngày thật. */
+/** Người chơi đánh lại ải không giới hạn; con số này chỉ còn là số lần bộ lạc máy tự đánh lại mỗi ngày. */
 export const REPLAYS_PER_DAY = 3;
 /** Thưởng lần đầu theo chương; ải thứ 10 gấp ba. Đánh lại được một phần tư, không có vàng. */
 export const STAGE_GOLD = [20, 30, 40, 50, 60] as const, STAGE_STONES = [10, 25, 50, 100, 200] as const, STAGE_HERBS = [10, 20, 40, 60, 100] as const, STAGE_SILVER = [50, 150, 400, 1000, 2500] as const;

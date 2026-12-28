@@ -92,7 +92,7 @@ export interface StageResult { stage: number; setup: BattleSetup; win: boolean; 
 /** Đi ải: đánh, tính thương vong, trao thưởng. */
 export function runStage(t: Clan, stage: number, team: readonly Seat[], retreat: number, log: YearLog): { battle: StageResult; prizes: Prize[] } {
   const first = stage === t.stage;
-  if (!first && stage < t.stage && t.replays >= R.REPLAYS_PER_DAY) fail(`Hôm nay đã đánh lại đủ ${R.REPLAYS_PER_DAY} ải. Ngày mai đánh tiếp được.`);
+  // Duc 28/12: đánh lại ải cũ không giới hạn lượt, chỉ cần người ra trận còn đủ máu (cannotFight chặn người bị thương nặng).
   const rng = actionRng(t), setup = prepare(t, stage, team, retreat, rng.nextU32()), out = fight(setup), losses: Fallen[] = [], dead = new Set<number>();
   t.team = team.map((s) => ({ ...s })); t.retreat = retreat; count(t, "fights");
   team.forEach((s, k) => {

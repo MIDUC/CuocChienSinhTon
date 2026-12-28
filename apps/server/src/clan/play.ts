@@ -156,7 +156,7 @@ export function clanView(s: StoredClan, now: number) {
     gacha: { cost: R.PULL_GOLD, items: R.PULL_ITEMS, free: t.freePulls }, chests: { home: t.homeChests, trade: t.tradeChests },
     secluded: t.secluded, seclusionSlots: R.SECLUSION_SLOTS, proposals: t.proposals.map(([a, b]) => ({ a: personRow(t, person(t, a)!), b: personRow(t, person(t, b)!) })),
     pinned: t.people.filter((p) => has(p, FLAG.PINNED)).map((p) => personRow(t, p)),
-    army: { soldiers: soldiers(t), armoury: armoury(t, sum), hurt: t.people.reduce((n, p) => n + (heavy(p) ? 1 : 0), 0), stage: t.stage, open: Math.min(STAGES, (t.tier + 1) * R.STAGES_PER_CHAPTER), replaysLeft: R.REPLAYS_PER_DAY - t.replays, retreat: t.retreat, books: t.books,
+    army: { soldiers: soldiers(t), armoury: armoury(t, sum), hurt: t.people.reduce((n, p) => n + (heavy(p) ? 1 : 0), 0), stage: t.stage, open: Math.min(STAGES, (t.tier + 1) * R.STAGES_PER_CHAPTER), retreat: t.retreat, books: t.books,
       /** Đội lần trước, bỏ người chưa ra trận được. */
       team: t.team.flatMap((s) => { const p = person(t, s.id)!; return cannotFight(t, p) ? [] : [{ ...personRow(t, p), ...seatOf(t, p, m), row: s.row }]; }) },
     alchemy: {

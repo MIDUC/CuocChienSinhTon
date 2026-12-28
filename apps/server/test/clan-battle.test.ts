@@ -48,15 +48,15 @@ describe("ải", () => {
     expect(STAGES).toBe(50); for (let s = 0; s < STAGES; s++) { expect(foesOf(s).length).toBeGreaterThan(0); expect(foePower(s)).toBe(foePower(s)); }
     for (let c = 1; c < R.CHAPTERS; c++) expect(foePower(c * 10 + 9)).toBeGreaterThan(foePower(c * 10 - 1));
   });
-  it("thắng lần đầu mở ải sau và có thưởng; đánh lại có giới hạn mỗi ngày", () => {
+  it("thắng lần đầu mở ải sau và có thưởng; đánh lại không giới hạn lượt", () => {
     const t = strong(), gold = t.gold; const team = bestTeam(t, 5), r = go(t, { type: "fight", stage: 0, team, retreat: 50 });
     expect(r?.battle).toMatchObject({ win: true, first: true, losses: [] }); expect([t.stage, t.gold - gold, t.books.length]).toEqual([1, R.STAGE_GOLD[0]!, 1]);
     expect(t.essence).toBe(4);
     expect(t.gear[0]).toBe(2); // Một binh phù khởi đầu và một món thưởng lần đầu.
-    for (let k = 0; k < R.REPLAYS_PER_DAY; k++) go(t, { type: "fight", stage: 0, team, retreat: 50 });
+    for (let k = 0; k < 10; k++) go(t, { type: "fight", stage: 0, team, retreat: 50 });
     expect(t.gear[0]).toBe(2);
-    expect(t.essence).toBe(4 + R.REPLAYS_PER_DAY);
-    expect(t.gold - gold).toBe(R.STAGE_GOLD[0]!); expect(t.stage).toBe(1); expect(() => go(t, { type: "fight", stage: 0, team, retreat: 50 })).toThrow("Hôm nay"); expect(() => go(t, { type: "fight", stage: 1, team, retreat: 50 })).not.toThrow();
+    expect(t.essence).toBe(4 + 10);
+    expect(t.gold - gold).toBe(R.STAGE_GOLD[0]!); expect(t.stage).toBe(1); expect(() => go(t, { type: "fight", stage: 0, team, retreat: 50 })).not.toThrow(); expect(() => go(t, { type: "fight", stage: 1, team, retreat: 50 })).not.toThrow();
   });
   it("không cho đội sai: chưa mở, quá đông, trùng người, trẻ con, đang dưỡng thương", () => {
     const t = strong(), team = bestTeam(t, 5), bad = (stage: number, x = team) => expect(() => prepare(t, stage, x, 50, 1)).toThrow();

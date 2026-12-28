@@ -21,7 +21,7 @@ export function drawMenu(v:ClanView,tier:number) {
   const items=v.bag.items;
   return `<div class="chests">${CHESTS.map((name,i)=>`<button data-tier="${i}" aria-pressed="${tier===i}">${art(i+8)}${name}<small>${i ? items[i-1]+" chìa":v.gacha.free+" miễn phí"}</small></button>`).join("")}</div>
     ${wheel(tier)}
-    <p class="odds">${["Mỗi lượt quay hũ ra đúng 1 phần thưởng: 1/6 là một ô vòng quay này (3/8 chìa bạc, 3/8 thẻ vườn), còn lại là quà trong hũ.","3/8 cơ hội nhận chìa vàng.","5/8 cơ hội nhận thẻ mở đất.","Chìa Tử Kim nhận từ sự kiện vượt ải."][tier]}</p>
+    <p class="odds">${["Mỗi lượt quay hũ ra đúng 1 phần thưởng: có thể là một ô vòng quay này (3/8 chìa bạc, 3/8 thẻ vườn), còn lại là quà trong hũ.","3/8 cơ hội nhận chìa vàng.","5/8 cơ hội nhận thẻ mở đất.","Chìa Tử Kim nhận từ sự kiện vượt ải."][tier]}</p>
     ${tier ? `<button class="wide main" data-chest ${items[tier-1]?"":"disabled"}>Mở ${CHESTS[tier]} · 1 chìa</button>`:""}`;
 }
 /** Một ô vòng quay hũ: hình và tên kèm số lượng. */

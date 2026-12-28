@@ -14,7 +14,7 @@ import * as R from "./rules.js";
 
 // Bản 6 thêm hướng trong số nguyên của ô. Ô bản 1–5 mặc nhiên có hướng 0.
 // Bản 8 thêm kho trang bị và các ô đang mặc.
-const VERSION = 14;
+const VERSION = 15;
 /** Trước bản 5 mỗi cảnh giới cần nhiều kinh nghiệm hơn: đổi theo tỉ lệ để người chơi giữ nguyên phần tầng đã tu. */
 const OLD_EXP_UNIT = [0, 250, 1500, 6000, 30000];
 
@@ -111,12 +111,12 @@ export function decode(bytes: Uint8Array): { clan: Clan; report: Report } {
   }
   const people: Person[] = [], count = r.int(); let before = 0;
   for (let k = 0; k < count; k++) { const p = readPerson(r, before, version, seed); before = p.id; people.push(p); }
-  // Bản 14: mỗi lượt quay ra 1 món thay vì 5, nên lượt miễn phí và mốc đảm bảo đang đếm nhân 5 (trong lúc trả về).
+  // Bản 14: mỗi lượt quay ra 1 món thay vì 5, lượt miễn phí còn dư nhân 5 (giữ ở bản 15). Bản 14 từng nhân mốc đảm bảo lên 5, bản 15 chia lại.
   // Bản 13: sách thôi là thư viện chung. Ai đang dùng được cuốn nào (đúng hệ, hợp linh căn) thì giữ cuốn đó; túi vẫn còn một cuốn mỗi loại để truyền tiếp.
   if (version < 13) for (const p of people) if (p.roots && p.way >= 0) p.arts = books.filter((id) => { const a = ARTS.get(id); return !!a && a.grade > 0 && a.path === p.way && (!a.roots || (a.roots & p.roots) !== 0); });
   return {
     clan: { extra, essence, relics, owners, gear, worn, seed, year, tier, nextId, nextFamily, people, cells, runs, keepers, queue, cards, goods, silver, gold, morale, paths, secluded, proposals, jobs: farm === undefined ? undefined : { farm, gather: gather!, build: build!, guard: guard! },
-      doors: (bits & 1) !== 0, autoStone: (bits & 2) !== 0, autoRice: (bits & 4) !== 0, freePulls: version < 14 ? freePulls * R.PULL_SCALE : freePulls, pity: version < 14 ? pity.map((n) => n * R.PULL_SCALE) : pity, speed, traitCards, homeChests, tradeChests, nonce, goldBought, dailyClaimed, dayStart, questClaimed, counters, stage: stage!, replays: replays!, retreat: retreat!, team, books, pills, brews, writings, traded, bought, sold },
+      doors: (bits & 1) !== 0, autoStone: (bits & 2) !== 0, autoRice: (bits & 4) !== 0, freePulls: version < 14 ? freePulls * R.PULL_SCALE : freePulls, pity: version === 14 ? pity.map((n) => Math.floor(n / R.PULL_SCALE)) : pity, speed, traitCards, homeChests, tradeChests, nonce, goldBought, dailyClaimed, dayStart, questClaimed, counters, stage: stage!, replays: replays!, retreat: retreat!, team, books, pills, brews, writings, traded, bought, sold },
     report: { totals: Object.fromEntries(REPORT_FIELDS.map((k, i) => [k, totals[i]!])) as Report["totals"], events },
   };
 }

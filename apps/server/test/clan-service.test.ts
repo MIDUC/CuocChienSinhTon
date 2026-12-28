@@ -77,9 +77,9 @@ describe("bộ lạc từng người qua API", () => {
   });
   it("vắng 30 ngày chỉ bù 7 ngày", async () => { now = start; const { id } = await player("clan_vang", 22); expect(await app.clans.state(id, start + 30 * 86400000)).toMatchObject({ year: 84 }); expect(await app.clans.state(id, start)).toMatchObject({ year: 84 }); });
   it("gửi lại cùng mã yêu cầu không quay hai lần; thao tác lỗi không đổi gì", async () => {
-    now = start; const { token } = await player("clan_quay", 23), key = randomUUID(), one = await act(token, { type: "pull", times: 5 }, key), two = await act(token, { type: "pull", times: 5 }, key);
-    expect(one.body.result.prizes).toHaveLength(5); expect(one.body.result.prizes[0]).toHaveLength(1); expect(two.body).toMatchObject({ duplicate: true, result: null, clan: { version: one.body.clan.version, gacha: { free: 0 } } });
-    const bad = await act(token, { type: "pull", times: 1 }); expect([bad.status, bad.body.error]).toEqual([400, "Chưa đủ vàng: cần 20, đang có 0."]); expect((await call("/api/clan", token)).body.clan.version).toBe(one.body.clan.version);
+    now = start; const { token } = await player("clan_quay", 23), key = randomUUID(), one = await act(token, { type: "pull", times: 1 }, key), two = await act(token, { type: "pull", times: 1 }, key);
+    expect(one.body.result.prizes).toHaveLength(1); expect(one.body.result.prizes[0]).toHaveLength(1); expect(two.body).toMatchObject({ duplicate: true, result: null, clan: { version: one.body.clan.version, gacha: { free: 0 } } });
+    const bad = await act(token, { type: "pull", times: 1 }); expect([bad.status, bad.body.error]).toEqual([400, "Chưa đủ vàng: cần 100, đang có 0."]); expect((await call("/api/clan", token)).body.clan.version).toBe(one.body.clan.version);
   });
   it("bộ lạc không chọn hệ, xem danh sách dân và từng người", async () => {
     now = start; const { token } = await player("clan_dan", 24); expect((await act(token, { type: "paths", paths: [0, 2] })).status).toBe(400);

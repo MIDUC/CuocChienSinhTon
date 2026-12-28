@@ -527,7 +527,14 @@ export async function play(src: Source): Promise<void> {
     on(d, "#brk", () => void act({ type: "break", id }, (r) => { if (r?.broke === "up") void gained(p).then((x) => broke(p.name, "up", id, x)); else broke(p.name, r?.broke, id); }));
     on(d, "[data-art]", (b) => again({ type: "art", id, kind: Number(b.dataset.kind), art: Number(b.dataset.art) }, "Đã đổi.")); on(d, "#write", () => again({ type: "write", id, grade: val("#wg") }, `${p.name} bắt đầu viết sách.`)); on(d, "#unwrite", () => again({ type: "write", id, grade: 0 }, "Đã dừng viết.")); on(d, "#teach", () => { const art = val("#tb"); again({ type: "teach", id, art }, `Đã truyền ${ARTS.get(art)!.name} cho ${p.name}.`); });
     on(d, "[data-eat]", (b) => { const pill = Number(b.dataset.eat); again({ type: "pill", id, pill, count: 1 }, `${p.name} đã uống ${PILLS[pill]!.name}.`); });
-    on(d, "#try", () => { const way = val("#tw"); again({ type: "trial", id, way }, (r) => toast(r?.match ? `${p.name} hợp hệ ${PATHS[way]}!` : `${p.name} không hợp hệ ${PATHS[way]}.`)); }); on(d, "#way", () => again({ type: "way", id, way: val("#ww") }, "Đã chọn hệ."));
+    on(d, "#try", () => { const way = val("#tw"); again({ type: "trial", id, way }, (r) => toast(r?.match ? `${p.name} hợp hệ ${PATHS[way]}!` : `${p.name} không hợp hệ ${PATHS[way]}.`)); }); on(d, "#way", () => {
+      const way = val("#ww");
+      if (!(p.way >= 0 && p.realm > 0)) return again({ type: "way", id, way }, "Đã chọn hệ.");
+      // Đổi hệ là tán công: mất hết tu vi, nên hỏi lại trước khi làm.
+      const c = show(`<h2>Đổi hệ cho ${esc(p.name)}?</h2><p>${esc(p.name)} sẽ bỏ hệ ${PATHS[p.way]}, chuyển sang hệ <b>${PATHS[way]}</b>, tu lại từ Luyện Khí tầng 1 và phải nghỉ 1 năm. Tu vi hiện tại sẽ mất, không lấy lại được.</p><div class="row"><button id="yes" class="danger">Xác nhận đổi hệ</button><button id="no" class="main">Thôi</button></div>`);
+      on(c, "#yes", () => again({ type: "way", id, way }, "Đã đổi sang hệ " + PATHS[way] + "."));
+      on(c, "#no", () => void openPerson(id));
+    });
     on(d, "[data-speed]", (b) => void act({ type: "speed", id, years: Number(b.dataset.speed), count: 1 }).then(async (ok) => { if (!ok) return; try { const n = await src.person(id); const up = n.realmText !== p.realmText && n.power > p.power ? ` Lực chiến +${num(n.power - p.power)}, máu +${num(Math.max(0, n.stats.hp - p.stats.hp))}, công +${num(Math.max(0, n.stats.atk - p.stats.atk))}.` : ""; toast(`${p.name}: ${p.realmText} → ${n.realmText}.${up}`); await openPerson(id); } catch { show(`<h2>${esc(p.name)} đã qua đời</h2><p>Người này gặp thiên kiếp khi đột phá.</p><button data-close class="main">Đóng</button>`); } }));
     on(d, "[data-give]", b => again({ type: "trait", id, trait: Number(b.dataset.give) }, "Đã ban thể chất.")); on(d, "#bye", () => void act({ type: "dismiss", id }, `${p.name} đã rời bộ lạc.`).then((ok) => { if (ok) d.close(); }));
     on(d, "#wed", () => void pick(`Chọn người cưới ${p.name}`, { filter: "single", sort: p.rooted ? "apt" : "age", voc: 0, page: 0 }, (x) => x.sex !== p.sex, (x) => again({ type: "wed", a: id, b: x.id }, "Đã thành gia lập thất.")));

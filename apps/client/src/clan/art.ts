@@ -103,20 +103,20 @@ export function drawGround(g: Graphics, kind: 0 | 1 | 2, vein: boolean, built: b
   if (vein) { diamond(g, hw * .9, hh * .9).stroke({ color: 0x59e3d0, width: .8, alpha: .95 }); for (const [x, y] of [[-6.6, .4], [6.4, .5], [0, 3.6]] as const) g.poly([x - .8, y, x, y - 2.8, x + .8, y, x, y + .5]).fill(0x7df2e2).stroke({ ...thin, width: .25 }); }
 }
 
-interface Dress { robe: number; hair?: number; size: number; hat?: "straw" | "head" | "helmet"; tool?: "hoe" | "axe" | "hammer" | "spear" | "staff" | "sword"; glow?: number; sword?: boolean }
+interface Dress { robe: number; hair?: number; size: number; hat?: "straw" | "head" | "helmet"; tool?: "hoe" | "axe" | "hammer" | "spear" | "staff" | "sword"; sword?: boolean }
 const DRESS: Record<Look, Dress> = {
   child: { robe: 0xffb45e, size: .72 }, elder: { robe: 0x8d8aa0, hair: 0xf2f2f6, size: .95, tool: "staff" },
   farm: { robe: 0x7fae5a, size: 1, hat: "straw", tool: "hoe" }, gather: { robe: 0xa8744a, size: 1, hat: "head", tool: "axe" },
   build: { robe: 0x5f93c4, size: 1, hat: "head", tool: "hammer" }, guard: { robe: 0xb4483f, size: 1.05, hat: "helmet", tool: "spear" },
-  qi: { robe: 0xdff1ff, size: 1.02, tool: "sword" }, foundation: { robe: 0x9fd8c8, size: 1.05, tool: "sword", glow: 0x9fe8d8 },
-  core: { robe: 0xffd873, size: 1.1, glow: 0xffe36e, sword: true }, nascent: { robe: 0xc9a2ff, hair: 0xf4f0ff, size: 1.15, glow: 0xd9b8ff, sword: true },
+  qi: { robe: 0xdff1ff, size: 1.02, tool: "sword" }, foundation: { robe: 0x9fd8c8, size: 1.05, tool: "sword" },
+  core: { robe: 0xffd873, size: 1.1, sword: true }, nascent: { robe: 0xc9a2ff, hair: 0xf4f0ff, size: 1.15, sword: true },
+  divine: { robe: 0xb44540, hair: 0xf4f0ff, size: 1.15, sword: true },
 };
 export const flies = (look: Look): boolean => !!DRESS[look].sword;
 
 /** Ảnh người lớn và hình dự phòng đều lấy chân làm gốc. */
 export function person(look: Look, body?: Texture): Container {
   const d = DRESS[look], g = new Graphics(), skin = 0xffdcb8, hair = d.hair ?? 0x3a2c33, line = { color: INK, width: .55, alpha: .9 };
-  if (d.glow) g.ellipse(0, -6, 6.4, 9).fill({ color: d.glow, alpha: .3 });
   if (d.sword) { g.poly([-8, .6, 7, .6, 10, 1.5, 7, 2.4, -8, 2.4]).fill(0xe8f4ff).stroke(line).roundRect(-9.6, .2, 1.8, 2.8, .4).fill(0xe0a93a); }
   else g.ellipse(0, .2, 3.6, 1.4).fill({ color: 0x1d2540, alpha: .22 });
   if (d.tool === "sword") g.moveTo(3.4, -9).lineTo(-3.6, -2).stroke({ color: 0x8a6a45, width: 1.1, cap: "round" });

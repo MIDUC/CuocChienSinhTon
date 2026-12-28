@@ -129,7 +129,16 @@ function todo(t: Clan) {
 }
 export function clanView(s: StoredClan, now: number) {
   const t = s.clan, tier = R.TIERS[t.tier]!, sum = sumOf(t), hands = handsOf(t), next = nextTier(t), x = s.report.totals, realms = REALMS.map(() => 0), m = muster(t);
-  let children = 0, rooted = 0; for (const p of t.people) { realms[p.realm]!++; if (ageOf(p, t.year) < R.WORK_FROM) children++; if (p.roots) rooted++; }
+  // Bản đồ vẽ đúng người có pháp thân, tối đa sáu người mỗi bậc: Nguyên Anh rồi Hóa Thần.
+  const masters: { id: number; sex: number; age: number; way: number }[][] = [[], []];
+  let children = 0, rooted = 0;
+  for (const p of t.people) {
+    realms[p.realm]!++;
+    const sample = masters[p.realm - 4];
+    if (sample && sample.length < 6) sample.push({ id: p.id, sex: p.sex, age: ageOf(p, t.year), way: p.way });
+    if (ageOf(p, t.year) < R.WORK_FROM) children++;
+    if (p.roots) rooted++;
+  }
   const parcels = Array.from({ length: Math.ceil(t.cells.length / R.PARCEL_CELLS) }, (_, n) => ({ at: parcelAt(n), ...parcelOf(t.seed, n), terrain: parcelOf(t.seed,n).terrain.slice() }));
   const original=t.cells.length-t.extra.lots.length*25;
   for(let at=original;at<t.cells.length;at++){
@@ -144,7 +153,7 @@ export function clanView(s: StoredClan, now: number) {
     name: s.name, version: s.version, year: t.year, now, nextYearAt: s.lastYearAt + YEAR_MS,
     tier: { index: t.tier, name: TIER_NAMES[t.tier]!, cap: tier.cap, pins: { used: pinned(t), max: R.PINS[t.tier]! } },
     next: next ? { name: TIER_NAMES[t.tier + 1]!, population: next.popNeed, realm: REALMS[next.realm]!, realmHave: next.have, realmNeed: next.need, wood: next.cost, stone: next.cost, trial: next.trial } : null,
-    population: { total: t.people.length, children, rooted, realms, families: families(t), homes: sum.homes, lodgers: lodgers(t) },
+    population: { total: t.people.length, children, rooted, realms, masters, families: families(t), homes: sum.homes, lodgers: lodgers(t) },
     money: { silver: units(t.silver), gold: t.gold, goldPrice: R.SILVER_PER_GOLD[t.tier]!, goldLeftToday: R.GOLD_PER_DAY - t.goldBought },
     goods: t.goods.map((n, k) => ({ have: units(n), cap: units(storeCap(t, k, sum)) })), foodPerYear: units(foodNeed(t)), stoneSilver: GOODS[SPIRIT_STONE]!.price,
     morale: t.morale, hands, autoJobs: !t.jobs, jobs: t.jobs ?? null, raidPct: raidPct(t, hands, sum), settings: { doors: t.doors, autoStone: t.autoStone, autoRice: t.autoRice },

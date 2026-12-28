@@ -1,5 +1,6 @@
+import {auraBehind,auraFront} from "./aura.js";
 import {stamp} from "./spirit.js";
-import { drawCitizen,portraitIndex,type Appearance } from "./portraits.js";
+import { drawCitizen,maleLook,portraitIndex,type Appearance } from "./portraits.js";
 import {backdrop,warrior} from "./motion.js";
 /** Chiếu một trận đánh: chạy lại đúng luật của máy chủ từ chỉ số hai bên. Người dùng ảnh nhân vật vẽ tay; thú, xác và vật gọi ra vẫn vẽ bằng nét. */
 import { Battle, type BattleSetup, type Unit } from "../../../server/src/clan/battle.js";
@@ -84,10 +85,15 @@ export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, team:readon
     if (dead !== undefined) { ctx.globalAlpha = Math.max(0.25, 1 - (clock - dead) / 4000); ctx.rotate((u.f.beast ? -Math.PI : -Math.PI / 2) * Math.min(1, (clock - dead) / 250)); } else { ctx.globalAlpha = u.hidden ? 0.35 : 1; ctx.fillStyle = "#1d3a4030"; ctx.beginPath(); ctx.ellipse(0, 1, 11, 3.5, 0, 0, 7); ctx.fill(); }
     const line = (...n: number[]) => { ctx.beginPath(); ctx.moveTo(n[0]!, n[1]!); for (let i = 2; i < n.length; i += 2) ctx.lineTo(n[i]!, n[i + 1]!); ctx.stroke(); };
     ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
+    const active=dead===undefined&&u.kind==="man"&&!u.f.beast&&u.f.realm>0;
+    const phase=clock/550+u.at;
     const look=u.side===0?looks.get(u.f.id):undefined;
+    // Mẫu diễn võ của địch là nam nên pháp thân cũng là nam.
+    if(active)auraBehind(ctx,u.f.realm,u.f.path,look===undefined||maleLook(look),phase);
+    ctx.save();
     const attack=clock-(bounce.get(u)??-1e9), magic=clock-(cast.get(u)??-1e9), recoil=clock-(hurt.get(u)??-1e9);
     if(u.kind==="man"&&!u.f.beast&&(look!==undefined
-      ? drawCitizen(ctx,look,clock,moving,attack,magic,recoil,color,ARMS[u.f.arm]??"")
+      ? drawCitizen(ctx,look,clock,moving,attack,magic,recoil,color,ARMS[u.f.arm]??"",!active)
       : warrior(ctx,u.f.id||u.at+u.side,clock,moving,attack,magic,recoil,color))){
       // Tướng địch không có hồ sơ dân cư mới dùng mẫu diễn võ.
     } else if (u.f.beast && beast(u.f.name)) {
@@ -106,6 +112,8 @@ export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, team:readon
       else if (arm === "Khiên") { ctx.fillStyle = "#c49a4a"; ctx.beginPath(); ctx.ellipse(hand, -19, 4.5, 8, 0, 0, 7); ctx.fill(); ctx.stroke(); } else if (way === "Kiếm" || arm === "Đao" || arm === "Kỵ binh") { ctx.strokeStyle = "#8fa3b0"; line(hand, -21, hand + 11, -31 + swing * 14); }
       else if (way && way !== "Thể") { line(hand, -10, hand, -34); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(hand, -36, 3.2, 0, 7); ctx.fill(); }
     }
+    ctx.restore();
+    if(active)auraFront(ctx,u.f.realm,phase);
     ctx.restore();
   }
   function health(u:Unit,x:number,y:number,s:number){

@@ -414,3 +414,16 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 .tribe .pack-tabs button[aria-selected=true]{background:#0d6b55;border-color:#0d6b55;color:#fff}
 .pack-tabs i{font-style:normal;font-size:11px;background:#0002;border-radius:999px;padding:0 6px}
 @media (max-width:600px){.pack .slots{grid-template-columns:repeat(4,minmax(0,1fr))}.tribe .pack-tabs button{padding:5px 10px;font-size:13px}}
+
+/* Lấy bàn chân làm mốc để vòng sáng không trôi theo nhịp thở. */
+.tribe .villager.cultivated{position:relative;isolation:isolate;background-image:none;overflow:visible}
+/* Pháp thân cao hơn đầu người: chừa chỗ và để số lực chiến nằm trên. */
+.tribe .people .card-power{position:relative;z-index:1}.tribe .people .villager.cultivated{margin-top:16px}
+.tribe dialog .head .villager.cultivated{width:clamp(56px,16vw,84px);margin:14px clamp(30px,8.5vw,45px) 10px clamp(20px,5vw,34px);background-color:transparent}
+.cultivated>i{display:block;position:absolute;inset:18% 9% 0;background:var(--villagers) no-repeat;background-size:500% 400%}
+.cultivated::before,.cultivated::after{content:"";position:absolute;pointer-events:none}
+.cultivated::before{inset:-23% -52.5% -10.25%;background:var(--aura) center/100% 100% no-repeat;animation:breathQi 3.8s ease-in-out infinite alternate}
+.cultivated::after{left:8%;bottom:9%;width:84%;height:18%;border-bottom:1px solid #ffffffaa;border-radius:50%;transform:rotate(-12deg);animation:floatQi 4s ease-in-out infinite}
+@keyframes breathQi{from{opacity:.78}to{opacity:1}}
+@keyframes floatQi{0%{opacity:0}45%{opacity:.75}100%{opacity:0;bottom:56%}}
+@media(prefers-reduced-motion:reduce){.cultivated::before,.cultivated::after{animation:none}}

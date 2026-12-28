@@ -32,7 +32,7 @@ export function cellAt(parcels: readonly (readonly number[])[], i: number, j: nu
   return n < 0 ? -1 : n * 100 + (j - py * SIDE) * SIDE + (i - px * SIDE);
 }
 
-export type Look = "child" | "elder" | "farm" | "gather" | "build" | "guard" | "qi" | "foundation" | "core" | "nascent";
+export type Look = "child" | "elder" | "farm" | "gather" | "build" | "guard" | "qi" | "foundation" | "core" | "nascent" | "divine";
 export type JobKey = "farm" | "gather" | "build" | "guard";
 export const JOB_KEYS: readonly JobKey[] = ["farm", "gather", "build", "guard"];
 interface Crowd { population: { total: number; children: number; realms: readonly number[] }; hands: Record<JobKey, number> }
@@ -43,7 +43,7 @@ export function crowd(v: Crowd): Look[] {
   const total = Math.min(MAX_WALKERS, people, 14 + Math.floor(Math.sqrt(people) * 1.8)), out: Look[] = [];
   const add = (look: Look, count: number, max = total) => { const n = count > 0 ? Math.min(max, count, Math.max(1, Math.round((total * count) / people))) : 0; for (let k = 0; k < n; k++) out.push(look); };
   // Người tu cao rất ít nên luôn được vẽ ít nhất một người.
-  add("nascent", (realms[4] ?? 0) + (realms[5] ?? 0), 6); add("core", realms[3] ?? 0, 10); add("foundation", realms[2] ?? 0); add("qi", realms[1] ?? 0);
+  add("divine", realms[5] ?? 0, 6); add("nascent", realms[4] ?? 0, 6); add("core", realms[3] ?? 0, 10); add("foundation", realms[2] ?? 0); add("qi", realms[1] ?? 0);
   add("child", children); for (const job of JOB_KEYS) add(job, v.hands[job]);
   add("elder", people - children - JOB_KEYS.reduce((n, k) => n + v.hands[k], 0));
   return out.slice(0, MAX_WALKERS);

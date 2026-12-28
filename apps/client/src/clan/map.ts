@@ -12,7 +12,8 @@ import type { ClanView } from "../../../server/src/clan/play.js";
 import { CELL_HH, CELL_HW } from "../render/plots.js";
 import { landscape, patch, streams } from "./landscape.js";
 import { buildingArt, house, houseUrl } from "./illustrations.js";
-import { loadPortraits, walkerTexture } from "./portraits.js";
+import {aura} from "./aura.js";
+import { citizenTexture, loadPortraits, portraitIndex, walkerTexture } from "./portraits.js";
 import { drawCell, flies, person, pictureOf } from "./art.js";
 import { SIDE, cellAt, cellXY, crowd, landTiles, nameSeed, roadPath, type Look } from "./layout.js";
 
@@ -21,7 +22,9 @@ const point = (i: number, j: number): [number, number] => [(i - j) * CELL_HW, (i
 const SIZE = .18;
 interface Visit { k: number; cell: number; i: number; j: number; field: boolean }
 interface Baked { tex: Texture; x: number; y: number; scale: number }
-interface Walker { side:number; look: Look; box: Container; i: number; j: number; ti: number; tj: number; visit?: Visit; route?: [number,number][]; elapsed: number; duration: number; t: number; pace: number; rest: number; rng: Rng }
+const ranks:Partial<Record<Look,number>>={qi:1,foundation:2,core:3,nascent:4,divine:5};
+type Master=ClanView["population"]["masters"][number][number];
+interface Walker { halo?:Sprite; master?:Master; side:number; look: Look; box: Container; i: number; j: number; ti: number; tj: number; visit?: Visit; route?: [number,number][]; elapsed: number; duration: number; t: number; pace: number; rest: number; rng: Rng }
 export interface MapEvents { encounter:()=>void; limit: () => number; preview: (count: number) => boolean; tap: (cell: number) => void; paint: (cells: number[]) => void }
 
 export class ClanMap {
@@ -125,8 +128,17 @@ export class ClanMap {
     this.patrol(v);
     this.drawPatches(v); this.drawCells(v);
     if (grown) this.fit();
-    const looks = crowd(v), key = `${v.land.parcels.length}:${looks.join()}`;
-    if (key !== this.crowdKey) { this.crowdKey = key; this.populate(looks, seed); }
+    const masters=v.population.masters??[]; // Máy chủ chưa khởi động lại thì chưa gửi mục này.
+    const looks = crowd(v), key = `${v.land.parcels.length}:${looks.join()}:${masters.map(a=>a.map(p=>`${portraitIndex(p)}.${p.way}`).join()).join("/")}`;
+    if (key !== this.crowdKey) { this.crowdKey = key; this.populate(looks, seed, masters);
+      for(const w of this.walkers){
+        const realm=ranks[w.look];if(!realm)continue;
+        const texture=Texture.from(aura(realm,w.master?.way??-1,!!w.master?.sex));
+        if(!w.halo){
+          w.halo=new Sprite(texture);w.halo.anchor.set(.5,96/104);w.halo.width=22;w.halo.height=28.6;
+          w.box.addChildAt(w.halo,0);
+        }else w.halo.texture=texture;
+      } }
     this.drawMarks(); this.view();
   }
   /** Chọn cách chạm: xem ô, đặt công trình `id`, hoặc chọn chỗ mới cho ô `from`. */
@@ -292,10 +304,10 @@ export class ClanMap {
   /** Đường đi là các mép ô, nên làng xây kín vẫn đi được. */
   private onRoad(i: number, j: number): boolean { return this.at(i, j) >= 0 && this.at(i - 1, j - 1) >= 0; }
   /** Giữ người đang đi, chỉ thêm bớt phần chênh, để làng không nháy khi số liệu đổi. */
-  private populate(looks: Look[], seed: number): void {
+  private populate(looks: Look[], seed: number, masters: readonly (readonly Master[])[]): void {
     const want = new Map<Look, number>(); for (const l of looks) want.set(l, (want.get(l) ?? 0) + 1);
     this.walkers = this.walkers.filter((w) => {
-      const n = want.get(w.look) ?? 0, ok = n > 0 && this.onRoad(w.ti, w.tj);
+      const n = want.get(w.look) ?? 0, ok = n > 0 && !w.master && this.onRoad(w.ti, w.tj);
       if (ok) want.set(w.look, n - 1); else w.box.destroy({ children: true });
       return ok;
     });
@@ -307,7 +319,9 @@ export class ClanMap {
       for (let tries = 0; tries < 81 && this.wet(i,j) && this.wet(i-1,j) && this.wet(i,j-1) && this.wet(i-1,j-1); tries++) {
         if (++i === x + side) { i = x + 1; j = y + 1 + (j-y)%(side-1); }
       }
-      const body = look === "child" ? undefined : walkerTexture(seed + k, look === "elder");
+      // Người có pháp thân mang đúng dung mạo và giới tính của mình.
+      const master=masters[(ranks[look]??0)-4]?.[c];
+      const body = look === "child" ? undefined : master ? citizenTexture(master) : walkerTexture(seed + k, look === "elder");
       const b = this.bake(`person:${look}:${body?.uid ?? 0}`, () => person(look, body), undefined, 8), art = new Sprite(b.tex), box = new Container();
       art.position.set(b.x,b.y);box.addChild(art);
       if(!flies(look)){
@@ -322,7 +336,7 @@ export class ClanMap {
       }
       box.scale.set(SIZE);this.things.addChild(box);
       const w: Walker = { side, look, box, i, j, ti: i, tj: j, elapsed: 0, duration: 0, t: 1, pace: 2950 + rng.int(1550), rest: rng.int(3600), rng };
-      this.walkers.push(w); this.put(w, 0);
+      if(master)w.master=master; this.walkers.push(w); this.put(w, 0);
     }
   }
   /** Đi trong mảnh đang sống. Đường nằm trên mép các ô, kể cả giữa hai ô đã xây. */
@@ -441,11 +455,13 @@ export class ClanMap {
   }
   private put(w: Walker, now: number): void {
     const moving = w.rest <= 0 && (w.ti !== w.i || w.tj !== w.j), [x, y] = point(w.i + (w.ti - w.i) * w.t, w.j + (w.tj - w.j) * w.t), fly = flies(w.look);
+    const offset=w.halo?1:0;
+    if(w.halo)w.halo.alpha=.88+.12*Math.sin(now/660+w.pace);
     if(!fly){
       const stride=moving?Math.sin(now/211+w.pace):0;
-      w.box.children[1]!.rotation=stride*.43;
-      w.box.children[2]!.rotation=-stride*.43;
-      w.box.children[0]!.skew.x=.032*stride;
+      w.box.children[offset+1]!.rotation=stride*.43;
+      w.box.children[offset+2]!.rotation=-stride*.43;
+      w.box.children[offset]!.skew.x=.032*stride;
     }
     w.box.position.set(x, fly ? y - 9 + Math.sin(now / 500 + w.pace) * .5 : y - (moving ? Math.abs(Math.sin(now / 235 + w.pace)) * .095 : 0));
     w.box.zIndex = fly ? y + 40 : y;

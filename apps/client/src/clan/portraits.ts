@@ -1,3 +1,4 @@
+import {auraStyle,loadGuardians} from "./aura.js";
 import {stamp} from "./spirit.js";
 import { Rectangle, Texture } from "pixi.js";
 import { WORK_FROM, WORK_TO } from "../../../server/src/clan/rules.js";
@@ -19,8 +20,11 @@ export function model(id: number, male: boolean, elder: boolean): number {
 export interface Appearance { id:number; sex:number; age:number }
 export const portraitIndex=(p:Appearance)=>model(p.id,!!p.sex,p.age>=WORK_TO);
 
+/** Mỗi hàng mười ảnh: năm nam rồi năm nữ, xem model(). */
+export const maleLook=(index:number)=>index%10<5;
+
 /** Dùng cùng khung hình với thẻ Dân, kể cả khi đội hình đổi hàng. */
-export function drawCitizen(c:CanvasRenderingContext2D,index:number,clock:number,moving:boolean,attack:number,cast:number,hurt:number,color:string,arm:string){
+export function drawCitizen(c:CanvasRenderingContext2D,index:number,clock:number,moving:boolean,attack:number,cast:number,hurt:number,color:string,arm:string,ring=true){
   if(!sheet)return false;
   const x=index%5*width,y=Math.floor(index/5)*height;
   const magic=cast<700,slash=!magic&&attack<510;
@@ -28,7 +32,7 @@ export function drawCitizen(c:CanvasRenderingContext2D,index:number,clock:number
   const force=Math.sin(Math.PI*wind)**2;
   const recoil=hurt<320?Math.sin(Math.PI*hurt/320):0;
   const stride=moving?Math.sin(clock/110+index):0;
-  c.strokeStyle=color;c.lineWidth=1.8;c.beginPath();c.ellipse(0,0,12,3.5,0,0,7);c.stroke();
+  if(ring){c.strokeStyle=color;c.lineWidth=1.8;c.beginPath();c.ellipse(0,0,12,3.5,0,0,7);c.stroke();}
   c.translate(force*(slash?8:2)-4*recoil,-Math.abs(stride)*1.4-force*(magic?4:0));
   c.rotate(.16*force-.12*recoil+.025*stride);
   // Hai bàn chân bước ngược pha, áo và đầu giữ nguyên theo ảnh của người này.
@@ -60,15 +64,18 @@ export function drawCitizen(c:CanvasRenderingContext2D,index:number,clock:number
   return true;
 }
 
+export const citizenTexture=(p:Appearance)=>frames.get(portraitIndex(p));
+
 /** Bản đồ chỉ có dân đại diện, không cần tải danh sách từng nhà. */
 export function walkerTexture(seed: number, elder: boolean): Texture | undefined {
   return frames.get(model(seed, (seed & 1) !== 0, elder));
 }
 
-export function portrait(p: { id: number; sex: number; age: number }): string {
+export function portrait(p: { id: number; sex: number; age: number; realm?: number; way?: number }): string {
   if (p.age < WORK_FROM) return "";
   const i = portraitIndex(p);
   if (!frames.has(i)) return "";
+  if(p.realm)return `<i class="villager cultivated" aria-hidden="true" style="${auraStyle(p.realm,p.way??-1,!!p.sex)}"><i style="background-position:${i%5*25}% ${Math.floor(i/5)*100/3}%"></i></i>`;
   return `<i class="villager" aria-hidden="true" style="background-position:${i % 5 * 25}% ${Math.floor(i / 5) * 100 / 3}%"></i>`;
 }
 
@@ -108,5 +115,5 @@ async function prepare() {
 
 let ready: Promise<void> | undefined;
 export function loadPortraits() {
-  return ready ??= prepare().catch(() => { ready = undefined; });
+  return ready ??= Promise.all([prepare(),loadGuardians().catch(()=>undefined)]).then(()=>{}).catch(() => { ready = undefined; });
 }

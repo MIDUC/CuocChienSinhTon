@@ -1,4 +1,4 @@
-import {stamp} from "./spirit.js";
+import {stamp,spirit} from "./spirit.js";
 type C=CanvasRenderingContext2D;
 const tau=2*Math.PI;
 const clip=(x:number)=>Math.max(0,Math.min(1,x));
@@ -33,11 +33,15 @@ export function lightning(c:C,t:number,top:number,gold:boolean){
   c.fillStyle=storm;c.globalAlpha=base*.64;c.fillRect(-Math.abs(w),top,2*Math.abs(w),h);
   c.globalAlpha=base;
   for(let i=-1;i<=1;i++)stamp(c,7,i*31+8*Math.sin(t*6+i),top+7,110,44,i*.1,.8);
+  for(let i=-1;i<=1;i++){
+    stamp(c,316,i*55+10*Math.sin(t*6+i),top+8,i===1?-134:134,72,i*.14,.88);
+    stamp(c,317,12*Math.sin(i*4+t*13),top*(1-p*(i+2)/3),56,72,t*6+i,.18+surge*.14);
+  }
   glow(c,0,top+7,45,ink+"b0");
   const n=Math.max(26,Math.ceil(-top/4));
   function segment(i:number){
     const f=i/n;
-    return (Math.sin(f*12)*8+Math.sin(f*31+2)*4+(noise(i)*2-1)*5)*Math.sin(f*Math.PI)**.45+surge*Math.sin(65*f)*2;
+    return (Math.sin(f*12)*8+Math.sin(f*31+2)*4+(noise(i+Math.floor(t*17)*31)*2-1)*5)*Math.sin(f*Math.PI)**.45+surge*Math.sin(65*f)*2;
   }
   c.globalAlpha=base*(1-ease((t-.59)/.28));
   c.beginPath();c.moveTo(0,top);
@@ -62,6 +66,8 @@ export function lightning(c:C,t:number,top:number,gold:boolean){
   if(t>.36){
     const f=clip((t-.36)/.54);
     c.globalAlpha=base*(1-f);
+    stamp(c,317,0,-7,94+80*f,25+32*f,0,.95);
+    glow(c,0,-4,52,core+"ca");
     ring(c,4+45*Math.sqrt(f),core);
     for(let i=1;i<=18;i++){
       const a=tau*noise(i),x=Math.cos(a)*f*55,y=-Math.sin(f*Math.PI)*(6+23*noise(i+30));
@@ -91,7 +97,7 @@ export function fire(c:C,t:number,hot=false){
     const f=phase%1,angle=phase*tau, height=(1-Math.abs(x)/36)*(62+noise(i+25)*38)*power;
     const h=height*(.42+.58*f),w=(4+noise(i+5)*9)*Math.sin(f*Math.PI);
     if(h<1)continue;
-    c.globalAlpha=base*Math.min(1,(1-f)*4);
+    c.globalAlpha=base*.38*Math.min(1,(1-f)*4);
     c.save();c.translate(x,2);c.scale(1,h/75);
     const dx=12*Math.sin(angle+1),bend=10*Math.cos(angle);
     c.beginPath();c.moveTo(-w,0);
@@ -102,6 +108,14 @@ export function fire(c:C,t:number,hot=false){
     c.fillStyle=i%3?light:heart;c.fill();c.restore();
   }
   c.globalAlpha=base*power;
+  // Chân lửa neo sát đất. Các lớp bốc lên lệch pha và đổi hướng theo gió.
+  for(let i=-2;i<=2;i++){
+    const phase=24*t+i*4, h=power*(104-21*Math.abs(i)+14*Math.sin(phase));
+    const a=.14*Math.sin(phase*.72)+i*.13;
+    stamp(c,hot?314:313,11*i+Math.sin(a)*h*.45,-h*.44,
+      (i%2?-1:1)*(74-13*Math.abs(i)),h,a,i===0?1:.78);
+  }
+  stamp(c,7,0,0,102,19,0,.55);
   glow(c,0,-8,23,heart+"de");
   for(let i=0;i<27;i++){
     const f=(t*(1.3+noise(i))+.73*i)%1;
@@ -183,6 +197,26 @@ function wing(c:C,beat:number,far:boolean,crane:boolean){
 }
 
 export function bird(c:C,t:number,crane:boolean){
+  if(!crane&&spirit(300)){
+    // Canh gốc cánh theo thân chim ở cả ba hàng hình.
+    const frame=Math.floor(t*30)%9;
+    const y=Math.sin(t*21)*3;
+    glow(c,-12,y,54,"#ff681889");
+    for(let i=0;i<3;i++){
+      const a=21*t+i*2;
+      c.beginPath();c.moveTo(-8,y);
+      c.bezierCurveTo(-39,y+18*Math.sin(a),-61,14*Math.cos(a),-103,14*Math.sin(a-2));
+      line(c,"#ff551745",5);line(c,"#ffdf8099",1);
+    }
+    for(let i=0;i<28;i++){
+      const f=(noise(i)+t*1.9)%1;
+      const x=-10-f*90,b=y+Math.sin(i*32+6*f)*f*23;
+      c.beginPath();c.moveTo(x,b);c.lineTo(x-5*(1-f),b+Math.cos(i));
+      line(c,i%2?"#ffcb58":"#ff711e",1.5*(1-f));
+    }
+    stamp(c,300+frame,-18,y+(frame<3?-8:3),123,123,0,1);
+    return;
+  }
   const beat=t*tau*(crane?2.6:3.65);
   const red=crane?"#344050":"#b12616",gold=crane?"#fafafa":"#ffa122";
   c.save();c.translate(0,3*Math.sin(beat-.6));
@@ -244,39 +278,43 @@ export function waves(c:C,t:number,r:number,tone:string,radial:boolean){
 
 // Các mũi tinh thể nhô dần từ mặt đất, nứt rồi văng thành mảnh.
 export function frost(c:C,t:number){
-  c.save();const base=c.globalAlpha;
+  c.save();
+  const breakUp=ease((t-.56)/.42);
+  stamp(c,317,0,-16-18*t,145,63,0,.7);
   for(let i=-5;i<=5;i++){
-    const k=ease((t-.12-.04*Math.abs(i))/.27),f=clip((t-.61)/.39);
+    const k=ease((t-.12-.04*Math.abs(i))/.27);
     if(!k)continue;
+    const h=(89-10*Math.abs(i)+noise(i+42)*12)*k;
     c.save();
-    const x=i*4, h=(31+noise(i+42)*42)*k;
-    c.translate(x+f*i*7,3-f*(1-f)*60);c.rotate(i*(.15+f*.3));
-    c.globalAlpha=base*(1-f);
-    const g=c.createLinearGradient(-6,0,4,-h);
-    g.addColorStop(0,"#26598a");g.addColorStop(.5,"#43caea");g.addColorStop(1,"#efffff");
-    c.fillStyle=g;c.beginPath();c.moveTo(-5,0);c.lineTo(-7,-h*.7);c.lineTo(0,-h);c.lineTo(7,-h*.7);c.lineTo(5,0);c.fill();
-    line(c,"#9beaff",.75);
-    c.fillStyle="#ffffff9e";c.beginPath();c.moveTo(0,-h);c.lineTo(6,-h*.7);c.lineTo(2,0);c.fill();c.restore();
+    c.translate(i*(4+breakUp*6),4-breakUp*(1-breakUp)*86);c.rotate(i*(.16+breakUp*.26));
+    stamp(c,315,0,-h*.43,h*.84,h,0,1-breakUp);
+    glow(c,0,-h*.83,7,"#c1ffffba");
+    c.restore();
   }
-  stamp(c,7,0,-5,124,27,t*.1,.82);c.restore();
+  const burst=ease((t-.25)/.24);
+  stamp(c,318,0,-25*burst-15*breakUp,145*burst,78*burst,0,.67);
+  stamp(c,317,10*Math.sin(t*8),-5,-130,29,t*.1,.94);c.restore();
 }
 
 // Sóng chạy dọc thân rồng, từng đốt nối tiếp đầu đi theo đường uốn.
 export function dragon(c:C,t:number){
-  const pts=(i:number)=>[8-4*i,Math.sin(i*.43-23*t)*9+Math.sin(i*.22-14*t)*6] as const;
-  for(let i=27;i>=0;i--){
-    const [x,y]=pts(i),r=8-i*.26;
-    c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle=i%2?"#15736e":"#158d83";c.fill();
-    c.beginPath();c.arc(x,y,r,.55,2.35);line(c,"#ecc675",1.7);
-    c.beginPath();c.moveTo(x,y-r);c.lineTo(x-4,y-r-5);line(c,"#54e5c4",1.6);
+  const y=(i:number)=>Math.sin(i*.52-19*t)*9+Math.sin(i*.24-10*t)*5;
+  const angle=(i:number)=>Math.atan2(y(i-1)-y(i+1),12);
+  for(let i=0;i<4;i++){
+    const f=(t*1.4+i*.25)%1;
+    stamp(c,317,-f*110,y(f*17),-90,56,Math.sin(f*7)*.28,.76*Math.sin(f*Math.PI));
   }
-  c.save();c.translate(...pts(0));
-  for(const i of [-1,1]){
-    c.beginPath();c.moveTo(5,-4);c.quadraticCurveTo(-3,-15,-14,-15+i*6);
-    line(c,"#e69732",2.4);
+  stamp(c,312,-106,y(15)-16*Math.sin(angle(15)),43,42,angle(15),1);
+  for(let i=15;i>=0;i--){
+    stamp(c,311,-6*i,y(i),20,46-i*2,angle(i),1);
   }
-  c.fillStyle="#217d72";c.beginPath();c.ellipse(6,0,13,9,0,0,tau);c.fill();
-  c.fillRect(15,-4,10,8);c.fillStyle="#fff9af";c.fillRect(9,-4,5,2.5);
-  c.beginPath();c.moveTo(23,1);c.quadraticCurveTo(2,24,-14,6+Math.sin(t*34)*7);line(c,"#ffe58e",1.25);
+  c.save();c.translate(0,y(0));c.rotate(angle(0)*.49);
+  stamp(c,310,13,-4,57,57,0,1);
+  glow(c,25,-6,6,"#ffcc45e9");
+  for(const side of [-1,1]){
+    c.beginPath();c.moveTo(33,-3);
+    c.bezierCurveTo(38,14,-2,side*21+Math.sin(t*23)*6,-26,side*13+Math.sin(t*23-2)*8);
+    line(c,"#ffdf8ab0",.8);
+  }
   c.restore();
 }

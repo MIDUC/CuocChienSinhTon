@@ -1,4 +1,4 @@
-/** Ba bảng ảnh dùng chung cho túi sách, diễn võ và chiến đấu. */
+/** Các bảng ảnh dùng chung cho túi sách, diễn võ và chiến đấu. */
 const pictures=new Map<number,HTMLCanvasElement>();
 const thumbs=new Map<number,string>();
 export const extra=(id:number)=>id>=201&&id<=240;
@@ -10,7 +10,7 @@ function canvas(n:number){
 }
 async function sheet(url:string,first:number){
   const img=new Image();img.src=url;await img.decode();
-  const cols=first?5:3,rows=first?4:3,w=img.width/cols,h=img.height/rows;
+  const cols=extra(first)?5:3,rows=extra(first)?4:3,w=img.width/cols,h=img.height/rows;
   for(let i=0;i<cols*rows;i++){
     const key=i+first;
     const n=256,c=canvas(n);
@@ -21,11 +21,14 @@ async function sheet(url:string,first:number){
     mask.addColorStop(0,"white");mask.addColorStop(.76,"white");mask.addColorStop(1,"transparent");
     c.fillStyle=mask;c.fillRect(0,0,n,n);
     pictures.set(key,c.canvas);
+    if(key>=300)continue;
     const icon=canvas(80);icon.drawImage(c.canvas,0,0,80,80);thumbs.set(key,icon.canvas.toDataURL("image/webp",.9));
   }
 }
 export async function loadSpirit(){
   await Promise.allSettled([
+    sheet(new URL("./atlas/phoenix.webp",import.meta.url).href,300),
+    sheet(new URL("./atlas/magic.webp",import.meta.url).href,310),
     sheet(new URL("./atlas/spirit.webp",import.meta.url).href,0),
     sheet(new URL("./atlas/arts1.webp",import.meta.url).href,201),
     sheet(new URL("./atlas/arts2.webp",import.meta.url).href,221)

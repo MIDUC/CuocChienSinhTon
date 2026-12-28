@@ -203,6 +203,16 @@ export const PULL_SCALE = 5;
  */
 export const PULL_PERMILLE = [360, 140, 100, 200, 40, 35, 10, 15, 30, 70] as const;
 /** Đồ trong túi ra từ hũ: [mã trong ITEMS của adventure.ts, số lượng, phần nghìn trên mỗi lượt quay]. Tổng bằng món cuối của PULL_PERMILLE. Chìa Tử Kim chỉ từ sự kiện. */
+/**
+ * Phần nghìn từng ô của vòng quay rương (theo thứ tự ô trong WHEELS ở adventure.ts). Duc 28/12: món càng quý càng hiếm.
+ * Hàng 0 là vòng hũ cũ, không còn dùng. Rương bạc: chìa vàng, bạc, vườn. Rương vàng: thẻ mở đất, linh phách, lượt hũ, bạc. Tử Kim: lượt hũ, linh phách, bạc, chìa vàng.
+ */
+export const WHEEL_PERMILLE: readonly (readonly number[])[] = [
+  [125, 125, 125, 125, 125, 125, 125, 125],
+  [100, 250, 180, 100, 120, 100, 100, 50],
+  [150, 80, 150, 150, 90, 80, 150, 150],
+  [200, 200, 200, 120, 100, 80, 50, 50],
+];
 export const HU_ITEMS: readonly (readonly [number, number, number])[] = [[0, 1, 22], [1, 1, 6], [4, 1, 14], [5, 1, 9], [6, 1, 5], [11, 2, 14]];
 /** Công pháp quay ra theo phẩm (Phàm ai cũng có sẵn nên không ra). */
 export const BOOK_PERMILLE = [0, 750, 200, 45, 5] as const;

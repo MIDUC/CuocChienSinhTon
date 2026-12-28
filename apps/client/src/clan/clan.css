@@ -427,3 +427,4 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 @keyframes breathQi{from{opacity:.78}to{opacity:1}}
 @keyframes floatQi{0%{opacity:0}45%{opacity:.75}100%{opacity:0;bottom:56%}}
 @media(prefers-reduced-motion:reduce){.cultivated::before,.cultivated::after{animation:none}}
+.disc span em{font:600 10px system-ui;font-style:normal;color:#7a4b16;background:#fff8e6d0;border-radius:6px;padding:0 3px;line-height:1.2}

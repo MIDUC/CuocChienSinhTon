@@ -286,6 +286,7 @@ export async function play(src: Source): Promise<void> {
       const list=shown(bagTab);
       d.querySelectorAll("[data-bag-tab]").forEach(b=>b.setAttribute("aria-selected",String(Number((b as HTMLElement).dataset.bagTab)===bagTab)));
       slots.innerHTML=list.length?list.map(([x,i])=>`<button data-slot="${i}" title="${esc(x.name)}" aria-label="${esc(x.name)} ×${x.count}">${x.image}<span>×${num(x.count)}</span></button>`).join(""):`<p class="empty">Chưa có món nào.</p>`;
+      on(slots,"[data-slot]",b=>select(Number(b.dataset.slot))); // ô vừa vẽ lại nên gắn lại sự kiện bấm
       select(list[0]?.[1]??-1);
     };
     const select=(i:number)=>{
@@ -306,7 +307,7 @@ export async function play(src: Source): Promise<void> {
         if(x.action==="pull"){tier=x.id??0;summoning=false;tab="pull";panel();}
       });
     };
-    on(d,"[data-slot]",b=>select(Number(b.dataset.slot)));on(d,"[data-bag-tab]",b=>{bagTab=Number(b.dataset.bagTab);fill();});fill();
+    on(d,"[data-bag-tab]",b=>{bagTab=Number(b.dataset.bagTab);fill();});fill();
   }
   function plotCard(el:HTMLElement,at:number){
     const kind=terrain(at),mode=v.land.plots?.[at]??0;

@@ -5,13 +5,14 @@ import { CHESTS, HERBS, ITEMS, MILESTONES, WHEELS, YIELDS } from "../../../serve
 import { GOODS, PILLS, ARTS, TRAITS, PATHS } from "../../../server/src/clan/catalog.js";
 import { gearInfo } from "../../../server/src/clan/gear.js";
 import { RELICS } from "../../../server/src/clan/relic.js";
+import * as R from "../../../server/src/clan/rules.js";
 import { icon, good, manual } from "./illustrations.js";
 
 const art = (i:number) => icon(i,"adventure");
 const key = (i:number) => `<svg class="key" viewBox="0 0 48 48" aria-hidden="true"><path fill="${["#b1cbd3","#ffc347","#be7eef"][i]}" stroke="#67462a" stroke-width="2" fill-rule="evenodd" d="M24 20a12 12 0 1 1 5 5L16 38l-4-4-4 4 4 4-4 4-6-7zM38 14a5 5 0 1 0-10 0 5 5 0 1 0 10 0"/></svg>`;
 const picture = (i:number) => i<3 ? key(i) : i===3 ? icon(0) : i<10 ? art(13+(i-4)%3) : i===10 ? good(34) : i===11 ? icon(8,"skills") : art(8);
 export function wheel(tier:number) {
-  return `<div class="turn"><div class="disc">${WHEELS[tier]!.map(([id,n],i)=>`<span style="transform:rotate(${45*i}deg) translateY(-90px) rotate(${-45*i}deg)" title="${ITEMS[id]} ×${n}">${picture(id)}<b>×${n}</b></span>`).join("")}</div>${art(8+tier)}</div>`;
+  return `<div class="turn"><div class="disc">${WHEELS[tier]!.map(([id,n],i)=>`<span style="transform:rotate(${45*i}deg) translateY(-90px) rotate(${-45*i}deg)" title="${ITEMS[id]} ×${n} · ${R.WHEEL_PERMILLE[tier]![i]!/10}%">${picture(id)}<b>×${n}</b><em>${R.WHEEL_PERMILLE[tier]![i]!/10}%</em></span>`).join("")}</div>${art(8+tier)}</div>`;
 }
 export function festival(v:ClanView) {
   const {stage,event} = v.bag, next = MILESTONES[event];
@@ -21,7 +22,7 @@ export function drawMenu(v:ClanView,tier:number) {
   const items=v.bag.items;
   return `<div class="chests">${CHESTS.map((name,i)=>`<button data-tier="${i}" aria-pressed="${tier===i}">${art(i+8)}${name}<small>${i ? items[i-1]+" chìa":v.gacha.free+" miễn phí"}</small></button>`).join("")}</div>
     ${tier?wheel(tier):""}
-    <p class="odds">${["Mỗi lượt quay hũ ra đúng 1 phần thưởng. Xem tỉ lệ từng món ở dưới.","3/8 cơ hội nhận chìa vàng.","5/8 cơ hội nhận thẻ mở đất.","Chìa Tử Kim nhận từ sự kiện vượt ải."][tier]}</p>
+    <p class="odds">${["Mỗi lượt quay hũ ra đúng 1 phần thưởng. Xem tỉ lệ từng món ở dưới.","Tỉ lệ ghi dưới từng ô, món càng quý càng hiếm. 30% ra chìa vàng.","Tỉ lệ ghi dưới từng ô, món càng quý càng hiếm. 61% ra thẻ mở đất.","Tỉ lệ ghi dưới từng ô, món càng quý càng hiếm. Chìa Tử Kim nhận từ sự kiện vượt ải."][tier]}</p>
     ${tier ? `<button class="wide main" data-chest ${items[tier-1]?"":"disabled"}>Mở ${CHESTS[tier]} · 1 chìa</button>`:""}`;
 }
 /** Một món trong ITEMS: hình và tên. */

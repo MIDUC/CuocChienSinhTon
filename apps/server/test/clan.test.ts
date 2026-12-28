@@ -169,7 +169,8 @@ describe("quay chung", () => {
       if (p.kind === "goods" || p.kind === "silver") res++; if (p.kind === "item") items.set(p.id, (items.get(p.id) ?? 0) + 1); else if (p.kind === "building") card++;
     }
     expect(Math.abs(res / n - 0.6)).toBeLessThan(0.015); expect(Math.abs(card / n - 0.2)).toBeLessThan(0.012);
-    expect(R.PULL_PERMILLE.reduce((a, b) => a + b, 0)).toBe(1000); expect(R.HU_ITEMS.reduce((a, x) => a + x[2], 0)).toBe(R.PULL_PERMILLE[9]);
+    expect(R.PULL_PERMILLE.reduce((a, b) => a + b, 0)).toBe(1000);
+    for (const w of R.WHEEL_PERMILLE) expect(w.reduce((a, b) => a + b, 0)).toBe(1000); expect(R.HU_ITEMS.reduce((a, x) => a + x[2], 0)).toBe(R.PULL_PERMILLE[9]);
     expect(items.get(1)!).toBeLessThan(items.get(0)! / 2); expect(items.has(2)).toBe(false); // chìa vàng hiếm hơn chìa bạc, chìa Tử Kim không ra
   });
   it("quay bằng lượt miễn phí trước, hết vàng thì báo và không đổi gì", () => {

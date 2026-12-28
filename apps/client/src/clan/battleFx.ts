@@ -7,6 +7,14 @@ import {ARTS,PATHS} from "../../../server/src/clan/catalog.js";
 import {paint,duration,originals,additions} from "./spellPaint.js";
 type Point=[number,number];
 type Paint=CanvasRenderingContext2D;
+// Dùng chung chuyển động cho các sách cũ có cùng cách ra đòn.
+const legacy=new Map<number,number>([
+  [5,4],[10,221],[12,4],[13,220],[19,222],[25,213],[30,221],[33,1],
+  [46,206],[50,225],[52,205],[60,206],[72,4],[73,220],[80,221],
+  [85,211],[92,4],[105,211],[109,211],[110,218],[112,238],
+  [125,220],[127,213],[129,213],[130,213],[134,213],[135,213],
+  [139,214],[140,213],[145,216],[152,236],[172,237],[192,4],
+]);
 export class BattleFX {
   private active:{kind:number;from:Unit;to:Unit;start:number}[]=[];
   add(e:BattleEvent,clock:number){
@@ -14,6 +22,7 @@ export class BattleFX {
     const a=e.art;
     let kind:number;
     if(a&&extra(a.id)&&(e.kind==="art"||e.kind==="heal"))kind=a.id;
+    else if(a && e.kind==="art" && legacy.has(a.id))kind=legacy.get(a.id)!;
     else if(e.kind==="heal")kind=1;
     else if(e.kind==="art" && a) {
       if(a.type==="heal")return;
@@ -27,7 +36,7 @@ export class BattleFX {
       const f=this.active[i]!,t=(clock-f.start)/duration(f.kind);
       if(t>=1){this.active.splice(i,1);continue;}
       const a=spot(f.from),b=spot(f.to);a[1]-=25*s;b[1]-=24*s;
-      paint(c,f.kind,t,a,b,Math.max(.72,s),Math.max(.45,1-this.active.length*.055));
+      paint(c,f.kind,t,a,b,Math.max(.72,s),Math.max(.45,1-this.active.length*.055),24*s);
     }
   }
 }
@@ -65,7 +74,7 @@ export function rehearsal(d:HTMLDialogElement){
     const t=((now-start)%1900)/duration(kind);
     const a=extra(kind)?ARTS.get(kind):undefined;
     const self=kind===5||kind===1||a?.type==="heal"||a?.type==="buff";
-    paint(ctx,kind,t,[45,114],self?[53,111]:[220,117],1.15);
+    paint(ctx,kind,t,[45,114],self?[53,111]:[220,117],1.15,1,self?40:33);
     requestAnimationFrame(draw);
   };
   requestAnimationFrame(draw);

@@ -1,0 +1,282 @@
+import {stamp} from "./spirit.js";
+type C=CanvasRenderingContext2D;
+const tau=2*Math.PI;
+const clip=(x:number)=>Math.max(0,Math.min(1,x));
+const ease=(x:number)=>{const n=clip(x);return n*n*(3-2*n);};
+// Dùng cùng một dãy khi tua lại để tia sét và giọt mực không đổi vị trí.
+function noise(i:number){
+  const v=Math.sin(i*71.43+12.7)*4312.8;
+  return v-Math.floor(v);
+}
+export function glow(c:C,x:number,y:number,r:number,tint:string){
+  if(r<=0)return;
+  const g=c.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,tint);g.addColorStop(1,tint.slice(0,7)+"00");
+  c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
+}
+function line(c:C,ink:string,width:number){
+  c.lineWidth=width;c.strokeStyle=ink;c.stroke();
+}
+function ring(c:C,r:number,color:string){
+  c.beginPath();c.ellipse(0,0,r,r*.26,0,0,tau);line(c,color,1.25);
+}
+// Đầu tia tiến xuống theo độ cao. Gốc vẫn nối với mây, nhánh chỉ sáng khi đầu tia đi qua.
+export function lightning(c:C,t:number,top:number,gold:boolean){
+  const ink=gold?"#e9901a":"#7750ec",core=gold?"#ffdd69":"#bbc5ff";
+  const p=clip((t-.15)/.215), surge=Math.exp(-Math.abs(t-.37)*13)+.7*Math.exp(-Math.abs(t-.58)*18);
+  c.save();c.lineCap="round";c.lineJoin="round";
+  const base=c.globalAlpha;
+  const storm=c.createLinearGradient(0,top,0,0);
+  storm.addColorStop(0,"#151734ad");storm.addColorStop(1,"#37326500");
+  const w=c.canvas.width/c.getTransform().a;
+  const h=c.canvas.height/c.getTransform().d;
+  c.fillStyle=storm;c.globalAlpha=base*.64;c.fillRect(-Math.abs(w),top,2*Math.abs(w),h);
+  c.globalAlpha=base;
+  for(let i=-1;i<=1;i++)stamp(c,7,i*31+8*Math.sin(t*6+i),top+7,110,44,i*.1,.8);
+  glow(c,0,top+7,45,ink+"b0");
+  const n=Math.max(26,Math.ceil(-top/4));
+  function segment(i:number){
+    const f=i/n;
+    return (Math.sin(f*12)*8+Math.sin(f*31+2)*4+(noise(i)*2-1)*5)*Math.sin(f*Math.PI)**.45+surge*Math.sin(65*f)*2;
+  }
+  c.globalAlpha=base*(1-ease((t-.59)/.28));
+  c.beginPath();c.moveTo(0,top);
+  for(let i=1;i<=n*p;i++){
+    const x=segment(i),y=top*(1-i/n);
+    c.lineTo(x,y);
+    if(i%5===2&&i<n*.87){
+      const side=i%2?1:-1;
+      for(let j=1;j<=Math.min(7,n*p-i);j++){
+        const a=x+side*(4*j+noise(i+j)*6),b=y+j*(1+noise(i)*3)+noise(i*j)*3;
+        c.lineTo(a,b);
+        if(j===3){c.lineTo(a+side*12,b-3);c.moveTo(a,b);}
+      }
+      c.moveTo(x,y);
+    }
+  }
+  line(c,ink+"83",2.1);line(c,"#f4f6ff",.66);
+  c.beginPath();c.moveTo(0,top);
+  for(let i=1;i<=n*p;i++)c.lineTo(segment(i),top*(1-i/n));
+  line(c,ink+"37",12+surge*7);line(c,ink+"d9",5+surge*2);line(c,core,3.3+surge);line(c,"#ffffff",1.5+surge);
+  glow(c,segment(Math.floor(n*p)),top*(1-p),10+surge*25,"#ffffffed");
+  if(t>.36){
+    const f=clip((t-.36)/.54);
+    c.globalAlpha=base*(1-f);
+    ring(c,4+45*Math.sqrt(f),core);
+    for(let i=1;i<=18;i++){
+      const a=tau*noise(i),x=Math.cos(a)*f*55,y=-Math.sin(f*Math.PI)*(6+23*noise(i+30));
+      c.beginPath();c.moveTo(x,y);c.lineTo(x*1.15,y-2);line(c,ink,1.1);
+    }
+    stamp(c,7,0,-f*16,88,43,0,.85);
+  }
+  c.restore();
+}
+
+// Mỗi lưỡi lửa có chân cố định và một chu kỳ bùng riêng, đầu ngọn bị gió kéo theo.
+export function fire(c:C,t:number,hot=false){
+  const base=c.globalAlpha, power=ease((t-.06)/.26)*(1-ease((t-.64)/.35));
+  const edge=hot?"#ac210c":"#321047",light=hot?"#ff6621":"#9a26ed",heart=hot?"#ffe67a":"#ffc1ff";
+  c.save();c.globalAlpha*=ease(t/.19);
+  c.fillStyle=edge+"ae";c.beginPath();c.ellipse(0,0,34*ease(t/.24),7,0,0,tau);c.fill();
+  ring(c,36*ease(t/.24),light);
+  glow(c,0,-19,58*power,light+"92");
+  for(let i=0;i<6;i++){
+    const f=(i*.17+t*1.6)%1;
+    stamp(c,7,18*Math.sin(i*7+f*2),-f*78,37+33*f,26+48*f,f*Math.PI,Math.sin(f*Math.PI)*power*.6);
+  }
+  const gradient=c.createLinearGradient(0,0,0,-75);
+  gradient.addColorStop(0,edge);gradient.addColorStop(.38,light);gradient.addColorStop(1,edge+"00");
+  for(let i=0;i<18;i++){
+    const x=(noise(i)-.5)*53,phase=t*(2.2+noise(i+12)*1.8)+i*.61;
+    const f=phase%1,angle=phase*tau, height=(1-Math.abs(x)/36)*(62+noise(i+25)*38)*power;
+    const h=height*(.42+.58*f),w=(4+noise(i+5)*9)*Math.sin(f*Math.PI);
+    if(h<1)continue;
+    c.globalAlpha=base*Math.min(1,(1-f)*4);
+    c.save();c.translate(x,2);c.scale(1,h/75);
+    const dx=12*Math.sin(angle+1),bend=10*Math.cos(angle);
+    c.beginPath();c.moveTo(-w,0);
+    c.bezierCurveTo(-w-5,-26,bend+8,-30,dx,-75);
+    c.bezierCurveTo(dx+14,-45,bend-3,-35,w,0);
+    c.fillStyle=gradient;c.fill();
+    c.beginPath();c.moveTo(-w*.65,0);c.quadraticCurveTo(-w,-12,bend,-48);c.quadraticCurveTo(bend*.5,-14,w*.65,0);
+    c.fillStyle=i%3?light:heart;c.fill();c.restore();
+  }
+  c.globalAlpha=base*power;
+  glow(c,0,-8,23,heart+"de");
+  for(let i=0;i<27;i++){
+    const f=(t*(1.3+noise(i))+.73*i)%1;
+    c.fillStyle=i%2?heart:light;
+    c.beginPath();c.arc((noise(i+3)-.5)*66+5*Math.sin(8*f+i),-f*86,1.5*(1-f),0,tau);c.fill();
+  }
+  c.restore();
+}
+
+// Đầu bút đi trước. Từng sợi lông để lại một nét mực không đổi sau khi bút nhấc lên.
+export function ink(c:C,t:number){
+  const q=ease((t-.12)/.49),base=c.globalAlpha;
+  const x=(f:number)=>-50+103*f, y=(f:number)=>-49+78*f+10*Math.sin(Math.PI*f);
+  c.save();
+  c.globalAlpha*=1-ease((t-.69)/.3);
+  c.lineCap="round";c.lineJoin="round";
+  for(let i=0;i<26;i++){
+    const offset=(noise(i)-.5)*21;
+    c.beginPath();
+    for(let j=0;j<=Math.ceil(q*50);j++){
+      const f=Math.min(q,j/50);
+      const d=offset*(.08+Math.sin(Math.PI*f)**.6)+noise(j*7+i)*1.5;
+      c.lineTo(x(f)-.6*d,y(f)+d);
+    }
+    line(c,i%4?"#0e2539b9":"#147b7b83",i%3===0?1:2.8);
+  }
+  for(let i=1;i<70;i++){
+    const f=noise(i);
+    if(f>q)continue;
+    const d=(noise(i+40)-.5)*48;
+    c.fillStyle=i%5?"#142935bd":"#11978aaa";
+    c.beginPath();c.arc(x(f)-d*.5,y(f)+d,.35+noise(i+9)**4*2,0,tau);c.fill();
+  }
+  const lift=ease((t-.59)/.19);
+  c.translate(x(q)+lift*15,y(q)-lift*29-21*(1-ease(t/.12)));
+  c.rotate(-.95+q*.47+lift*.31);
+  c.globalAlpha=base*(1-lift);
+  c.beginPath();c.moveTo(0,-16);c.lineTo(0,-83);line(c,"#29140d",6);line(c,"#a75427",3.5);
+  c.fillStyle="#ffc461";for(const k of [-81,-74,-30,-25,-20])c.fillRect(-3.2,k,6.4,2);
+  c.beginPath();c.moveTo(-3,-18);c.quadraticCurveTo(-8,-8,0,0);c.quadraticCurveTo(6,-9,3,-18);c.fillStyle="#101d22";c.fill();
+  c.beginPath();c.moveTo(-3,-18);c.lineTo(-4,-12);c.lineTo(3,-14);c.lineTo(3,-18);c.fillStyle="#e6d4ad";c.fill();
+  c.restore();
+}
+
+// Lông cánh ngoài trễ nhịp so với vai, xòe khi đập xuống và khép khi thu lên.
+function wing(c:C,beat:number,far:boolean,crane:boolean){
+  c.save();
+  const a=beat-(far ? .17:0),down=Math.cos(a),fold=.5-.5*Math.sin(a);
+  c.translate(3,far?-3:0);
+  c.scale(far ? .8:1,far ? .86:1);
+  if(far)c.globalAlpha*=.77;
+  const elbowX=(far?11:-12)-5*fold,elbowY=-14*down;
+  const wristX=elbowX+(far?4:-5)-8*fold,wristY=elbowY-14*Math.cos(a-.46);
+  const fill=c.createLinearGradient(0,0,wristX,wristY);
+  const plumage=c.createLinearGradient(0,0,wristX-7,wristY*1.7);
+  plumage.addColorStop(0,crane?"#9cbdc3":"#831328");
+  plumage.addColorStop(.47,crane?"#f6feff":"#d92d0b");
+  plumage.addColorStop(.82,crane?"#38405a":"#ff9826");
+  plumage.addColorStop(1,crane?"#263050":"#ffe495");
+  fill.addColorStop(0,crane?"#a8bfc6":"#8c1510");fill.addColorStop(.7,crane?"#fffdf1":"#fc4515");fill.addColorStop(1,crane?"#a2b3c5":"#ffbb32");
+  c.beginPath();c.moveTo(3,1);c.quadraticCurveTo(elbowX+8,elbowY-4,wristX,wristY);
+  c.lineTo(wristX-14,wristY*.84);c.quadraticCurveTo(-18,elbowY*.51,-9,3);c.closePath();c.fillStyle=fill;c.fill();
+  for(let i=0;i<14;i++){
+    const f=i/13,j=1-f,lag=Math.cos(a-.45-.58*f);
+    const bx=wristX*f-4*j,by=wristY*f;
+    const ex=bx-19*j-9*fold+f*(far?3:-4),ey=by-lag*(6+23*f)+7*j;
+    const bend=7*Math.sin(a-.3)*f;
+    c.beginPath();c.moveTo(bx+4,by);
+    c.bezierCurveTo(bx+1,by+(.55*(ey-by)),ex+5+bend,ey+4,ex,ey);
+    c.quadraticCurveTo((bx+ex)*.5-6+bend,(by+ey)*.5,bx-3,by);
+    c.fillStyle=plumage;
+    c.fill();line(c,crane?"#798e9c":"#ffce5eb0",.42);
+    c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo((bx+ex)/2+bend,(by+ey)/2,ex,ey);
+    line(c,crane?"#eef5fa":"#ffed9d",.35);
+  }
+  c.beginPath();c.moveTo(3,0);c.quadraticCurveTo(elbowX+7,elbowY-4,wristX,wristY);
+  line(c,crane?"#f7fcff":"#ffae2c",3);line(c,"#fff9c4",.95);
+  c.restore();
+}
+
+export function bird(c:C,t:number,crane:boolean){
+  const beat=t*tau*(crane?2.6:3.65);
+  const red=crane?"#344050":"#b12616",gold=crane?"#fafafa":"#ffa122";
+  c.save();c.translate(0,3*Math.sin(beat-.6));
+  glow(c,0,0,48,crane?"#56c8dc80":"#ffae4190");
+  for(let i=1;i<=20;i++){
+    const f=(noise(i)+t*2)%1;
+    c.fillStyle=crane?"#baffff":"#ffaf29";
+    c.beginPath();c.arc(-12-f*80,Math.sin(i*4+3*f)*f*28,1.35*(1-f),0,tau);c.fill();
+  }
+  // Đuôi từng dải lụa uốn theo luồng khí sau cánh.
+  for(let i=-3;i<=3;i++){
+    const len=crane?24:66-6*Math.abs(i),dy=i*5+6*Math.sin(beat*.6+i);
+    c.beginPath();c.moveTo(-9,1);
+    c.bezierCurveTo(-29,i*5+5*Math.sin(beat),-len*.68,dy+11*Math.cos(beat*.6+i),-len,dy);
+    line(c,crane?"#39434e":i%2?"#de3522":"#f78017",crane?1.2:3.4);
+    line(c,gold,.8);
+    if(!crane){c.beginPath();c.ellipse(-len,dy,4,1.6,-.35,0,tau);c.fillStyle="#ffce62";c.fill();}
+  }
+  wing(c,beat,true,crane);
+  c.beginPath();c.moveTo(-23,1);c.bezierCurveTo(-7,-12,6,4,15,-6);
+  c.bezierCurveTo(15,8,-6,11,-23,1);
+  c.fillStyle=crane?"#eff9ff":"#ef4314";c.fill();line(c,gold,1.4);
+  wing(c,beat,false,crane);
+  glow(c,0,0,21,crane?"#fffefa95":"#ffd07690");
+  const neck=crane?29:19;
+  c.beginPath();c.moveTo(0,3);c.bezierCurveTo(12,6,11,-12,neck,-10);
+  line(c,red,7);line(c,gold,4);line(c,"#fff9c6",1.1);
+  c.translate(neck,-10);
+  if(!crane)for(let i=0;i<3;i++){
+    c.beginPath();c.moveTo(0,-3);c.quadraticCurveTo(-7,-11,-12-i*3,-7-i*3+Math.sin(beat));line(c,i%2?red:gold,1.45);
+  }
+  c.beginPath();c.arc(0,0,5,0,tau);c.fillStyle=crane?"#f8f8f4":"#ef4e10";c.fill();line(c,gold,1);
+  c.fillStyle=crane?"#bc2d20":"#ffcd41";c.fillRect(-3,-5,5,2);
+  c.beginPath();c.moveTo(4,-1);c.lineTo(crane?22:12,1);c.lineTo(4,2);c.fillStyle="#f8bc38";c.fill();line(c,"#7d3a15",.7);
+  c.beginPath();c.arc(1.8,-1,1.35,0,tau);c.fillStyle="#151424";c.fill();line(c,"white",.55);
+  c.restore();
+}
+
+// Mặt sóng phát ra theo nhịp đàn, sáo, chuông và trống.
+export function waves(c:C,t:number,r:number,tone:string,radial:boolean){
+  c.save();
+  const alpha=c.globalAlpha;
+  for(let i=0;i<4;i++){
+    const k=(t-.13*i)/.59;
+    if(k<0||k>1)continue;
+    c.globalAlpha=alpha*Math.sin(k*Math.PI);
+    c.beginPath();
+    if(radial)c.ellipse(0,0,6+k*61,4+k*27,0,0,tau);
+    else c.ellipse(r*k,0,6+k*12,8+k*36,0,0,tau);
+    line(c,tone+"66",5);line(c,"#fff6cc",1.5);
+    if(!radial){
+      c.beginPath();c.moveTo(0,0);
+      for(let j=1;j<=24;j++)c.lineTo(r*k*j/24,Math.sin(j*.63-t*18+i)*(4+i*2)*Math.sin(j*Math.PI/24));
+      line(c,tone,.9);
+    }
+  }
+  c.restore();
+}
+
+// Các mũi tinh thể nhô dần từ mặt đất, nứt rồi văng thành mảnh.
+export function frost(c:C,t:number){
+  c.save();const base=c.globalAlpha;
+  for(let i=-5;i<=5;i++){
+    const k=ease((t-.12-.04*Math.abs(i))/.27),f=clip((t-.61)/.39);
+    if(!k)continue;
+    c.save();
+    const x=i*4, h=(31+noise(i+42)*42)*k;
+    c.translate(x+f*i*7,3-f*(1-f)*60);c.rotate(i*(.15+f*.3));
+    c.globalAlpha=base*(1-f);
+    const g=c.createLinearGradient(-6,0,4,-h);
+    g.addColorStop(0,"#26598a");g.addColorStop(.5,"#43caea");g.addColorStop(1,"#efffff");
+    c.fillStyle=g;c.beginPath();c.moveTo(-5,0);c.lineTo(-7,-h*.7);c.lineTo(0,-h);c.lineTo(7,-h*.7);c.lineTo(5,0);c.fill();
+    line(c,"#9beaff",.75);
+    c.fillStyle="#ffffff9e";c.beginPath();c.moveTo(0,-h);c.lineTo(6,-h*.7);c.lineTo(2,0);c.fill();c.restore();
+  }
+  stamp(c,7,0,-5,124,27,t*.1,.82);c.restore();
+}
+
+// Sóng chạy dọc thân rồng, từng đốt nối tiếp đầu đi theo đường uốn.
+export function dragon(c:C,t:number){
+  const pts=(i:number)=>[8-4*i,Math.sin(i*.43-23*t)*9+Math.sin(i*.22-14*t)*6] as const;
+  for(let i=27;i>=0;i--){
+    const [x,y]=pts(i),r=8-i*.26;
+    c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle=i%2?"#15736e":"#158d83";c.fill();
+    c.beginPath();c.arc(x,y,r,.55,2.35);line(c,"#ecc675",1.7);
+    c.beginPath();c.moveTo(x,y-r);c.lineTo(x-4,y-r-5);line(c,"#54e5c4",1.6);
+  }
+  c.save();c.translate(...pts(0));
+  for(const i of [-1,1]){
+    c.beginPath();c.moveTo(5,-4);c.quadraticCurveTo(-3,-15,-14,-15+i*6);
+    line(c,"#e69732",2.4);
+  }
+  c.fillStyle="#217d72";c.beginPath();c.ellipse(6,0,13,9,0,0,tau);c.fill();
+  c.fillRect(15,-4,10,8);c.fillStyle="#fff9af";c.fillRect(9,-4,5,2.5);
+  c.beginPath();c.moveTo(23,1);c.quadraticCurveTo(2,24,-14,6+Math.sin(t*34)*7);line(c,"#ffe58e",1.25);
+  c.restore();
+}

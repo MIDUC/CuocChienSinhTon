@@ -1,6 +1,6 @@
 import {ART_GRADES,PATHS,ARTS} from "../../../server/src/clan/catalog.js";
 import {spiritIcon,loadSpirit} from "./spirit.js";
-import {originals,additions,paint,duration} from "./spellPaint.js";
+import {originals,additions,paint,duration,impact} from "./spellPaint.js";
 import {backdrop,loadScenes,warrior} from "./motion.js";
 
 const get=(s:string)=>document.getElementById(s)!;
@@ -37,12 +37,13 @@ function frame(now:number){
   c.setTransform(3,0,0,3,0,0);
   c.fillStyle="#e7e7d8";c.fillRect(0,0,400,225);backdrop(c,400,225);
   const a=art(current),support=a?.type==="buff"||a?.type==="heal"||current===1||current===5;
+  const sinceHit=elapsed-ms*impact(current);
   for(const side of [0,1]){
     c.save();c.translate(side?304:71,186);c.scale(side?-1.22:1.32,1.32);
-    warrior(c,side*2,elapsed,false,2000,side?2000:elapsed,side&&!support?(elapsed>=ms*.65?elapsed-ms*.65:2000):2000,side?"#b26139":"#188481");
+    warrior(c,side*2,elapsed,false,2000,side?2000:elapsed,side&&!support&&sinceHit>=0?sinceHit:2000,side?"#b26139":"#188481");
     c.restore();
   }
-  paint(c,current,elapsed/ms,[78,144],[support?71:304,146],1.54);
+  paint(c,current,elapsed/ms,[78,144],[support?71:304,146],1.54,1,40);
   requestAnimationFrame(frame);
 }
 async function start(){

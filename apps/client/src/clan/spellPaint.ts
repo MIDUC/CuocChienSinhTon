@@ -1,3 +1,4 @@
+import {fan,moon,specter} from "./spellFlight.js";
 import {charge,aftermath} from "./spellQi.js";
 import {glow,lightning,fire,ink,bird,waves,frost,dragon} from "./flow.js";
 import {ARTS} from "../../../server/src/clan/catalog.js";
@@ -7,7 +8,7 @@ type Paint=CanvasRenderingContext2D;
 const tau=Math.PI*2;
 
 const smooth=(n:number)=>{const t=Math.min(1,Math.max(0,n));return t*t*(3-2*t);};
-export const duration=(kind:number)=>kind===218||kind===237?1660:kind===208||kind===221?1460:kind===1||kind===5?1410:kind===3?930:1170;
+export const duration=(kind:number)=>kind===218||kind===237?1660:kind===208||kind===221?1460:kind===1||kind===5?1410:kind===3?1510:1170;
 // Mốc biểu diễn trúng đòn cho sân tập, không thay đổi thời gian giao chiến.
 export function impact(key:number){
   if(key===218||key===237)return .76;
@@ -17,8 +18,8 @@ export function impact(key:number){
 }
 export const originals=["Phi kiếm","Liên hoa","Huyết liêm","Mãnh hổ vồ","Thiên lôi","Hộ pháp"];
 export const additions=[...ARTS.values()].filter(a=>extra(a.id));
-const rotate=new Set([2,202,204,226]);
-const dash=new Set([3,205,206,217,227,228,233,238,239]);
+const rotate=new Set([2,202,204]);
+const dash=new Set([3,205,206,217,227,233,238,239]);
 const fall=new Set([214,223,230,231]);
 const colors=["#1ab5bb","#ed779f","#cc2f47","#ed8d26","#894fce","#eab743"];
 const paths=["#249996","#e79a30","#428ddb","#ae3056","#d49948","#48796b","#ec6921","#a071d4","#518e8a","#6d46cc"];
@@ -36,7 +37,7 @@ function mist(c:Paint,x:number,y:number,t:number,s:number,color:string){
 
 // Sân tập và trận thật dùng chung nhịp tụ khí, thi triển và dư âm.
 const accents=new Map<number,string>([
-  [4,"#70baff"],[201,"#ffc552"],[222,"#af8eff"],[208,"#a95bfa"],[218,"#ff7526"],
+  [226,"#a1b6dc"],[228,"#612a53"],[4,"#70baff"],[201,"#ffc552"],[222,"#af8eff"],[208,"#a95bfa"],[218,"#ff7526"],
   [220,"#73c8ff"],[221,"#ff731e"],[225,"#ff5520"],[238,"#0fbbb1"],[240,"#72ceff"],
   [211,"#302535"],[213,"#6e99ff"],[207,"#bc324b"],[212,"#ed733e"],[232,"#fe829f"],
 ]);
@@ -69,7 +70,13 @@ function release(c:Paint,key:number,t:number,[x,y]:Point,[u,v]:Point,s:number,op
   const cx=fly?x+(u-x)*q:u;
   const cy=fly?y+(v-y)*q-height*Math.sin(q*Math.PI):drop?v-(1-q)*70*s:v;
   c.save();c.globalAlpha*=opacity*smooth(t/.14)*smooth((1-t)/.29);
-  // Tọa độ tại đích, trục dọc giữ hướng từ trời xuống đất ở cả hai phe.
+  if(key===210||key===226||key===228){
+    c.translate(x,y);c.scale(dir*s,s);
+    c.rotate(Math.atan2(v-y,Math.abs(u-x)));
+    const draw=key===210?fan:key===226?moon:specter;
+    draw(c,t,Math.hypot(u-x,v-y)/s);
+    c.restore();return;
+  }
   // Xoay cả hệ trục theo đường nối hai người, kể cả khi bắn chéo hoặc từ phải qua trái.
   if(key===0||key===203||key===213||key===225){
     c.translate(x,y);c.rotate(Math.atan2(v-y,u-x));c.scale(s,s);
@@ -142,7 +149,7 @@ function release(c:Paint,key:number,t:number,[x,y]:Point,[u,v]:Point,s:number,op
     }
     c.restore();return;
   }
-  if(key===210||key===215||key===216||key===224||key===235||key===236){
+  if(key===215||key===216||key===224||key===235||key===236){
     const radial=key===215||key===224||key===235||key===236;
     c.translate(x,y);c.rotate(radial?0:Math.atan2(v-y,u-x));c.scale(s,s);
     waves(c,t,reach/s||Math.hypot(u-x,v-y)/s,tone,radial);

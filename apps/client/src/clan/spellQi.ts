@@ -29,7 +29,7 @@ export function charge(c:C,t:number,color:string){
   c.globalAlpha=alpha;glow(c,0,0,11*t,"#fffde7");
 }
 
-const blades=new Set([0,2,205,206,225,226,233]);
+const blades=new Set([0,2,205,206,225,233]);
 const beasts=new Set([3,207,217]);
 const embers=new Set([208,218,221]);
 const cold=new Set([220,240]);
@@ -55,7 +55,7 @@ export function aftermath(c:C,key:number,t:number,color:string,heal:boolean,foot
   }
   if(slash){
     const count=beasts.has(key)?3:1;
-    c.save();c.rotate(key===226?-.24:beasts.has(key)?.81:-.74);
+    c.save();c.rotate(beasts.has(key)?.81:-.74);
     c.globalAlpha*=Math.exp(-t*5);
     for(let j=0;j<count;j++){
       const y=(j-(count-1)/2)*8,r=29+45*Math.sqrt(t);

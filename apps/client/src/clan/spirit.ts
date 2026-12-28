@@ -37,8 +37,19 @@ async function sheet(url:string,first:number){
     const icon=canvas(80);icon.drawImage(c.canvas,0,0,80,80);thumbs.set(key,icon.canvas.toDataURL("image/webp",.9));
   }
 }
+async function loadInkBrush(){
+  const img=new Image();img.src=new URL("./atlas/mac-trieu.webp",import.meta.url).href;
+  await img.decode();
+  for(const [key,y,h] of [[330,0,260],[331,270,242]] as const){
+    const part=document.createElement("canvas");part.width=768;part.height=h;
+    part.getContext("2d")!.drawImage(img,0,y,768,h,0,0,768,h);
+    pictures.set(key,part);
+  }
+}
+
 export async function loadSpirit(){
   await Promise.allSettled([
+    loadInkBrush(),
     sheet(new URL("./atlas/ink.webp",import.meta.url).href,320),
     sheet(new URL("./atlas/phoenix.webp",import.meta.url).href,300),
     sheet(new URL("./atlas/magic.webp",import.meta.url).href,310),
@@ -46,6 +57,13 @@ export async function loadSpirit(){
     sheet(new URL("./atlas/arts1.webp",import.meta.url).href,201),
     sheet(new URL("./atlas/arts2.webp",import.meta.url).href,221)
   ]);
+  const pen=spirit(330),wash=spirit(331);
+  if(pen&&wash){
+    const icon=canvas(80);
+    icon.translate(40,40);icon.rotate(.7);icon.drawImage(wash,-44,-7,88,25);
+    icon.rotate(1.7);icon.drawImage(pen,-47,-10,83,28);
+    thumbs.set(211,icon.canvas.toDataURL("image/webp",.92));
+  }
   for(const [key,id] of [[3,320],[210,321],[226,323],[228,322]] as const){
     const pic=spirit(id);if(!pic)continue;
     const icon=canvas(80);icon.drawImage(pic,0,0,80,80);

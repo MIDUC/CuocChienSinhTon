@@ -179,37 +179,44 @@ export function fire(c:C,t:number,hot=false){
 }
 
 // Đầu bút đi trước. Từng sợi lông để lại một nét mực không đổi sau khi bút nhấc lên.
+// Bút đi theo sống của nét vẽ. Chỉ mở phần mực mà đầu lông vừa lướt qua.
 export function ink(c:C,t:number){
-  const q=ease((t-.12)/.49),base=c.globalAlpha;
-  const x=(f:number)=>-50+103*f, y=(f:number)=>-49+78*f+10*Math.sin(Math.PI*f);
-  c.save();
-  c.globalAlpha*=1-ease((t-.69)/.3);
-  c.lineCap="round";c.lineJoin="round";
-  for(let i=0;i<26;i++){
-    const offset=(noise(i)-.5)*21;
-    c.beginPath();
-    for(let j=0;j<=Math.ceil(q*50);j++){
-      const f=Math.min(q,j/50);
-      const d=offset*(.08+Math.sin(Math.PI*f)**.6)+noise(j*7+i)*1.5;
-      c.lineTo(x(f)-.6*d,y(f)+d);
+  const brush=spirit(330),wash=spirit(331);
+  if(!brush||!wash){stamp(c,211,0,0,88,88,0,1);return;}
+  const q=ease((t-.12)/.48),lift=ease((t-.60)/.17);
+  const spine=[6,2,-3,-5,-4,-1,2,4,3,0,-6];
+  function height(f:number){
+    const i=Math.min(9,Math.floor(10*f));
+    return spine[i]!+(spine[i+1]!-spine[i]!)*(10*f-i);
+  }
+  c.save();c.rotate(.66);
+  const x=124*q-62,y=height(q);
+  if(q>0){
+    c.save();c.globalAlpha*=1-ease((t-.68)/.32);
+    // Mép vệt cong mềm theo bụng bút khi tì xuống.
+    c.beginPath();c.moveTo(-65,-20);c.lineTo(x-6,-20);
+    c.quadraticCurveTo(x+6,y,x-6,20);c.lineTo(-65,20);c.closePath();
+    if(q<1)c.clip();
+    c.drawImage(wash,-62,-19,124,38);
+    // Sợi mực ướt gom dưới chóp lông, nhỏ dần khi nhấc bút.
+    const wet=18*ease(q/.12)*(1-ease((q-.46)/.54));
+    if(wet>0)stamp(c,328,x-4,y,wet,wet*1.45,-.5,.82);
+    c.restore();
+    for(let i=1;i<=33;i++){
+      const f=noise(i),age=t-(.12+.48*Math.acos(1-2*f)/Math.PI);
+      if(f>q||age<0)continue;
+      const p=1-Math.exp(-age*10),d=(noise(i+67)-.5)*48;
+      c.fillStyle=i%4?"#151319c7":"#29364887";
+      c.beginPath();c.ellipse(124*f-62+6*p,height(f)+d*p,.4+noise(i+9)**4*1.8,.5+noise(i)*.45,d,0,tau);c.fill();
     }
-    line(c,i%4?"#0e2539b9":"#147b7b83",i%3===0?1:2.8);
   }
-  for(let i=1;i<70;i++){
-    const f=noise(i);
-    if(f>q)continue;
-    const d=(noise(i+40)-.5)*48;
-    c.fillStyle=i%5?"#142935bd":"#11978aaa";
-    c.beginPath();c.arc(x(f)-d*.5,y(f)+d,.35+noise(i+9)**4*2,0,tau);c.fill();
+  if(lift<1){
+    c.translate(x+lift*9,y-lift*24-13*(1-ease(t/.12)));
+    c.rotate(.19+.59*q-.48*lift);
+    c.globalAlpha*=1-lift;
+    // Chóp lông nằm ở vị trí (758,94) trên phần ảnh bút rộng 768 px.
+    c.drawImage(brush,-75.8,-9.4,76.8,26);
   }
-  const lift=ease((t-.59)/.19);
-  c.translate(x(q)+lift*15,y(q)-lift*29-21*(1-ease(t/.12)));
-  c.rotate(-.95+q*.47+lift*.31);
-  c.globalAlpha=base*(1-lift);
-  c.beginPath();c.moveTo(0,-16);c.lineTo(0,-83);line(c,"#29140d",6);line(c,"#a75427",3.5);
-  c.fillStyle="#ffc461";for(const k of [-81,-74,-30,-25,-20])c.fillRect(-3.2,k,6.4,2);
-  c.beginPath();c.moveTo(-3,-18);c.quadraticCurveTo(-8,-8,0,0);c.quadraticCurveTo(6,-9,3,-18);c.fillStyle="#101d22";c.fill();
-  c.beginPath();c.moveTo(-3,-18);c.lineTo(-4,-12);c.lineTo(3,-14);c.lineTo(3,-18);c.fillStyle="#e6d4ad";c.fill();
   c.restore();
 }
 

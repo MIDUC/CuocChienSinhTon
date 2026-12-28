@@ -46,7 +46,7 @@ export function paint(c:Paint,key:number,t:number,from:Point,to:Point,s:number,o
   const dir=to[0]<from[0]?-1:1,tone=accents.get(key)??colorOf(key);
   const brush=key===3||key===210||key===226||key===228;
   const hit=impact(key),windup=Math.min(.27,hit*.74);
-  if(t<windup){
+  if(t<windup&&key!==211){
     c.save();c.translate(from[0]+dir*s*14,from[1]);c.scale(dir*s,s);
     c.globalAlpha*=opacity*smooth(t/.06)*smooth((windup-t)/.11);
     if(brush)stamp(c,326,0,0,47,47,8*t,.42);
@@ -54,7 +54,7 @@ export function paint(c:Paint,key:number,t:number,from:Point,to:Point,s:number,o
     c.restore();
   }
   release(c,key,t,from,to,s,opacity,foot);
-  if(t>=hit){
+  if(t>=hit&&key!==211){
     const type=artFor(key)?.type;
     const support=key===1||key===5||type==="buff"||type==="heal";
     c.save();c.translate(...to);c.scale(dir*s,s);

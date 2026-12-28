@@ -15,11 +15,48 @@ export function model(id: number, male: boolean, elder: boolean): number {
   return (n >>> 31) * 10 + (male ? 0 : 5) + (elder ? 4 : (n >>> 29) & 3);
 }
 
-/** Ảnh một mẫu người cho canvas 2D (màn đánh nhau): bảng ảnh đã khử nền và vị trí khung. Chưa tải xong thì undefined. */
-export function figure(seed: number): { image: HTMLCanvasElement; sx: number; sy: number; w: number; h: number } | undefined {
-  if (!sheet) return undefined;
-  const n = Math.imul(seed, 0x85ebca6b) >>> 0, i = model(seed, (n >>> 31) === 1, false);
-  return { image: sheet, sx: (i % 5) * width, sy: Math.floor(i / 5) * height, w: width, h: height };
+export interface Appearance { id:number; sex:number; age:number }
+export const portraitIndex=(p:Appearance)=>model(p.id,!!p.sex,p.age>=WORK_TO);
+
+/** Dùng cùng khung hình với thẻ Dân, kể cả khi đội hình đổi hàng. */
+export function drawCitizen(c:CanvasRenderingContext2D,index:number,clock:number,moving:boolean,attack:number,cast:number,hurt:number,color:string,arm:string){
+  if(!sheet)return false;
+  const x=index%5*width,y=Math.floor(index/5)*height;
+  const magic=cast<700,slash=!magic&&attack<510;
+  const wind=magic?cast/700:slash?attack/510:0;
+  const force=Math.sin(Math.PI*wind)**2;
+  const recoil=hurt<320?Math.sin(Math.PI*hurt/320):0;
+  const stride=moving?Math.sin(clock/110+index):0;
+  c.strokeStyle=color;c.lineWidth=1.8;c.beginPath();c.ellipse(0,0,12,3.5,0,0,7);c.stroke();
+  c.translate(force*(slash?8:2)-4*recoil,-Math.abs(stride)*1.4-force*(magic?4:0));
+  c.rotate(.16*force-.12*recoil+.025*stride);
+  // Hai bàn chân bước ngược pha, áo và đầu giữ nguyên theo ảnh của người này.
+  if(moving){
+    for(const sign of [-1,1]){
+      c.save();c.translate(0,-12);c.rotate(sign*.27*stride);
+      c.drawImage(sheet,x+(sign>0?64:0),y+208,64,48,sign>0?0:-16,0,16,12);c.restore();
+    }
+    c.drawImage(sheet,x,y,width,210,-16,-64,32,52.5);
+  }else c.drawImage(sheet,x,y,width,height,-16,-64,32,64);
+  if(magic){
+    c.translate(12+force*6,-25-force*12);
+    c.rotate(wind*5);c.lineWidth=1.6;c.strokeStyle=color;c.fillStyle="#fffacdce";
+    c.beginPath();c.arc(0,0,2+8*force,0,7);c.fill();c.stroke();
+    for(let i=0;i<6;i++){c.rotate(Math.PI/3);c.fillRect(11*force,-1,5*force,2);}
+  }else if(slash){
+    c.translate(8,-26);c.rotate(-1.75+2.5*wind);
+    c.strokeStyle="#223f51";c.lineWidth=3;c.fillStyle="#fff4b1";
+    if(arm==="Cung"){
+      c.beginPath();c.arc(0,0,17,-1.25,1.25);c.closePath();c.stroke();
+    }else{
+      const length=arm==="Giáo"?41:32;
+      c.beginPath();c.moveTo(-6,0);c.lineTo(length,0);c.stroke();
+      c.beginPath();c.moveTo(4,-2);c.lineTo(length+3,0);c.lineTo(4,2);c.fill();c.fillRect(3,-5,2,10);
+      c.globalAlpha*=force;c.strokeStyle="#a7ffffbd";c.lineWidth=5;
+      c.beginPath();c.arc(0,0,length,-1.15,0);c.stroke();c.strokeStyle="#ffffff";c.lineWidth=1.4;c.stroke();
+    }
+  }
+  return true;
 }
 
 /** Bản đồ chỉ có dân đại diện, không cần tải danh sách từng nhà. */
@@ -29,7 +66,7 @@ export function walkerTexture(seed: number, elder: boolean): Texture | undefined
 
 export function portrait(p: { id: number; sex: number; age: number }): string {
   if (p.age < WORK_FROM) return "";
-  const i = model(p.id, !!p.sex, p.age >= WORK_TO);
+  const i = portraitIndex(p);
   if (!frames.has(i)) return "";
   return `<i class="villager" aria-hidden="true" style="background-position:${i % 5 * 25}% ${Math.floor(i / 5) * 100 / 3}%"></i>`;
 }

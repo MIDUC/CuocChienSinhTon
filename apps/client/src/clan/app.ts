@@ -399,8 +399,8 @@ export async function play(src: Source): Promise<void> {
   const SORTS: [string, string][] = [["id", "Mới đến trước"], ["realm", "Cảnh giới"], ["apt", "Tư chất"], ["age", "Tuổi"], ["power", "Lực chiến"], ...VOCATIONS.map((n, k): [string, string] => [`voc${k}`, n])];
   const options = (rows: readonly (readonly [string, string])[], now: string) => rows.map(([k, t]) => `<option value="${k}"${k === now ? " selected" : ""}>${t}</option>`).join("");
   const sub = (p: Pick<Row, "writes" | "soldier" | "hurt" | "sex" | "age" | "rooted" | "root" | "apt" | "realm" | "realmText">) => [p.sex ? "Nam" : "Nữ", `${p.age} tuổi`, p.realm ? p.realmText : "", p.soldier ? `lính ${p.soldier.toLowerCase()}` : "", p.hurt ? `${p.hurt > R.HEAVY_PCT ? "bị thương nặng" : "bị thương"}, máu ${100 - p.hurt}%` : "", p.writes ? `đang viết sách phẩm ${ART_GRADES[p.writes]}` : "", p.rooted ? p.root ? `${p.root}, tư chất ${p.apt}` : "có linh căn, chưa đo" : ""].filter(Boolean).join(" · ");
-  const manRow = (p: Row, extra = "") => `<button class="line" data-who="${p.id}">${portrait(p)||icon(1)}<span>${p.pinned ? "★ " : ""}${esc(p.name)}${p.hero ? ` <i class="grade g${HERO_GRADES.indexOf(p.hero as never) + 1}">${esc(p.hero)}</i>` : ""}<small>${esc(sub(p))}</small></span><em>${extra}</em></button>`;
-  const vocText = (p: Row, q: PeopleQuery) => { if (q.sort === "power" || q.filter === "soldiers") return `lực chiến ${num(p.power)}`; const k = q.sort === "voc" ? q.voc : p.voc.indexOf(Math.max(...p.voc)); return `${VOCATIONS[k]} ${p.voc[k]}`; };
+  const manRow = (p: Row, extra = "") => `<button class="line" data-who="${p.id}">${p.voc.length?`<b class="card-power">Lực chiến ${num(p.power)}</b>`:""}${portrait(p)||icon(1)}<span>${p.pinned ? "★ " : ""}${esc(p.name)}${p.hero ? ` <i class="grade g${HERO_GRADES.indexOf(p.hero as never) + 1}">${esc(p.hero)}</i>` : ""}<small>${esc(sub(p))}</small></span><em>${extra}</em></button>`;
+  const vocText = (p: Row, q: PeopleQuery) => {  const k = q.sort === "voc" ? q.voc : p.voc.indexOf(Math.max(...p.voc)); return `${VOCATIONS[k]} ${p.voc[k]}`; };
   function peopleShell(body: HTMLElement) {
     body.innerHTML = `<div id="life"></div><div class="row"><select id="pf" aria-label="Lọc">${options(FILTERS, people.filter)}</select><select id="ps" aria-label="Xếp theo">${options(SORTS, people.sort === "voc" ? `voc${people.voc}` : people.sort)}</select></div><div class="people"></div>`;
     $("#pf").onchange = (e) => { people = { ...people, filter: (e.target as HTMLSelectElement).value as PeopleQuery["filter"], page: 0 }; void peopleList(); };
@@ -593,7 +593,11 @@ export async function play(src: Source): Promise<void> {
     on(body, "[data-drop]", (b) => { squad!.splice(Number(b.dataset.drop), 1); panel(); }); body.querySelectorAll<HTMLSelectElement>("[data-row]").forEach((s) => { s.onchange = () => { squad![Number(s.dataset.row)]!.row = Number(s.value); panel(); }; });
     $<HTMLSelectElement>("#ret").onchange = (e) => { retreat = Number((e.target as HTMLSelectElement).value); panel(); };
     on(body, "#add", () => void pick("Ai đi đánh ải?", { filter: "fighters", sort: "power", voc: 0, page: 0 }, (x) => !squad!.some((p) => p.id === x.id), (x) => { squad!.push(x); $<HTMLDialogElement>("dialog").close(); panel(); }));
-    on(body, "#fight", () => void act({ type: "fight", stage, team: seats(), retreat }, (r) => { if (r?.battle) theatre(r.battle, r); }));
+    on(body, "#fight", () => {
+      // Chụp đội hình trước khi nhận kết quả để cả người đã ngã xuống vẫn có đúng ảnh.
+      const team=(squad??[]).slice();
+      void act({type:"fight",stage,team:seats(),retreat},r=>{if(r?.battle)theatre(r.battle,r,team);});
+    });
     on(body,"#effects",()=>{
       const d=show(`<div class="head"><h2>Diễn võ</h2><button data-close>×</button></div><canvas width="640" height="360" style="width:100%;border-radius:14px"></canvas>
         <div class="chests moves">${MOVES.map((x,i)=>`<button data-effect="${i}" aria-pressed="${i===0}">${icon([0,2,6,5,7,4][i]!,"skills")}${x}</button>`).join("")}</div>`);
@@ -614,10 +618,10 @@ export async function play(src: Source): Promise<void> {
     catch (e) { if (asked !== mine) return; guess = esc(e instanceof Error ? e.message : String(e)); }
     const el = root.querySelector("#guess"); if (el && tab === "war") el.innerHTML = guess;
   }
-  function theatre(r: StageResult, all: ActionResult) {
+  function theatre(r: StageResult, all: ActionResult, team:Mate[]) {
     const d = show(`<h2>${esc(stageName(r.stage))}</h2><canvas class="arena" role="img" aria-label="Trận đánh đang diễn ra"></canvas><div class="row" id="ctl"><button data-speed="1" aria-pressed="true">×1</button><button data-speed="2">×2</button><button data-speed="4">×4</button><button id="skip" class="main">Xem kết quả</button></div><div id="end"></div>`); d.classList.add("fight");
     asked = ""; map.combat(true); let film: Show | undefined; after = () => { map.combat(false); film?.stop(); d.classList.remove("fight"); squad = undefined; panel(); };
-    film = watch(d.querySelector<HTMLCanvasElement>(".arena")!, r.setup, () => {
+    film = watch(d.querySelector<HTMLCanvasElement>(".arena")!, r.setup, team, () => {
       const fate = { hurt: (n: number) => `lui về, còn ${n}% máu`, down: (n: number) => `gục, về với ${n}% máu`, dead: () => "đã hy sinh" }, gifts = (all.prizes ?? []).flat().map((x) => x.kind === "essence" ? x.count + " linh phách" : x.kind === "gear" ? gearPrize(x.code) : x.kind === "gold" ? `${good(35)}${num(x.count)} vàng` : x.kind === "silver" ? `${good(34)}${num(x.count)} bạc` : x.kind === "goods" ? `${good(x.good)}${num(x.count)} ${GOODS[x.good]!.name.toLowerCase()}` : "").filter(Boolean), books = (all.prizes ?? []).flat().flatMap((x) => x.kind === "book" ? [x.id] : []);
       d.querySelector("#ctl")!.remove(); const end = d.querySelector<HTMLElement>("#end")!;
       end.innerHTML = `<h2 class="${r.win ? "good" : "bad"}">${r.win ? "Thắng trận" : "Phải rút về"}</h2>${r.win && r.first && isBoss(r.stage) ? `<p>Đã qua ải thăng cấp${v.next ? `. Đủ các điều kiện còn lại thì sang năm lên ${esc(v.next.name)}` : ""}.</p>` : ""}${gifts.length ? `<p>Nhận ${gifts.join(", ")}.</p>` : ""}${books.length ? `<ul class="traits">${books.map((id) => artRow(id)).join("")}</ul>` : ""}${r.losses.length ? `<ul class="plain">${r.losses.map((x) => `<li class="${x.fate === "dead" ? "bad" : ""}">${esc(x.name)} ${fate[x.fate](x.hp)}</li>`).join("")}</ul>` : "<p>Không ai bị thương.</p>"}${r.win ? "" : "<p>Thử thêm người tu cao hơn, đổi chỗ đứng, hoặc nuôi quân thêm vài năm.</p>"}<button data-close class="main">Tiếp tục</button>`;

@@ -1,3 +1,4 @@
+import { drawCitizen,portraitIndex,type Appearance } from "./portraits.js";
 import {backdrop,warrior} from "./motion.js";
 /** Chiếu một trận đánh: chạy lại đúng luật của máy chủ từ chỉ số hai bên. Người dùng ảnh nhân vật vẽ tay; thú, xác và vật gọi ra vẫn vẽ bằng nét. */
 import { Battle, type BattleSetup, type Unit } from "../../../server/src/clan/battle.js";
@@ -9,14 +10,15 @@ const PATH_COLOR = ["#3f7fd1", "#d79a1c", "#5b6b78", "#7a3fa8", "#1f8a70", "#c95
 const MINE = "#2f5d8c", FOE = "#a8443a", INK = "#2b2f33";
 import { BattleFX } from "./battleFx.js";
 import { spell, beast } from "./illustrations.js";
-import { figure, loadPortraits } from "./portraits.js";
+
 interface Pop { icon?: HTMLCanvasElement; x: number; y: number; text: string; color: string; size: number; age: number }
 interface Beam { a: Unit; b: Unit; color: string; age: number }
 export interface Show { speed: number; /** Tua tới hết trận. */ skip(): void; stop(): void }
 
-export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, done: () => void): Show {
-  void loadPortraits();
+export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, team:readonly Appearance[], done: () => void): Show {
+
   const ctx = canvas.getContext("2d")!, b = new Battle(setup), pops: Pop[] = [], beams: Beam[] = [], old = new Map<Unit, [number, number]>(), fell = new Map<Unit, number>(), bounce = new Map<Unit, number>();
+  const looks=new Map(team.map(p=>[p.id,portraitIndex(p)]));
   const effects=new BattleFX(), cast=new Map<Unit,number>(), hurt=new Map<Unit,number>();
   let elapsed=16, frame = 0, last = 0, wait = 0, ended = false, view = 1300, depth = 260, clock = 0;
   const show: Show = { speed: 1, skip: () => { while (!b.over) b.step(); note(false); finish(); }, stop: () => { ended = true; cancelAnimationFrame(frame); } };
@@ -76,13 +78,12 @@ export function watch(canvas: HTMLCanvasElement, setup: BattleSetup, done: () =>
     if (dead !== undefined) { ctx.globalAlpha = Math.max(0.25, 1 - (clock - dead) / 4000); ctx.rotate((u.f.beast ? -Math.PI : -Math.PI / 2) * Math.min(1, (clock - dead) / 250)); } else { ctx.globalAlpha = u.hidden ? 0.35 : 1; ctx.fillStyle = "#1d3a4030"; ctx.beginPath(); ctx.ellipse(0, 1, 11, 3.5, 0, 0, 7); ctx.fill(); }
     const line = (...n: number[]) => { ctx.beginPath(); ctx.moveTo(n[0]!, n[1]!); for (let i = 2; i < n.length; i += 2) ctx.lineTo(n[i]!, n[i + 1]!); ctx.stroke(); };
     ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
-    // Người thật: ảnh nhân vật, vòng màu dưới chân là hệ tu hoặc phe. Địch không có mã nên chọn mẫu theo chỗ đứng.
-    const art = u.kind === "man" && !u.f.beast ? figure(u.f.id || 7919 * (u.at + 1) + u.side * 104729) : undefined;
-    if (u.kind==="man" && !u.f.beast && warrior(ctx,u.f.id||u.at+u.side,clock,moving,clock-(bounce.get(u)??-1e9),clock-(cast.get(u)??-1e9),clock-(hurt.get(u)??-1e9),color)) {
-      // Đã vẽ cả vệt kiếm cùng với người.
-    } else if (art) {
-      ctx.lineWidth = 2.5; ctx.strokeStyle = color; ctx.beginPath(); ctx.ellipse(0, 0, 12, 4, 0, 0, 7); ctx.stroke();
-      ctx.translate(swing * 5, -Math.abs(step) * 1.6); ctx.drawImage(art.image, art.sx, art.sy, art.w, art.h, -15, -60, 30, 60);
+    const look=u.side===0?looks.get(u.f.id):undefined;
+    const attack=clock-(bounce.get(u)??-1e9), magic=clock-(cast.get(u)??-1e9), recoil=clock-(hurt.get(u)??-1e9);
+    if(u.kind==="man"&&!u.f.beast&&(look!==undefined
+      ? drawCitizen(ctx,look,clock,moving,attack,magic,recoil,color,ARMS[u.f.arm]??"")
+      : warrior(ctx,u.f.id||u.at+u.side,clock,moving,attack,magic,recoil,color))){
+      // Tướng địch không có hồ sơ dân cư mới dùng mẫu diễn võ.
     } else if (u.f.beast && beast(u.f.name)) {
       const w = u.f.name === "Hổ Vương" ? 84 : /Gấu|Hổ|Vượn/.test(u.f.name) ? 62 : 50;
       ctx.translate(swing * 7, -Math.abs(step)*2);

@@ -393,3 +393,7 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
  .tribe aside[data-page=pull] .turn{zoom:.63}
  .tribe .pack .shelf{height:min(350px,60vh)}
 }
+
+.tribe .people .card-power{display:block;align-self:stretch;margin:-3px 1px 1px;padding:4px 2px;background:#225b50;color:#fff1bb;border-radius:6px;font-size:12px;line-height:1.25;font-variant-numeric:tabular-nums}
+.tribe aside[data-page=people]{height:min(455px,calc(100% - var(--top,72px) - 114px))}
+@media(max-width:760px){.tribe aside[data-page=people]{height:min(408px,calc(100% - 124px))}}

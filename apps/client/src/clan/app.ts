@@ -38,6 +38,15 @@ const num = (n: number) => Math.round(n).toLocaleString("vi-VN");
 const brief = (n: number) => n < 10000 ? num(n) : n < 1e6 ? `${Math.floor(n / 1000)}k` : `${(Math.floor(n / 1e5) / 10).toLocaleString("vi-VN")}tr`;
 const signed = (n: number) => `<span class="${n < 0 ? "bad" : "good"}">${n > 0 ? "+" : ""}${num(n)}</span>`;
 const JOBS: Record<JobKey, string> = { farm: "Làm ruộng", gather: "Khai thác", build: "Xây dựng", guard: "Canh gác" };
+/** Các tab của túi đồ và nhóm món thuộc từng tab. Nhóm chưa có tên ở đây rơi vào tab cuối. */
+const BAG_TABS: readonly (readonly [string, readonly string[]])[] = [
+  ["Công trình", ["Thẻ công trình", "Vườn thuốc", "Đất đai"]],
+  ["Tài nguyên", ["Tài nguyên", "Tiền tệ", "Dược thảo", "Đan dược"]],
+  ["Công pháp", ["Công pháp"]],
+  ["Trang bị", ["Trang bị", "Bảo vật"]],
+  ["Đặc biệt", ["Chìa khóa", "Quay", "Rương", "Thời gian", "Thẻ thể chất"]],
+];
+let bagTab = 0;
 const TABS = { build: "Xây", people: "Dân", cult: "Tu luyện", war: "Đánh", pull: "Quay", bag:"Túi đồ", book: "Thành tựu" } as const;
 type Tab = keyof typeof TABS;
 type Row = PeopleView["people"][number];
@@ -267,12 +276,20 @@ export async function play(src: Source): Promise<void> {
         note:[GRADES[x.grade],does(b),siteText(b),locked?"Mở ở "+TIER_NAMES[b.tier]:price(b,1)].join(" · "),
         action:"build",id:x.id,grade:x.grade,locked});
     }
+    const tabOf=(g:string)=>BAG_TABS.findIndex(([,gs])=>gs.includes(g)),shown=(k:number)=>items.map((x,i)=>[x,i] as const).filter(([x])=>(tabOf(x.group)<0?BAG_TABS.length-1:tabOf(x.group))===k);
     const d=show(`<div class="pack"><div class="head"><h2>Túi đồ</h2><button data-close aria-label="Đóng">×</button></div>
-      <div class="shelf"><div class="slots">${items.map((x,i)=>`<button data-slot="${i}" title="${esc(x.name)}" aria-label="${esc(x.name)} ×${x.count}">${x.image}<span>×${x.count}</span></button>`).join("")}</div>
+      <div class="pack-tabs" role="tablist">${BAG_TABS.map(([n],k)=>`<button role="tab" data-bag-tab="${k}" aria-selected="${k===bagTab}">${n}<i>${shown(k).length}</i></button>`).join("")}</div>
+      <div class="shelf"><div class="slots"></div>
       <section class="item-info" aria-live="polite"></section></div></div>`);
-    const info=d.querySelector<HTMLElement>(".item-info")!;
+    const info=d.querySelector<HTMLElement>(".item-info")!,slots=d.querySelector<HTMLElement>(".slots")!;
+    const fill=()=>{
+      const list=shown(bagTab);
+      d.querySelectorAll("[data-bag-tab]").forEach(b=>b.setAttribute("aria-selected",String(Number((b as HTMLElement).dataset.bagTab)===bagTab)));
+      slots.innerHTML=list.length?list.map(([x,i])=>`<button data-slot="${i}" title="${esc(x.name)}" aria-label="${esc(x.name)} ×${x.count}">${x.image}<span>×${num(x.count)}</span></button>`).join(""):`<p class="empty">Chưa có món nào.</p>`;
+      select(list[0]?.[1]??-1);
+    };
     const select=(i:number)=>{
-      const x=items[i];if(!x){info.textContent="Túi trống.";return;}
+      const x=items[i];if(!x){info.textContent="Chưa có món nào trong mục này.";return;}
       d.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed","false");
       d.querySelector('[data-slot="'+i+'"]')?.setAttribute("aria-pressed","true");
       const label=x.action&&{expand:"Dùng",process:"Chế thuốc",build:"Xây",pull:"Đến Quay",teach:"Truyền cho tộc nhân"}[x.action];
@@ -289,7 +306,7 @@ export async function play(src: Source): Promise<void> {
         if(x.action==="pull"){tier=x.id??0;summoning=false;tab="pull";panel();}
       });
     };
-    on(d,"[data-slot]",b=>select(Number(b.dataset.slot)));select(0);
+    on(d,"[data-slot]",b=>select(Number(b.dataset.slot)));on(d,"[data-bag-tab]",b=>{bagTab=Number(b.dataset.bagTab);fill();});fill();
   }
   function plotCard(el:HTMLElement,at:number){
     const kind=terrain(at),mode=v.land.plots?.[at]??0;

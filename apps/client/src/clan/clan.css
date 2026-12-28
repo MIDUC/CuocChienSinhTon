@@ -339,7 +339,7 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 .pack .head h2{flex:1}
 .pack .shelf{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:16px;margin-top:10px;height:min(54vh,460px)}
 .pack .slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-content:start;overflow-y:auto;overscroll-behavior:contain}
-.tribe .pack .slots button{min-width:0;min-height:0;aspect-ratio:1;position:relative;display:grid;place-items:center;background:linear-gradient(145deg,#fffbee,#e9dec0);padding:2px;border:1px solid #cdb988;border-radius:9px}
+.tribe .pack .slots button{min-width:0;min-height:0;height:auto;position:relative;display:grid;place-items:center;background:linear-gradient(145deg,#fffbee,#e9dec0);padding:2px;border:1px solid #cdb988;border-radius:9px}
 .tribe .pack .slots button[aria-pressed=true]{border-color:#09634f;box-shadow:inset 0 0 0 2px #138569;background:#d6eee2}
 .tribe .pack .slots button>:first-child{position:absolute;inset:7% auto auto 9%;width:82%;height:82%;margin:0;object-fit:contain}
 .pack .slots button>span:last-child{position:absolute;right:1px;bottom:1px;font-size:clamp(9px,1.2vw,13px);line-height:1.25;color:white;background:#264438e6;padding:0 3px;border-radius:5px}
@@ -404,3 +404,13 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 .tribe .quick i{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid #fff}
 .odds-list h4{display:flex;justify-content:space-between;margin:8px 0 2px;font-size:14px}.odds-list h4 b{font-variant-numeric:tabular-nums}
 .odds-sub{list-style:none;margin:0 0 4px;padding:0 0 0 14px;font-size:13px;color:var(--soft)}.odds-sub li{display:flex;justify-content:space-between}.odds-sub b{font-weight:600;font-variant-numeric:tabular-nums}
+
+/* Túi đồ: mỗi ô vuông có chiều cao riêng (không co lại khi nhiều hàng), và hàng tab theo loại. */
+.tribe .pack .slots button::before{content:"";display:block;padding-top:100%}
+.pack .slots{grid-auto-rows:max-content}
+.pack .slots .empty{grid-column:1/-1;text-align:center;color:#7a6a48;margin:30px 0}
+.pack-tabs{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.tribe .pack-tabs button{flex:0 0 auto;padding:6px 12px;border-radius:999px;border:1px solid #cdb988;background:#fbf5e3;color:#5a4a2a;font-weight:600;display:flex;gap:6px;align-items:center}
+.tribe .pack-tabs button[aria-selected=true]{background:#0d6b55;border-color:#0d6b55;color:#fff}
+.pack-tabs i{font-style:normal;font-size:11px;background:#0002;border-radius:999px;padding:0 6px}
+@media (max-width:600px){.pack .slots{grid-template-columns:repeat(4,minmax(0,1fr))}.tribe .pack-tabs button{padding:5px 10px;font-size:13px}}

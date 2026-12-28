@@ -214,3 +214,21 @@ Bốn đầu/mồm mới ở `dau.json` được sinh bằng `pnpm dau`; các b�
 2. Lưu kết quả vào `design/hinh-anh/gene/<NHÓM>.json` (vd `CB.json`, `NH.json`). Mỗi file là một mảng JSON, có thể ghép nhiều lần trả lời.
 3. Chạy `pnpm hinh`: lệnh này kiểm tra từng gene, báo lỗi, ghi lại danh sách gene còn thiếu vào CSV, rồi xuất `config/visuals.json` cho client.
 4. Bộ vẽ trên client (giai đoạn 3) đọc `config/visuals.json`.
+
+## 12. Hình lắp ghép (T34, đang làm)
+
+Hướng mới cho sinh vật: **1 khung thân + mảnh ghép 2D vẽ tay theo slot + màu**, thay dần người que vẽ bằng code. Kế hoạch đầy đủ: `docs/viec-can-lam/T34-quai-lap-ghep.md`. Bộ vẽ que ở các mục trên vẫn chạy trong game cho tới GĐ 4 của T34.
+
+| Thứ | Ở đâu |
+|---|---|
+| Danh mục 87 mảnh (slot, lớp, gene kích hoạt theo mã, họ khung, mặc định khung, giai đoạn vẽ) | `design/hinh-anh/manh-ghep-danh-sach.csv` → `pnpm parts` → `config/parts.json` |
+| Khung (dáng → K1…K5), cấm ghép, quạt cổ, số đầu, đột biến hình | `design/nguon/extra.py` (`CHASSIS`, `PART_BANS`, `NECK_FAN`…) → sheet Khung thân → `config/chassis.json` |
+| 9 nguyên tố, màu, bộ phận nhà của gene | `extra.py` (`ELEMENTS`, `GENE_ELEMENT`) → sheet Nguyên tố + cột Nguyên tố/Bộ phận nhà trong sheet Gene → `config/elements.json` |
+| Bộ chọn hình | `resolveParts(gene, ctx, { undead, boss, look })` trong `packages/shared/src/parts.ts`; khóa cache `partsKey()` |
+| Trang xem mảnh | `pnpm xem-manh` → `design/hinh-anh/xem-manh.html` (mở thẳng bằng trình duyệt) |
+| Tờ mẫu khung + prompt vẽ | `design/hinh-anh/to-mau-khung.png`, `design/hinh-anh/prompt-manh-ghep.md` |
+| Ảnh mảnh khi đã vẽ | `design/hinh-anh/manh/<slot>/<mã mảnh>/<đoạn>-line.png`, `-tint.png`, `-fixed.png` (tuỳ chọn) + `part.json` |
+
+**Cú pháp cột "Gene kích hoạt":** các cách cách nhau bằng ` | `; một cách cần nhiều gene thì nối bằng ` + `; mỗi gene ghi `MÃ Tên` (tên phải khớp mã, `pnpm parts` kiểm tra); `@tudia` = chỉ Thú Tử Địa. Ô trống = chỉ là mảnh mặc định của khung ghi ở cột "Mặc định khung".
+
+**Thêm mảnh mới:** thêm một dòng CSV (mã mảnh chữ thường, không đổi mã đã dùng) → `pnpm parts` → nếu cần gene mới thì thêm cuối nhóm trong `design/nguon/genes2.txt` → `python3 build.py` → `pnpm run config`.

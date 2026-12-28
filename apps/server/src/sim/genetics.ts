@@ -3,7 +3,7 @@ import {
   COUNTER_KEYS, LOOK_KEYS, LOOK_RANGE, Rng, STAT_INDEX, calcStats, effectiveGenes, emptyStats, gene, toFixed,
   type GameConfig, type GeneDef, type GeneRef,
 } from "@gameque/shared";
-import { RECESSIVE, SPECIALTY_MAX, SPECIALTY_MIN } from "./rules.js";
+import { NO_MUTATE_ROLES, RECESSIVE, SPECIALTY_MAX, SPECIALTY_MIN } from "./rules.js";
 import { FLAG, DEATH_CAUSES, type Individual, type SexMode, type Species, type Territory } from "./types.js";
 
 const RARITY_WEIGHT: Record<GeneDef["rarity"], number> = { "Thường": 50, "Ít gặp": 30, "Hiếm": 15, "Sử thi": 4, "Huyền thoại": 1 };
@@ -275,7 +275,7 @@ export function mutate(cfg: GameConfig, genes: GeneRef[], rng: Rng): Mutation {
     const line = cfg.lines.get(gene(cfg, g.code).line)!;
     const pos = line.indexOf(g.code);
     const next = Math.max(0, Math.min(line.length - 1, pos + (rng.int(2) ? 1 : -1)));
-    genes[i] = { ...g, code: line[next]! };
+    if (!NO_MUTATE_ROLES.has(gene(cfg, line[next]!).role)) genes[i] = { ...g, code: line[next]! };
   }
   return "tier";
 }

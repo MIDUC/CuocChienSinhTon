@@ -1,0 +1,156 @@
+{
+ "plans": [
+  {
+   "plan": "HT039",
+   "chassis": "K1",
+   "name": "Đứng thẳng",
+   "fore": "bi",
+   "hind": "bi",
+   "variant": null,
+   "maxHeads": 9,
+   "neck": true
+  },
+  {
+   "plan": "HT038",
+   "chassis": "K2",
+   "name": "Bốn chân",
+   "fore": "quad",
+   "hind": "quad",
+   "variant": null,
+   "maxHeads": 9,
+   "neck": true
+  },
+  {
+   "plan": "HT052",
+   "chassis": "K2N",
+   "name": "Nhân mã",
+   "fore": "bi",
+   "hind": "quad",
+   "variant": "centaur",
+   "maxHeads": 9,
+   "neck": true
+  },
+  {
+   "plan": "HT051",
+   "chassis": "K3",
+   "name": "Chân đốt",
+   "fore": "arth",
+   "hind": "arth",
+   "variant": null,
+   "maxHeads": 2,
+   "neck": true
+  },
+  {
+   "plan": "HT055",
+   "chassis": "K3",
+   "name": "Chân đốt",
+   "fore": "arth",
+   "hind": "arth",
+   "variant": "spider",
+   "maxHeads": 2,
+   "neck": true
+  },
+  {
+   "plan": "CB014",
+   "chassis": "K4",
+   "name": "Trườn",
+   "fore": "serp",
+   "hind": null,
+   "variant": null,
+   "maxHeads": 9,
+   "neck": true
+  },
+  {
+   "plan": "HT053",
+   "chassis": "K5",
+   "name": "Vô định hình",
+   "fore": "amor",
+   "hind": null,
+   "variant": "blob",
+   "maxHeads": 9,
+   "neck": false
+  },
+  {
+   "plan": "HT054",
+   "chassis": "K5",
+   "name": "Vô định hình",
+   "fore": "amor",
+   "hind": null,
+   "variant": "octopus",
+   "maxHeads": 2,
+   "neck": false
+  }
+ ],
+ "bans": [
+  {
+   "part": "back_shell",
+   "chassis": "K5",
+   "variant": null
+  },
+  {
+   "part": "back_snail",
+   "chassis": "K5",
+   "variant": null
+  },
+  {
+   "part": "back_wing_*",
+   "chassis": "K5",
+   "variant": "blob"
+  },
+  {
+   "part": "tail_*",
+   "chassis": "K4",
+   "variant": null
+  }
+ ],
+ "neckFan": [
+  {
+   "heads": 1,
+   "segments": 1,
+   "subHeadPct": 100,
+   "spread": 0,
+   "rows": 1
+  },
+  {
+   "heads": 2,
+   "segments": 1,
+   "subHeadPct": 95,
+   "spread": 30,
+   "rows": 1
+  },
+  {
+   "heads": 3,
+   "segments": 2,
+   "subHeadPct": 85,
+   "spread": 60,
+   "rows": 1
+  },
+  {
+   "heads": 5,
+   "segments": 3,
+   "subHeadPct": 75,
+   "spread": 120,
+   "rows": 1
+  },
+  {
+   "heads": 9,
+   "segments": 3,
+   "subHeadPct": 65,
+   "spread": 140,
+   "rows": 2
+  }
+ ],
+ "headCount": {
+  "HT027": 2,
+  "HT061": 3,
+  "HT062": 5,
+  "HT063": 9
+ },
+ "colorMutation": {
+  "NH050": "albino",
+  "NH051": "melanin",
+  "NH052": "metallic",
+  "NH053": "chimera2",
+  "NH054": "nightglow"
+ }
+}

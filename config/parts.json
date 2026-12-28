@@ -1,0 +1,2078 @@
+[
+ {
+  "id": "torso_skin",
+  "slot": "torso",
+  "layer": null,
+  "name": "Da trơn",
+  "triggers": [
+   [
+    "PT001"
+   ],
+   [
+    "HT025"
+   ]
+  ],
+  "defaultFor": [
+   "K1",
+   "K2",
+   "K2N",
+   "K4"
+  ],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "arth",
+   "serp"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 1,
+  "note": "mặc định"
+ },
+ {
+  "id": "torso_fur",
+  "slot": "torso",
+  "layer": null,
+  "name": "Lông",
+  "triggers": [
+   [
+    "PT007"
+   ],
+   [
+    "PT008"
+   ],
+   [
+    "NH037"
+   ],
+   [
+    "HT035"
+   ],
+   [
+    "HT047"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "serp"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "torso_scale",
+  "slot": "torso",
+  "layer": null,
+  "name": "Vảy",
+  "triggers": [
+   [
+    "PT005"
+   ],
+   [
+    "PT006"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "serp"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "torso_hide",
+  "slot": "torso",
+  "layer": null,
+  "name": "Da sần",
+  "triggers": [
+   [
+    "PT002"
+   ],
+   [
+    "PT003"
+   ],
+   [
+    "PT004"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 2,
+  "note": ""
+ },
+ {
+  "id": "torso_chitin",
+  "slot": "torso",
+  "layer": null,
+  "name": "Vỏ kitin",
+  "triggers": [
+   [
+    "CB055"
+   ],
+   [
+    "HT058"
+   ]
+  ],
+  "defaultFor": [
+   "K3"
+  ],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "arth",
+   "serp"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "torso_rock",
+  "slot": "torso",
+  "layer": null,
+  "name": "Đá / xương",
+  "triggers": [
+   [
+    "PT009"
+   ],
+   [
+    "PT010"
+   ],
+   [
+    "PT011"
+   ],
+   [
+    "PT042"
+   ],
+   [
+    "BD016"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "arth"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 2,
+  "note": ""
+ },
+ {
+  "id": "torso_slime",
+  "slot": "torso",
+  "layer": null,
+  "name": "Nhớt",
+  "triggers": [
+   [
+    "BD012"
+   ]
+  ],
+  "defaultFor": [
+   "K5"
+  ],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "amor",
+   "serp"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "torso_wood",
+  "slot": "torso",
+  "layer": null,
+  "name": "Thân cây (vỏ + rêu)",
+  "triggers": [
+   [
+    "BD017"
+   ],
+   [
+    "PT046"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 3,
+  "note": "mới"
+ },
+ {
+  "id": "torso_flame",
+  "slot": "torso",
+  "layer": null,
+  "name": "Thân lửa",
+  "triggers": [
+   [
+    "BD014"
+   ],
+   [
+    "TN003"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "amor"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 3,
+  "note": "mới, lớp line sáng"
+ },
+ {
+  "id": "torso_ice",
+  "slot": "torso",
+  "layer": null,
+  "name": "Thân băng",
+  "triggers": [
+   [
+    "TN006"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "amor"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 3,
+  "note": "mới, bán trong"
+ },
+ {
+  "id": "torso_shadow",
+  "slot": "torso",
+  "layer": null,
+  "name": "Thân bóng tối",
+  "triggers": [
+   [
+    "BD036"
+   ],
+   [
+    "BD013"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "amor",
+   "serp"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 3,
+  "note": "mới, viền khói"
+ },
+ {
+  "id": "torso_crystal",
+  "slot": "torso",
+  "layer": null,
+  "name": "Thân pha lê",
+  "triggers": [
+   [
+    "BD015"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "arth"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 3,
+  "note": "mới"
+ },
+ {
+  "id": "torso_bone",
+  "slot": "torso",
+  "layer": null,
+  "name": "Thân xương (Tử Địa)",
+  "triggers": [
+   [
+    "@tudia"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "serp"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 3,
+  "note": "chỉ Thú Tử Địa"
+ },
+ {
+  "id": "head_humanoid",
+  "slot": "head",
+  "layer": null,
+  "name": "Đầu người/que",
+  "triggers": [],
+  "defaultFor": [
+   "K1",
+   "K2N",
+   "K5"
+  ],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 2,
+  "far": true,
+  "stage": 1,
+  "note": "sọ + hàm"
+ },
+ {
+  "id": "head_beast",
+  "slot": "head",
+  "layer": null,
+  "name": "Đầu thú (sói)",
+  "triggers": [
+   [
+    "HT057"
+   ],
+   [
+    "CB026"
+   ],
+   [
+    "CB027"
+   ]
+  ],
+  "defaultFor": [
+   "K2"
+  ],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 2,
+  "far": true,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "head_reptile",
+  "slot": "head",
+  "layer": null,
+  "name": "Đầu bò sát / rồng",
+  "triggers": [
+   [
+    "HT060"
+   ],
+   [
+    "PT006",
+    "CB020"
+   ],
+   [
+    "PT006",
+    "CB021"
+   ],
+   [
+    "PT006",
+    "CB022"
+   ],
+   [
+    "VK007"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 2,
+  "far": true,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "head_insect",
+  "slot": "head",
+  "layer": null,
+  "name": "Đầu côn trùng",
+  "triggers": [
+   [
+    "HT058"
+   ],
+   [
+    "CB029"
+   ],
+   [
+    "CB053"
+   ]
+  ],
+  "defaultFor": [
+   "K3"
+  ],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 2,
+  "far": true,
+  "stage": 1,
+  "note": "hàm kìm"
+ },
+ {
+  "id": "head_bird",
+  "slot": "head",
+  "layer": null,
+  "name": "Đầu chim",
+  "triggers": [
+   [
+    "HT059"
+   ],
+   [
+    "CB028"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 2,
+  "far": true,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "head_snake",
+  "slot": "head",
+  "layer": null,
+  "name": "Đầu rắn",
+  "triggers": [],
+  "defaultFor": [
+   "K4"
+  ],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 2,
+  "far": true,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "head_sensor",
+  "slot": "head",
+  "layer": null,
+  "name": "Đầu không mắt / vòi",
+  "triggers": [
+   [
+    "CB052"
+   ],
+   [
+    "GQ007"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 2,
+  "far": true,
+  "stage": 2,
+  "note": ""
+ },
+ {
+  "id": "head_fish",
+  "slot": "head",
+  "layer": null,
+  "name": "Đầu cá",
+  "triggers": [
+   [
+    "CB033",
+    "DC014"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 2,
+  "far": true,
+  "stage": 3,
+  "note": "mới"
+ },
+ {
+  "id": "head_owl",
+  "slot": "head",
+  "layer": null,
+  "name": "Đầu cú",
+  "triggers": [
+   [
+    "GQ002"
+   ],
+   [
+    "GQ001"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 2,
+  "far": true,
+  "stage": 3,
+  "note": "mới, mắt to"
+ },
+ {
+  "id": "head_skull",
+  "slot": "head",
+  "layer": null,
+  "name": "Đầu sọ",
+  "triggers": [
+   [
+    "@tudia"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 2,
+  "far": true,
+  "stage": 3,
+  "note": "chỉ Thú Tử Địa"
+ },
+ {
+  "id": "head_mushroom",
+  "slot": "head",
+  "layer": null,
+  "name": "Đầu nấm",
+  "triggers": [
+   [
+    "VK015"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 1,
+  "far": true,
+  "stage": 3,
+  "note": "mới"
+ },
+ {
+  "id": "hx_horn",
+  "slot": "headExtra",
+  "layer": "top",
+  "name": "Sừng (3 bậc)",
+  "triggers": [
+   [
+    "CB020"
+   ],
+   [
+    "CB021"
+   ],
+   [
+    "CB022"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 1,
+  "far": true,
+  "stage": 1,
+  "note": "bậc = cỡ"
+ },
+ {
+  "id": "hx_antler",
+  "slot": "headExtra",
+  "layer": "top",
+  "name": "Gạc nai",
+  "triggers": [
+   [
+    "CB051"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 1,
+  "far": true,
+  "stage": 2,
+  "note": ""
+ },
+ {
+  "id": "hx_comb",
+  "slot": "headExtra",
+  "layer": "top",
+  "name": "Mào",
+  "triggers": [
+   [
+    "XH004"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 1,
+  "far": false,
+  "stage": 3,
+  "note": "mới"
+ },
+ {
+  "id": "hx_bonecrown",
+  "slot": "headExtra",
+  "layer": "top",
+  "name": "Vương miện xương",
+  "triggers": [
+   [
+    "HY046"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 1,
+  "far": true,
+  "stage": 3,
+  "note": "mới"
+ },
+ {
+  "id": "hx_mushcap",
+  "slot": "headExtra",
+  "layer": "top",
+  "name": "Mũ nấm",
+  "triggers": [
+   [
+    "VK015"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [
+   "head_mushroom"
+  ],
+  "families": "all",
+  "segments": 1,
+  "far": true,
+  "stage": 3,
+  "note": "chỉ khi đầu không phải đầu nấm"
+ },
+ {
+  "id": "hx_ear",
+  "slot": "headExtra",
+  "layer": "ear",
+  "name": "Tai lớn / Tai dơi",
+  "triggers": [
+   [
+    "CB031"
+   ],
+   [
+    "CB032"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 1,
+  "far": false,
+  "stage": 1,
+  "note": "2 mảnh, tai nhọn"
+ },
+ {
+  "id": "hx_finear",
+  "slot": "headExtra",
+  "layer": "ear",
+  "name": "Vây tai",
+  "triggers": [
+   [
+    "CB058"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 1,
+  "far": false,
+  "stage": 2,
+  "note": ""
+ },
+ {
+  "id": "hx_fang",
+  "slot": "headExtra",
+  "layer": "mouth",
+  "name": "Nanh (3 bậc)",
+  "triggers": [
+   [
+    "CB023"
+   ],
+   [
+    "CB024"
+   ],
+   [
+    "CB025"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 1,
+  "far": false,
+  "stage": 1,
+  "note": "gắn hàm"
+ },
+ {
+  "id": "hx_tongue",
+  "slot": "headExtra",
+  "layer": "mouth",
+  "name": "Lưỡi dài",
+  "triggers": [
+   [
+    "CB056"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 1,
+  "far": false,
+  "stage": 3,
+  "note": ""
+ },
+ {
+  "id": "hx_whisker",
+  "slot": "headExtra",
+  "layer": "mouth",
+  "name": "Râu dài",
+  "triggers": [
+   [
+    "NH033"
+   ],
+   [
+    "CB053"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [
+   "head_insect"
+  ],
+  "families": "all",
+  "segments": 1,
+  "far": false,
+  "stage": 3,
+  "note": "mới"
+ },
+ {
+  "id": "hx_eye3",
+  "slot": "headExtra",
+  "layer": "brow",
+  "name": "Mắt thứ ba",
+  "triggers": [
+   [
+    "CB030"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 1,
+  "far": false,
+  "stage": 2,
+  "note": ""
+ },
+ {
+  "id": "hx_mane",
+  "slot": "neck",
+  "layer": "mane",
+  "name": "Bờm",
+  "triggers": [
+   [
+    "CB057"
+   ],
+   [
+    "PT008"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 1,
+  "far": true,
+  "stage": 2,
+  "note": "gắn khớp neck, phủ chỗ tách cổ khi nhiều đầu"
+ },
+ {
+  "id": "neck_skin",
+  "slot": "neck",
+  "layer": "segment",
+  "name": "Đốt cổ Da trơn",
+  "triggers": [],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "serp"
+  ],
+  "segments": 1,
+  "far": false,
+  "stage": 2,
+  "note": "theo chất liệu Thân; lặp 1–6 đốt mỗi cổ"
+ },
+ {
+  "id": "neck_fur",
+  "slot": "neck",
+  "layer": "segment",
+  "name": "Đốt cổ Lông",
+  "triggers": [],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "serp"
+  ],
+  "segments": 1,
+  "far": false,
+  "stage": 2,
+  "note": "theo chất liệu Thân"
+ },
+ {
+  "id": "neck_scale",
+  "slot": "neck",
+  "layer": "segment",
+  "name": "Đốt cổ Vảy",
+  "triggers": [],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "serp"
+  ],
+  "segments": 1,
+  "far": false,
+  "stage": 2,
+  "note": "theo chất liệu Thân"
+ },
+ {
+  "id": "neck_chitin",
+  "slot": "neck",
+  "layer": "segment",
+  "name": "Đốt cổ Kitin",
+  "triggers": [],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "arth",
+   "serp"
+  ],
+  "segments": 1,
+  "far": false,
+  "stage": 2,
+  "note": "theo chất liệu Thân"
+ },
+ {
+  "id": "neck_rock",
+  "slot": "neck",
+  "layer": "segment",
+  "name": "Đốt cổ Đá/xương",
+  "triggers": [],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "arth",
+   "serp"
+  ],
+  "segments": 1,
+  "far": false,
+  "stage": 2,
+  "note": "theo chất liệu Thân"
+ },
+ {
+  "id": "neck_slime",
+  "slot": "neck",
+  "layer": "segment",
+  "name": "Đốt cổ Nhớt",
+  "triggers": [],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "serp",
+   "amor"
+  ],
+  "segments": 1,
+  "far": false,
+  "stage": 2,
+  "note": "theo chất liệu Thân"
+ },
+ {
+  "id": "fore_plain",
+  "slot": "fore",
+  "layer": null,
+  "name": "Tay / chân trước trơn",
+  "triggers": [
+   [
+    "CB001"
+   ]
+  ],
+  "defaultFor": [
+   "K1",
+   "K2",
+   "K2N",
+   "K3"
+  ],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "arth"
+  ],
+  "segments": 3,
+  "far": false,
+  "stage": 1,
+  "note": "arth = càng nhỏ"
+ },
+ {
+  "id": "fore_claw",
+  "slot": "fore",
+  "layer": null,
+  "name": "Vuốt (3 bậc)",
+  "triggers": [
+   [
+    "CB036"
+   ],
+   [
+    "CB037"
+   ],
+   [
+    "CB038"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 3,
+  "far": false,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "fore_mantis",
+  "slot": "fore",
+  "layer": null,
+  "name": "Lưỡi hái",
+  "triggers": [
+   [
+    "CB038"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [
+   "K3"
+  ],
+  "excludes": [],
+  "families": [
+   "arth"
+  ],
+  "segments": 3,
+  "far": true,
+  "stage": 2,
+  "note": "Vuốt liềm trên K3"
+ },
+ {
+  "id": "fore_pincer",
+  "slot": "fore",
+  "layer": null,
+  "name": "Càng kẹp",
+  "triggers": [
+   [
+    "VK051"
+   ],
+   [
+    "CB026"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "arth"
+  ],
+  "segments": 3,
+  "far": true,
+  "stage": 2,
+  "note": "Hàm khỏe chỉ thành càng trên K3"
+ },
+ {
+  "id": "fore_dexter",
+  "slot": "fore",
+  "layer": null,
+  "name": "Tay khéo",
+  "triggers": [
+   [
+    "CB040"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi"
+  ],
+  "segments": 3,
+  "far": false,
+  "stage": 2,
+  "note": ""
+ },
+ {
+  "id": "fore_sucker",
+  "slot": "fore",
+  "layer": null,
+  "name": "Giác hút",
+  "triggers": [
+   [
+    "CB041"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "arth"
+  ],
+  "segments": 3,
+  "far": false,
+  "stage": 2,
+  "note": ""
+ },
+ {
+  "id": "fore_tentacle",
+  "slot": "fore",
+  "layer": null,
+  "name": "Xúc tu (2 bậc)",
+  "triggers": [
+   [
+    "CB047"
+   ],
+   [
+    "CB048"
+   ]
+  ],
+  "defaultFor": [
+   "K5"
+  ],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "arth",
+   "serp",
+   "amor"
+  ],
+  "segments": 4,
+  "far": true,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "fore_wingarm",
+  "slot": "fore",
+  "layer": null,
+  "name": "Cánh liền tay (wyvern)",
+  "triggers": [
+   [
+    "CB004",
+    "DC049"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 3,
+  "far": true,
+  "stage": 3,
+  "note": "lớp Lưng-cánh để trống"
+ },
+ {
+  "id": "fore_golem",
+  "slot": "fore",
+  "layer": null,
+  "name": "Tay đá to",
+  "triggers": [
+   [
+    "PT042",
+    "HT011"
+   ],
+   [
+    "PT042",
+    "HT012"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 3,
+  "far": true,
+  "stage": 3,
+  "note": "mới"
+ },
+ {
+  "id": "fore_bone",
+  "slot": "fore",
+  "layer": null,
+  "name": "Tay xương",
+  "triggers": [
+   [
+    "@tudia"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 3,
+  "far": false,
+  "stage": 3,
+  "note": "chỉ Thú Tử Địa"
+ },
+ {
+  "id": "hind_plain",
+  "slot": "hind",
+  "layer": null,
+  "name": "Chân trơn",
+  "triggers": [
+   [
+    "CB002"
+   ]
+  ],
+  "defaultFor": [
+   "K1",
+   "K2",
+   "K2N"
+  ],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 3,
+  "far": false,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "hind_spring",
+  "slot": "hind",
+  "layer": null,
+  "name": "Chân bật nhảy",
+  "triggers": [
+   [
+    "DC021"
+   ],
+   [
+    "DC022"
+   ],
+   [
+    "DC031"
+   ],
+   [
+    "DC023"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 3,
+  "far": false,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "hind_hoof",
+  "slot": "hind",
+  "layer": null,
+  "name": "Móng guốc",
+  "triggers": [
+   [
+    "CB039"
+   ],
+   [
+    "DC005"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 3,
+  "far": false,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "hind_web",
+  "slot": "hind",
+  "layer": null,
+  "name": "Chân màng",
+  "triggers": [
+   [
+    "CB054"
+   ],
+   [
+    "DC012"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 3,
+  "far": false,
+  "stage": 2,
+  "note": ""
+ },
+ {
+  "id": "hind_grip",
+  "slot": "hind",
+  "layer": null,
+  "name": "Chân vuốt bám",
+  "triggers": [
+   [
+    "DC020"
+   ],
+   [
+    "DC036"
+   ],
+   [
+    "DC019"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 3,
+  "far": false,
+  "stage": 2,
+  "note": ""
+ },
+ {
+  "id": "hind_arth",
+  "slot": "hind",
+  "layer": null,
+  "name": "Chân đốt",
+  "triggers": [],
+  "defaultFor": [
+   "K3"
+  ],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "arth"
+  ],
+  "segments": 3,
+  "far": false,
+  "stage": 1,
+  "note": "nhân 3–4 cặp"
+ },
+ {
+  "id": "hind_fishtail",
+  "slot": "hind",
+  "layer": null,
+  "name": "Đuôi cá thay chân",
+  "triggers": [
+   [
+    "DC014"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [
+   "K1"
+  ],
+  "excludes": [],
+  "families": [
+   "bi"
+  ],
+  "segments": 4,
+  "far": true,
+  "stage": 2,
+  "note": "nửa người nửa cá"
+ },
+ {
+  "id": "hind_bird",
+  "slot": "hind",
+  "layer": null,
+  "name": "Chân chim (gối ngược)",
+  "triggers": [
+   [
+    "CB028",
+    "DC002"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 3,
+  "far": false,
+  "stage": 3,
+  "note": "mới"
+ },
+ {
+  "id": "hind_pillar",
+  "slot": "hind",
+  "layer": null,
+  "name": "Chân trụ (voi)",
+  "triggers": [
+   [
+    "HT007"
+   ],
+   [
+    "HT008"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 3,
+  "far": false,
+  "stage": 3,
+  "note": "mới"
+ },
+ {
+  "id": "hind_root",
+  "slot": "hind",
+  "layer": null,
+  "name": "Chân rễ cây",
+  "triggers": [
+   [
+    "BD017"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 3,
+  "far": false,
+  "stage": 3,
+  "note": "mới"
+ },
+ {
+  "id": "back_wing_membrane",
+  "slot": "back",
+  "layer": "wing",
+  "name": "Cánh màng",
+  "triggers": [
+   [
+    "CB004"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 2,
+  "far": true,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "back_wing_feather",
+  "slot": "back",
+  "layer": "wing",
+  "name": "Cánh lông",
+  "triggers": [
+   [
+    "CB005"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 2,
+  "far": true,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "back_wing_dragon",
+  "slot": "back",
+  "layer": "wing",
+  "name": "Cánh rồng",
+  "triggers": [
+   [
+    "CB006"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 2,
+  "far": true,
+  "stage": 2,
+  "note": "to hơn, có móc"
+ },
+ {
+  "id": "back_wing_insect",
+  "slot": "back",
+  "layer": "wing",
+  "name": "Cánh côn trùng",
+  "triggers": [
+   [
+    "CB007"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 2,
+  "far": true,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "back_shell",
+  "slot": "back",
+  "layer": "shell",
+  "name": "Mai rùa / Mai đá",
+  "triggers": [
+   [
+    "HT032"
+   ],
+   [
+    "HT033"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "arth"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 1,
+  "note": "2 bản màu"
+ },
+ {
+  "id": "back_snail",
+  "slot": "back",
+  "layer": "shell",
+  "name": "Vỏ ốc",
+  "triggers": [
+   [
+    "PT028"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "serp"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 2,
+  "note": ""
+ },
+ {
+  "id": "back_spikes",
+  "slot": "back",
+  "layer": "shell",
+  "name": "Gai lưng / Lông nhím",
+  "triggers": [
+   [
+    "CB043"
+   ],
+   [
+    "CB044"
+   ],
+   [
+    "PT029"
+   ],
+   [
+    "VK019"
+   ],
+   [
+    "VK034"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 1,
+  "far": true,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "back_fin",
+  "slot": "back",
+  "layer": "shell",
+  "name": "Vây lưng / Vây cá mập",
+  "triggers": [
+   [
+    "CB034"
+   ],
+   [
+    "CB035"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 1,
+  "far": true,
+  "stage": 2,
+  "note": ""
+ },
+ {
+  "id": "back_hump",
+  "slot": "back",
+  "layer": "shell",
+  "name": "Bướu",
+  "triggers": [
+   [
+    "HT034"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 2,
+  "note": ""
+ },
+ {
+  "id": "back_crystal",
+  "slot": "back",
+  "layer": "shell",
+  "name": "Tinh thể",
+  "triggers": [
+   [
+    "BD015"
+   ],
+   [
+    "PP002"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": "all",
+  "segments": 1,
+  "far": true,
+  "stage": 2,
+  "note": ""
+ },
+ {
+  "id": "back_eggs",
+  "slot": "back",
+  "layer": "shell",
+  "name": "Túi trứng",
+  "triggers": [
+   [
+    "SS045"
+   ],
+   [
+    "SS047"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "quad",
+   "arth",
+   "serp"
+  ],
+  "segments": 1,
+  "far": false,
+  "stage": 3,
+  "note": "mới"
+ },
+ {
+  "id": "back_vent",
+  "slot": "back",
+  "layer": "shell",
+  "name": "Ống phun",
+  "triggers": [
+   [
+    "TN022"
+   ],
+   [
+    "TA015"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "arth"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 3,
+  "note": "mới, fx khói"
+ },
+ {
+  "id": "back_flower",
+  "slot": "back",
+  "layer": "shell",
+  "name": "Hoa nở trên lưng",
+  "triggers": [
+   [
+    "TA007"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "serp",
+   "amor"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 3,
+  "note": "mới"
+ },
+ {
+  "id": "tail_short",
+  "slot": "tail",
+  "layer": null,
+  "name": "Đuôi ngắn",
+  "triggers": [
+   [
+    "CB015"
+   ]
+  ],
+  "defaultFor": [
+   "K2"
+  ],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "arth"
+  ],
+  "segments": 1,
+  "far": false,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "tail_long",
+  "slot": "tail",
+  "layer": null,
+  "name": "Đuôi dài / roi",
+  "triggers": [
+   [
+    "CB016"
+   ],
+   [
+    "CB017"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "arth"
+  ],
+  "segments": 4,
+  "far": true,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "tail_prehensile",
+  "slot": "tail",
+  "layer": null,
+  "name": "Đuôi cầm nắm",
+  "triggers": [
+   [
+    "CB018"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 4,
+  "far": true,
+  "stage": 2,
+  "note": "chóp cuộn"
+ },
+ {
+  "id": "tail_club",
+  "slot": "tail",
+  "layer": null,
+  "name": "Đuôi chùy gai",
+  "triggers": [
+   [
+    "CB019"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "arth"
+  ],
+  "segments": 3,
+  "far": true,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "tail_scorpion",
+  "slot": "tail",
+  "layer": null,
+  "name": "Đuôi bọ cạp",
+  "triggers": [
+   [
+    "CB045",
+    "CB015"
+   ],
+   [
+    "CB045",
+    "CB016"
+   ],
+   [
+    "CB045",
+    "CB017"
+   ],
+   [
+    "CB045",
+    "CB018"
+   ],
+   [
+    "CB045",
+    "CB019"
+   ],
+   [
+    "VK001"
+   ],
+   [
+    "VK002"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "arth"
+  ],
+  "segments": 4,
+  "far": true,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "tail_abdomen",
+  "slot": "tail",
+  "layer": null,
+  "name": "Bụng nhện / ong",
+  "triggers": [
+   [
+    "CB046"
+   ],
+   [
+    "VK011"
+   ],
+   [
+    "VK012"
+   ]
+  ],
+  "defaultFor": [
+   "K3"
+  ],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "quad",
+   "arth"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 1,
+  "note": ""
+ },
+ {
+  "id": "tail_snake",
+  "slot": "tail",
+  "layer": null,
+  "name": "Chóp đuôi rắn",
+  "triggers": [],
+  "defaultFor": [
+   "K4"
+  ],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "serp"
+  ],
+  "segments": 2,
+  "far": false,
+  "stage": 1,
+  "note": "của khung K4"
+ },
+ {
+  "id": "tail_fish",
+  "slot": "tail",
+  "layer": null,
+  "name": "Đuôi cá",
+  "triggers": [
+   [
+    "CB033"
+   ],
+   [
+    "DC014"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad",
+   "serp"
+  ],
+  "segments": 2,
+  "far": true,
+  "stage": 2,
+  "note": ""
+ },
+ {
+  "id": "tail_flame",
+  "slot": "tail",
+  "layer": null,
+  "name": "Đuôi lửa",
+  "triggers": [
+   [
+    "BD014"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 3,
+  "far": true,
+  "stage": 3,
+  "note": "mới"
+ },
+ {
+  "id": "tail_trident",
+  "slot": "tail",
+  "layer": null,
+  "name": "Đuôi ba nhánh",
+  "triggers": [
+   [
+    "HY043"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 3,
+  "far": true,
+  "stage": 3,
+  "note": "mới"
+ },
+ {
+  "id": "tail_fan",
+  "slot": "tail",
+  "layer": null,
+  "name": "Đuôi quạt (công)",
+  "triggers": [
+   [
+    "PT025",
+    "XH024"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 1,
+  "far": true,
+  "stage": 3,
+  "note": "mới, xòe khi khoe"
+ },
+ {
+  "id": "tail_blade",
+  "slot": "tail",
+  "layer": null,
+  "name": "Đuôi lưỡi rìu",
+  "triggers": [
+   [
+    "CB017",
+    "CB038"
+   ]
+  ],
+  "defaultFor": [],
+  "only": [],
+  "excludes": [],
+  "families": [
+   "bi",
+   "quad"
+  ],
+  "segments": 3,
+  "far": true,
+  "stage": 3,
+  "note": "mới"
+ }
+]

@@ -1,0 +1,88 @@
+﻿Mã mảnh,Slot,Lớp,Tên,Gene kích hoạt,Mặc định khung,Chỉ khung,Không đi với,Họ khung,Số đoạn,Hiện trên bản đồ (far),Giai đoạn,Ghi chú
+torso_skin,Thân,,Da trơn,PT001 Da que | HT025 Thân mềm,K1 K2 K2N K4,,,"bi,quad,arth,serp",1,1,1,mặc định
+torso_fur,Thân,,Lông,PT007 Lông dày | PT008 Lông bờm sư tử | NH037 Lông xù | HT035 Lớp mỡ dày | HT047 Thân bọc lông tơ,,,,"bi,quad,serp",1,1,1,
+torso_scale,Thân,,Vảy,PT005 Vảy cá | PT006 Vảy rồng,,,,"bi,quad,serp",1,1,1,
+torso_hide,Thân,,Da sần,PT002 Da dày | PT003 Da sừng | PT004 Da tê giác,,,,"bi,quad",1,1,2,
+torso_chitin,Thân,,Vỏ kitin,CB055 Mai bụng | HT058 Đầu côn trùng,K3,,,"bi,quad,arth,serp",1,1,1,
+torso_rock,Thân,,Đá / xương,PT009 Giáp xương | PT010 Giáp khoáng | PT011 Giáp kim loại | PT042 Da đá | BD016 Thân kim loại,,,,"bi,quad,arth",1,1,2,
+torso_slime,Thân,,Nhớt,BD012 Thân lỏng,K5,,,"amor,serp",1,1,1,
+torso_wood,Thân,,Thân cây (vỏ + rêu),BD017 Thân cây | PT046 Giáp vỏ cây,,,,"bi,quad",1,1,3,mới
+torso_flame,Thân,,Thân lửa,BD014 Thân lửa sống | TN003 Thân lửa,,,,"bi,quad,amor",1,1,3,"mới, lớp line sáng"
+torso_ice,Thân,,Thân băng,TN006 Thân băng,,,,"bi,quad,amor",1,1,3,"mới, bán trong"
+torso_shadow,Thân,,Thân bóng tối,BD036 Thân bóng tối | BD013 Thân khí,,,,"bi,quad,amor,serp",1,1,3,"mới, viền khói"
+torso_crystal,Thân,,Thân pha lê,BD015 Thân pha lê,,,,"bi,quad,arth",1,1,3,mới
+torso_bone,Thân,,Thân xương (Tử Địa),@tudia,,,,"bi,quad,serp",1,1,3,chỉ Thú Tử Địa
+head_humanoid,Đầu,,Đầu người/que,,K1 K2N K5,,,all,2,1,1,sọ + hàm
+head_beast,Đầu,,Đầu thú (sói),HT057 Đầu thú | CB026 Hàm khỏe | CB027 Hàm nghiền,K2,,,all,2,1,1,
+head_reptile,Đầu,,Đầu bò sát / rồng,HT060 Đầu bò sát | PT006 Vảy rồng + CB020 Sừng nhỏ | PT006 Vảy rồng + CB021 Sừng dài | PT006 Vảy rồng + CB022 Sừng xoắn | VK007 Hơi thở rồng,,,,all,2,1,1,
+head_insect,Đầu,,Đầu côn trùng,HT058 Đầu côn trùng | CB029 Mắt kép | CB053 Râu cảm biến,K3,,,all,2,1,1,hàm kìm
+head_bird,Đầu,,Đầu chim,HT059 Đầu chim | CB028 Mỏ cứng,,,,all,2,1,1,
+head_snake,Đầu,,Đầu rắn,,K4,,,all,2,1,1,
+head_sensor,Đầu,,Đầu không mắt / vòi,CB052 Vòi dài | GQ007 Định vị tiếng vang,,,,all,2,1,2,
+head_fish,Đầu,,Đầu cá,CB033 Mang cá + DC014 Bơi như cá,,,,all,2,1,3,mới
+head_owl,Đầu,,Đầu cú,GQ002 Mắt cú | GQ001 Nhìn đêm,,,,all,2,1,3,"mới, mắt to"
+head_skull,Đầu,,Đầu sọ,@tudia,,,,all,2,1,3,chỉ Thú Tử Địa
+head_mushroom,Đầu,,Đầu nấm,VK015 Bào tử nấm,,,,all,1,1,3,mới
+hx_horn,Phụ kiện đầu,Đỉnh đầu,Sừng (3 bậc),CB020 Sừng nhỏ | CB021 Sừng dài | CB022 Sừng xoắn,,,,all,1,1,1,bậc = cỡ
+hx_antler,Phụ kiện đầu,Đỉnh đầu,Gạc nai,CB051 Gạc nai,,,,all,1,1,2,
+hx_comb,Phụ kiện đầu,Đỉnh đầu,Mào,XH004 Thủ lĩnh bẩm sinh,,,,all,1,0,3,mới
+hx_bonecrown,Phụ kiện đầu,Đỉnh đầu,Vương miện xương,HY046 Vương miện tiến hóa,,,,all,1,1,3,mới
+hx_mushcap,Phụ kiện đầu,Đỉnh đầu,Mũ nấm,VK015 Bào tử nấm,,,head_mushroom,all,1,1,3,chỉ khi đầu không phải đầu nấm
+hx_ear,Phụ kiện đầu,Tai,Tai lớn / Tai dơi,CB031 Tai lớn | CB032 Tai dơi,,,,all,1,0,1,"2 mảnh, tai nhọn"
+hx_finear,Phụ kiện đầu,Tai,Vây tai,CB058 Vây tai,,,,all,1,0,2,
+hx_fang,Phụ kiện đầu,Miệng,Nanh (3 bậc),CB023 Nanh nhọn | CB024 Nanh sắc | CB025 Nanh kiếm,,,,all,1,0,1,gắn hàm
+hx_tongue,Phụ kiện đầu,Miệng,Lưỡi dài,CB056 Lưỡi dài,,,,all,1,0,3,
+hx_whisker,Phụ kiện đầu,Miệng,Râu dài,NH033 Râu ria | CB053 Râu cảm biến,,,head_insect,all,1,0,3,mới
+hx_eye3,Phụ kiện đầu,Trán,Mắt thứ ba,CB030 Mắt thứ ba,,,,all,1,0,2,
+hx_mane,Cổ,Bờm,Bờm,CB057 Bờm | PT008 Lông bờm sư tử,,,,all,1,1,2,"gắn khớp neck, phủ chỗ tách cổ khi nhiều đầu"
+neck_skin,Cổ,Đốt,Đốt cổ Da trơn,,,,,"bi,quad,serp",1,0,2,theo chất liệu Thân; lặp 1–6 đốt mỗi cổ
+neck_fur,Cổ,Đốt,Đốt cổ Lông,,,,,"bi,quad,serp",1,0,2,theo chất liệu Thân
+neck_scale,Cổ,Đốt,Đốt cổ Vảy,,,,,"bi,quad,serp",1,0,2,theo chất liệu Thân
+neck_chitin,Cổ,Đốt,Đốt cổ Kitin,,,,,"bi,quad,arth,serp",1,0,2,theo chất liệu Thân
+neck_rock,Cổ,Đốt,Đốt cổ Đá/xương,,,,,"bi,quad,arth,serp",1,0,2,theo chất liệu Thân
+neck_slime,Cổ,Đốt,Đốt cổ Nhớt,,,,,"bi,quad,serp,amor",1,0,2,theo chất liệu Thân
+fore_plain,Chi trước,,Tay / chân trước trơn,CB001 Tay que,K1 K2 K2N K3,,,"bi,quad,arth",3,0,1,arth = càng nhỏ
+fore_claw,Chi trước,,Vuốt (3 bậc),CB036 Móng vuốt | CB037 Vuốt cong | CB038 Vuốt liềm,,,,"bi,quad",3,0,1,
+fore_mantis,Chi trước,,Lưỡi hái,CB038 Vuốt liềm,,K3,,arth,3,1,2,Vuốt liềm trên K3
+fore_pincer,Chi trước,,Càng kẹp,VK051 Càng kẹp | CB026 Hàm khỏe,,,,"bi,arth",3,1,2,Hàm khỏe chỉ thành càng trên K3
+fore_dexter,Chi trước,,Tay khéo,CB040 Ngón tay khéo,,,,bi,3,0,2,
+fore_sucker,Chi trước,,Giác hút,CB041 Giác hút,,,,"bi,quad,arth",3,0,2,
+fore_tentacle,Chi trước,,Xúc tu (2 bậc),CB047 Xúc tu | CB048 Xúc tu dài,K5,,,"bi,quad,arth,serp,amor",4,1,1,
+fore_wingarm,Chi trước,,Cánh liền tay (wyvern),CB004 Cánh màng + DC049 Lượn bằng màng da,,,,"bi,quad",3,1,3,lớp Lưng-cánh để trống
+fore_golem,Chi trước,,Tay đá to,PT042 Da đá + HT011 Thân vạm vỡ | PT042 Da đá + HT012 Thân lực sĩ,,,,"bi,quad",3,1,3,mới
+fore_bone,Chi trước,,Tay xương,@tudia,,,,"bi,quad",3,0,3,chỉ Thú Tử Địa
+hind_plain,Chi sau,,Chân trơn,CB002 Chân que,K1 K2 K2N,,,"bi,quad",3,0,1,
+hind_spring,Chi sau,,Chân bật nhảy,DC021 Nhảy cao | DC022 Nhảy vọt | DC031 Chân lò xo | DC023 Nhảy cóc,,,,"bi,quad",3,0,1,
+hind_hoof,Chi sau,,Móng guốc,CB039 Móng guốc | DC005 Chạy bền,,,,"bi,quad",3,0,1,
+hind_web,Chi sau,,Chân màng,CB054 Chân màng | DC012 Bơi,,,,"bi,quad",3,0,2,
+hind_grip,Chi sau,,Chân vuốt bám,DC020 Leo vách | DC036 Đi trên trần | DC019 Leo cây,,,,"bi,quad",3,0,2,
+hind_arth,Chi sau,,Chân đốt,,K3,,,arth,3,0,1,nhân 3–4 cặp
+hind_fishtail,Chi sau,,Đuôi cá thay chân,DC014 Bơi như cá,,K1,,bi,4,1,2,nửa người nửa cá
+hind_bird,Chi sau,,Chân chim (gối ngược),CB028 Mỏ cứng + DC002 Chạy nhanh,,,,"bi,quad",3,0,3,mới
+hind_pillar,Chi sau,,Chân trụ (voi),HT007 Thân khổng lồ | HT008 Thân titan,,,,"bi,quad",3,0,3,mới
+hind_root,Chi sau,,Chân rễ cây,BD017 Thân cây,,,,"bi,quad",3,0,3,mới
+back_wing_membrane,Lưng,Cánh,Cánh màng,CB004 Cánh màng,,,,all,2,1,1,
+back_wing_feather,Lưng,Cánh,Cánh lông,CB005 Cánh lông,,,,all,2,1,1,
+back_wing_dragon,Lưng,Cánh,Cánh rồng,CB006 Cánh rồng,,,,all,2,1,2,"to hơn, có móc"
+back_wing_insect,Lưng,Cánh,Cánh côn trùng,CB007 Cánh côn trùng,,,,all,2,1,1,
+back_shell,Lưng,Vỏ,Mai rùa / Mai đá,HT032 Mai rùa | HT033 Mai đá,,,,"bi,quad,arth",1,1,1,2 bản màu
+back_snail,Lưng,Vỏ,Vỏ ốc,PT028 Vỏ ốc,,,,"bi,quad,serp",1,1,2,
+back_spikes,Lưng,Vỏ,Gai lưng / Lông nhím,CB043 Gai lưng | CB044 Gai toàn thân | PT029 Lông nhím | VK019 Gai độc | VK034 Gai xương bắn,,,,all,1,1,1,
+back_fin,Lưng,Vỏ,Vây lưng / Vây cá mập,CB034 Vây lưng | CB035 Vây cá mập,,,,all,1,1,2,
+back_hump,Lưng,Vỏ,Bướu,HT034 Bướu trữ nước,,,,"bi,quad",1,1,2,
+back_crystal,Lưng,Vỏ,Tinh thể,BD015 Thân pha lê | PP002 Thiên phú phép,,,,all,1,1,2,
+back_eggs,Lưng,Vỏ,Túi trứng,SS045 Đẻ trứng hàng loạt | SS047 Ấp trứng chung,,,,"quad,arth,serp",1,0,3,mới
+back_vent,Lưng,Vỏ,Ống phun,TN022 Sống ở núi lửa | TA015 Lò lửa trong người,,,,"bi,quad,arth",1,1,3,"mới, fx khói"
+back_flower,Lưng,Vỏ,Hoa nở trên lưng,TA007 Quang hợp,,,,"bi,quad,serp,amor",1,1,3,mới
+tail_short,Đuôi,,Đuôi ngắn,CB015 Đuôi ngắn,K2,,,"bi,quad,arth",1,0,1,
+tail_long,Đuôi,,Đuôi dài / roi,CB016 Đuôi dài | CB017 Đuôi roi,,,,"bi,quad,arth",4,1,1,
+tail_prehensile,Đuôi,,Đuôi cầm nắm,CB018 Đuôi cầm nắm,,,,"bi,quad",4,1,2,chóp cuộn
+tail_club,Đuôi,,Đuôi chùy gai,CB019 Đuôi chùy,,,,"bi,quad,arth",3,1,1,
+tail_scorpion,Đuôi,,Đuôi bọ cạp,CB045 Túi độc + CB015 Đuôi ngắn | CB045 Túi độc + CB016 Đuôi dài | CB045 Túi độc + CB017 Đuôi roi | CB045 Túi độc + CB018 Đuôi cầm nắm | CB045 Túi độc + CB019 Đuôi chùy | VK001 Nọc độc | VK002 Nọc chết người,,,,"bi,quad,arth",4,1,1,
+tail_abdomen,Đuôi,,Bụng nhện / ong,CB046 Tuyến tơ | VK011 Lưới tơ | VK012 Kén tơ,K3,,,"quad,arth",1,1,1,
+tail_snake,Đuôi,,Chóp đuôi rắn,,K4,,,serp,2,0,1,của khung K4
+tail_fish,Đuôi,,Đuôi cá,CB033 Mang cá | DC014 Bơi như cá,,,,"bi,quad,serp",2,1,2,
+tail_flame,Đuôi,,Đuôi lửa,BD014 Thân lửa sống,,,,"bi,quad",3,1,3,mới
+tail_trident,Đuôi,,Đuôi ba nhánh,HY043 Đại dương sâu thẳm,,,,"bi,quad",3,1,3,mới
+tail_fan,Đuôi,,Đuôi quạt (công),PT025 Màu cảnh báo + XH024 Nhảy múa giao tiếp,,,,"bi,quad",1,1,3,"mới, xòe khi khoe"
+tail_blade,Đuôi,,Đuôi lưỡi rìu,CB017 Đuôi roi + CB038 Vuốt liềm,,,,"bi,quad",3,1,3,mới

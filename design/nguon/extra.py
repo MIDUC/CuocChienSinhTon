@@ -302,3 +302,77 @@ RECIPES = [
     ("TB113", "WOOD 8 VL009 6 VL012 6 VL005 4 VL019 2"),
     ("TB114", "VL007 4 VL001 2"),
 ]
+
+# ---------------------------------------------------------------------------
+# T34 — Hình quái lắp ghép: khung thân, nguyên tố theo bộ phận (docs/viec-can-lam/T34-quai-lap-ghep.md)
+# Danh mục mảnh ghép nằm ở design/hinh-anh/manh-ghep-danh-sach.csv (kiểm tra + xuất bằng `pnpm parts`).
+
+# Dáng cơ thể → khung. (mã dáng, khung, tên, họ chi trước, họ chi sau, biến thể, số đầu tối đa, có cổ)
+# Họ chi: bi = đứng 2 chân, quad = bốn chân, arth = chân đốt, serp = trườn, amor = vô định hình.
+CHASSIS = [
+    ("HT039", "K1", "Đứng thẳng", "bi", "bi", "", 9, True),
+    ("HT038", "K2", "Bốn chân", "quad", "quad", "", 9, True),
+    ("HT052", "K2N", "Nhân mã", "bi", "quad", "centaur", 9, True),
+    ("HT051", "K3", "Chân đốt", "arth", "arth", "", 2, True),
+    ("HT055", "K3", "Chân đốt", "arth", "arth", "spider", 2, True),
+    ("CB014", "K4", "Trườn", "serp", "", "", 9, True),
+    ("HT053", "K5", "Vô định hình", "amor", "", "blob", 9, False),
+    ("HT054", "K5", "Vô định hình", "amor", "", "octopus", 2, False),
+]
+# Cặp mảnh–khung bị cấm vì hình vô lý (chỉ áp cho mảnh do gene chọn; mảnh mặc định của khung luôn hợp lệ).
+# (mẫu mã mảnh, khung, biến thể hoặc "" = mọi biến thể). Mẫu kết thúc bằng * = mọi mảnh cùng tiền tố.
+PART_BANS = [
+    ("back_shell", "K5", ""),
+    ("back_snail", "K5", ""),
+    ("back_wing_*", "K5", "blob"),
+    ("tail_*", "K4", ""),
+]
+# Bảng quạt cổ theo số đầu: (số đầu, số đốt cổ, cỡ đầu phụ %, góc xòe °, số hàng)
+NECK_FAN = [(1, 1, 100, 0, 1), (2, 1, 95, 30, 1), (3, 2, 85, 60, 1), (5, 3, 75, 120, 1), (9, 3, 65, 140, 2)]
+
+# 9 nguyên tố: (mã, tên, nền, nhấn, phát sáng, fx)
+ELEMENTS = [
+    ("fire", "Lửa", "#d9482b", "#f5b83d", "#ffd27a", "tàn lửa bay lên, mép cháy"),
+    ("water", "Nước", "#2f7fc4", "#5fd0d8", "#b8f2ff", "giọt rơi, bề mặt bóng"),
+    ("ice", "Băng", "#a9d8ee", "#f2fbff", "#e0f7ff", "hơi lạnh, gai băng ở mép"),
+    ("lightning", "Sét", "#e8c832", "#9d8cff", "#fffbe0", "tia điện nhảy giữa các điểm nhọn"),
+    ("poison", "Độc", "#7b3fa0", "#8bd43a", "#c6ff6b", "bong bóng, giọt nhỏ"),
+    ("acid", "Axit", "#a8b82a", "#d88a2a", "#e8ff6b", "khói bốc, vệt ăn mòn"),
+    ("sound", "Âm", "#8a93a6", "#5b6fd1", "#c9d3ff", "vòng sóng lan ra"),
+    ("light", "Sáng", "#e9c86a", "#fffaf0", "#ffffff", "hào quang, tia sáng"),
+    ("dark", "Bóng tối", "#3a2a4a", "#14101c", "#d23b4a", "khói đen, mắt đỏ"),
+]
+# Bộ phận nhà của gene nguyên tố; thiếu bộ phận thì theo chuỗi dự phòng.
+ELEMENT_HOMES = [("head", "Đầu"), ("torso", "Thân"), ("backShell", "Lưng-vỏ"), ("backWing", "Lưng-cánh"),
+                 ("fore", "Chi trước"), ("tail", "Đuôi"), ("hind", "Chi sau")]
+ELEMENT_FALLBACK = {"backShell": ["torso"], "backWing": ["backShell", "torso"], "fore": ["torso"],
+                    "tail": ["backShell", "torso"], "hind": ["torso"]}
+# Nguyên tố "toàn thân": mọi bộ phận chưa có nguyên tố riêng nhuốm 40%.
+WHOLE_BODY_ELEMENT = ["Thân lửa sống", "Thân băng", "Thân bóng tối"]
+GENE_ELEMENT = {
+    # Đầu
+    "Phun lửa": ("fire", "head"), "Hơi thở rồng": ("fire", "head"), "Phun nước áp lực": ("water", "head"),
+    "Hơi thở băng": ("ice", "head"), "Phun độc": ("poison", "head"), "Mưa độc": ("poison", "head"),
+    "Phun axit": ("acid", "head"), "Tiếng thét sóng âm": ("sound", "head"), "Ánh sáng chói": ("light", "head"),
+    "Mực đen": ("dark", "head"),
+    # Thân
+    "Thân lửa sống": ("fire", "torso"), "Thân băng": ("ice", "torso"), "Sống ở vùng băng": ("ice", "torso"),
+    "Thân bóng tối": ("dark", "torso"), "Thân pha lê": ("light", "torso"), "Máu axit": ("acid", "torso"),
+    "Khí độc": ("poison", "torso"),
+    # Lưng
+    "Gai độc": ("poison", "backShell"), "Bìu tích điện": ("lightning", "backShell"),
+    "Băng tiễn": ("ice", "backWing"), "Cầu lửa": ("fire", "backWing"), "Sét trời": ("lightning", "backWing"),
+    "Lướt gió": ("sound", "backWing"),
+    # Chi trước, đuôi
+    "Nhựa cháy": ("fire", "fore"),
+    "Nọc độc": ("poison", "tail"), "Nọc chết người": ("poison", "tail"),
+    "Phóng điện": ("lightning", "tail"), "Sét sinh học": ("lightning", "tail"),
+}
+# Dòng gene nối tiếp gene đã phát hành: tên bậc 1 → các bậc mới (ghi cuối nhóm trong genes2.txt).
+LINE_EXT = {"Thân hai đầu": ["Ba đầu", "Năm đầu"]}
+# Số đầu theo gene (Chín đầu đứng riêng, chỉ boss).
+HEAD_COUNT = {"Thân hai đầu": 2, "Ba đầu": 3, "Năm đầu": 5, "Chín đầu": 9}
+# Gene hình đột biến (T34 mục 10.3): lặn / không di truyền.
+RECESSIVE_VISUAL = ("Bạch tạng", "Hắc tố", "Ánh kim")
+NOT_HERITABLE = ("Khảm hai màu",)
+COLOR_MUTATION = {"Bạch tạng": "albino", "Hắc tố": "melanin", "Ánh kim": "metallic", "Khảm hai màu": "chimera2", "Dạ quang": "nightglow"}

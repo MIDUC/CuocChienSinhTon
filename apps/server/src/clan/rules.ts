@@ -192,9 +192,12 @@ export const WRITERS = [0, 1, 1, 2, 3] as const, WRITE_REALM = 2, WRITE_YEARS = 
 export const PINS = [5, 10, 15, 20, 25] as const;
 
 // ── Quay chung (Duc chốt: không giới hạn lượt, 70% vật phẩm trắng, thẻ tăng tốc 1 và 5 năm) ──
-export const PULL_GOLD = 100, PULL_ITEMS = 5, MAX_PULLS = 10;
-/** Phần nghìn mỗi món: hàng, bạc, nguyên liệu đan, thẻ công trình, nhân vật, thẻ 1 năm, thẻ 5 năm, thẻ thể chất, công pháp. Công pháp lấy 40 phần trước gộp vào thẻ công trình. */
-export const PULL_PERMILLE = [450, 150, 100, 150, 50, 40, 10, 10, 40] as const;
+/** Duc chốt 28/12: mỗi lượt quay ra đúng 1 phần thưởng. Trước 100 vàng ra 5 món và 1 ô vòng quay; giờ 20 vàng một món. */
+export const PULL_GOLD = 20, PULL_ITEMS = 1, MAX_PULLS = 10;
+/** Lượt miễn phí, mốc đảm bảo của bản lưu cũ nhân lên bấy nhiêu khi đổi sang 1 món mỗi lượt. */
+export const PULL_SCALE = 5;
+/** Phần nghìn mỗi món: hàng, bạc, nguyên liệu đan, thẻ công trình, nhân vật, thẻ 1 năm, thẻ 5 năm, thẻ thể chất, công pháp, một ô vòng quay hũ (chìa bạc, thẻ vườn, bạc, linh phách). Vòng quay giữ 1/6 như khi mỗi lượt có 5 món và 1 ô vòng quay. */
+export const PULL_PERMILLE = [375, 125, 83, 125, 42, 33, 8, 8, 34, 167] as const;
 /** Công pháp quay ra theo phẩm (Phàm ai cũng có sẵn nên không ra). */
 export const BOOK_PERMILLE = [0, 750, 200, 45, 5] as const;
 export const WHITE_VALUE = [30, 75, 150, 250, 350] as const;
@@ -205,8 +208,8 @@ export const HERO_APT = [0, 10, 25, 45] as const;
 export const HERO_ROOTS = [[0, 0, 10, 40, 35, 15], [0, 5, 40, 45, 10, 0], [0, 35, 55, 10, 0, 0], [1, 0, 0, 0, 0, 0]] as const;
 /** Đã tu sẵn bấy nhiêu % quãng đường Luyện Khí. */
 export const HERO_EXP_PCT = [0, 20, 50, 90] as const;
-/** Số lượt chắc chắn có: nhân vật, thẻ Thiên phẩm, thẻ tăng tốc, thẻ Thần phẩm. */
-export const PITY = [5, 10, 10, 40] as const;
+/** Số lượt chắc chắn có: nhân vật, thẻ Thiên phẩm, thẻ tăng tốc, thẻ Thần phẩm. Bắt đầu ép sớm PITY_EARLY lượt để hai mốc trùng nhau vẫn không trễ hạn. */
+export const PITY = [25, 50, 50, 200] as const, PITY_EARLY = 3;
 export const SPEED_YEARS = [1, 5] as const;
 
 // ── Rương miễn phí ──

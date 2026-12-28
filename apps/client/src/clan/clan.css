@@ -397,3 +397,8 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 .tribe .people .card-power{display:block;align-self:stretch;margin:-3px 1px 1px;padding:4px 2px;background:#225b50;color:#fff1bb;border-radius:6px;font-size:12px;line-height:1.25;font-variant-numeric:tabular-nums}
 .tribe aside[data-page=people]{height:min(455px,calc(100% - var(--top,72px) - 114px))}
 @media(max-width:760px){.tribe aside[data-page=people]{height:min(408px,calc(100% - 124px))}}
+/* Hàng ô dưới thanh trên cùng: ô đầu là sự kiện, chừa chỗ thêm ô sau */
+.tribe .quick{position:absolute;left:0;right:0;top:var(--head,52px);display:flex;gap:8px;padding:4px 12px;pointer-events:none}
+.tribe .quick button{pointer-events:auto;position:relative;width:44px;height:44px;min-height:0;padding:3px;border-radius:12px;background:var(--paper);border:2px solid var(--gold);box-shadow:0 2px 8px #1d3a4033;display:grid;place-items:center}
+.tribe .quick button .painted,.tribe .quick button img{width:34px;height:34px;margin:0}
+.tribe .quick i{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid #fff}

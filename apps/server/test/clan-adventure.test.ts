@@ -44,7 +44,7 @@ test("Thu hoạch ba loại vườn, chế thuốc, thu hồi không nhân đôi
 test("Vòng quay dùng đúng chìa, không phát chìa Tử Kim ngoài sự kiện",()=>{
   const {t,use}=village();
   for(const wheel of WHEELS) expect(wheel.some(([i])=>i===2)).toBe(false);
-  expect(use({type:"pull",times:1}).sectors).toHaveLength(1);
+  expect(use({type:"pull",times:1}).prizes).toEqual([expect.any(Array)]);
   for (const tier of [1,2,3]) {
     t.extra.items[tier-1]=0;
     expect(()=>use({type:"chest",tier})).toThrow();

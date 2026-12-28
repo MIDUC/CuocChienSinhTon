@@ -238,7 +238,7 @@ export function act(t: Clan, a: ClanAction, log: YearLog): ActionResult {
     case "pull": {
       const free = Math.min(t.freePulls, a.times), cost = (a.times - free) * R.PULL_GOLD; if (t.gold < cost) fail(`Chưa đủ vàng: cần ${cost}, đang có ${t.gold}.`);
       t.freePulls -= free; t.gold -= cost; const prizes = Array.from({ length: a.times }, () => pull(t));
-      return { prizes, sectors: prizes.map(() => spin(t,0,actionRng(t).int(8))) };
+      return { prizes };
     }
     case "homeChest": if (!t.homeChests) fail("Chưa có rương dân sinh."); return { prizes: [openHomeChest(t)] };
     case "tradeChest": if (!t.tradeChests) fail("Chưa có rương nghề."); if (!GOODS[a.good]) fail("Chọn một món hàng."); return { prizes: [openTradeChest(t, a.good)] };

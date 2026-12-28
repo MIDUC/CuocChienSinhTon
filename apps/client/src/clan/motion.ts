@@ -1,5 +1,6 @@
 /** Cắt ảnh một lần lúc vào làng. Tâm hông và đường chân cố định khi chuyển tư thế. */
 export const gardens: HTMLCanvasElement[]=[];
+export let ginsengImage="";
 let stage:HTMLImageElement|undefined;
 const poses:HTMLCanvasElement[][]=[];
 async function image(src:string){
@@ -11,10 +12,22 @@ function surface(w:number,h:number){
 export async function loadScenes(){
   await Promise.allSettled([
     image(new URL("./atlas/arena.webp",import.meta.url).href).then(img=>{stage=img;}),
-    image(new URL("./atlas/gardens.webp",import.meta.url).href).then(img=>{
+    Promise.all([image(new URL("./atlas/gardens.webp",import.meta.url).href),
+      image(new URL("./atlas/ginseng.webp",import.meta.url).href).catch(()=>undefined)]).then(([img,pair])=>{
       for(let i=0;i<3;i++){
         const c=surface(256,256);
         c.drawImage(img,i*img.width/3,0,img.width/3,img.height,0,0,256,256);
+        if(i===1&&pair){
+          // Dựng đúng năm hàng, năm cây mỗi hàng trên nền đất trống.
+          c.clearRect(0,0,256,256);
+          c.drawImage(pair,0,0,620,600,-11,0,267,256);
+          for(let a=0;a<5;a++)for(let b=0;b<5;b++){
+            const x=128+(a-b)*24,y=85+(a+b)*14;
+            c.fillStyle="#391e1580";c.beginPath();c.ellipse(x,y,11,4,0,0,7);c.fill();
+            c.drawImage(pair,726,84,360,432,x-13,y-30,26,31);
+          }
+          ginsengImage=c.canvas.toDataURL("image/webp",.93);
+        }
         gardens[i]=c.canvas;
       }
     }),

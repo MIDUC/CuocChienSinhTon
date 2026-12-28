@@ -208,8 +208,8 @@ export class ClanMap {
       const garden=gardens[mode-3];
       if(garden){
         const bed=new Sprite(Texture.from(garden));
-        // Giữ trọn một ô đất, chừa lối đi thoáng giữa các luống thuốc.
-        bed.width=10;bed.height=8;bed.anchor.set(.5,.62);
+        // Mỗi vườn chiếm trọn ô, tâm mặt đất trùng với tâm ô.
+        bed.width=20;bed.height=13;bed.anchor.set(.5,.56);
         bed.position.set(...point(i+.5,j+.5));this.patches.addChild(bed);continue;
       }
       const tile=this.bake("plot:"+mode,()=>{
@@ -286,7 +286,7 @@ export class ClanMap {
         g.poly(quad(k)).fill({ color: valid ? 0xffdf70 : 0xff6b5a, alpha: .8 });
       }
     }
-    if (this.picked >= 0) g.poly(quad(this.picked)).fill({ color: 0xffd54a, alpha: .55 }).stroke({ color: 0xffffff, width: 1.2 });
+    if (this.picked >= 0) g.poly(quad(this.picked)).fill({ color: 0xffd54a, alpha: .14 }).stroke({ color: 0xffffff, width: 1.2 });
   }
 
   /** Đường đi là các mép ô, nên làng xây kín vẫn đi được. */

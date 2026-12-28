@@ -1,7 +1,8 @@
-import { traitTags } from "./traitTags.js";
+
+import { ginsengImage } from "./motion.js";
 import type { ClanView } from "../../../server/src/clan/play.js";
 import { CHESTS, HERBS, ITEMS, MILESTONES, WHEELS, YIELDS } from "../../../server/src/clan/adventure.js";
-import { GOODS, PILLS, ARTS } from "../../../server/src/clan/catalog.js";
+import { GOODS, PILLS, ARTS, TRAITS, PATHS } from "../../../server/src/clan/catalog.js";
 import { gearInfo } from "../../../server/src/clan/gear.js";
 import { RELICS } from "../../../server/src/clan/relic.js";
 import { icon, good, manual } from "./illustrations.js";
@@ -29,20 +30,50 @@ export function spinResult(tier:number,sectors:number[]) {
     return `<div>${picture(id)}${ITEMS[id]} ×${n}</div>`;
   }).join("")}<button class="main wide" id="collect">Nhận thưởng</button></div>`;
 }
-export function inventory(v: ClanView) {
-  const tile=(img:string,name:string,n:number)=> n ? `<div>${img}<b>${name}</b><small>×${n}</small></div>`:"";
-  const section=(name:string,html:string)=>html?`<h3>${name}</h3><div class="baggrid">${html}</div>`:"";
-  return section("Vật phẩm",v.bag.items.map((n,i)=>i===3&&n?`<button class="stock-card" data-expand>${picture(i)}<b>Mở đất 5 × 5</b><small>Dùng · ×${n}</small></button>`:tile(picture(i),ITEMS[i]!,n)).join("") + tile(art(8),"Lượt hũ",v.gacha.free)+tile(icon(8,"skills"),"Linh phách",v.bag.essence)+tile(icon(27),"Rương dân sinh",v.chests.home)+tile(icon(27),"Rương nghề",v.chests.trade)+v.speedCards.map(x=>tile(icon(29),"Tăng "+x.years+" năm",x.count)).join(""))+
-    (v.traitCards.length?"<h3>Thẻ thể chất</h3>"+traitTags(v.traitCards):"")+
-    '<p>Chạm ô đất để trồng vườn. Dùng thẻ mở đất để kéo 25 ô mới ra bên cạnh làng.</p>'+
-    HERBS.map((h,i)=>v.bag.items[7+i]?`<button class="wide" data-process="${i}">Chế ${h} → ${YIELDS[i]![0]} dược liệu + ${YIELDS[i]![1]} linh dược</button>`:"").join("")+
-    section("Đan dược",v.alchemy.pills.map((n,i)=>tile(icon(30+i%6),PILLS[i]!.name,n)).join(""))+
-    section("Trang bị trong kho",v.bag.gear.map((n,i)=>tile(icon(gearInfo(i+1).image,"gear"),gearInfo(i+1).name,n)).join(""))+
-    section("Bảo vật bộ lạc",v.bag.relics.map((n,i)=>tile(icon(10+i,"gear"),RELICS[i]![0]+" ★"+n,n?1:0)).join(""))+
-    section("Công pháp",v.army.books.map(id=>tile(manual(ARTS.get(id)!),ARTS.get(id)!.name,1)).join(""))+
-    section("Tài nguyên",v.goods.map((x,i)=>tile(good(i),GOODS[i]!.name,x.have)).join("")+tile(good(34),"Bạc",v.money.silver)+tile(good(35),"Vàng",v.money.gold));
+export interface BagEntry {
+  group:string; name:string; count:number; image:string; note:string;
+  action?: "expand"|"process"|"build"|"pull";
+  id?:number; grade?:number; locked?:boolean;
 }
-const gardenArt=(i:number)=>`<span class="garden-art" style="background-position:${i*50}% center"></span>`;
+export function inventory(v: ClanView) {
+  const list:BagEntry[]=[];
+  function add(group:string,name:string,count:number,image:string,note:string,extra:Partial<BagEntry>={}){
+    if(count>0)list.push({group,name,count,image,note,...extra});
+  }
+  v.bag.items.forEach((n,i)=>{
+    if(!n)return;
+    if(i<3)add("Chìa khóa",ITEMS[i]!,n,picture(i),"Dùng để mở "+CHESTS[i+1]+".",{action:"pull",id:i+1});
+    else if(i===3)add("Đất đai","Thẻ mở đất",n,picture(i),"Mở 25 ô đất (5 × 5) liền cạnh làng. Kéo mảnh vàng tới nơi muốn mở, rồi xác nhận.",{action:"expand"});
+    else if(i<7)add("Vườn thuốc",ITEMS[i]!,n,gardenArt(i-4),"Chọn một ô đồng bằng trống để trồng. Mỗi năm tự thu 1 "+HERBS[i-4]+" vào túi.");
+    else if(i<10){
+      const [a,b]=YIELDS[i-7]!;
+      add("Dược thảo",ITEMS[i]!,n,picture(i),"Chế 1 cây thành "+a+" dược liệu và "+b+" linh dược.",{action:"process",id:i-7});
+    }
+  });
+  add("Quay","Lượt hũ",v.gacha.free,art(8),"Quay hũ một lượt miễn phí.",{action:"pull",id:0});
+  add("Bảo vật","Linh phách",v.bag.essence,icon(8,"skills"),"Dùng cùng bạc để nâng sao bảo vật.");
+  add("Rương","Rương dân sinh",v.chests.home,icon(27),"Mở trong mục Quay để nhận thẻ dân sinh.",{action:"pull"});
+  add("Rương","Rương nghề",v.chests.trade,icon(27),"Mở trong mục Quay để nhận thẻ nghề.",{action:"pull"});
+  for(const x of v.speedCards)add("Thời gian","Tăng "+x.years+" năm",x.count,icon(29),"Cho làng phát triển thêm "+x.years+" năm.");
+  const traits=new Map<number,number>();
+  for(const x of v.traitCards)traits.set(x.id,(traits.get(x.id)??0)+1);
+  for(const [id,n] of traits){
+    const t=TRAITS.get(id);if(t)add("Thẻ thể chất",t.name,n,icon(28),t.note);
+  }
+  v.alchemy.pills.forEach((n,i)=>add("Đan dược",PILLS[i]!.name,n,icon(30+i%6),PILLS[i]!.note));
+  v.bag.gear.forEach((n,i)=>{
+    const g=gearInfo(i+1);add("Trang bị",g.name,n,icon(g.image,"gear"),g.text+". Chọn người trong mục Dân để trang bị.");
+  });
+  v.bag.relics.forEach((n,i)=>{if(n)add("Bảo vật",RELICS[i]![0],1,icon(10+i,"gear"),"Cấp "+n+" sao · "+PATHS[i]+". Quản lý trong mục Tu luyện.");});
+  for(const id of v.army.books){
+    const a=ARTS.get(id)!;add("Công pháp",a.name,1,manual(a),a.note);
+  }
+  v.goods.forEach((x,i)=>{if(x.have)add("Tài nguyên",GOODS[i]!.name,x.have,good(i),"Sản vật trong kho của bộ lạc.");});
+  add("Tiền tệ","Bạc",v.money.silver,good(34),"Dùng để rèn trang bị và nâng sao bảo vật.");
+  add("Tiền tệ","Vàng",v.money.gold,good(35),"Dùng để quay hũ và triệu hồi.");
+  return list;
+}
+const gardenArt=(i:number)=>i===1&&ginsengImage?`<img class="garden-art" src="${ginsengImage}" alt="">`:`<span class="garden-art" style="background-position:${i*50}% center"></span>`;
 export function landTools(v: ClanView,at:number,kind:number) {
   const old=v.land.plots[at], items=v.bag.items;
   const button=(mode:number,text:string,disabled=false)=>`<button class="wide" data-plot="${mode}" ${disabled?"disabled":""}>${text}</button>`;

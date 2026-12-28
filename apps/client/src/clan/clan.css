@@ -315,3 +315,81 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 .tribe #land-tools button:has(.garden-art){display:flex;flex-direction:column;justify-content:flex-start;align-items:center;line-height:1.25;font-size:13px;text-align:center;padding:6px;min-width:0}
 .tribe #land-tools button .garden-art{margin:0 auto;width:min(100%,94px)}
 .tribe:has(dialog[open] .turn) aside .turn{visibility:hidden}
+
+/* Bảng quản lý ngang, để bản đồ đứng yên khi mở và đóng. */
+.tribe aside{left:50%;right:auto;transform:translateX(-50%);top:auto;bottom:96px;width:min(1080px,96%);height:min(560px,calc(100% - var(--top,72px) - 114px));border-radius:18px;border:1px solid #c6b38a;box-shadow:0 14px 54px #26393455;z-index:3}
+.tribe.open nav{left:50%}
+.tribe.open .zoom,.tribe.open .skip{display:none}
+.tribe aside .head{align-items:center;border-bottom:1px solid #dfd4b8;padding:8px 16px}
+.tribe aside .body{padding:12px 18px 16px}
+.tribe aside .people,.tribe aside .list:not(.tall){display:flex;flex-flow:row nowrap;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;gap:10px;scrollbar-color:#967b48 #eee5cf}
+.tribe aside :is(.people,.list)>button{flex:0 0 142px;scroll-snap-align:start}
+.tribe aside .people .villager{width:54px}
+.tribe aside .people button[data-who],.tribe aside .list button.item{padding:12px 6px;gap:6px}
+.tribe aside .list button.item img{width:86px;height:86px}
+.tribe aside .list button.item em{font-size:13px}
+.tribe aside .people .pager{flex:none}
+.tribe aside[data-page=people]{height:min(430px,calc(100% - var(--top,72px) - 114px))}
+.tribe aside[data-page=build] .body>.row{margin-top:6px}
+.tribe .card{z-index:3;max-height:calc(100% - 160px);overflow:auto;bottom:94px;width:min(380px,96%)}
+.tribe .card .head h3{flex:1}
+.tribe img.garden-art{background:none;height:auto;object-fit:contain}
+.tribe .card img.garden-art{height:auto;width:134px}
+.tribe dialog:has(.pack){width:min(940px,98vw);max-width:98vw;padding:18px}
+.pack .head h2{flex:1}
+.pack .shelf{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:16px;margin-top:10px;height:min(54vh,460px)}
+.pack .slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-content:start;overflow-y:auto;overscroll-behavior:contain}
+.tribe .pack .slots button{min-width:0;min-height:0;aspect-ratio:1;position:relative;display:grid;place-items:center;background:linear-gradient(145deg,#fffbee,#e9dec0);padding:2px;border:1px solid #cdb988;border-radius:9px}
+.tribe .pack .slots button[aria-pressed=true]{border-color:#09634f;box-shadow:inset 0 0 0 2px #138569;background:#d6eee2}
+.tribe .pack .slots button>:first-child{position:absolute;inset:7% auto auto 9%;width:82%;height:82%;margin:0;object-fit:contain}
+.pack .slots button>span:last-child{position:absolute;right:1px;bottom:1px;font-size:clamp(9px,1.2vw,13px);line-height:1.25;color:white;background:#264438e6;padding:0 3px;border-radius:5px}
+.pack .item-info{text-align:center;overflow:auto;background:#f2eddc;border:1px solid #dcca9e;border-radius:13px;padding:16px;overflow-wrap:anywhere}
+.tribe .pack .item-art>*{display:block;margin:10px auto;width:min(100%,125px);height:auto;aspect-ratio:1;object-fit:contain}
+.tribe .pack .item-info h3{margin:6px 0;color:#135747}
+.tribe .pack .item-info p{line-height:1.5}
+
+@media(max-width:760px){
+ .tribe.open nav{left:0}
+ .tribe aside,.tribe aside[data-page=people]{bottom:calc(64px + env(safe-area-inset-bottom));height:min(415px,calc(100% - 124px));width:98%}
+ .tribe aside .body{padding:6px 10px 12px}
+ .tribe aside :is(.people,.list)>button{flex-basis:118px}
+ .tribe aside .people .villager{width:42px}
+ .tribe aside .list button.item img{width:60px;height:60px}
+ .tribe .card{bottom:68px;max-height:calc(100% - 136px)}
+ .tribe dialog:has(.pack){padding:9px}
+ .pack .shelf{gap:5px;grid-template-columns:minmax(0,2.45fr) minmax(0,1fr);height:min(420px,60vh)}
+ .pack .slots{gap:3px}
+ .pack .item-info{padding:6px}
+ .tribe .pack .item-info :is(p,b,small,button){font-size:12px}
+ .tribe .pack .item-info h3{font-size:15px}
+ .tribe .pack .item-info button{padding:5px;width:100%}
+}
+
+.tribe aside .sections{height:100%;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-color:#967b48 #eee5cf}
+.tribe aside .sections>section{flex:0 0 max(340px,calc((100% - 20px)/3));border:1px solid #dfd4b8;background:#f9f5e9;border-radius:12px;padding:12px;overflow:auto;scroll-snap-align:start;overscroll-behavior-y:contain}
+.tribe aside .sections>section>h3:first-child{margin:0 0 8px}
+.tribe aside .head [data-slide]{padding:0;min-width:36px;min-height:36px;font-size:23px;margin-right:6px;color:#196458}
+.tribe aside .head #tips{margin-left:0}
+.tribe .card button#hide{margin-left:auto}
+.tribe:has(.card:not([hidden])) .toast,.tribe.open .toast{bottom:auto;top:calc(var(--top,60px) + 10px)}
+@media(max-width:760px){
+  .tribe aside .sections>section{flex-basis:92%;padding:9px}
+  .tribe aside .head{padding:6px 9px}
+  .tribe aside .head h2{font-size:18px}
+  .tribe aside :is(.people,.list)>button{flex-basis:115px}
+  .tribe aside[data-page=people]{height:min(370px,calc(100% - 124px))}
+  .tribe .card{left:50%;right:auto;transform:translateX(-50%)}
+}
+
+/* Tách lớp cuộn khỏi canvas bản đồ khi chuyển nhanh giữa các bảng. */
+.tribe aside{contain:paint;background:#fffdf6fa}
+.tribe aside .sections{isolation:isolate;contain:paint}
+.tribe aside .sections>section{background:#f9f5e9fa}
+.tribe aside[data-page=cult]{height:min(422px,calc(100% - var(--top,72px) - 114px))}
+.tribe aside[data-page=pull] .turn{zoom:.74}
+.tribe .card .head{min-width:0}
+@media(max-width:760px){
+ .tribe aside[data-page=pull]{height:min(560px,calc(100% - 136px))}
+ .tribe aside[data-page=pull] .turn{zoom:.63}
+ .tribe .pack .shelf{height:min(350px,60vh)}
+}

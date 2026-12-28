@@ -1,3 +1,4 @@
+import { HERBS } from "../../../server/src/clan/adventure.js";
 import {loadScenes} from "./motion.js";
 import { MOVES, rehearsal } from "./battleFx.js";
 import { MONSTERS, roleText } from "../../../server/src/clan/monsters.js";
@@ -107,7 +108,7 @@ export async function play(src: Source): Promise<void> {
     root.innerHTML = `<div class="map"><div class="zoom"><button id="center-village" aria-label="Căn giữa làng" title="Căn giữa làng">⌖</button><button id="out" aria-label="Thu nhỏ">−</button><button id="in" aria-label="Phóng to">+</button></div></div>
       <header><button id="crest" aria-label="Thông tin bộ lạc và cài đặt" title="Thông tin bộ lạc và cài đặt"><span aria-hidden="true"></span></button><h1 class="vh"></h1><div class="res"></div>${testTools ? `<div class="skip"><span>Tua thử</span>${[1, 4, 12].map((n) => `<button data-skip="${n}" title="Tua thử ${n} năm" aria-label="Tua thử ${n} năm">⏩${n}</button>`).join("")}</div>` : ""}<button id="year" aria-label="Năm"><small>Năm</small><b></b></button></header>
       <section class="goal${innerWidth <= 760 ? " shut" : ""}"></section><nav>${Object.entries(TABS).map(([k, t], i) => `<button data-tab="${k}">${k==="bag"?icon(12,"adventure"):icon(k==="book"?5:i)}${t}</button>`).join("")}</nav>
-      <aside hidden><div class="head"><h2></h2><button id="tips" aria-label="Hiện giải thích" aria-pressed="false">?</button><button id="close" aria-label="Đóng bảng">×</button></div><div class="body"></div></aside>
+      <aside hidden><div class="head"><h2></h2><button data-slide="-1" aria-label="Cuộn trái">‹</button><button data-slide="1" aria-label="Cuộn phải">›</button><button id="tips" aria-label="Hiện giải thích" aria-pressed="false">?</button><button id="close" aria-label="Đóng bảng">×</button></div><div class="body"></div></aside>
       <div class="card" hidden></div><div class="bar" hidden></div><dialog></dialog><div class="toast" role="status"></div>`;
     root.classList.add("playing");
     root.onclick=e=>{
@@ -118,7 +119,8 @@ export async function play(src: Source): Promise<void> {
     Object.assign(window, { __map: map });
     $("#center-village").onclick = () => map.fit();
     $("#in").onclick = () => map.zoomBy(1.35); $("#out").onclick = () => map.zoomBy(1 / 1.35);
-    $("#close").onclick = () => { tab = undefined; panel(); };
+    on(root,"[data-slide]",b=>slide(Number(b.dataset.slide)));
+    $("#close").onclick = () => { tab = undefined; panel();card(); };
     const tips = (on: boolean) => { root.classList.toggle("hints", on); $("#tips").setAttribute("aria-pressed", String(on)); $("#tips").setAttribute("aria-label", on ? "Ẩn giải thích" : "Hiện giải thích"); };
     tips(localStorage.getItem("gq-hints") === "1");
     $("#tips").onclick = () => { const on = !root.classList.contains("hints"); localStorage.setItem("gq-hints", on ? "1" : "0"); tips(on); };
@@ -203,11 +205,11 @@ export async function play(src: Source): Promise<void> {
     if (moving >= 0) { const from = moving; if (cell >= 0 && cell !== from) void act({ type: "move", from, to: cell }, "Đã dời công trình.").then((ok) => { if (ok) stop(); }); return; }
     if (brush) { if (cell >= 0) toast(v.land.cells[cell] || queued(cell) ? "Ô này đã có công trình." : `${siteText(BUILDINGS.get(brush.id)!)}. Chọn ô sáng.`); return; }
     hideCard(); picked = cell; map.setMode("tap", cell);
-    if (cell >= 0 && !v.land.cells[cell] && !queued(cell)) { filter.terrain = String(terrain(cell)); tab = "build"; drawn = undefined; panel(); }
+    if(tab){tab=undefined;panel();}
     card();
   }
   function choose(id: number, g: number) {
-    const b = BUILDINGS.get(id)!, at = picked >= 0 && can(b)(picked) ? picked : -1; hideCard(); brush = { id, grade: g, facing: 0 }; map.setMode("place", id, can(b)); bar();
+    const b = BUILDINGS.get(id)!, at = picked >= 0 && can(b)(picked) ? picked : -1; hideCard();tab=undefined;panel(); brush = { id, grade: g, facing: 0 }; map.setMode("place", id, can(b)); bar();
     if (at >= 0) void place([at]);
   }
   const price = (b: BuildingRow, level: number) => { const c = costOf(b, level); if(!c.wood&&!c.stone)return "Miễn vật liệu"; return `${num(c.wood)} gỗ${c.stone ? `, ${num(c.stone)} đá` : ""}${level > 1 ? `, ${num(c.work)} công` : ""}`; };
@@ -243,8 +245,64 @@ export async function play(src: Source): Promise<void> {
       });
     }
   }
+  function openBag(){
+    if(!v.bag)return toast("Cần cập nhật máy chủ.");
+    const items=inventory(v);
+    for(const x of v.cards){
+      if(!x.count)continue;
+      const b=BUILDINGS.get(x.id)!,locked=b.tier>v.tier.index;
+      items.push({group:"Thẻ công trình",name:b.name,count:x.count,
+        image:`<img class="painted" src="${map.icon(x.id,1)}" alt="">`,
+        note:[GRADES[x.grade],does(b),siteText(b),locked?"Mở ở "+TIER_NAMES[b.tier]:price(b,1)].join(" · "),
+        action:"build",id:x.id,grade:x.grade,locked});
+    }
+    const d=show(`<div class="pack"><div class="head"><h2>Túi đồ</h2><button data-close aria-label="Đóng">×</button></div>
+      <div class="shelf"><div class="slots">${items.map((x,i)=>`<button data-slot="${i}" title="${esc(x.name)}" aria-label="${esc(x.name)} ×${x.count}">${x.image}<span>×${x.count}</span></button>`).join("")}</div>
+      <section class="item-info" aria-live="polite"></section></div></div>`);
+    const info=d.querySelector<HTMLElement>(".item-info")!;
+    const select=(i:number)=>{
+      const x=items[i];if(!x){info.textContent="Túi trống.";return;}
+      d.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed","false");
+      d.querySelector('[data-slot="'+i+'"]')?.setAttribute("aria-pressed","true");
+      const label=x.action&&{expand:"Dùng",process:"Chế thuốc",build:"Xây",pull:"Đến Quay"}[x.action];
+      info.innerHTML=`<small>${esc(x.group)}</small><div class="item-art">${x.image}</div><h3>${esc(x.name)}</h3><b>Có ${num(x.count)}</b><p>${esc(x.note)}</p>${label&&!x.locked?`<button class="main" id="use-item">${label}</button>`:""}`;
+      info.scrollTop=0;
+      on(info,"#use-item",()=>{
+        if(x.action==="process"){
+          void act({type:"processHerb",herb:x.id!},"Đã chế thuốc vào kho.").then(ok=>{if(ok&&d.open&&info.isConnected)openBag();});return;
+        }
+        d.close();
+        if(x.action==="expand")expandMode();
+        if(x.action==="build")choose(x.id!,x.grade!);
+        if(x.action==="pull"){tier=x.id??0;summoning=false;tab="pull";panel();}
+      });
+    };
+    on(d,"[data-slot]",b=>select(Number(b.dataset.slot)));select(0);
+  }
+  function plotCard(el:HTMLElement,at:number){
+    const kind=terrain(at),mode=v.land.plots?.[at]??0;
+    const vein=v.land.parcels[Math.floor(at/100)]!.veins.includes(at%100);
+    const title=mode>=3?"Vườn "+HERBS[mode-3]:mode?"Cầu gỗ":TERRAINS[kind];
+    el.innerHTML=`<div class="head"><h3>${title}</h3><button id="hide" aria-label="Đóng">×</button></div>
+      <small>Ô ${at+1} · ${mode?TERRAINS[kind]:"Đất trống"}${vein?" · Linh mạch":""}</small>
+      ${mode<3?`<p>${mode?"Cầu trang trí trên mặt nước.":kind===1?"Có thể bắc cầu hoặc xây công trình trên nước.":kind===2?"Có thể khai thác núi hoặc san bằng.":"Có thể xây nhà, trồng trọt hoặc đặt vườn thuốc."}</p>`:""}
+      <div id="land-tools">${v.bag?landTools(v,at,kind):""}</div>
+      ${mode?"":'<button class="main" id="build-here">Chọn công trình</button>'}`;
+    on(el,"#hide",stop);
+    on(el,"#build-here",()=>{filter.terrain=String(kind);el.hidden=true;tab="build";drawn=undefined;panel();});
+    bindPlot(el);
+  }
+  function bindPlot(tools:HTMLElement){
+    on(tools,"[data-plot]",b=>{
+      const mode=Number(b.dataset.plot), cell=picked;
+      const perform=()=>void act({type:"plot",mode,cell},"Đã cập nhật ô đất.").then(ok=>{if(ok&&picked===cell)card();});
+      if(mode!==6)return perform();
+      const d=show('<h2>San thành đồng bằng?</h2><p>Dùng một thẻ mở đất. Không thể hoàn tác.</p><div class="row"><button data-close>Hủy</button><button class="main" id="clear-land">San đất</button></div>');
+      on(d,"#clear-land",()=>{d.close();perform();});
+    });
+  }
   function card() {
-    const el = $(".card"), cell = picked >= 0 ? v.land.cells[picked] ?? 0 : 0, q = picked >= 0 ? queued(picked) : undefined; el.hidden = !cell && !q; if (!cell && !q) return;
+    const el = $(".card"), cell = picked >= 0 ? v.land.cells[picked] ?? 0 : 0, q = picked >= 0 ? queued(picked) : undefined; el.hidden = picked<0 || !!tab; if(el.hidden)return; if (!cell && !q) return plotCard(el,picked);
     const id = cell ? cellId(cell) : q!.id, level = cell ? cellLevel(cell) : 1, g = cell ? cellGrade(cell) : q!.grade, b = BUILDINGS.get(id)!, home = isHome(b), run = v.land.runs[picked] ?? 0, keeper = v.land.keepers[picked] ?? 0, k = vocationOf(b), vein = v.land.parcels[Math.floor(picked / 100)]!.veins.includes(picked % 100);
     const max = home || level >= R.MAX_LEVEL || level > v.tier.index, same = cell && !home && !max ? v.land.cells.flatMap((x, i) => x && cellId(x) === id && cellLevel(x) === level && !queued(i) ? [i] : []) : [];
     el.innerHTML = `<div class="head"><img alt="" style="transform:scaleX(${cellFacing(cell) % 2 ? -1 : 1})" src="${map.icon(id, level, cellFacing(cell))}"><div><h3>${esc(b.name)}</h3><small>${cell ? `Cấp ${level}` : "Đang chờ xây"} · ${GRADES[g]}</small></div><button id="hide" aria-label="Đóng">×</button></div>
@@ -265,8 +323,33 @@ export async function play(src: Source): Promise<void> {
 
   // ── Năm bảng ──
   let drawn: Tab | undefined, held = "";
+  /** Mỗi nhóm chức năng nằm trong một thẻ ngang có vùng cuộn riêng. */
+  function sections(body:HTMLElement){
+    const row=document.createElement("div");
+    row.className="sections";
+    let part:HTMLElement|undefined;
+    for(const child of Array.from(body.children)){
+      if(!part||(child.tagName==="H3"&&!child.hasAttribute("data-join"))){
+        part=document.createElement("section");row.append(part);
+      }
+      part.append(child);
+    }
+    body.replaceChildren(row);
+    // Giữ nút ra trận trong tầm tay khi xem thông tin ải trên điện thoại.
+    const fight=row.querySelector("#fight"),guess=row.querySelector("#guess");
+    if(fight&&guess)row.querySelector("#effects")?.after(guess,fight);
+  }
+  function slide(step:number){
+    const rail=$<HTMLElement>("aside .body").querySelector<HTMLElement>(".people,.list,.sections");
+    if(!rail)return;
+    const card=rail.firstElementChild as HTMLElement|null;
+    const width=(card?.offsetWidth??126)+10;
+    rail.scrollBy({left:step*width*Math.max(1,Math.floor(rail.clientWidth/width)),behavior:"smooth"});
+  }
   function panel() {
-    map.setPanel(!!tab);
+    if(tab==="bag"){tab=undefined;panel();openBag();return;}
+    map.setPanel(false);
+    $("aside").dataset.page=tab??"";
     const el = $("aside"); el.hidden = !tab; root.classList.toggle("open", !!tab);
     root.querySelectorAll<HTMLElement>("[data-tab]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
     if (!tab) { drawn = undefined; return; }
@@ -275,29 +358,15 @@ export async function play(src: Source): Promise<void> {
     // Đang kéo thanh nghề thì không dựng lại, để không mất chỗ đang làm.
     if (!first && held) return;
     drawn = tab;
-    if (tab === "build") { if (first) buildShell(body); buildList(); } else if (tab === "people") { if (first) peopleShell(body); void peopleList(); } else if (tab === "cult") cultPanel(body); else if (tab === "war") warPanel(body); else if (tab === "pull") pullPanel(body); else if(tab==="bag") {
-      body.innerHTML=v.bag ? inventory(v)+'<h3>Thẻ công trình</h3><div class="baggrid">'+v.cards.filter(x=>x.count).map(x=>`<button class="stock-card" data-stock="${x.id}" data-grade="${x.grade}" ${BUILDINGS.get(x.id)!.tier>v.tier.index?"disabled":""}><img class="painted" src="${map.icon(x.id,1)}" alt=""><b>${esc(BUILDINGS.get(x.id)!.name)}</b><small>${GRADES[x.grade]} ×${x.count}</small></button>`).join("")+'</div>':"Cần khởi động lại máy chủ.";
-      on(body,"[data-expand]",expandMode);
-      on(body,"[data-stock]",b=>{tab=undefined;panel();picked=-1;choose(Number(b.dataset.stock),Number(b.dataset.grade));});
-      on(body,"[data-process]",b=>void act({type:"processHerb",herb:Number(b.dataset.process)},"Đã chế thuốc vào kho."));
-    } else bookPanel(body);
+    if (tab === "build") { if (first) buildShell(body); buildList(); } else if (tab === "people") { if (first) peopleShell(body); void peopleList(); } else if (tab === "cult") cultPanel(body); else if (tab === "war") warPanel(body); else if (tab === "pull") pullPanel(body); else bookPanel(body);
     body.scrollTop = top;
   }
 
   // Xây
   const all = [...BUILDINGS.values()], groups = [...new Set(all.map((b) => b.group))];
   function buildShell(body: HTMLElement) {
-    body.innerHTML = `${v.bag?.items[3]?`<button class="wide" data-expand>Mở đất 5 × 5 · Còn ${v.bag.items[3]} thẻ</button>`:""}<div id="land-tools"></div><div id="queue"></div><h3>Thẻ trong kho</h3><input type="search" id="find-card" aria-label="Tìm thẻ công trình" placeholder="Tìm tên, ngành hoặc sản phẩm…" value="${esc(filter.text)}"><div class="row"><select id="terrain" aria-label="Địa hình"><option value="">Mọi địa hình</option>${TERRAINS.map((t, k) => `<option value="${k}"${filter.terrain === String(k) ? " selected" : ""}>Hợp ${t.toLowerCase()}</option>`).join("")}</select><select id="group" aria-label="Ngành"><option value="">Mọi ngành</option>${groups.map((g) => `<option${g === filter.group ? " selected" : ""}>${esc(g)}</option>`).join("")}</select></div><div class="list"></div><button id="fuse">Ghép 3 thẻ thừa lấy 1 thẻ khác</button>`;
+    body.innerHTML = `${v.bag?.items[3]?`<button class="wide" data-expand>Mở đất 5 × 5 · Còn ${v.bag.items[3]} thẻ</button>`:""}<div id="queue"></div><h3>Thẻ trong kho</h3><input type="search" id="find-card" aria-label="Tìm thẻ công trình" placeholder="Tìm tên, ngành hoặc sản phẩm…" value="${esc(filter.text)}"><div class="row"><select id="terrain" aria-label="Địa hình"><option value="">Mọi địa hình</option>${TERRAINS.map((t, k) => `<option value="${k}"${filter.terrain === String(k) ? " selected" : ""}>Hợp ${t.toLowerCase()}</option>`).join("")}</select><select id="group" aria-label="Ngành"><option value="">Mọi ngành</option>${groups.map((g) => `<option${g === filter.group ? " selected" : ""}>${esc(g)}</option>`).join("")}</select></div><div class="list"></div><button id="fuse">Ghép 3 thẻ thừa lấy 1 thẻ khác</button>`;
     on(body,"[data-expand]",expandMode);
-    const tools = body.querySelector<HTMLElement>("#land-tools")!;
-    tools.innerHTML = picked>=0 && !v.land.cells[picked] && !queued(picked) && v.bag ? landTools(v,picked,terrain(picked)) : "";
-    on(tools,"[data-plot]",b=>{
-      const mode=Number(b.dataset.plot), cell=picked;
-      const perform=()=>void act({type:"plot",mode,cell},"Đã cập nhật ô đất.").then(ok=>{if(ok){picked=cell;filter.terrain=String(terrain(cell));drawn=undefined;panel();}});
-      if(mode!==6)return perform();
-      const d=show('<h2>San thành đồng bằng?</h2><p>Dùng một thẻ mở đất. Không thể hoàn tác.</p><div class="row"><button data-close>Hủy</button><button class="main" id="clear-land">San đất</button></div>');
-      on(d,"#clear-land",()=>{d.close();perform();});
-    });
     const change = () => { filter = { text: $<HTMLInputElement>("#find-card").value, group: $<HTMLSelectElement>("#group").value, terrain: $<HTMLSelectElement>("#terrain").value }; shown = PAGE; buildList(); };
     $("#find-card").oninput = change; $("#group").onchange = change; $("#terrain").onchange = change; on(body, "#fuse", () => fuse());
   }
@@ -305,7 +374,7 @@ export async function play(src: Source): Promise<void> {
     const q = v.queue, first = q[0], g = (k: number) => v.goods[k]!.have;
     let wait = ""; if (first && first.left < 0) { const c = costOf(BUILDINGS.get(first.id)!, first.level); if (c.wood > g(WOOD) || c.stone > g(STONE)) wait = `Việc đầu tiên đang chờ thêm ${[c.wood > g(WOOD) && `${num(c.wood - g(WOOD))} gỗ`, c.stone > g(STONE) && `${num(c.stone - g(STONE))} đá`].filter(Boolean).join(", ")}.`; }
     $("#queue").innerHTML = q.length ? `<h3>Hàng chờ: ${q.length} việc</h3><p>${v.hands.build} thợ làm được khoảng ${num(v.hands.build * R.BUILD_OUT)} công mỗi năm. ${wait}</p>${q.slice(0, 5).map((x) => `<button class="line" data-cell="${x.cell}"><span>${esc(BUILDINGS.get(x.id)!.name)}<small>${x.level > 1 ? `Nâng lên cấp ${x.level}` : "Xây mới"}</small></span><em>${num(x.left < 0 ? costOf(BUILDINGS.get(x.id)!, x.level).work : x.left)} công</em></button>`).join("")}` : "<p class=\"hint\">Chọn thẻ rồi chạm hoặc quét lên đất. Đủ gỗ và đá là đặt được ngay.</p>";
-    on($("#queue"), "[data-cell]", (b) => { stop(); picked = Number(b.dataset.cell); map.setMode("tap", picked); if (innerWidth <= 760) { tab = undefined; panel(); } card(); });
+    on($("#queue"), "[data-cell]", (b) => { stop(); picked = Number(b.dataset.cell); map.setMode("tap", picked); tab = undefined;panel();card(); });
     const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replaceAll("đ", "d");
     const query = fold(filter.text.trim());
     const list = v.cards.map((c) => ({ ...c, b: BUILDINGS.get(c.id)! })).filter(({ b }) => (!query || fold(b.name + " " + b.group + " " + does(b)).includes(query)) && (!filter.group || b.group === filter.group) && (!filter.terrain || fits(b, Number(filter.terrain)))).sort((a, z) => (v.paths.open.length ? 0 : Number(z.b.effect === "cho_tu") - Number(a.b.effect === "cho_tu")) || Number(isHome(z.b)) - Number(isHome(a.b)) || Number(z.b.makes === RICE) - Number(a.b.makes === RICE) || z.grade - a.grade || a.id - z.id);
@@ -342,7 +411,7 @@ export async function play(src: Source): Promise<void> {
     try {
       const q = people, r = await src.people(q); if (tab !== "people" || q !== people) return; if (q.page >= r.pages) { people = { ...q, page: 0 }; return void peopleList(); }
       $(".people").innerHTML = (r.people.map((x) => manRow(x, vocText(x, q))).join("") || "<p>Không có ai.</p>") + pager(r);
-      on($(".people"), "[data-who]", (b) => void openPerson(Number(b.dataset.who))); on($(".people"), "[data-page]", (b) => { people = { ...people, page: Number(b.dataset.page) }; void peopleList(); $("aside .body").scrollTop = 0; });
+      on($(".people"), "[data-who]", (b) => void openPerson(Number(b.dataset.who))); on($(".people"), "[data-page]", (b) => { people = { ...people, page: Number(b.dataset.page) }; void peopleList(); $(".people").scrollLeft=0; $("aside .body").scrollTop = 0; });
     } catch (e) { toast(e instanceof Error ? e.message : String(e)); }
   }
   /** Chọn một người từ danh sách, dùng cho quản lý, cưới, dùng thẻ. */
@@ -450,11 +519,12 @@ export async function play(src: Source): Promise<void> {
     const p = v.paths, tu = v.population.realms, slot = p.slots;
     const sites = PATHS.map((n, k) => slot[k] ? `<div class="man">${icon(k+6)}<span><b>${n}</b><small>Chỗ tu cộng +${R.SITE_SPEED_PCT}% tốc độ cho ${slot[k]} người tu hệ này</small></span></div>` : "").join("");
     body.innerHTML = `<h3>${icon(6)} Hệ tu</h3><p class="hint">Người có linh căn từ ${R.WAY_FROM} tuổi tu được ngay, chọn một trong mười hệ ở hồ sơ từng người. Chùa, đạo quán và các chỗ tu khác chỉ cộng tốc độ tu cho người cùng hệ.</p>${sites}${slot[PATHS.length] ? `<p>Chỗ tu chung cộng +${R.SITE_SPEED_PCT}% cho thêm ${slot[PATHS.length]} người mọi hệ.</p>` : ""}
-      <h3>${icon(29)} Bế quan</h3><p class="hint">Người bế quan tu nhanh gấp đôi khi đủ linh thạch, không làm việc khác.</p>${v.secluded.map((id) => `<button class="line" data-sec="${id}"><span id="sec-${id}">Đang bế quan</span><em>Xem</em></button>`).join("") || `<button id="secpick">Chọn người bế quan</button>`}
+      <h3 data-join>${icon(29)} Bế quan</h3><p class="hint">Người bế quan tu nhanh gấp đôi khi đủ linh thạch, không làm việc khác.</p>${v.secluded.map((id) => `<button class="line" data-sec="${id}"><span id="sec-${id}">Đang bế quan</span><em>Xem</em></button>`).join("") || `<button id="secpick">Chọn người bế quan</button>`}
       ${brewHtml()}
       ${v.proposals.length ? `<h3>Xin cưới</h3>${v.proposals.map((x, k) => `<div class="man"><span><b>${esc(x.a.name)} và ${esc(x.b.name)}</b><small>${esc(sub(x.a))}<br>${esc(sub(x.b))}</small></span><button data-yes="${k}" class="main">Cho cưới</button><button data-no="${k}">Không</button></div>`).join("")}` : ""}
-      <h3>Đang ghim ${v.tier.pins.used}/${v.tier.pins.max}</h3>${v.pinned.map((x) => manRow({ ...x, voc: [], row: 0, power: 0 }, x.secluded ? "bế quan" : x.rest ? `nghỉ ${x.rest} năm` : x.way >= 0 ? PATHS[x.way]! : x.rooted ? "chưa có hệ" : "")).join("") || "<p class=\"hint\">Ghim người bạn muốn theo dõi. Người được ghim mới lên cao hơn Trúc Cơ, và chỉ cưới khi bạn đồng ý.</p>"}<button id="seek">Tìm người có linh căn để ghim</button>
+      <h3 data-join>Đang ghim ${v.tier.pins.used}/${v.tier.pins.max}</h3>${v.pinned.map((x) => manRow({ ...x, voc: [], row: 0, power: 0 }, x.secluded ? "bế quan" : x.rest ? `nghỉ ${x.rest} năm` : x.way >= 0 ? PATHS[x.way]! : x.rooted ? "chưa có hệ" : "")).join("") || "<p class=\"hint\">Ghim người bạn muốn theo dõi. Người được ghim mới lên cao hơn Trúc Cơ, và chỉ cưới khi bạn đồng ý.</p>"}<button id="seek">Tìm người có linh căn để ghim</button>
       <h3>Cảnh giới</h3><div class="bars">${tu.map((n, k) => k ? `<span>${REALMS[k]}</span><i><u style="width:${(n / Math.max(1, ...tu.slice(1))) * 100}%"></u></i><b>${num(n)}</b>` : "").join("")}</div>`;
+    sections(body);
     on(body, "[data-brew]", (b) => chooseBrew(Number(b.dataset.brew))); on(body, "[data-mats]", (b) => void buyFor(Number(b.dataset.mats))); on(body, "[data-post]", (b) => { const cell = Number(b.dataset.post); void pick("Ai làm đan sư?", { filter: "cultivators", sort: "realm", voc: 0, page: 0 }, (x) => !x.secluded, (x) => void act({ type: "keeper", cell, id: x.id }, `${x.name} làm đan sư.`).then((ok) => { if (ok) $<HTMLDialogElement>("dialog").close(); })); });
     on(body, "[data-who]", (b) => void openPerson(Number(b.dataset.who))); on(body, "[data-sec]", (b) => void openPerson(Number(b.dataset.sec)));
     for (const id of v.secluded) void src.person(id).then((x) => { const el = body.querySelector(`#sec-${id}`); if (el) el.innerHTML = `${esc(x.name)}<small>${esc(x.realmText)}</small>`; }).catch(() => {});
@@ -515,7 +585,8 @@ export async function play(src: Source): Promise<void> {
       <p id="guess">${guess && asked === key() ? guess : squad.length ? "Đang đánh thử…" : ""}</p><button id="fight" class="main wide"${squad.length && squad.length <= max && !(again && !a.replaysLeft) ? "" : " disabled"}>${squad.length > max ? `Ải này chỉ đi ${max} người` : again && !a.replaysLeft ? "Hết lượt đánh lại hôm nay" : "Xuất quân"}</button>
       <p>Đánh xong, ai mất máu thì giữ số máu còn lại và hồi ${R.HEAL_PCT}% mỗi năm. Mất trên ${R.HEAVY_PCT}% máu là bị thương nặng: không ra trận, không lên kinh nghiệm cho tới khi hồi lại. Người gục có ${R.FALL_DEATH_PCT}% chết thật, còn lại về với ${R.DOWN_LEFT_PCT}% máu. Nhân vật quay ra không chết.</p>
       <h3>${armouryIcon()} Lính</h3><p>${a.soldiers ? `${num(a.soldiers)} lính đang luyện, trang bị cộng ${a.armoury}% công và thủ.` : "Chưa có lính. Xây trại luyện (Bãi Tập Gậy, Bãi Bắn Cung…), dân sẽ tự vào luyện, mạnh dần mỗi năm."}${a.hurt ? ` ${num(a.hurt)} người đang dưỡng thương.` : ""}</p>
-      <h3>${icon(25)} Công pháp của bộ lạc</h3><p>Ai đúng hệ, đủ cảnh giới và linh căn thì tự học. Phẩm Phàm có sẵn, sách khác lấy từ ải hoặc do người từ Trúc Cơ viết lại. Chiêu dùng nhiều trong trận thì mạnh dần, tối đa 150% sức.</p>${v.writers.list.map((x) => `<button class="line" data-who="${x.who.id}"><span>${esc(x.who.name)}<small>Viết sách ${PATHS[x.who.way]} phẩm ${ART_GRADES[x.grade]}, còn ${x.years} năm</small></span><em>Xem</em></button>`).join("")}${a.books.length ? `<details><summary>${a.books.length} cuốn đã có</summary><ul class="traits">${a.books.map((id) => artRow(id).replace("<b>", `<b>${PATHS[ARTS.get(id)!.path]} · `)).join("")}</ul></details>` : ""}`;
+      <h3 data-join>${icon(25)} Công pháp của bộ lạc</h3><p>Ai đúng hệ, đủ cảnh giới và linh căn thì tự học. Phẩm Phàm có sẵn, sách khác lấy từ ải hoặc do người từ Trúc Cơ viết lại. Chiêu dùng nhiều trong trận thì mạnh dần, tối đa 150% sức.</p>${v.writers.list.map((x) => `<button class="line" data-who="${x.who.id}"><span>${esc(x.who.name)}<small>Viết sách ${PATHS[x.who.way]} phẩm ${ART_GRADES[x.grade]}, còn ${x.years} năm</small></span><em>Xem</em></button>`).join("")}${a.books.length ? `<details><summary>${a.books.length} cuốn đã có</summary><ul class="traits">${a.books.map((id) => artRow(id).replace("<b>", `<b>${PATHS[ARTS.get(id)!.path]} · `)).join("")}</ul></details>` : ""}`;
+    sections(body);
     const go = (d: number) => { stage += d; squad = squad!.slice(0, R.TEAM_MAX[chapterOf(stage)]!); panel(); };
     on(body, "#prev", () => go(-1)); on(body, "#next", () => go(1)); on(body, "#best", () => void autoSquad()); on(body, "[data-who]", (b) => void openPerson(Number(b.dataset.who)));
     on(body, "[data-drop]", (b) => { squad!.splice(Number(b.dataset.drop), 1); panel(); }); body.querySelectorAll<HTMLSelectElement>("[data-row]").forEach((s) => { s.onchange = () => { squad![Number(s.dataset.row)]!.row = Number(s.value); panel(); }; });
@@ -565,7 +636,8 @@ export async function play(src: Source): Promise<void> {
       </div></div>${v.bag?festival(v):""}<h3>Rương miễn phí</h3><div class="man">${icon(27)}<span><b>Rương dân sinh ×${v.chests.home}</b><small class="hint">Nhà, ruộng và công trình cơ bản. Có thêm mỗi ${R.HOME_CHEST_YEARS} năm.</small></span><button id="home" class="main"${v.chests.home ? "" : " disabled"}>Mở</button></div>
       <div class="man">${icon(4)}<span><b>Rương nghề ×${v.chests.trade}</b><small class="hint">${R.TRADE_CHEST_CARDS} thẻ, ít nhất ${R.TRADE_CHEST_CHAIN} thẻ theo mặt hàng bạn chọn. Có thêm mỗi ngày thật.</small></span></div><div class="row"><select id="good" aria-label="Mặt hàng">${GOODS.map((x, k) => k > 2 ? `<option value="${k}">${x.name}</option>` : "").join("")}</select><button id="trade" class="main"${v.chests.trade ? "" : " disabled"}>Mở</button></div>
       <h3>Đổi bạc lấy vàng</h3><p>1 vàng giá ${m.goldPrice} bạc. Hôm nay còn đổi được ${m.goldLeftToday} vàng.</p><button id="gold"${Math.min(m.goldLeftToday, Math.floor(m.silver / m.goldPrice)) ? "" : " disabled"}>Đổi ${Math.min(m.goldLeftToday, Math.floor(m.silver / m.goldPrice))} vàng</button>
-      <h3>${icon(29)} Thẻ đang có</h3><p>${v.speedCards.map((s) => `${icon(29)}Tăng tốc ${s.years} năm ×${s.count}`).join(", ")}. Mở một người đang tu để dùng.</p>${traitTags(v.traitCards)}`;
+      <h3 data-join>${icon(29)} Thẻ đang có</h3><p>${v.speedCards.map((s) => `${icon(29)}Tăng tốc ${s.years} năm ×${s.count}`).join(", ")}. Mở một người đang tu để dùng.</p>${traitTags(v.traitCards)}`;
+    sections(body);
     on(body,"[data-altar]",b=>{summoning=b.dataset.altar==="1";pullPanel(body);body.scrollTop=0;});
     on(body,"[data-summon]",b=>{
       const pool=b.dataset.summon==="0"?0:1, times=b.dataset.times==="1"?1:5;
@@ -615,10 +687,11 @@ export async function play(src: Source): Promise<void> {
     const quest = (type: "daily" | "quest") => (x: ClanView["quests"][number], k: number) => x.claimed ? "" : `<div class="man"><span><b>${esc(x.name)}</b><small>${[x.reward.gold && `${good(35)}${x.reward.gold} vàng`, x.reward.pulls && `${icon(4)}${x.reward.pulls} lượt quay`, x.reward.hero !== undefined && `${icon(1)}một ${HERO_GRADES[x.reward.hero]}`, x.reward.cards && `thẻ ${x.reward.cards.map((c) => `<img class="painted" alt="" src="${map.icon(c, 1)}">${BUILDINGS.get(c)!.name}`).join(" và ")}`].filter(Boolean).join(", ")}</small></span><button data-${type}="${k}" class="main"${x.done ? "" : " disabled"}>${x.done ? "Nhận" : "Chưa xong"}</button></div>`;
     const h = v.hands; jobs = v.jobs ?? { farm: 0, gather: 0, build: 0, guard: 0 }; if (!v.jobs) { let left = 100; for (const k of ["farm", "gather", "build"] as const) { jobs[k] = Math.floor((h[k] * 100) / Math.max(1, h.all)); left -= jobs[k]; } jobs.guard = left; }
     const goods = v.goods.map((x, k) => ({ ...x, k })).filter((x) => x.have > 0 || x.k < 3), set = (id: string, name: string, note: string, checked: boolean) => `<label class="switch"><input type="checkbox" id="${id}"${checked ? " checked" : ""}><span>${name}<small>${note}</small></span></label>`;
-    body.innerHTML = `${v.bag?festival(v):""}<h3>Thành tựu · ${v.quests.filter(q=>q.done).length}/${v.quests.length}</h3><div class="achieved">${v.quests.filter(q=>q.claimed).map(q=>`<span>✓ ${esc(q.name)}</span>`).join("")}</div>${v.todo.length ? `<h3>Việc cần bạn</h3><ul class="plain">${v.todo.map((t) => `<li>${esc(t.text)}</li>`).join("")}</ul>` : ""}<h3>Nhiệm vụ hôm nay</h3>${v.daily.map(quest("daily")).join("") || "<p>Đã nhận hết. Sang ngày mới sẽ có tiếp.</p>"}<h3>Cột mốc</h3>${v.quests.map(quest("quest")).join("") || "<p>Đã nhận hết.</p>"}
+    body.innerHTML = `${v.bag?festival(v):""}<h3 data-join>Thành tựu · ${v.quests.filter(q=>q.done).length}/${v.quests.length}</h3><div class="achieved">${v.quests.filter(q=>q.claimed).map(q=>`<span>✓ ${esc(q.name)}</span>`).join("")}</div>${v.todo.length ? `<h3>Việc cần bạn</h3><ul class="plain">${v.todo.map((t) => `<li>${esc(t.text)}</li>`).join("")}</ul>` : ""}<h3>Nhiệm vụ hôm nay</h3>${v.daily.map(quest("daily")).join("") || "<p>Đã nhận hết. Sang ngày mới sẽ có tiếp.</p>"}<h3>Cột mốc</h3>${v.quests.map(quest("quest")).join("") || "<p>Đã nhận hết.</p>"}
       <h3>Chia nghề</h3><p>${num(h.all)} người đang tuổi lao động. Khả năng bị cướp mỗi năm: ${v.raidPct}%.</p>${set("auto", "Quản sự tự chia nghề", "Lo đủ ăn trước, luôn giữ người canh gác.", v.autoJobs)}${JOB_KEYS.map((k) => `<label class="job"><span>${JOBS[k]}</span><output id="o-${k}"></output><input type="range" min="0" max="100" id="j-${k}"></label>`).join("")}
             <h3>Chợ đen</h3><p>Mua bán với bộ lạc khác, giá tốt hơn cửa hàng chung.</p><button id="market" class="wide">Vào chợ đen</button>
-      <h3>${icon(27)} Hàng hóa</h3><p>Cửa hàng chung bán gấp đôi giá gốc và mua lại bằng một phần năm.</p>${goods.map((x) => `<button class="line" data-good="${x.k}">${good(x.k)}<span>${GOODS[x.k]!.name}<small>Kho chứa ${num(x.cap)}</small></span><em>${num(x.have)}</em></button>`).join("")}`;
+      <h3 data-join>${icon(27)} Hàng hóa</h3><p>Cửa hàng chung bán gấp đôi giá gốc và mua lại bằng một phần năm.</p>${goods.map((x) => `<button class="line" data-good="${x.k}">${good(x.k)}<span>${GOODS[x.k]!.name}<small>Kho chứa ${num(x.cap)}</small></span><em>${num(x.have)}</em></button>`).join("")}`;
+    sections(body);
     on(body,"[data-festival]",()=>void act({type:"festival"},"Đã nhận chìa Tử Kim."));
     on(body, "#market", () => void openMarket()); on(body, "[data-daily]", (b) => void act({ type: "daily", index: Number(b.dataset.daily) }, "Đã nhận thưởng.")); on(body, "[data-quest]", (b) => void act({ type: "quest", index: Number(b.dataset.quest) }, (r) => r?.prizes ? prizes("Phần thưởng", r) : toast("Đã nhận thưởng."))); on(body, "[data-good]", (b) => trade(Number(b.dataset.good)));
     const showJobs = () => { for (const k of JOB_KEYS) { $<HTMLInputElement>("#j-" + k).value = String(jobs![k]); $("#o-" + k).textContent = `${jobs![k]}% · ${num(Math.floor((h.all * jobs![k]) / 100))} người`; } }, base = jobs; showJobs();

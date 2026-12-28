@@ -18,12 +18,16 @@ export const fresh = () => ({ lots: [] as Lot[], items: [0,0,0,0,1,0,0,0,0,0], c
 export type Adventure = ReturnType<typeof fresh>;
 export type Special = {type:"expand";x:number;y:number} | { type:"chest"; tier:number } | {type:"festival"} | {type:"plot"; cell:number; mode:number} | {type:"processHerb"; herb:number};
 export const ground = (t: Clan, at: number) => t.extra.cleared.includes(at) || (at>=baseSize(t) && !t.extra.lots[Math.floor((at-baseSize(t))/25)]?.[2]) ? 0 : terrainAt(t.seed,at);
-export function spin(t: Clan, tier: number, sector: number) {
-  const [id,n] = WHEELS[tier]![sector]!;
+/** Cho `n` món mã `id` trong ITEMS. */
+export function give(t: Clan, id: number, n: number) {
   if (id === 10) t.silver += n * CENT;
   else if (id === 11) t.essence += n;
   else if (id === 12) t.freePulls += n;
   else t.extra.items[id]! += n;
+}
+export function spin(t: Clan, tier: number, sector: number) {
+  const [id,n] = WHEELS[tier]![sector]!;
+  give(t, id, n);
   return sector;
 }
 // 1,2 là hai hướng cầu. 3–5 là ba vườn thuốc. 0 thu hồi, 6 san đất.

@@ -199,9 +199,11 @@ export const PULL_SCALE = 5;
 /**
  * Phần nghìn mỗi món: hàng, bạc, nguyên liệu đan, thẻ công trình, nhân vật, thẻ 1 năm, thẻ 5 năm, thẻ thể chất, công pháp, một ô vòng quay hũ (chìa bạc, thẻ vườn, bạc, linh phách).
  * Duc chốt 28/12: tài nguyên (hàng, bạc, nguyên liệu đan) 60%, thẻ công trình 20%, các món còn lại chia 20%. Không có mốc đảm bảo.
- * Ô vòng quay 80 thì 1/8 là bạc (10 phần, tính vào tài nguyên), 7/8 là chìa, thẻ vườn, linh phách (70 phần, tính vào các món khác).
+ * Món cuối là đồ trong túi, chia tiếp theo HU_ITEMS. Trong từng loại, phẩm càng cao càng hiếm: GRADE_PERMILLE, HERO_PERMILLE, BOOK_PERMILLE, thể chất theo weight trong bảng.
  */
-export const PULL_PERMILLE = [360, 130, 100, 200, 40, 35, 10, 15, 30, 80] as const;
+export const PULL_PERMILLE = [360, 140, 100, 200, 40, 35, 10, 15, 30, 70] as const;
+/** Đồ trong túi ra từ hũ: [mã trong ITEMS của adventure.ts, số lượng, phần nghìn trên mỗi lượt quay]. Tổng bằng món cuối của PULL_PERMILLE. Chìa Tử Kim chỉ từ sự kiện. */
+export const HU_ITEMS: readonly (readonly [number, number, number])[] = [[0, 1, 22], [1, 1, 6], [4, 1, 14], [5, 1, 9], [6, 1, 5], [11, 2, 14]];
 /** Công pháp quay ra theo phẩm (Phàm ai cũng có sẵn nên không ra). */
 export const BOOK_PERMILLE = [0, 750, 200, 45, 5] as const;
 export const WHITE_VALUE = [30, 75, 150, 250, 350] as const;

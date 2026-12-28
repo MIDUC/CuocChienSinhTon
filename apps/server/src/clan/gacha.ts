@@ -2,13 +2,13 @@
 import type { Rng } from "@gameque/shared";
 import { ALCHEMY_GOODS, ARTS, B, BUILDINGS, GOODS, type BuildingRow, isHome, isOpen } from "./catalog.js";
 import { actionRng, addCard, count, storeCap, type Clan } from "./clan.js";
-import { ground, spin } from "./adventure.js";
+import { ground, give } from "./adventure.js";
 import { FLAG, newHero, rollCardTrait, setFlag, weighted, type Person } from "./people.js";
 import * as R from "./rules.js";
 
 export type Prize =
   | { kind: "goods"; good: number; count: number } | { kind: "silver"; count: number } | { kind: "building"; id: number; grade: number }
-  | { kind: "hero"; id: number; grade: number } | { kind: "speed"; years: number } | { kind: "trait"; id: number } | { kind: "gold"; count: number } | { kind: "essence"; count: number } | { kind: "gear"; code: number } | { kind: "book"; id: number } | { kind: "wheel"; sector: number };
+  | { kind: "hero"; id: number; grade: number } | { kind: "speed"; years: number } | { kind: "trait"; id: number } | { kind: "gold"; count: number } | { kind: "essence"; count: number } | { kind: "gear"; code: number } | { kind: "book"; id: number } | { kind: "wheel"; sector: number } | { kind: "item"; id: number; count: number };
 
 /** Công trình cơ bản ra từ rương dân sinh, không nằm trong quay chung. */
 /** Xếp theo TERRAINS: đồng bằng, nước, núi. */
@@ -53,7 +53,7 @@ function roll(t: Clan, rng: Rng, kind: number, minGrade = 0): Prize {
     }
     case 4: { const grade = weighted(rng, R.HERO_PERMILLE), p = addHero(t, rng, grade); return { kind: "hero", id: p.id, grade }; }
     case 5: case 6: t.speed[kind - 5] = t.speed[kind - 5]! + 1; return { kind: "speed", years: R.SPEED_YEARS[kind - 5]! };
-    case 9: return { kind: "wheel", sector: spin(t, 0, rng.int(8)) };
+    case 9: { const [id, n] = R.HU_ITEMS[weighted(rng, R.HU_ITEMS.map((x) => x[2]))]!; give(t, id, n); return { kind: "item", id, count: n }; }
     case 8: { const grade = weighted(rng, R.BOOK_PERMILLE), a = rng.pick([...ARTS.values()].filter((x) => x.grade === grade)); t.books = [...t.books, a.id]; return { kind: "book", id: a.id }; }
     default: { const id = rollCardTrait(rng); t.traitCards.push(id); return { kind: "trait", id }; }
   }

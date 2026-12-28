@@ -12,7 +12,6 @@ import { FLAG, KNOWN, ageOf, child, climb, expToFill, isMaxed, newHero, newcomer
 import { clanView, peopleView, personView, type StoredClan } from "../src/clan/play.js";
 import { MAX_EVENTS } from "../src/clan/rules.js";
 import * as R from "../src/clan/rules.js";
-import { WHEELS } from "../src/clan/adventure.js";
 import { record, startReport } from "../src/clan/report.js";
 import { visit } from "../src/clan/bot.js";
 
@@ -164,13 +163,14 @@ describe("tu luyện", () => {
 
 describe("quay chung", () => {
   it("mỗi lượt đúng 1 món: tài nguyên 60%, thẻ công trình 20%, còn lại 20%, không có mốc đảm bảo (Duc chốt 28/12)", () => {
-    const t = newClan(11); t.tier = 1; const n = 20000; let res = 0, card = 0;
+    const t = newClan(11); t.tier = 1; const n = 20000, items = new Map<number, number>(); let res = 0, card = 0;
     for (let k = 0; k < n; k++) {
       const got = pull(t); expect(got).toHaveLength(1); t.people.length = 20; const p = got[0]!;
-      if (p.kind === "goods" || p.kind === "silver" || (p.kind === "wheel" && WHEELS[0]![p.sector]![0] === 10)) res++; else if (p.kind === "building") card++;
+      if (p.kind === "goods" || p.kind === "silver") res++; if (p.kind === "item") items.set(p.id, (items.get(p.id) ?? 0) + 1); else if (p.kind === "building") card++;
     }
     expect(Math.abs(res / n - 0.6)).toBeLessThan(0.015); expect(Math.abs(card / n - 0.2)).toBeLessThan(0.012);
-    expect(R.PULL_PERMILLE.reduce((a, b) => a + b, 0)).toBe(1000);
+    expect(R.PULL_PERMILLE.reduce((a, b) => a + b, 0)).toBe(1000); expect(R.HU_ITEMS.reduce((a, x) => a + x[2], 0)).toBe(R.PULL_PERMILLE[9]);
+    expect(items.get(1)!).toBeLessThan(items.get(0)! / 2); expect(items.has(2)).toBe(false); // chìa vàng hiếm hơn chìa bạc, chìa Tử Kim không ra
   });
   it("quay bằng lượt miễn phí trước, hết vàng thì báo và không đổi gì", () => {
     const t = newClan(11); go(t, { type: "pull", times: 1 }); expect(t.freePulls).toBe(0); t.gold = 0; const before = structuredClone(t);

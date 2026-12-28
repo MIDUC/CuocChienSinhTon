@@ -6,8 +6,8 @@ import { traitTags, toggleTrait } from "./traitTags.js";
 import { loadMonsters, monsterIcon } from "./monsterArt.js";
 import { summonMenu, monsterBook } from "./summoning.js";
 import { gearInfo } from "../../../server/src/clan/gear.js";
-import { inventory, drawMenu, festival, spinResult, landTools, wheelPrize } from "./adventure.js";
-import { MILESTONES } from "../../../server/src/clan/adventure.js";
+import { inventory, drawMenu, festival, spinResult, landTools, itemPrize } from "./adventure.js";
+import { ITEMS, MILESTONES } from "../../../server/src/clan/adventure.js";
 import { collection } from "./relic.js";
 import { essenceReward } from "../../../server/src/clan/relic.js";
 import { gearPrize, equipment, armBadge, armouryIcon } from "./equipment.js";
@@ -18,7 +18,7 @@ import "./clan.css";
 import type { ActionResult, ClanAction } from "../../../server/src/clan/actions.js";
 import type { MarketAction } from "../../../server/src/clan/market-service.js";
 import type { MarketView } from "../../../server/src/clan/market.js";
-import { ARTS, SKILL_NAMES, FURNACES, PILLS, SPIRIT_STONE, ART_GRADES, ART_KINDS, B, BUILDINGS, EFFECTS, GOODS, GRADES, HERO_GRADES, HOMES, PATHS, REALMS, RICE, STONE, TERRAINS, TIER_NAMES, VOCATIONS, WOOD, isHome, isOpen, vocationOf, type BuildingRow } from "../../../server/src/clan/catalog.js";
+import { TRAITS, ARTS, SKILL_NAMES, FURNACES, PILLS, SPIRIT_STONE, ART_GRADES, ART_KINDS, B, BUILDINGS, EFFECTS, GOODS, GRADES, HERO_GRADES, HOMES, PATHS, REALMS, RICE, STONE, TERRAINS, TIER_NAMES, VOCATIONS, WOOD, isHome, isOpen, vocationOf, type BuildingRow } from "../../../server/src/clan/catalog.js";
 import { cellFacing, cellGrade, cellId, cellLevel, costOf, fits } from "../../../server/src/clan/land.js";
 import type { Seat, StageResult } from "../../../server/src/clan/army.js";
 import { ROWS } from "../../../server/src/clan/battle.js";
@@ -642,12 +642,19 @@ export async function play(src: Source): Promise<void> {
 
   // Quay
   let tier=0, summoning=false;
+  /** Tỉ lệ trên mỗi lượt quay hũ: từng nhóm rồi chia tiếp theo phẩm, lấy thẳng từ cấu hình. */
+  function huOdds(): string {
+    const P = R.PULL_PERMILLE, pct = (x: number) => `${(Math.round(x * 100) / 100).toLocaleString("vi")}%`, split = (base: number, w: readonly number[], names: readonly string[]) => { const s = w.reduce((a, b) => a + b, 0); return w.map((x, i) => x ? `<li>${names[i]}<b>${pct((base * x) / s / 10)}</b></li>` : "").join(""); };
+    const traits = [...TRAITS.values()].filter((t) => t.kind !== 2), tw = [traits.filter((t) => !t.holy).reduce((n, t) => n + t.weight, 0), traits.filter((t) => t.holy).reduce((n, t) => n + t.weight, 0)];
+    const group = (name: string, k: number, inner = "") => `<h4>${name}<b>${pct(P[k]! / 10)}</b></h4>${inner ? `<ul class="odds-sub">${inner}</ul>` : ""}`;
+    return `<div class="odds-list">${group("Hàng hóa", 0)}${group("Bạc", 1)}${group("Nguyên liệu đan", 2)}${group("Thẻ công trình", 3, split(P[3]!, R.GRADE_PERMILLE, GRADES))}${group("Nhân vật", 4, split(P[4]!, R.HERO_PERMILLE, HERO_GRADES))}${group("Thẻ tăng tốc 1 năm", 5)}${group("Thẻ tăng tốc 5 năm", 6)}${group("Thẻ thể chất", 7, split(P[7]!, tw, ["Thể chất thường", "Thánh thể"]))}${group("Công pháp", 8, split(P[8]!, R.BOOK_PERMILLE, ART_GRADES))}${group("Chìa, thẻ vườn, linh phách", 9, split(P[9]!, R.HU_ITEMS.map((x) => x[2]), R.HU_ITEMS.map((x) => `${ITEMS[x[0]]} ×${x[1]}`)))}</div>`;
+  }
   function pullPanel(body: HTMLElement) {
     const g = v.gacha, m = v.money, afford = g.free + Math.floor(m.gold / g.cost);
     body.innerHTML = `${v.bag?.draws?`<div class="row"><button data-altar="0" class="${summoning?"":"main"}">Vòng quay</button><button data-altar="1" class="${summoning?"main":""}">Triệu hồi</button></div>`:""}
       ${summoning?summonMenu(v):""}<div ${summoning?"hidden":""}>${v.bag?drawMenu(v,tier):""}<div ${tier?"hidden":""}><h3>${icon(27)} Quà trong hũ</h3><p class="sum"><b>${g.cost}</b> vàng/lượt · <b>${g.items}</b> món${g.free ? ` · <b class="good">${g.free}</b> lượt miễn phí` : ""}</p>
       <div class="row"><button data-pull="1" class="main"${afford ? "" : " disabled"}>Quay 1 lượt</button><button data-pull="10"${afford >= 10 ? "" : " disabled"}>Quay 10 lượt</button></div>
-      <details><summary>Tỉ lệ từng món</summary><div class="bars">${["Hàng hóa", "Bạc", "Nguyên liệu đan", "Thẻ công trình", "Nhân vật", "Thẻ 1 năm", "Thẻ 5 năm", "Thẻ thể chất", "Công pháp", "Một ô vòng quay"].map((n, k) => `<span>${n}</span><i><u style="width:${R.PULL_PERMILLE[k]! / 5}%"></u></i><b>${(R.PULL_PERMILLE[k]! / 10).toLocaleString("vi")}%</b>`).join("")}</div></details>
+      <details><summary>Tỉ lệ từng món</summary>${huOdds()}</details>
       </div></div>${v.bag?festival(v):""}<h3>Rương miễn phí</h3><div class="man">${icon(27)}<span><b>Rương dân sinh ×${v.chests.home}</b><small class="hint">Nhà, ruộng và công trình cơ bản. Có thêm mỗi ${R.HOME_CHEST_YEARS} năm.</small></span><button id="home" class="main"${v.chests.home ? "" : " disabled"}>Mở</button></div>
       <div class="man">${icon(4)}<span><b>Rương nghề ×${v.chests.trade}</b><small class="hint">${R.TRADE_CHEST_CARDS} thẻ, ít nhất ${R.TRADE_CHEST_CHAIN} thẻ theo mặt hàng bạn chọn. Có thêm mỗi ngày thật.</small></span></div><div class="row"><select id="good" aria-label="Mặt hàng">${GOODS.map((x, k) => k > 2 ? `<option value="${k}">${x.name}</option>` : "").join("")}</select><button id="trade" class="main"${v.chests.trade ? "" : " disabled"}>Mở</button></div>
       <h3>Đổi bạc lấy vàng</h3><p>1 vàng giá ${m.goldPrice} bạc. Hôm nay còn đổi được ${m.goldLeftToday} vàng.</p><button id="gold"${Math.min(m.goldLeftToday, Math.floor(m.silver / m.goldPrice)) ? "" : " disabled"}>Đổi ${Math.min(m.goldLeftToday, Math.floor(m.silver / m.goldPrice))} vàng</button>
@@ -664,7 +671,7 @@ export async function play(src: Source): Promise<void> {
       const chosen=tier;
       void act(chosen?{type:"chest",tier:chosen}:{type:"pull",times},r=>{
         // Quay hũ 1 lượt mà trúng ô vòng quay thì cho xem vòng quay; còn lại hiện danh sách quà, mỗi lượt 1 món.
-        const lone=!chosen&&r?.prizes?.length===1?r.prizes[0]![0]:undefined, sectors=chosen?r?.sectors:lone?.kind==="wheel"?[lone.sector]:undefined;
+        const sectors=chosen?r?.sectors:undefined;
         if(!sectors?.length) return prizes("Quay được",r);
         const d=show(spinResult(chosen,sectors));
         const disc=d.querySelector<HTMLElement>(".disc")!;
@@ -694,7 +701,7 @@ export async function play(src: Source): Promise<void> {
       if (x.kind === "building") { const b = BUILDINGS.get(x.id)!; return item(`g${x.grade}`, `<img alt="" src="${map.icon(b.id, 1)}">`, b.name, GRADES[x.grade]!); }
       if (x.kind === "hero") return `<button class="prize g${x.grade + 1}" data-who="${x.id}"><span class="glyph">…</span><b>Người mới</b><small>${HERO_GRADES[x.grade]}</small></button>`;
       if (x.kind === "speed") return item("g2", icon(29), `Tăng tốc ${x.years} năm`, "Thẻ tăng tốc"); if (x.kind === "trait") return traitTags([x]);
-      if (x.kind === "wheel") { const w = wheelPrize(x.sector); return item("g1", w.image, w.name, `×${num(w.count)}`); }
+      if (x.kind === "item") { const w = itemPrize(x.id); return item(x.id === 1 || x.id === 6 ? "g2" : "g1", w.image, w.name, `×${num(x.count)}`); }
       if (x.kind === "book") { const a = ARTS.get(x.id)!; return item(`g${a.grade}`, manual(a), a.name, `Công pháp ${ART_GRADES[a.grade]} · ${PATHS[a.path]}, vào túi`); } return "";
     }).join("")}${[...white].map(([n,k]) => item("",good(n === "Bạc" ? 34 : GOODS.findIndex(g => g.name === n)),n,`×${num(k)}`)).join("")}</div><button data-close class="main">Nhận</button>`);
     d.querySelectorAll<HTMLElement>("[data-who]").forEach((b) => { b.onclick = () => void openPerson(Number(b.dataset.who)); void src.person(Number(b.dataset.who)).then((p) => { b.querySelector("b")!.textContent = p.name; b.querySelector(".glyph")!.outerHTML = portrait(p) || icon(1); b.querySelector("small")!.textContent = `${p.hero} · ${p.root}, tư chất ${p.apt}`; }).catch(() => {}); });

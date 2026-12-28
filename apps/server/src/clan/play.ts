@@ -153,7 +153,7 @@ export function clanView(s: StoredClan, now: number) {
     land: { lots:t.extra.lots.slice(), plots: Object.fromEntries(t.extra.plots), cleared: t.extra.cleared.length, cells: t.cells, runs: t.runs, keepers: t.keepers, parcels },
     queue: t.queue, cards: [...t.cards].map(([key, count]) => ({ id: key >> 3, grade: key & 7, count })), traitCards: t.traitCards.map(card), speedCards: R.SPEED_YEARS.map((years, k) => ({ years, count: t.speed[k]! })),
     paths: { chosen: PATHS.map((_, k) => k), left: pathsLeft(t), open: PATHS.map((_, k) => k).filter((k) => sum.open[k]), slots: sum.slots },
-    gacha: { cost: R.PULL_GOLD, items: R.PULL_ITEMS, free: t.freePulls, pity: t.pity.map((n, k) => Math.max(1, R.PITY[k]! - n)) }, chests: { home: t.homeChests, trade: t.tradeChests },
+    gacha: { cost: R.PULL_GOLD, items: R.PULL_ITEMS, free: t.freePulls }, chests: { home: t.homeChests, trade: t.tradeChests },
     secluded: t.secluded, seclusionSlots: R.SECLUSION_SLOTS, proposals: t.proposals.map(([a, b]) => ({ a: personRow(t, person(t, a)!), b: personRow(t, person(t, b)!) })),
     pinned: t.people.filter((p) => has(p, FLAG.PINNED)).map((p) => personRow(t, p)),
     army: { soldiers: soldiers(t), armoury: armoury(t, sum), hurt: t.people.reduce((n, p) => n + (heavy(p) ? 1 : 0), 0), stage: t.stage, open: Math.min(STAGES, (t.tier + 1) * R.STAGES_PER_CHAPTER), replaysLeft: R.REPLAYS_PER_DAY - t.replays, retreat: t.retreat, books: t.books,

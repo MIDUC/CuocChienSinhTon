@@ -643,9 +643,9 @@ export async function play(src: Source): Promise<void> {
   // Quay
   let tier=0, summoning=false;
   function pullPanel(body: HTMLElement) {
-    const g = v.gacha, m = v.money, afford = g.free + Math.floor(m.gold / g.cost), names = ["nhân vật", "thẻ Thiên phẩm", "thẻ tăng tốc", "thẻ Thần phẩm"];
+    const g = v.gacha, m = v.money, afford = g.free + Math.floor(m.gold / g.cost);
     body.innerHTML = `${v.bag?.draws?`<div class="row"><button data-altar="0" class="${summoning?"":"main"}">Vòng quay</button><button data-altar="1" class="${summoning?"main":""}">Triệu hồi</button></div>`:""}
-      ${summoning?summonMenu(v):""}<div ${summoning?"hidden":""}>${v.bag?drawMenu(v,tier):""}<div ${tier?"hidden":""}><h3>${icon(27)} Quà trong hũ</h3><p class="sum"><b>${g.cost}</b> vàng/lượt · <b>${g.items}</b> món${g.free ? ` · <b class="good">${g.free}</b> lượt miễn phí` : ""}</p><p class="hint">Chắc chắn có trong: ${names.map((n, k) => `${n} ${g.pity[k]} lượt`).join(", ")}.</p>
+      ${summoning?summonMenu(v):""}<div ${summoning?"hidden":""}>${v.bag?drawMenu(v,tier):""}<div ${tier?"hidden":""}><h3>${icon(27)} Quà trong hũ</h3><p class="sum"><b>${g.cost}</b> vàng/lượt · <b>${g.items}</b> món${g.free ? ` · <b class="good">${g.free}</b> lượt miễn phí` : ""}</p>
       <div class="row"><button data-pull="1" class="main"${afford ? "" : " disabled"}>Quay 1 lượt</button><button data-pull="10"${afford >= 10 ? "" : " disabled"}>Quay 10 lượt</button></div>
       <details><summary>Tỉ lệ từng món</summary><div class="bars">${["Hàng hóa", "Bạc", "Nguyên liệu đan", "Thẻ công trình", "Nhân vật", "Thẻ 1 năm", "Thẻ 5 năm", "Thẻ thể chất", "Công pháp", "Một ô vòng quay"].map((n, k) => `<span>${n}</span><i><u style="width:${R.PULL_PERMILLE[k]! / 5}%"></u></i><b>${(R.PULL_PERMILLE[k]! / 10).toLocaleString("vi")}%</b>`).join("")}</div></details>
       </div></div>${v.bag?festival(v):""}<h3>Rương miễn phí</h3><div class="man">${icon(27)}<span><b>Rương dân sinh ×${v.chests.home}</b><small class="hint">Nhà, ruộng và công trình cơ bản. Có thêm mỗi ${R.HOME_CHEST_YEARS} năm.</small></span><button id="home" class="main"${v.chests.home ? "" : " disabled"}>Mở</button></div>

@@ -196,8 +196,12 @@ export const PINS = [5, 10, 15, 20, 25] as const;
 export const PULL_GOLD = 100, PULL_ITEMS = 1, MAX_PULLS = 10;
 /** Bản lưu 13 trở về trước: lượt miễn phí còn dư nhân bấy nhiêu, để không ai bị trừ. */
 export const PULL_SCALE = 5;
-/** Phần nghìn mỗi món: hàng, bạc, nguyên liệu đan, thẻ công trình, nhân vật, thẻ 1 năm, thẻ 5 năm, thẻ thể chất, công pháp, một ô vòng quay hũ (chìa bạc, thẻ vườn, bạc, linh phách). Vòng quay giữ 1/6 như khi mỗi lượt có 5 món và 1 ô vòng quay. */
-export const PULL_PERMILLE = [375, 125, 83, 125, 42, 33, 8, 8, 34, 167] as const;
+/**
+ * Phần nghìn mỗi món: hàng, bạc, nguyên liệu đan, thẻ công trình, nhân vật, thẻ 1 năm, thẻ 5 năm, thẻ thể chất, công pháp, một ô vòng quay hũ (chìa bạc, thẻ vườn, bạc, linh phách).
+ * Duc chốt 28/12: tài nguyên (hàng, bạc, nguyên liệu đan) 60%, thẻ công trình 20%, các món còn lại chia 20%. Không có mốc đảm bảo.
+ * Ô vòng quay 80 thì 1/8 là bạc (10 phần, tính vào tài nguyên), 7/8 là chìa, thẻ vườn, linh phách (70 phần, tính vào các món khác).
+ */
+export const PULL_PERMILLE = [360, 130, 100, 200, 40, 35, 10, 15, 30, 80] as const;
 /** Công pháp quay ra theo phẩm (Phàm ai cũng có sẵn nên không ra). */
 export const BOOK_PERMILLE = [0, 750, 200, 45, 5] as const;
 export const WHITE_VALUE = [30, 75, 150, 250, 350] as const;
@@ -208,8 +212,8 @@ export const HERO_APT = [0, 10, 25, 45] as const;
 export const HERO_ROOTS = [[0, 0, 10, 40, 35, 15], [0, 5, 40, 45, 10, 0], [0, 35, 55, 10, 0, 0], [1, 0, 0, 0, 0, 0]] as const;
 /** Đã tu sẵn bấy nhiêu % quãng đường Luyện Khí. */
 export const HERO_EXP_PCT = [0, 20, 50, 90] as const;
-/** Số lượt chắc chắn có: nhân vật, thẻ Thiên phẩm, thẻ tăng tốc, thẻ Thần phẩm. Hai mốc tới cùng lượt thì mốc sau lùi sang lượt kế (trễ tối đa 3 lượt). */
-export const PITY = [5, 10, 10, 40] as const, PITY_EARLY = 0;
+/** Bộ đếm mốc đảm bảo cũ (nhân vật, thẻ Thiên phẩm, thẻ tăng tốc, thẻ Thần phẩm). Duc bỏ mốc đảm bảo 28/12; chỉ còn để bản lưu đọc đúng chỗ. */
+export const PITY = [5, 10, 10, 40] as const;
 export const SPEED_YEARS = [1, 5] as const;
 
 // ── Rương miễn phí ──

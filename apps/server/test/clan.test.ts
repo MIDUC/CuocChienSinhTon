@@ -12,6 +12,7 @@ import { FLAG, KNOWN, ageOf, child, climb, expToFill, isMaxed, newHero, newcomer
 import { clanView, peopleView, personView, type StoredClan } from "../src/clan/play.js";
 import { MAX_EVENTS } from "../src/clan/rules.js";
 import * as R from "../src/clan/rules.js";
+import { WHEELS } from "../src/clan/adventure.js";
 import { record, startReport } from "../src/clan/report.js";
 import { visit } from "../src/clan/bot.js";
 
@@ -162,15 +163,14 @@ describe("tu luyện", () => {
 });
 
 describe("quay chung", () => {
-  it("mỗi lượt đúng 1 món, khoảng 41% vật phẩm (ngoài ô vòng quay) là đồ trắng, không vượt mốc đảm bảo quá 3 lượt", () => {
-    const t = newClan(11); t.tier = 1; let white = 0, all = 0; const last = [0, 0, 0, 0], worst = [0, 0, 0, 0];
-    for (let k = 1; k <= 4000; k++) {
-      const got = pull(t); expect(got).toHaveLength(1); all += got.filter((p) => p.kind !== "wheel").length; t.people.length = 20;
-      const hit = [got.some((p) => p.kind === "hero"), got.some((p) => p.kind === "building" && p.grade >= 3), got.some((p) => p.kind === "speed"), got.some((p) => p.kind === "building" && p.grade >= 4)];
-      hit.forEach((ok, i) => { worst[i] = Math.max(worst[i]!, k - last[i]!); if (ok) last[i] = k; }); white += got.filter((p) => p.kind === "goods" || p.kind === "silver").length;
+  it("mỗi lượt đúng 1 món: tài nguyên 60%, thẻ công trình 20%, còn lại 20%, không có mốc đảm bảo (Duc chốt 28/12)", () => {
+    const t = newClan(11); t.tier = 1; const n = 20000; let res = 0, card = 0;
+    for (let k = 0; k < n; k++) {
+      const got = pull(t); expect(got).toHaveLength(1); t.people.length = 20; const p = got[0]!;
+      if (p.kind === "goods" || p.kind === "silver" || (p.kind === "wheel" && WHEELS[0]![p.sector]![0] === 10)) res++; else if (p.kind === "building") card++;
     }
-    worst.forEach((n, i) => expect(n).toBeLessThanOrEqual(R.PITY[i]! + 3)); // hai mốc trùng lượt thì mốc sau lùi tối đa 3 lượt
-    expect(white / all).toBeGreaterThan(0.36); expect(white / all).toBeLessThan(0.46); // 1 món mỗi lượt mà mốc đảm bảo giữ 5/10/10/40 lượt nên đồ đảm bảo chiếm nhiều chỗ, đồ trắng còn khoảng 41%
+    expect(Math.abs(res / n - 0.6)).toBeLessThan(0.015); expect(Math.abs(card / n - 0.2)).toBeLessThan(0.012);
+    expect(R.PULL_PERMILLE.reduce((a, b) => a + b, 0)).toBe(1000);
   });
   it("quay bằng lượt miễn phí trước, hết vàng thì báo và không đổi gì", () => {
     const t = newClan(11); go(t, { type: "pull", times: 1 }); expect(t.freePulls).toBe(0); t.gold = 0; const before = structuredClone(t);

@@ -48,25 +48,20 @@ function roll(t: Clan, rng: Rng, kind: number, minGrade = 0): Prize {
     case 2: return goods(rng.pick(ALCHEMY_GOODS));
     case 3: {
       const grade = Math.max(minGrade, weighted(rng, R.GRADE_PERMILLE)), b = rng.pick(others(t));
-      addCard(t, b.id, grade); if (grade >= 3) t.pity[1] = 0; if (grade >= 4) t.pity[3] = 0;
+      addCard(t, b.id, grade);
       return { kind: "building", id: b.id, grade };
     }
-    case 4: { const grade = weighted(rng, R.HERO_PERMILLE), p = addHero(t, rng, grade); t.pity[0] = 0; return { kind: "hero", id: p.id, grade }; }
-    case 5: case 6: t.speed[kind - 5] = t.speed[kind - 5]! + 1; t.pity[2] = 0; return { kind: "speed", years: R.SPEED_YEARS[kind - 5]! };
+    case 4: { const grade = weighted(rng, R.HERO_PERMILLE), p = addHero(t, rng, grade); return { kind: "hero", id: p.id, grade }; }
+    case 5: case 6: t.speed[kind - 5] = t.speed[kind - 5]! + 1; return { kind: "speed", years: R.SPEED_YEARS[kind - 5]! };
     case 9: return { kind: "wheel", sector: spin(t, 0, rng.int(8)) };
     case 8: { const grade = weighted(rng, R.BOOK_PERMILLE), a = rng.pick([...ARTS.values()].filter((x) => x.grade === grade)); t.books = [...t.books, a.id]; return { kind: "book", id: a.id }; }
     default: { const id = rollCardTrait(rng); t.traitCards.push(id); return { kind: "trait", id }; }
   }
 }
-/** Một lượt quay ra PULL_ITEMS món (giờ là 1). Tới gần mốc đảm bảo thì món đó nhường cho phần đảm bảo. */
+/** Một lượt quay ra PULL_ITEMS món (giờ là 1), đúng theo tỉ lệ PULL_PERMILLE, không có mốc đảm bảo. */
 export function pull(t: Clan): Prize[] {
   const rng = actionRng(t), out: Prize[] = [];
-  for (let k = 0; k < R.PITY.length; k++) t.pity[k] = t.pity[k]! + 1;
-  const due = (k: number) => t.pity[k]! >= R.PITY[k]! - R.PITY_EARLY;
-  for (let k = 0; k < R.PULL_ITEMS; k++) {
-    const left = R.PULL_ITEMS - k, must = ([[3, 3, 4], [1, 3, 3], [0, 4, 0], [2, 5, 0]] as const).filter(([i]) => due(i) && !(i === 1 && due(3)));
-    out.push(must.length >= left ? roll(t, rng, must[0]![1], must[0]![2]) : roll(t, rng, weighted(rng, R.PULL_PERMILLE)));
-  }
+  for (let k = 0; k < R.PULL_ITEMS; k++) out.push(roll(t, rng, weighted(rng, R.PULL_PERMILLE)));
   count(t, "pulls");
   return out;
 }

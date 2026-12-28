@@ -11,10 +11,58 @@ const list=get("list");
 let current=0,elapsed=0,last=0,running=true,speed=1,keys:number[]=[];
 const art=(k:number)=>k>=201?ARTS.get(k):undefined;
 const nameOf=(k:number)=>art(k)?.name??originals[k]!;
+const marked=get("marked") as HTMLInputElement;
+const memo=get("memo") as HTMLTextAreaElement;
+const only=get("only") as HTMLInputElement;
+const all=[...originals.map((_,i)=>i),...additions.map(a=>a.id)];
+const reviews=new Map<number,{checked:boolean;note:string}>();
+const storageKey=(k:number)=>"dien-vo.review.v1."+k;
+for(const k of all){
+  try{
+    const data=JSON.parse(localStorage.getItem(storageKey(k))??"null");
+    if(typeof data?.checked==="boolean"&&typeof data?.note==="string")reviews.set(k,data);
+  }catch{get("saved").textContent="Không đọc được ghi chú trên máy.";}
+}
+function updateCount(){
+  get("count").textContent=String(all.filter(k=>reviews.get(k)?.checked).length);
+  (get("export") as HTMLButtonElement).disabled=!all.some(k=>{
+    const r=reviews.get(k);return r?.checked||r?.note.trim();
+  });
+}
+function decorate(b:HTMLButtonElement){
+  const k=Number(b.value),r=reviews.get(k);
+  const badge=r?.checked?"✓":r?.note.trim()?"✎":"";
+  b.dataset.badge=badge;
+  b.title=r?.note||nameOf(k);
+  b.setAttribute("aria-label",nameOf(k)+(r?.checked?", cần vẽ lại":badge?", có ghi chú":""));
+}
+function save(){
+  const data={checked:marked.checked,note:memo.value};
+  reviews.set(current,data);
+  try{
+    localStorage.setItem(storageKey(current),JSON.stringify(data));
+    get("saved").textContent="Đã lưu trên trình duyệt này";
+  }catch{get("saved").textContent="Chỉ lưu tạm. Hãy tải ghi chú trước khi đóng.";}
+  updateCount();
+  const active=list.querySelector<HTMLButtonElement>('[aria-pressed=true]');
+  if(active)decorate(active);
+  if(only.checked&&keys.includes(current)!==data.checked)select();
+}
+function download(){
+  const lines=all.flatMap(k=>{
+    const r=reviews.get(k);
+    if(!r?.checked&&!r?.note.trim())return [];
+    return [(r.checked?"[✓] ":"[ ] ")+nameOf(k)+" (#"+k+")",r.note.trim(),""];
+  });
+  const url=URL.createObjectURL(new Blob(["\uFEFF",lines.join("\n")],{type:"text/plain;charset=utf-8"}));
+  const link=document.createElement("a");link.href=url;link.download="ghi-chu-dien-vo.txt";link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 function play(on:boolean){
   running=on;get("play").textContent=on?"Tạm dừng":"Phát tiếp";
 }
 function choose(k:number){
+  marked.checked=reviews.get(k)?.checked??false;memo.value=reviews.get(k)?.note??"";
   current=k;elapsed=0;play(true);
   const a=art(k);
   get("title").textContent=nameOf(k);
@@ -25,9 +73,17 @@ function choose(k:number){
 function select(){
   const p=Number(filter.value);
   keys=[...(p===-1?originals.map((_,i)=>i):[]),...additions.filter(a=>p===-1||a.path===p).map(a=>a.id)];
+  if(only.checked)keys=keys.filter(k=>reviews.get(k)?.checked);
+  (get("next") as HTMLButtonElement).disabled=!keys.length;
+  if(!keys.length){list.innerHTML="<p>Không có chiêu phù hợp. Bỏ lọc để xem tất cả.</p>";return;}
   list.innerHTML=keys.map(k=>`<button value="${k}">${spiritIcon(k)}<span>${nameOf(k)}</span></button>`).join("");
-  list.querySelectorAll("button").forEach(b=>b.onclick=()=>choose(Number(b.value)));
-  list.scrollTop=0;choose(keys[0]!);
+  list.querySelectorAll("button").forEach(b=>{decorate(b);b.onclick=()=>{
+    choose(Number(b.value));
+    if(matchMedia("(max-width:860px)").matches)get("title").scrollIntoView({block:"start"});
+  };});
+  list.scrollTop=0;choose(keys.includes(current)?current:keys[0]!);
+  const selected=list.querySelector<HTMLButtonElement>('[aria-pressed=true]');
+  if(selected)list.scrollTop=Math.max(0,selected.offsetTop-list.offsetTop-8);
 }
 function frame(now:number){
   const ms=duration(current),period=ms+440;
@@ -49,7 +105,8 @@ function frame(now:number){
 async function start(){
   await Promise.all([loadSpirit(),loadScenes()]);
   filter.innerHTML='<option value="-1">Tất cả · '+(originals.length+additions.length)+'</option>'+PATHS.map((p,i)=>'<option value="'+i+'">Hệ '+p+'</option>').join("");
-  filter.onchange=select;select();
+  marked.onchange=save;memo.oninput=save;only.onchange=select;
+  get("export").onclick=download;updateCount();filter.onchange=select;select();
   get("play").onclick=()=>play(!running);
   get("again").onclick=()=>choose(current);
   get("speed").onchange=e=>{speed=Number((e.target as HTMLSelectElement).value);};

@@ -13,8 +13,23 @@ button:hover,button[aria-pressed=true]{border-color:#217365;background:#d4e9dc}
 #list button{display:flex;align-items:center;flex-direction:column;padding:5px 3px 9px;line-height:1.2;font-size:13px}
 img{width:min(100%,76px);aspect-ratio:1;object-fit:contain}footer{flex-wrap:wrap}
 @media(max-width:860px){main{display:block;padding:12px}section{position:sticky;top:0;background:#f5efdf;padding:6px 0;z-index:1}aside{margin-top:16px}#list{max-height:48vh;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}canvas{margin:6px 0;max-height:40vh;object-fit:contain}button,select{font-size:12px;padding:8px 6px}#note{font-size:13px;margin:4px 0}footer{gap:4px}#play{min-width:75px}}
+.review{border-top:1px solid #d5c7ac;padding-top:10px}
+label{display:flex;gap:7px;align-items:center;font-size:14px;font-weight:650;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;margin:0;cursor:pointer}
+#saved{color:#596a60;font-size:12px;text-align:right;max-width:60%}
+textarea{display:block;font:inherit;font-size:14px;width:100%;resize:vertical;background:#fffbf3;border:1px solid #cebea1;color:inherit;padding:9px 12px;border-radius:10px;margin-top:8px}
+textarea:focus{outline:2px solid #217365}
+.tools{margin-top:12px;flex-wrap:wrap}
+#export{padding:6px 9px;font-size:13px}
+button:disabled{opacity:.55;cursor:default}
+#list button{position:relative}
+#list button:not([data-badge=""])::after{content:attr(data-badge);position:absolute;top:4px;right:4px;background:#ae442c;color:white;border-radius:50%;width:20px;line-height:20px}
+#list button[data-badge="✎"]::after{background:#386f69}
+#list p{grid-column:1/-1;font-size:14px}
+@media(max-width:860px){section{position:static}textarea{font-size:16px}#list{max-height:55vh}}
 </style><main><section><small id="type">Bộ lạc tu tiên</small><h1 id="title">Đang chuẩn bị võ đài…</h1>
 <canvas width="1200" height="675" id="stage"></canvas>
 <input aria-label="Thời điểm" id="time" type="range" min="0" max="1000" value="0">
-<footer><button id="play">Tạm dừng</button><button id="again">Xem lại</button><select id="speed" aria-label="Tốc độ"><option value=".25">×0.25</option><option value=".5">×0.5</option><option value="1" selected>×1</option><option value="2">×2</option></select><button id="next">Chiêu sau ›</button></footer><p id="note"></p></section>
-<aside><header><h2>Diễn võ</h2><select id="path" aria-label="Hệ tu"></select></header><div id="list"></div></aside></main><script type="module" src="./src/clan/preview.ts"></script></html>
+<footer><button id="play">Tạm dừng</button><button id="again">Xem lại</button><select id="speed" aria-label="Tốc độ"><option value=".25">×0.25</option><option value=".5">×0.5</option><option value="1" selected>×1</option><option value="2">×2</option></select><button id="next">Chiêu sau ›</button></footer><p id="note"></p><div class="review"><div class="row"><label><input id="marked" type="checkbox">Cần vẽ lại</label><span id="saved" role="status"></span></div>
+<textarea id="memo" rows="2" aria-label="Ghi chú cho chiêu đang xem" placeholder="Ghi chú cho chiêu này… Ví dụ: tia sét mảnh hơn, thêm nhánh nhỏ."></textarea></div></section>
+<aside><header><h2>Diễn võ</h2><select id="path" aria-label="Hệ tu"></select></header><div class="row tools"><label><input type="checkbox" id="only"><span>Chỉ xem đã tích (<span id="count">0</span>)</span></label><button id="export" disabled>Tải ghi chú ↓</button></div><div id="list"></div></aside></main><script type="module" src="./src/clan/preview.ts"></script></html>

@@ -6,14 +6,14 @@ import type { BuildingRow, ArtRow } from "../../../server/src/clan/catalog.js";
 const sheets = {
   skills: [new URL("./atlas/skills.webp", import.meta.url),[313,627,941],[313,627,941]],
   adventure: [new URL("./atlas/adventure.webp", import.meta.url),[318,627,926],[302,615,931]],
-  gear: [new URL("./atlas/gear.png", import.meta.url), [250,501,751,1002], [251,502,752,999]],
-  v2: [new URL("./atlas/v2.png", import.meta.url), [204,414,619,831,1041], [206,408,621,832,1030]],
-  villageback: [new URL("./atlas/villageback.png", import.meta.url), [244,492,743,995], [245,471,719,970]],
-  v2back: [new URL("./atlas/v2back.png", import.meta.url), [204,412,621,830,1037], [204,407,622,833,1032]],
-  village: [new URL("./atlas/village.png", import.meta.url), [243,491,743,995], [244,471,719,970]],
-  scenery: [new URL("./atlas/scenery.png", import.meta.url), [304,617,929], [303,599,899]],
-  goods: [new URL("./atlas/goods.png", import.meta.url), [205,407,617,828,1043], [206,416,622,827,1033]],
-  symbols: [new URL("./atlas/symbols.png", import.meta.url), [208,414,626,827,1038], [205,412,622,822,1029]],
+  gear: [new URL("./atlas/gear.webp", import.meta.url), [250,501,751,1002], [251,502,752,999]],
+  v2: [new URL("./atlas/v2.webp", import.meta.url), [204,414,619,831,1041], [206,408,621,832,1030]],
+  villageback: [new URL("./atlas/villageback.webp", import.meta.url), [244,492,743,995], [245,471,719,970]],
+  v2back: [new URL("./atlas/v2back.webp", import.meta.url), [204,412,621,830,1037], [204,407,622,833,1032]],
+  village: [new URL("./atlas/village.webp", import.meta.url), [243,491,743,995], [244,471,719,970]],
+  scenery: [new URL("./atlas/scenery.webp", import.meta.url), [304,617,929], [303,599,899]],
+  goods: [new URL("./atlas/goods.webp", import.meta.url), [205,407,617,828,1043], [206,416,622,827,1033]],
+  symbols: [new URL("./atlas/symbols.webp", import.meta.url), [208,414,626,827,1038], [205,412,622,822,1029]],
 } as const;
 type Sheet = keyof typeof sheets;
 const urls = new Map<string, string>();

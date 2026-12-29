@@ -129,9 +129,9 @@ describe("công trình", () => {
     expect([t.goods[WOOD], t.goods[STONE], events.built, t.cards.get(B.field * 8)]).toEqual([0,0,2,cards-2]);
     expect(stepYear(t).built).toBe(0);
   });
-  it("thiếu vật liệu không trừ thẻ hay tạo việc chờ", () => {
+  it("đặt thẻ không cần vật liệu: hết gỗ đá vẫn đặt được, chỉ trừ thẻ (Duc 29/12)", () => {
     const t = newClan(4), at = spot(t, B.store); t.goods[WOOD] = t.goods[STONE] = 0;
-    expect(() => go(t, { type: "place", id: B.store, grade: 0, cells: [at] })).toThrow("Không đủ vật liệu"); expect([t.queue.length, t.cards.get(B.store * 8)]).toEqual([0, 1]);
+    go(t, { type: "place", id: B.store, grade: 0, cells: [at] }); expect([t.queue.length, t.cards.get(B.store * 8) ?? 0, t.goods[WOOD], t.goods[STONE]]).toEqual([0, 0, 0, 0]);
   });
 });
 

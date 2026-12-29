@@ -135,7 +135,8 @@ export function tally(seed: number, cells: readonly number[], runs: readonly num
 }
 /** Gỗ, đá, công để đưa công trình lên cấp `level` (1 là xây mới). */
 export function costOf(b: BuildingRow, level: number): { wood: number; stone: number; work: number } {
-  if (level===1 && isHome(b)) return {wood:0,stone:0,work:0};
+  // Duc 28/12: đặt thẻ (cấp 1) không tốn vật liệu, chỉ nâng cấp mới tốn.
+  if (level===1) return {wood:0,stone:0,work:0};
   const [wood, stone, work] = isHome(b) ? R.HOME_COST : R.COST[level - 1]!, k = b.id === B.apartment ? R.APARTMENT_COST_TIMES : 1;
   return { wood: wood * k, stone: stone * k, work: work * k };
 }

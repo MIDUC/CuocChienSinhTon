@@ -32,7 +32,7 @@ test("Thẻ mở 25 ô liền cạnh, giữ chỉ mục khi lưu và lên cấp"
   expect(clanView(s,0).land.lots.length).toBe(6);
   expect(decode(encode(t,s.report)).clan).toEqual(t);
 });
-test("Nhà ở chỉ trừ thẻ, dỡ không sinh gỗ đá và công trình khác vẫn tính phí",()=>{
+test("Đặt thẻ nào cũng chỉ trừ thẻ, dỡ không sinh gỗ đá; nâng cấp mới tính phí",()=>{
   const {t,use}=village();
   const at=t.cells.findIndex((x,k)=>!x&&!ground(t,k));
   addCard(t,B.house); const n=t.cards.get(B.house*8)!;
@@ -41,5 +41,5 @@ test("Nhà ở chỉ trừ thẻ, dỡ không sinh gỗ đá và công trình kh
   expect(t.cards.get(B.house*8)??0).toBe(n-1);
   use({type:"demolish",cells:[at]});
   expect(t.goods.slice(1,3)).toEqual([0,0]);
-  expect(costOf(BUILDINGS.get(B.field)!,1).wood).toBeGreaterThan(0);
+  expect(costOf(BUILDINGS.get(B.field)!,1).wood).toBe(0); expect(costOf(BUILDINGS.get(B.field)!,2).wood).toBeGreaterThan(0);
 });

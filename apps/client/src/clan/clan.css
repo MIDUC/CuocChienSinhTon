@@ -93,7 +93,7 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 .tribe dialog .head .villager{width:clamp(60px,20vw,100px);border-radius:16px;background-color:#efe6d2}
 
 /* Các hình dùng chung giữa thanh điều hướng, kho, chợ và bảng công pháp. */
-.tribe .map{background:#f5f0de url("./atlas/valley.png") center/cover}
+.tribe .map{background:#f5f0de url("./atlas/valley.webp") center/cover}
 .tribe .painted{width:36px;height:36px;object-fit:contain;vertical-align:middle;flex:none;pointer-events:none}
 .tribe nav{background:#fff9eaf5;border:1px solid #b89a62;padding:5px;gap:3px}
 .tribe nav button{display:grid;justify-items:center;gap:2px;padding:4px;font-size:13px}
@@ -428,3 +428,19 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 @keyframes floatQi{0%{opacity:0}45%{opacity:.75}100%{opacity:0;bottom:56%}}
 @media(prefers-reduced-motion:reduce){.cultivated::before,.cultivated::after{animation:none}}
 .disc span em{font:600 10px system-ui;font-style:normal;color:#7a4b16;background:#fff8e6d0;border-radius:6px;padding:0 3px;line-height:1.2}
+/* Màn chờ khi vào game */
+.loading{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:radial-gradient(circle at 50% 40%,#fbf6e6,#e6dbbd);color:#3d3420;text-align:center;padding:20px;z-index:50}
+.loading .ring{width:56px;height:56px;border-radius:50%;border:5px solid #d8c79a;border-top-color:#0d6b55;animation:gq-spin 1s linear infinite}
+.loading b{font-size:18px}
+.loading i{display:block;width:min(260px,70vw);height:8px;border-radius:99px;background:#d8c79a;overflow:hidden}
+.loading u{display:block;height:100%;width:0;background:#0d6b55;transition:width .3s}
+.loading small{color:#6b5d3d;max-width:280px}
+@keyframes gq-spin{to{transform:rotate(360deg)}}
+/* Bảng chia tab thay cho kéo ngang */
+.tribe .sec-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 8px;position:sticky;top:0;z-index:2}
+.tribe .sec-tabs button{flex:0 0 auto;padding:6px 14px;border-radius:999px;border:1px solid #cdb988;background:#fbf5e3;color:#5a4a2a;font-weight:600}
+.tribe .sec-tabs button[aria-selected=true]{background:#0d6b55;border-color:#0d6b55;color:#fff}
+.tribe .sections.tabbed{display:block;height:auto;overflow:visible}
+.tribe .sections.tabbed>section{width:auto;max-width:none;flex:none;overflow:visible}
+.tribe .sections.tabbed>section[hidden]{display:none}
+.tribe dialog .sections.tabbed>section>h3:first-child{display:none}

@@ -1,4 +1,4 @@
-import { ground } from "./adventure.js";
+import { baseSize, ground } from "./adventure.js";
 /**
  * Người chơi máy: tự xây, tự tu, tự đánh ải bằng đúng luật và đúng thao tác của người chơi, không được cho thêm gì.
  * Dùng cho `pnpm sim:bo-lac` và cho các bộ lạc máy trong game thật (`npc-service.ts`). Hàm thuần, cùng đầu vào cùng kết quả.
@@ -13,12 +13,13 @@ import { ARTS, B, BUILDINGS, FURNACES, GOODS, PATHS, PILLS, RICE, STONE, WOOD, i
 import { families, foodNeed, nextTier, pathsLeft, person, storeCap, sumOf, stream, type Clan, type YearLog } from "./clan.js";
 import { realmCap, tried, yearsLeft } from "./cultivate.js";
 import { allowed, pinned } from "./gacha.js";
-import { cellId, cellLevel, fits, isVein } from "./land.js";
+import { cellId, cellLevel, fits, isVein, openEdges } from "./land.js";
 import { band, closed, quotaLeft, tradable, type TradeInput } from "./market.js";
 import { FLAG, KNOWN, ageOf, has, isMaxed, rootKind, suits, type Person } from "./people.js";
 import { YEAR_MS, runYears, type StoredClan } from "./play.js";
 import { dailyQuests, quests } from "./quests.js";
 import * as R from "./rules.js";
+import { cannotSit, hallSeats, isClosed, seatOfId, sitters } from "./hall.js";
 
 const blankLog = (): YearLog => ({ births: 0, deaths: 0, starved: 0, settlers: 0, weddings: 0, built: 0, fed: 100, pills: 0, burst: 0, events: [] });
 const speedOf = (p: Person) => p.apt * R.ROOT_SPEED[rootKind(p.roots)]!;
@@ -34,6 +35,8 @@ export function visit(t: Clan, buildHomes = true): void {
   while (t.tradeChests) go({ type: "tradeChest", good: 19 });
   if (t.goldBought < R.GOLD_PER_DAY && t.silver > R.SILVER_PER_GOLD[t.tier]! * 200 * R.CENT) go({ type: "buyGold", count: R.GOLD_PER_DAY - t.goldBought });
   while (t.freePulls || t.gold >= R.PULL_GOLD) if (!go({ type: "pull", times: 1 })) break;
+  // Thẻ mở đất (lên cấp tặng): mở mảnh gần làng nhất.
+  for (let k = 0; k < 8 && t.extra.items[3]; k++) { const [x, y] = openEdges(baseSize(t) / 100, t.extra.lots).sort(([a, b], [c, d]) => a * a + b * b - c * c - d * d)[0] ?? []; if (x === undefined || !go({ type: "expand", x, y: y! })) break; }
   buildUp(t, go);
   tend(t, go);
   campaign(t, go);
@@ -89,12 +92,17 @@ function tend(t: Clan, go: (a: ClanAction) => unknown): void {
   for (const id of new Set(t.books)) { const a = ARTS.get(id)!, to = rooted.filter((p) => !cannotTeach(p, a)).sort((x, y) => y.realm - x.realm || y.layer - x.layer)[0]; if (to) go({ type: "teach", id: to.id, art: id }); }
   // Người Trúc Cơ sắp già mà hết đường lên thì để lại sách cho đời sau.
   for (const p of t.people) if (p.realm >= 2 && !t.secluded.includes(p.id) && yearsLeft(t, p) < 60 && yearsLeft(t, p) > 26) go({ type: "write", id: p.id, grade: 2 });
+  // Chỗ tu trong công trình: xếp người cảnh giới cao, hợp hệ, chưa bế quan vào cho đủ chỗ.
+  t.cells.forEach((_, at) => {
+    const free = hallSeats(t, at) - sitters(t, at).length; if (free <= 0) return;
+    rooted.filter((p) => !isClosed(t, p.id) && !cannotSit(t, p, at)).sort((x, y) => y.realm - x.realm || y.layer - x.layer).slice(0, free).forEach((p) => go({ type: "sit", cell: at, id: p.id, on: true }));
+  });
   const able = rooted.filter((p) => has(p, FLAG.PINNED) && p.realm > 0 && p.realm < 5 && suits(p, p.way) && !(isMaxed(p) && p.realm >= realmCap(p)));
   const next = nextTier(t), short = next && next.have < next.need && next.realm <= 2 ? next.realm : 0;
   // Thiếu người Trúc Cơ để lên cấp thì ưu tiên người gần tới nhất, đủ rồi mới dồn cho người cao nhất.
   const value = (p: Person) => (short ? (p.realm < short ? 1e7 : 0) : 0) + p.realm * 1e6 + (yearsLeft(t, p) > 40 || p.realm > 2 ? 5e5 : 0) + speedOf(p) + p.layer * 500, pick = able.sort((a, b) => value(b) - value(a))[0];
   if (!pick) return;
-  if (!t.secluded.includes(pick.id)) { for (const id of t.secluded) go({ type: "seclude", id, on: false }); go({ type: "seclude", id: pick.id, on: true }); }
+  if (!t.secluded.includes(pick.id) && seatOfId(t, pick.id) < 0) { for (const id of t.secluded) go({ type: "seclude", id, on: false }); go({ type: "seclude", id: pick.id, on: true }); }
   brewFor(t, pick, go);
   for (const trait of [...t.traitCards]) go({ type: "trait", id: pick.id, trait });
   for (const [k, years] of R.SPEED_YEARS.entries()) while (t.speed[k] && person(t, pick.id)) if (!go({ type: "speed", id: pick.id, years, count: 1 })) break;

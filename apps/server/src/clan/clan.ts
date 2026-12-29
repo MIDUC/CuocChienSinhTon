@@ -14,6 +14,7 @@ import { afterCultivate, cultivateYear, discover } from "./cultivate.js";
 import { cellFacing, cellGrade, cellId, cellLevel, costOf, pack, strengths, tally, terrainAt, type Tally } from "./land.js";
 import { FLAG, activeFx, ageOf, child, has, hasFx, lifeOf, newcomer, related, rootKind, setFlag, type Person } from "./people.js";
 import * as R from "./rules.js";
+import { cannotSit, hallAt, hallSeats, isClosed, isHall, sitters, tidyHalls } from "./hall.js";
 
 /** Tỉ lệ nghề người chơi đặt, tổng 100. */
 export interface Jobs { farm: number; gather: number; build: number; guard: number }
@@ -43,6 +44,8 @@ export interface Clan {
   morale: number;
   paths: number[];
   secluded: number[];
+  /** Chỗ tu trong công trình: từng cặp [ô, mã người] (hall.ts). */
+  halls: number[];
   /** Người được ghim xin cưới, chờ người chơi quyết. */
   proposals: [number, number][];
   jobs?: Jobs;
@@ -99,7 +102,7 @@ export function newClan(seed: number): Clan {
   const s = seed >>> 0, size = R.TIERS[0].parcels * R.PARCEL_CELLS;
   const t: Clan = {
     seed: s, year: 0, tier: 0, nextId: 1, nextFamily: 1, people: [], cells: Array<number>(size).fill(0), runs: Array<number>(size).fill(0), keepers: Array<number>(size).fill(0), queue: [], cards: new Map(),
-    goods: GOODS.map(() => 0), silver: R.START_SILVER * R.CENT, gold: 0, morale: R.MORALE_START, paths: [], secluded: [], proposals: [], doors: true, autoStone: true, autoRice: true,
+    goods: GOODS.map(() => 0), silver: R.START_SILVER * R.CENT, gold: 0, morale: R.MORALE_START, paths: [], secluded: [], halls: [], proposals: [], doors: true, autoStone: true, autoRice: true,
     freePulls: 1, pity: R.PITY.map(() => 0), speed: R.SPEED_YEARS.map(() => 0), traitCards: [], extra: fresh(), essence: 0, relics: initialRelics(), owners: emptyOwners(), gear: starter(), worn: new Map(), homeChests: 1, tradeChests: 0, nonce: 0, goldBought: 0, dailyClaimed: 0, dayStart: COUNTERS.map(() => 0), questClaimed: 0, counters: COUNTERS.map(() => 0),
     stage: 0, replays: 0, team: [], retreat: R.RETREAT_DEFAULT, books: [], pills: PILLS.map(() => 0), brews: [], writings: [], traded: 0, bought: GOODS.map(() => 0), sold: GOODS.map(() => 0),
   };
@@ -231,11 +234,14 @@ export function keeperPct(b: BuildingRow, p: Person | undefined): number {
 }
 /** Công trình quan trọng được xếp người trước. */
 const urgency = (b: BuildingRow): number => FURNACES.has(b.id) ? -1 : b.makes === RICE ? 0 : b.makes === WOOD || b.makes === STONE ? 1 : b.effect === "cho_tu" ? 2 : 3;
-export const canKeep = (t: Clan, p: Person): boolean => isAdult(p, t.year) && !t.secluded.includes(p.id) && !t.writings.some((x) => x.id === p.id);
+export const canKeep = (t: Clan, p: Person): boolean => isAdult(p, t.year) && !isClosed(t, p.id) && !t.writings.some((x) => x.id === p.id);
 export function fillKeepers(t: Clan): void {
   const alive = byId(t), busy = new Set<number>();
+  tidyHalls(t, alive);
+  // Duc 29/12: công trình tốc độ tu và chỗ tu không còn người quản lý. Ai đang quản lý thì được cho vào tu nếu hợp hệ và còn chỗ, không thì về làm việc khác.
+  t.keepers.forEach((id, at) => { if (!id || !hallAt(t, at)) return; const p = alive.get(id); t.keepers[at] = 0; if (p && !cannotSit(t, p, at) && sitters(t, at).length < hallSeats(t, at)) { t.halls = t.halls.filter((_, k, a) => k % 2 === 0 ? a[k + 1] !== id : a[k] !== id); t.halls.push(at, id); } });
   t.keepers.forEach((id, at) => { const p = alive.get(id); if (!id) return; if (!p || !t.cells[at] || !canKeep(t, p) || (!p.realm && FURNACES.has(cellId(t.cells[at]!)))) t.keepers[at] = 0; else busy.add(id); });
-  const empty = t.cells.map((cell, at) => at).filter((at) => t.cells[at] && !t.keepers[at] && !isHome(BUILDINGS.get(cellId(t.cells[at]!))!));
+  const empty = t.cells.map((cell, at) => at).filter((at) => t.cells[at] && !t.keepers[at] && !isHome(BUILDINGS.get(cellId(t.cells[at]!))!) && !isHall(BUILDINGS.get(cellId(t.cells[at]!))));
   if (!empty.length) return;
   const free = t.people.filter((p) => !busy.has(p.id) && canKeep(t, p));
   empty.sort((a, b) => urgency(BUILDINGS.get(cellId(t.cells[a]!))!) - urgency(BUILDINGS.get(cellId(t.cells[b]!))!) || a - b);
@@ -271,7 +277,7 @@ interface Site { at: number; b: BuildingRow; level: number }
 const sitesOf = (t: Clan): Site[] => t.cells.flatMap((cell, at) => cell ? [{ at, b: BUILDINGS.get(cellId(cell))!, level: cellLevel(cell) - 1 }] : []);
 const crewSum = (sites: readonly Site[], good: number, crew: readonly number[]) => sites.reduce((n, s) => n + (s.b.makes === good ? crew[s.level]! : 0), 0);
 export interface Hands { all: number; farm: number; gather: number; build: number; guard: number }
-export const workforce = (t: Clan): number => t.people.reduce((n, p) => n + (isAdult(p, t.year) && !t.secluded.includes(p.id) ? 1 : 0), 0);
+export const workforce = (t: Clan): number => t.people.reduce((n, p) => n + (isAdult(p, t.year) && !isClosed(t, p.id) ? 1 : 0), 0);
 /** Số người mỗi nghề: theo tỉ lệ người chơi đặt, hoặc tự chia: đủ ăn trước, đủ canh gác, còn lại xây và khai thác. */
 export function handsOf(t: Clan, sites: readonly Site[] = sitesOf(t)): Hands {
   const all = workforce(t), j = t.jobs;
@@ -306,7 +312,8 @@ function produce(t: Clan, rng: Rng, hands: Hands, sites: Site[], sum: Tally, log
     const { b, at, level } = s;
     if (isHome(b)) { t.runs[at] = 100; continue; }
     if (FURNACES.has(b.id)) continue; // brewYear lo
-    let run = keeperPct(b, alive.get(t.keepers[at]!));
+    // Chỗ tu chạy khi có người ngồi tu (Duc 29/12), không cần người quản lý.
+    let run = isHall(b) ? (sitters(t, at).length ? 100 : 0) : keeperPct(b, alive.get(t.keepers[at]!));
     const scale = (n: number) => share(share(Math.floor((n * R.SCALE[level]!) / 10), power[at]!), run);
     if (b.needs && run) {
       const each = Math.floor(R.INPUT_VALUE / b.needs.length); let ratio = 100;
@@ -445,6 +452,7 @@ export function remove(t: Clan, gone: ReadonlySet<number>, alive: ReadonlyMap<nu
   t.owners = t.owners.map(id => gone.has(id) ? 0 : id);
   t.people = t.people.filter((p) => !gone.has(p.id));
   t.secluded = t.secluded.filter((id) => !gone.has(id));
+  t.halls = t.halls.filter((_, k, a) => !gone.has(k % 2 ? a[k]! : a[k + 1]!));
   t.proposals = t.proposals.filter((x) => !x.some((id) => gone.has(id)));
   t.writings = t.writings.filter((x) => !gone.has(x.id));
   t.team = t.team.filter((s) => !gone.has(s.id));

@@ -6,6 +6,7 @@ import { changeGear, type GearAction } from "./gear.js";
 import { GameError } from "../game/model.js";
 import { B, BUILDINGS, FIRST_SITE, FURNACES, GOODS, WOOD, STONE, PATHS, SPIRIT_STONE, TERRAINS, TIER_NAMES, TRAITS, isHome } from "./catalog.js";
 import { setBrew, takePills } from "./alchemy.js";
+import { seatOfId, sit } from "./hall.js";
 import { chooseArt, setWriting, teach, writing } from "./books.js";
 import { runStage, type Seat, type StageResult } from "./army.js";
 import { actionRng, addCard, finishBuilding, bonusOf, byId, canKeep, canWed, families, gain, pathsLeft, person, remove, storeCap, sumOf, wed, type Clan, type Jobs, type YearLog } from "./clan.js";
@@ -22,7 +23,7 @@ export type ClanAction = Summon | Special | RelicAction | GearAction
   | { type: "fuse"; cards: { id: number; grade: number; count: number }[]; want: number }
   | { type: "jobs"; jobs: Jobs | null } | { type: "settings"; doors?: boolean; autoStone?: boolean; autoRice?: boolean }
   | { type: "paths"; paths: number[] } | { type: "way"; id: number; way: number } | { type: "hold"; id: number; on: boolean } | { type: "trial"; id: number; way: number }
-  | { type: "seclude"; id: number; on: boolean } | { type: "break"; id: number } | { type: "manual"; id: number; on: boolean }
+  | { type: "seclude"; id: number; on: boolean } | { type: "sit"; cell: number; id: number; on: boolean } | { type: "break"; id: number } | { type: "manual"; id: number; on: boolean }
   | { type: "pin"; id: number; on: boolean } | { type: "wed"; a: number; b: number } | { type: "proposal"; a: number; b: number; accept: boolean } | { type: "dismiss"; id: number }
   | { type: "pull"; times: number } | { type: "homeChest" } | { type: "tradeChest"; good: number } | { type: "speed"; id: number; years: number; count: number } | { type: "trait"; id: number; trait: number }
   | { type: "buyGold"; count: number } | { type: "buyStone"; count: number } | { type: "buy"; good: number; count: number } | { type: "sell"; good: number; count: number }
@@ -82,6 +83,7 @@ function move(t: Clan, from: number, to: number): void {
   if (!fits(a, ground(t, to)) || (b && !fits(b, ground(t, from)))) fail("Địa hình ô mới không hợp với công trình.");
   t.cells = t.cells.slice();
   for (const list of [t.cells, t.runs, t.keepers]) [list[from], list[to]] = [list[to]!, list[from]!];
+  t.halls = t.halls.map((x, k) => k % 2 ? x : x === from ? to : x === to ? from : x);
   t.brews = t.brews.map((x) => ({ ...x, cell: x.cell === from ? to : x.cell === to ? from : x.cell }));
 }
 function demolish(t: Clan, cells: number[]): void {
@@ -93,7 +95,7 @@ function demolish(t: Clan, cells: number[]): void {
     if (t.brews.some((x) => x.cell === at)) setBrew(t, at, -1);
     const cell = t.cells[at]!, b = BUILDINGS.get(cellId(cell))!;
     for (let k = 1; k <= cellLevel(cell); k++) { const c = costOf(b, k); gain(t, 1, c.wood * R.REFUND_PCT, cap); gain(t, 2, c.stone * R.REFUND_PCT, cap); }
-    addCard(t, b.id, cellGrade(cell)); t.runs[at] = 0; t.keepers[at] = 0;
+    addCard(t, b.id, cellGrade(cell)); t.runs[at] = 0; t.keepers[at] = 0; t.halls = t.halls.filter((_, k, l) => (k % 2 ? l[k - 1] : l[k]) !== at);
   }
   t.cells = next;
 }
@@ -133,6 +135,7 @@ function setWay(t: Clan, p: Person, way: number): void {
 function seclude(t: Clan, p: Person, on: boolean): void {
   if (!on) { t.secluded = t.secluded.filter((id) => id !== p.id); return; }
   if (t.secluded.includes(p.id)) return;
+  if (seatOfId(t, p.id) >= 0) fail("Người này đang tu trong một công trình. Cho ra trước.");
   if (p.realm < 1 || p.way < 0) fail("Người này chưa bước vào con đường tu luyện.");
   if (writing(t, p.id)) fail("Người này đang viết sách. Cho dừng viết trước.");
   if (isMaxed(p) && p.realm >= realmCap(p)) fail("Người này không lên cao hơn được nữa.");
@@ -210,6 +213,7 @@ export function act(t: Clan, a: ClanAction, log: YearLog): ActionResult {
       return { match: trial(p, a.way) };
     }
     case "seclude": seclude(t, who(t, a.id), a.on); return {};
+    case "sit": inside(t, a.cell); sit(t, a.cell, who(t, a.id), a.on); return {};
     case "break": return { broke: breakNow(t, who(t, a.id), log) };
     case "manual": setFlag(who(t, a.id), FLAG.MANUAL, a.on); return {};
     case "pin": pinOne(t, who(t, a.id), a.on); return {};

@@ -6,6 +6,7 @@ import { actionRng, count, person, remove, byId, share, stream, type Clan, type 
 import type { Tally } from "./land.js";
 import { FLAG, KNOWN, TRIED_SHIFT, activeFx, ageOf, climb, expNeed, has, hasFx, healOne, heavy, isMaxed, wound, lifeOf, rollTrait, rootKind, setFlag, suits, sumFx, type Person } from "./people.js";
 import * as R from "./rules.js";
+import { hallBonus, isClosed } from "./hall.js";
 
 /** Cảnh giới cao nhất người này lên được lúc này. */
 export function realmCap(p: Person): number {
@@ -27,6 +28,7 @@ export function placeBonus(sum: Tally, key: "speed" | "breaks" | "slots", way: n
   return Math.floor((max * Math.min(own, sum[key][way]! + shared)) / own);
 }
 /** Tốc độ tu công trình cộng cho một hệ: công trình tốc độ tu cộng chỗ tu của hệ đó. */
+/** Cách cũ: công trình tốc độ tu chia đều cho mọi người tu. Từ 29/12 chỉ người ngồi tu mới được (hallBonus), giữ hàm cho bản lưu cũ và kiểm thử. */
 export const speedBonus = (sum: Tally, way: number, tuPeople: readonly number[]): number => placeBonus(sum, "speed", way, tuPeople) + placeBonus(sum, "slots", way, tuPeople);
 export function peopleByWay(t: Clan): number[] { const n = PATHS.map(() => 0); for (const p of t.people) if (p.realm > 0 && p.way >= 0) n[p.way]!++; return n; }
 
@@ -71,8 +73,9 @@ export function cultivateOne(t: Clan, rng: Rng, p: Person, speed: number, place:
     p.realm = 1; p.layer = 1; p.exp = 0; return undefined;
   }
   if (!isMaxed(p)) {
-    const closed = t.secluded.includes(p.id), leak = p.traits.length ? sumFx(activeFx(p), "leak") : 0;
-    p.exp += yearExp(p, { speed, closed, stonePct: closed ? payStones(t, p) : 0, art: heartExp(p) }, spouseBonus(t, p)) - share(p.exp, leak);
+    const closed = isClosed(t, p.id), leak = p.traits.length ? sumFx(activeFx(p), "leak") : 0;
+    // Ngồi tu trong công trình cũng là bế quan nhưng không đốt linh thạch; chỉ chỗ bế quan chung mới dùng linh thạch.
+    p.exp += yearExp(p, { speed, closed, stonePct: t.secluded.includes(p.id) ? payStones(t, p) : 0, art: heartExp(p) }, spouseBonus(t, p)) - share(p.exp, leak);
     climb(p);
   }
   if (!isMaxed(p) || p.realm >= realmCap(p) || has(p, FLAG.MANUAL) || p.hurt) return undefined; // chờ đầy máu mới đột phá
@@ -86,7 +89,7 @@ function seated(t: Clan): Set<number> {
   return out;
 }
 export function cultivateYear(t: Clan, sum: Tally, log: YearLog): void {
-  const rng = stream(t, 0x3c6ef372), seats = seated(t), ways = peopleByWay(t), speed = PATHS.map((_, w) => speedBonus(sum, w, ways)), breaks = PATHS.map((_, w) => placeBonus(sum, "breaks", w, ways));
+  const rng = stream(t, 0x3c6ef372), seats = seated(t), ways = peopleByWay(t), breaks = PATHS.map((_, w) => placeBonus(sum, "breaks", w, ways));
   const dead = new Set<number>(), pens = new Set(t.writings.map((x) => x.id));
   for (const p of t.people) {
     if (!p.roots) continue;
@@ -95,7 +98,7 @@ export function cultivateYear(t: Clan, sum: Tally, log: YearLog): void {
     }
     if (pens.has(p.id)) continue; // đang viết sách
     if (!seats.has(p.id)) { if (p.rest > 0) p.rest--; continue; }
-    const was = p.realm, r = cultivateOne(t, rng, p, speed[p.way]!, breaks[p.way]!);
+    const was = p.realm, r = cultivateOne(t, rng, p, hallBonus(t, p), breaks[p.way]!);
     if (!was && p.realm === 1 && has(p, FLAG.PINNED)) log.events.push({ kind: "realm", who: p, n: 1 });
     if (r) report(t, p, r, log);
     if (r === "death") dead.add(p.id);
@@ -144,7 +147,7 @@ export function trial(p: Person, way: number): boolean {
 }
 /** Dùng thẻ tăng tốc: tua `years` năm tu cho một người, người đó già đi đúng bấy nhiêu tuổi. */
 export function speedUp(t: Clan, p: Person, years: number, sum: Tally, log: YearLog): void {
-  const rng = actionRng(t), ways = peopleByWay(t), speed = speedBonus(sum, p.way, ways), place = placeBonus(sum, "breaks", p.way, ways);
+  const rng = actionRng(t), ways = peopleByWay(t), speed = hallBonus(t, p), place = placeBonus(sum, "breaks", p.way, ways);
   for (let k = 0; k < years; k++) {
     p.born--; healOne(p);
     const r = cultivateOne(t, rng, p, speed, place);

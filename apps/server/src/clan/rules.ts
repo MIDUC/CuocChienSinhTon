@@ -108,6 +108,8 @@ export const TU_SERVE_DIV = 4;
 export const FIRST_SLOTS = [6, 8, 10, 12, 15] as const, MAIN_SLOTS = [12, 18, 30, 45, 60] as const;
 /** Chỗ tu (chùa, đạo quán…) không còn là điều kiện để tu: chỉ cộng tốc độ tu cho người cùng hệ, phục vụ đủ số chỗ ở trên. Đề xuất, cộng dồn với công trình tốc độ tu. */
 export const SITE_SPEED_PCT = 30;
+/** Duc 29/12: người vào tu trong công trình tốc độ tu hoặc chỗ tu được tu nhanh thêm bấy nhiêu % theo cấp 1–5 (cấp nào được bấy nhiêu người). Cộng thêm phần bế quan. */
+export const HALL_PCT = [20, 25, 30, 40, 50] as const;
 export const VEIN_TIMES = 2; // ô linh mạch
 /** Hệ số quy mô theo cấp công trình, ×10: cho hàng làm ra và bạc. */
 export const SCALE = [10, 16, 30, 45, 60] as const;

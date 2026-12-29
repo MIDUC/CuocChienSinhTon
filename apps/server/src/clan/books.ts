@@ -6,6 +6,7 @@ import { activeArt, canLearn, grown } from "./fighters.js";
 import { cellId } from "./land.js";
 import type { Person } from "./people.js";
 import * as R from "./rules.js";
+import { isClosed } from "./hall.js";
 
 const fail = (why: string): never => { throw new GameError(why); };
 const running = (t: Clan, id: number): boolean => t.cells.some((c, at) => c && cellId(c) === id && t.runs[at]! > 0);
@@ -54,7 +55,7 @@ export function setWriting(t: Clan, p: Person, grade: number): void {
   if (!grade) { t.writings = t.writings.filter((x) => x.id !== p.id); return; }
   if (!canWrite(p)) fail("Phải từ Trúc Cơ mới viết sách được.");
   if (grade > p.realm) fail("Phẩm này cần cảnh giới cao hơn mới viết được.");
-  if (t.secluded.includes(p.id)) fail("Người này đang bế quan.");
+  if (isClosed(t, p.id)) fail("Người này đang bế quan.");
   if (writing(t, p.id)) fail("Người này đang viết sách rồi.");
   if (t.writings.length >= R.WRITERS[t.tier]!) fail(`Cấp này chỉ có ${R.WRITERS[t.tier]} người viết sách cùng lúc.`);
   if (!writable(p.way, grade).length) fail("Hệ này chưa có sách phẩm đó.");

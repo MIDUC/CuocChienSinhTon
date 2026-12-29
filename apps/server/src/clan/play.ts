@@ -16,6 +16,7 @@ import { dailyQuests, quests } from "./quests.js";
 import { eventText, record, startReport, type Report } from "./report.js";
 import { STAGES } from "./stages.js";
 import * as R from "./rules.js";
+import { hallBonus, isClosed, seatOfId } from "./hall.js";
 
 export const YEAR_MS = R.TICKS_PER_YEAR * TICK_MS;
 export const MAX_CATCHUP_YEARS = Math.floor(MAX_CATCHUP_TICKS / R.TICKS_PER_YEAR);
@@ -45,7 +46,7 @@ export function personRow(t: Clan, p: Person) {
   return {
     id: p.id, name: nameOf(t.seed, p.id, p.sex, p.surname), sex: p.sex, age: ageOf(p, t.year), hero: p.hero ? HERO_GRADES[p.hero - 1]! : null,
     rooted: p.roots > 0, root: seen ? ROOT_KINDS[rootKind(p.roots)]! : null, apt: seen ? p.apt : null,
-    realm: p.realm, realmText: realmText(p), way: p.way, pathKnown: p.roots > 0, pinned: has(p, FLAG.PINNED), secluded: t.secluded.includes(p.id), rest: p.rest, keeps: keeps < 0 ? null : keeps,
+    realm: p.realm, realmText: realmText(p), way: p.way, pathKnown: p.roots > 0, pinned: has(p, FLAG.PINNED), secluded: isClosed(t, p.id), hall: seatOfId(t, p.id), rest: p.rest, keeps: keeps < 0 ? null : keeps,
     hurt: p.hurt, writes: t.writings.find((x) => x.id === p.id)?.grade ?? 0, soldier: has(p, FLAG.SOLDIER) ? ARMS[p.arm]! : null, drill: p.drill,
   };
 }
@@ -74,7 +75,7 @@ export function personView(t: Clan, id: number) {
     suits: row.pathKnown ? PATHS.map((_, k) => k).filter((k) => suits(p, k)) : null, tried: PATHS.map((_, k) => k).filter((k) => tried(p, k)), hold: has(p, FLAG.HOLD), manual: has(p, FLAG.MANUAL),
     cultivation: active ? { layer: p.layer, exp: p.exp, need: expNeed(p), ready: isMaxed(p), canRise: p.realm < realmCap(p), fails: p.fails, /** % chết nếu đột phá hỏng. */ deathPct: p.realm >= R.TRIBULATION_FROM && !has(p, FLAG.SUMMONED) ? R.TRIBULATION_DEATH_PCT : 0,
       // Tốc độ và tỉ lệ sẽ lộ ra có đúng hệ hay không nên chỉ báo khi đã biết hệ hợp.
-      perYear: sure ? yearExp(p, { speed: speedBonus(sum, p.way, ways), closed, stonePct: closed ? R.STONE_PCT : 0, art: heartExp(p) }) : null, chance: sure && p.realm > 0 ? breakChance(p, placeBonus(sum, "breaks", p.way, ways)) : null } : null,
+      perYear: sure ? yearExp(p, { speed: hallBonus(t, p), closed, stonePct: t.secluded.includes(p.id) ? R.STONE_PCT : 0, art: heartExp(p) }) : null, chance: sure && p.realm > 0 ? breakChance(p, placeBonus(sum, "breaks", p.way, ways)) : null } : null,
     /** Đan trong kho uống được ngay, và số Phá Cảnh Đan đã uống sẵn. */
     pills: PILLS.flatMap((x, k) => t.pills[k] && !cannotTake(p, x) ? [k] : []), aid: p.aid,
     // Tuổi thọ còn lại chỉ là ước chừng: người ghim thì biết còn khoảng mấy chục năm.
@@ -89,7 +90,7 @@ export function peopleView(t: Clan, q: PeopleQuery) {
   const m = muster(t), keepers = new Set(t.keepers), adult = (p: Person) => ageOf(p, t.year) >= R.WORK_FROM;
   const ok: Record<PeopleQuery["filter"], (p: Person) => boolean> = {
     all: () => true, pinned: (p) => has(p, FLAG.PINNED), rooted: (p) => p.roots > 0, cultivators: (p) => p.realm > 0, adults: adult, children: (p) => !adult(p),
-    single: (p) => !p.spouse && ageOf(p, t.year) >= R.WED_FROM, free: (p) => adult(p) && !keepers.has(p.id) && !t.secluded.includes(p.id),
+    single: (p) => !p.spouse && ageOf(p, t.year) >= R.WED_FROM, free: (p) => adult(p) && !keepers.has(p.id) && !isClosed(t, p.id),
     fighters: (p) => !cannotFight(t, p), soldiers: (p) => has(p, FLAG.SOLDIER),
   };
   // Người chưa đo thì xếp như chưa rõ, để thứ tự không làm lộ tư chất.
@@ -160,7 +161,7 @@ export function clanView(s: StoredClan, now: number) {
     morale: t.morale, hands, autoJobs: !t.jobs, jobs: t.jobs ?? null, raidPct: raidPct(t, hands, sum), settings: { doors: t.doors, autoStone: t.autoStone, autoRice: t.autoRice },
     /** Mỗi ô một số: 0 trống, còn lại là mã × 64 + phẩm × 8 + cấp. runs là % đang chạy. */
     bag: { draws:t.extra.draws.slice(), dry:t.extra.dry.slice(), items: t.extra.items.slice(), event: t.extra.event, stage:t.stage, gear:t.gear.slice(), relics:t.relics.slice(), essence:t.essence },
-    land: { lots:t.extra.lots.slice(), plots: Object.fromEntries(t.extra.plots), cleared: t.extra.cleared.length, cells: t.cells, runs: t.runs, keepers: t.keepers, parcels },
+    land: { lots:t.extra.lots.slice(), plots: Object.fromEntries(t.extra.plots), cleared: t.extra.cleared.length, cells: t.cells, runs: t.runs, keepers: t.keepers, halls: t.halls, parcels },
     queue: t.queue, cards: [...t.cards].map(([key, count]) => ({ id: key >> 3, grade: key & 7, count })), traitCards: t.traitCards.map(card), speedCards: R.SPEED_YEARS.map((years, k) => ({ years, count: t.speed[k]! })),
     paths: { chosen: PATHS.map((_, k) => k), left: pathsLeft(t), open: PATHS.map((_, k) => k).filter((k) => sum.open[k]), slots: sum.slots },
     gacha: { cost: R.PULL_GOLD, items: R.PULL_ITEMS, free: t.freePulls }, chests: { home: t.homeChests, trade: t.tradeChests },

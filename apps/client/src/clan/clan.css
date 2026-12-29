@@ -500,3 +500,7 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M4 22 C20 8 60 14 100 10 S170 4 197 14 C199 24 196 40 192 48 C150 56 120 46 80 54 S20 58 6 50 C1 40 2 30 4 22Z' fill='%23a3261a'/%3E%3Cpath d='M20 16 C70 12 130 10 185 12' stroke='%23d9533f' stroke-width='3' fill='none' stroke-opacity='.6'/%3E%3C/svg%3E") center/100% 100% no-repeat;
   color:#ffe9b0;box-shadow:none
 }
+/* Chỗ tu trong công trình */
+.tribe .card .hall{display:grid;gap:6px;margin:6px 0}
+.tribe .card .hall .man{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;border:1px solid #e0d3ad;border-radius:8px;background:#fffaf0}
+.tribe .card .hall .man button{padding:4px 10px;min-height:0;font-size:13px}

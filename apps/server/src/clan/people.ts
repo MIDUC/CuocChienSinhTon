@@ -228,4 +228,4 @@ export function climb(p: Person): void {
   while (p.layer < R.LAYERS && p.exp >= expNeed(p)) { p.exp -= expNeed(p); p.layer++; }
   if (p.layer === R.LAYERS) p.exp = Math.min(p.exp, expNeed(p));
 }
-export const realmText = (p: Person): string => p.realm === 0 ? (p.roots && p.way >= 0 ? "Khai Linh" : REALMS[0]) : p.realm === REALMS.length - 1 ? REALMS[p.realm]! : `${REALMS[p.realm]} tầng ${p.layer}`;
+export const realmText = (p: Person): string => p.realm === 0 ? (p.roots && (p.way >= 0 || p.exp > 0) ? "Khai Linh" : REALMS[0]) : p.realm === REALMS.length - 1 ? REALMS[p.realm]! : `${REALMS[p.realm]} tầng ${p.layer}`;

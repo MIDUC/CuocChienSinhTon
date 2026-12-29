@@ -203,3 +203,10 @@ Tài khoản: `POST /api/auth/password` `{password, next}` đổi mật khẩu v
 - Người có linh căn hoặc nhân vật quay được không cưới ngẫu nhiên; từ `MATCH_FROM` (30) tuổi tự tìm người hợp theo điểm ẩn `matchScore` (phẩm, linh căn, ngộ tính, tuổi lệch ≤ 10) rồi gửi lời xin cưới.
 - Khai Ngộ Đan (Ngộ tính +5 mãi mãi) chỉ ra từ hũ: 10% của nhóm nguyên liệu đan. Công pháp ở hũ 3% → 5% (Hoàng 3,9%, Huyền 0,95%, Địa và Thiên giữ nguyên), đồ trong túi 7% → 5%.
 - Tin sinh con báo luôn có linh căn hay không. Thông báo lưu ở máy người chơi, chia tab.
+
+## Ra ngoài và trẻ tu sớm (Duc 29/12)
+- Trẻ có linh căn tu từ 1 tuổi khi có trưởng bối: cha mẹ, ông bà đã tu và cao hơn, không có thì trưởng lão từ Trúc Cơ. Nhanh bằng 50% người lớn, chỉ tới bình cảnh Luyện Khí; chọn hệ (12–16 tuổi) rồi mới đột phá. Trẻ vẫn không làm việc, không ra trận.
+- Lịch luyện: người từ Luyện Khí, đủ 16 tuổi, mỗi năm 1,5% xin đi (chờ duyệt tối đa 3). Đi 1–2 năm, về thêm 100% kinh nghiệm tầng mỗi năm, 30% gặp cơ duyên (dược thảo hoặc linh thạch). Đi một mình: 4% mất mạng, 30% bị thương.
+- Bảng nhiệm vụ gia tộc: 4 việc mỗi năm (`trip.ts` MISSIONS), cần cảnh giới, 1–3 năm, nguy hiểm 1–3, thưởng bạc, linh phách, dược thảo, linh thạch, vàng nhân theo cảnh giới (×1, ×3, ×8, ×20). Thành công 70% + 15%/cảnh giới hơn mức cần − 10%/bậc nguy hiểm trên 1 (+15% có hộ đạo), trong 20–95%.
+- Hộ đạo giả: cảnh giới cao hơn, đi cùng và vắng mặt cùng. Có hộ đạo thì không chết, nửa phần bị thương; hộ đạo được 30% kinh nghiệm tầng.
+- Người đi xa không làm việc, không bế quan, không ra trận, không viết sách. Số ở `rules.ts` mục "Ra ngoài". Mã hóa bộ lạc bản 17.

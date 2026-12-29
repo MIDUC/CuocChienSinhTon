@@ -7,6 +7,7 @@ import type { Tally } from "./land.js";
 import { FLAG, KNOWN, TRIED_SHIFT, activeFx, ageOf, climb, expNeed, has, hasFx, healOne, heavy, isMaxed, wound, lifeOf, rollTrait, rootKind, setFlag, suits, sumFx, type Person } from "./people.js";
 import * as R from "./rules.js";
 import { hallBonus, isClosed } from "./hall.js";
+import { kidCultivates } from "./trip.js";
 
 /** Cảnh giới cao nhất người này lên được lúc này. */
 export function realmCap(p: Person): number {
@@ -52,6 +53,8 @@ export function payStones(t: Clan, p: Person): number {
 }
 const spouseBonus = (t: Clan, p: Person): number => { const s = p.spouse ? person(t, p.spouse) : undefined; return s && s.traits.length ? sumFx(activeFx(s), "spouseExp") : 0; };
 
+/** Một năm tu của đứa trẻ chưa có hệ: KID_EXP_PCT của người lớn đúng hệ (không bị trừ phần sai hệ). */
+export const kidExp = (p: Person): number => Math.floor((yearExp(p, { speed: 0, closed: false, stonePct: 0 }) * R.KID_EXP_PCT) / Math.max(1, R.WRONG_SPEED_PCT));
 export type BreakResult = "up" | "fail" | "death";
 /** Thử đột phá một lần. Hỏng thì mất 20% kinh nghiệm và 20% máu, không phải nghỉ (Duc chốt 25/12). */
 export function tryBreak(rng: Rng, p: Person, place: number): BreakResult {
@@ -67,6 +70,10 @@ export function cultivateOne(t: Clan, rng: Rng, p: Person, speed: number, place:
   if (p.rest > 0) { p.rest--; return undefined; }
   if (p.realm >= R.EXP_UNIT.length) return undefined;
   if (heavy(p)) return undefined; // bị thương nặng: chờ hồi trên 50% máu
+  if (p.way < 0) { // Trẻ chưa chọn hệ tu nhờ trưởng bối (Duc 29/12): chậm hơn, chỉ tới bình cảnh Luyện Khí, chọn hệ rồi mới đột phá.
+    p.exp += kidExp(p); if (p.realm === 0 && p.exp >= R.KHAI_LINH_EXP) { p.realm = 1; p.layer = 1; p.exp = 0; } else climb(p);
+    return undefined;
+  }
   if (p.realm === 0) { // Khai Linh: đủ kinh nghiệm thì vào Luyện Khí tầng 1.
     p.exp += yearExp(p, { speed, closed: false, stonePct: 0 }, spouseBonus(t, p));
     if (p.exp < R.KHAI_LINH_EXP) return undefined;
@@ -85,7 +92,7 @@ export function cultivateOne(t: Clan, rng: Rng, p: Person, speed: number, place:
 /** Ai đang tu: mọi người có linh căn, đã chọn hệ và đủ tuổi. Không cần chỗ tu (Duc chốt 25/12). */
 function seated(t: Clan): Set<number> {
   const out = new Set<number>();
-  for (const p of t.people) if (p.roots && p.way >= 0 && ageOf(p, t.year) >= R.WAY_FROM) out.add(p.id);
+  for (const p of t.people) if (p.roots && (p.way >= 0 ? ageOf(p, t.year) >= R.WAY_FROM : kidCultivates(t, p))) out.add(p.id);
   return out;
 }
 export function cultivateYear(t: Clan, sum: Tally, log: YearLog): void {
@@ -98,7 +105,7 @@ export function cultivateYear(t: Clan, sum: Tally, log: YearLog): void {
     }
     if (pens.has(p.id)) continue; // đang viết sách
     if (!seats.has(p.id)) { if (p.rest > 0) p.rest--; continue; }
-    const was = p.realm, r = cultivateOne(t, rng, p, hallBonus(t, p), breaks[p.way]!);
+    const was = p.realm, r = cultivateOne(t, rng, p, hallBonus(t, p), breaks[p.way] ?? 0);
     if (!was && p.realm === 1 && has(p, FLAG.PINNED)) log.events.push({ kind: "realm", who: p, n: 1 });
     if (r) report(t, p, r, log);
     if (r === "death") dead.add(p.id);

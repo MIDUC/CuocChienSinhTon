@@ -12,6 +12,7 @@ import { FLAG, KNOWN, ageOf, has, healOne, heavy, nameOf, setFlag, type Person }
 import * as R from "./rules.js";
 import { STAGES, chapterOf, foesOf, isBoss, isTierBoss, rewardOf, teamMaxOf } from "./stages.js";
 import { GameError } from "../game/model.js";
+import { isAway } from "./trip.js";
 
 // ── Luyện võ ──
 // Duc 29/12: bỏ cơ chế lính riêng. Người dân nào cũng là lính: người lớn chưa tu luyện đều luyện võ mỗi năm, mạnh dần tới giới hạn.
@@ -34,6 +35,7 @@ export const teamMax = (stage: number): number => teamMaxOf(chapterOf(stage));
 export function cannotFight(t: Clan, p: Person): string | undefined {
   if (!isAdult(p, t.year)) return "còn nhỏ hoặc đã già"; if (heavy(p)) return `bị thương nặng, còn ${100 - p.hurt}% máu`; if (p.rest) return `đang nghỉ ${p.rest} năm`;
   if (writing(t, p.id)) return "đang viết sách";
+  if (isAway(t, p.id)) return "đang đi xa";
   return undefined;
 }
 const named = (t: Clan, p: Person) => nameOf(t.seed, p.id, p.sex, p.surname);

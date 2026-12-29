@@ -56,7 +56,7 @@ type Tab = keyof typeof TABS;
 type Row = PeopleView["people"][number];
 const PAGE = 24;
 /** Việc cần làm mở bảng nào. */
-const TODO_TAB: Record<string, Tab> = { food: "build", homes: "build", build: "build", paths: "cult", site: "build", proposal: "cult", break: "cult", seclude: "cult", brew: "cult", pill: "cult", realm: "cult", stage: "war", chest: "pull", pull: "pull", reward: "book" };
+const TODO_TAB: Record<string, Tab> = { food: "build", homes: "build", build: "build", paths: "cult", site: "build", proposal: "cult", ask: "cult", break: "cult", seclude: "cult", brew: "cult", pill: "cult", realm: "cult", stage: "war", chest: "pull", pull: "pull", reward: "book" };
 
 const root = document.createElement("div"); root.className = "tribe";
 const $ = <T extends HTMLElement = HTMLElement>(q: string) => root.querySelector<T>(q)!;
@@ -506,9 +506,9 @@ export async function play(src: Source): Promise<void> {
       <dl class="facts"><dt>Linh căn</dt><dd>${p.roots ? esc(p.roots.join(", ")) : p.rooted ? "Có, chưa rõ loại" : "Không có"}</dd>${p.apt !== null ? `<dt>Tư chất</dt><dd>${p.apt}</dd>` : ""}${p.hero ? `<dt>Phẩm</dt><dd>${esc(p.hero)}</dd>` : ""}</dl>
       ${traits ? `<h3>Thể chất</h3>${traits}` : ""}${p.traitCount !== null && p.traitCount > p.traits.length ? `<p>Có ${p.traitCount} thể chất, chưa rõ là gì.</p>` : ""}${p.signs.length ? `<p class="signs">Dấu hiệu: ${p.signs.map(esc).join("; ")}.</p>` : ""}
       ${v.traitCards.length && p.rooted ? `<h3>Ban thẻ thể chất</h3>${traitTags(v.traitCards,true)}` : ""}`;
-    const cultHtml = p.rooted ? `<p>${p.way >= 0 ? `Đang tu hệ <b>${PATHS[p.way]}</b>. ` : p.age < R.WAY_FROM ? `Đủ ${R.WAY_FROM} tuổi mới tu được. ` : "Chưa chọn hệ. "}${p.suits ? `Hợp hệ ${p.suits.map((w) => PATHS[w]).join(", ")}.` : p.tried.length ? `Đã thử, không hợp: ${p.tried.map((w) => PATHS[w]).join(", ")}.` : ""}${p.rest ? ` Đang nghỉ ${p.rest} năm.` : ""}</p>
+    const cultHtml = p.rooted ? `${p.away ? `<p class="good"><b>${esc(p.away)}.</b> Không làm việc, không bế quan, không ra trận cho tới khi về.</p>` : ""}<p>${p.way >= 0 ? `Đang tu hệ <b>${PATHS[p.way]}</b>. ` : c?.kid ? `Đang tu nhờ trưởng bối ${link(c.kid.elder)} hỗ trợ, nhanh bằng ${c.kid.pct}% người lớn. Đủ ${R.WAY_FROM} tuổi chọn hệ rồi mới đột phá lên cao được. ` : p.kidNote ? `${esc(p.kidNote)} ` : p.age < R.WAY_FROM ? `Đủ ${R.WAY_FROM} tuổi mới chọn hệ. ` : "Chưa chọn hệ. "}${p.suits ? `Hợp hệ ${p.suits.map((w) => PATHS[w]).join(", ")}.` : p.tried.length ? `Đã thử, không hợp: ${p.tried.map((w) => PATHS[w]).join(", ")}.` : ""}${p.rest ? ` Đang nghỉ ${p.rest} năm.` : ""}</p>
       ${c ? `<div class="meter"><span>${esc(p.realmText)}${c.ready ? c.canRise ? " · tới bình cảnh" : " · đã tới đỉnh" : ""}</span><i><u style="width:${Math.min(100, (c.exp / Math.max(1, c.need)) * 100)}%"></u></i><small>${c.perYear === null ? "Chưa rõ hợp hệ nên chưa tính được tốc độ" : c.ready ? "" : `Mỗi năm +${num(c.perYear)}, còn khoảng ${num(Math.ceil((c.need - c.exp) / Math.max(1, c.perYear)))} năm nữa lên tầng`}${c.chance === null ? "" : ` · đột phá ${c.chance}%`}</small></div>` : ""}
-      ${c?.deathPct && c.canRise ? `<p>Đột phá hỏng thì ${c.deathPct}% chết vì thiên kiếp.</p>` : ""}<div class="acts">${p.rooted && p.realm ? `<button id="sec">${p.hall >= 0 ? `Rút khỏi ${esc(BUILDINGS.get(cellId(v.land.cells[p.hall] ?? 0))?.name ?? "chỗ tu")}` : p.secluded ? "Cho ra khỏi bế quan" : "Đưa vào bế quan"}</button>` : ""}${c?.ready && c.canRise && !p.rest && p.hurt ? `<p class="small">Đã tới bình cảnh, chờ hồi đầy máu (đang ${100 - p.hurt}%) rồi mới đột phá.</p>` : ""}${c?.ready && c.canRise && !p.rest && !p.hurt ? `<button id="brk" class="main">Đột phá ngay${c.chance === null ? "" : ` (${c.chance}%)`}</button>` : ""}${p.realm ? `<button id="man">${p.manual ? "Cho tự đột phá" : "Để tôi quyết lúc đột phá"}</button>` : ""}
+      ${c?.deathPct && c.canRise ? `<p>Đột phá hỏng thì ${c.deathPct}% chết vì thiên kiếp.</p>` : ""}<div class="acts">${p.rooted && p.realm && !p.away && p.way >= 0 ? `<button id="sec">${p.hall >= 0 ? `Rút khỏi ${esc(BUILDINGS.get(cellId(v.land.cells[p.hall] ?? 0))?.name ?? "chỗ tu")}` : p.secluded ? "Cho ra khỏi bế quan" : "Đưa vào bế quan"}</button>` : ""}${c?.ready && c.canRise && !p.rest && p.hurt ? `<p class="small">Đã tới bình cảnh, chờ hồi đầy máu (đang ${100 - p.hurt}%) rồi mới đột phá.</p>` : ""}${c?.ready && c.canRise && !p.rest && !p.hurt ? `<button id="brk" class="main">Đột phá ngay${c.chance === null ? "" : ` (${c.chance}%)`}</button>` : ""}${p.realm ? `<button id="man">${p.manual ? "Cho tự đột phá" : "Để tôi quyết lúc đột phá"}</button>` : ""}
         ${canWay && !p.pathKnown && tries.length ? `<label>Tu thử một năm để biết có hợp<span class="row"><select id="tw">${tries.map((w) => `<option value="${w}">${PATHS[w]}</option>`).join("")}</select><button id="try">Tu thử</button></span></label>` : ""}
         ${canWay && open.length ? `<label>${p.way >= 0 && p.realm > 0 ? "Đổi hệ, tu lại từ Luyện Khí tầng 1" : "Chọn hệ tu"}<span class="row"><select id="ww">${open.filter((w) => w !== p.way).map((w) => `<option value="${w}"${p.suits?.includes(w) ? " selected" : ""}>${PATHS[w]}${p.suits?.includes(w) ? " (hợp)" : ""}</option>`).join("")}</select><button id="way">Chọn</button></span></label>` : ""}
         ${speeds.length && p.realm && p.way >= 0 ? `<label>Thẻ tăng tốc, người này già đi bằng số năm tua<span class="row">${speeds.map((s) => `<button data-speed="${s.years}">${icon(29)}${s.years} năm ×${s.count}</button>`).join("")}</span></label>` : ""}
@@ -599,16 +599,43 @@ export async function play(src: Source): Promise<void> {
     body.innerHTML = `<h3>${icon(6)} Hệ tu</h3><p class="hint">Người có linh căn từ ${R.WAY_FROM} tuổi tu được ngay, chọn một trong mười hệ ở hồ sơ từng người. Chùa, đạo quán và các chỗ tu khác chỉ cộng tốc độ tu cho người cùng hệ.</p>${sites}${slot[PATHS.length] ? `<p>Chỗ tu chung cộng +${R.SITE_SPEED_PCT}% cho thêm ${slot[PATHS.length]} người mọi hệ.</p>` : ""}
       <h3 data-join>${icon(29)} Bế quan</h3><p class="hint">Người bế quan tu nhanh gấp đôi khi đủ linh thạch, không làm việc khác.</p>${v.secluded.map((id) => `<button class="line" data-sec="${id}"><span id="sec-${id}">Đang bế quan</span><em>Xem</em></button>`).join("") || `<button id="secpick">Chọn người bế quan</button>`}
       ${brewHtml()}
+      ${travelHtml()}
       ${v.proposals.length ? `<h3>Xin cưới</h3>${v.proposals.map((x, k) => `<div class="man"><span><b>${esc(x.a.name)} và ${esc(x.b.name)}</b><small>${esc(sub(x.a))}<br>${esc(sub(x.b))}</small></span><button data-yes="${k}" class="main">Cho cưới</button><button data-no="${k}">Không</button></div>`).join("")}` : ""}
       <h3>Đang ghim ${v.tier.pins.used}/${v.tier.pins.max}</h3>${v.pinned.map((x) => manRow({ ...x, voc: [], row: 0, power: 0 }, x.secluded ? "bế quan" : x.rest ? `nghỉ ${x.rest} năm` : x.way >= 0 ? PATHS[x.way]! : x.rooted ? "chưa có hệ" : "")).join("") || "<p class=\"hint\">Ghim người bạn muốn theo dõi. Người được ghim mới lên cao hơn Trúc Cơ, và chỉ cưới khi bạn đồng ý.</p>"}<button id="seek">Tìm người có linh căn để ghim</button>
       <h3>Cảnh giới</h3><div class="bars">${tu.map((n, k) => k ? `<span>${REALMS[k]}</span><i><u style="width:${(n / Math.max(1, ...tu.slice(1))) * 100}%"></u></i><b>${num(n)}</b>` : "").join("")}</div>`;
-    sections(body);
+    sections(body); travelClicks(body);
     on(body, "[data-brew]", (b) => chooseBrew(Number(b.dataset.brew))); on(body, "[data-mats]", (b) => void buyFor(Number(b.dataset.mats))); on(body, "[data-post]", (b) => { const cell = Number(b.dataset.post); void pick("Ai làm đan sư?", { filter: "cultivators", sort: "realm", voc: 0, page: 0 }, (x) => !x.secluded, (x) => void act({ type: "keeper", cell, id: x.id }, `${x.name} làm đan sư.`).then((ok) => { if (ok) $<HTMLDialogElement>("dialog").close(); })); });
     on(body, "[data-who]", (b) => void openPerson(Number(b.dataset.who))); on(body, "[data-sec]", (b) => void openPerson(Number(b.dataset.sec)));
     for (const id of v.secluded) void src.person(id).then((x) => { const el = body.querySelector(`#sec-${id}`); if (el) el.innerHTML = `${esc(x.name)}<small>${esc(x.realmText)}</small>`; }).catch(() => {});
     on(body, "#secpick", () => void pick("Ai vào bế quan?", { filter: "cultivators", sort: "realm", voc: 0, page: 0 }, (x) => x.way >= 0, (x) => void act({ type: "seclude", id: x.id, on: true }, `${x.name} đã vào bế quan.`).then((ok) => { if (ok) $<HTMLDialogElement>("dialog").close(); })));
     on(body, "#seek", () => { people = { filter: "rooted", sort: "apt", voc: 0, page: 0 }; tab = "people"; panel(); });
     for (const [q, accept] of [["yes", true], ["no", false]] as const) on(body, `[data-${q}]`, (b) => { const x = v.proposals[Number(b.dataset[q])]!; void act({ type: "proposal", a: x.a.id, b: x.b.id, accept }, accept ? "Đã thành gia lập thất." : "Đã từ chối."); });
+  }
+
+  // Ra ngoài: lịch luyện, nhiệm vụ, hộ đạo giả (Duc 29/12)
+  function travelHtml(): string {
+    const x = v.travel, r = x.rules, stars = (n: number) => "★".repeat(n) + "☆".repeat(3 - n);
+    const asks = x.asks.map((p) => `<div class="man"><span><button class="link" data-who="${p.id}"><b>${esc(p.name)}</b></button><small>${esc(p.realmText)} · ${p.age} tuổi · đi ${r.years[0]}–${r.years[1]} năm. Đi một mình: ${p.death}% mất mạng, ${p.hurt}% bị thương</small></span><button data-trip-yes="${p.id}" class="main">Cho đi</button><button data-trip-no="${p.id}">Không</button></div>`).join("");
+    const trips = x.trips.map((t) => `<div class="man"><span><button class="link" data-who="${t.who.id}"><b>${esc(t.who.name)}</b></button><small>${esc(t.name)} · còn ${t.left} năm${t.guard ? ` · hộ đạo ${esc(t.guard.name)}` : " · đi một mình"}</small></span></div>`).join("");
+    const board = x.board.map((m) => `<div class="man"><span><b>${esc(m.name)}</b><small>Cần ${esc(m.needText)} · ${m.years} năm · nguy hiểm ${stars(m.danger)} · ${esc(m.reward)}<br>Đi một mình: ${m.death}% mất mạng, ${m.hurt}% bị thương; hỏng thì bị thương nặng</small></span><button data-mission="${m.slot}" class="main">Cử người</button></div>`).join("");
+    return `<h3 data-tab="Ra ngoài">${icon(12, "adventure")} Lịch luyện</h3><p class="hint">Người từ Luyện Khí, đủ ${r.from} tuổi thỉnh thoảng xin ra ngoài lịch luyện. Mỗi năm ở ngoài được thêm ${r.exp}% kinh nghiệm của tầng đang tu, ${r.luck}% gặp cơ duyên mang dược thảo hoặc linh thạch về.</p>${asks || `<p class="hint">Chưa ai xin đi.</p>`}
+      <h3 data-join>Đang đi xa</h3>${trips || `<p class="hint">Không ai đang đi xa.</p>`}
+      <h3 data-join>Bảng nhiệm vụ gia tộc</h3><p class="hint">Bảng đổi mỗi năm. Thành công ${r.base}%, mỗi cảnh giới cao hơn mức cần +${r.perRealm}%, mỗi bậc nguy hiểm trên một −${r.perDanger}%.</p>${board || `<p class="hint">Năm nay chưa có việc.</p>`}
+      <h3 data-join>Hộ đạo giả</h3><p class="hint">Người cảnh giới cao hơn đi kèm để bảo vệ: không mất mạng, nửa phần bị thương, nhiệm vụ dễ thành thêm ${r.guardSuccess}%. Hộ đạo giả cũng vắng mặt suốt chuyến và được ${r.guardExp}% kinh nghiệm tầng của mình.</p>`;
+  }
+  /** Chọn hộ đạo giả cho người sắp đi, hoặc cho đi một mình. */
+  function withGuard(p: { id: number; name: string; realm: number }, go: (guard: number) => void) {
+    const d = show(`<h2>Hộ đạo cho ${esc(p.name)}?</h2><p>Hộ đạo giả có cảnh giới cao hơn đi kèm: không mất mạng, nửa phần bị thương, nhiệm vụ dễ thành thêm ${v.travel.rules.guardSuccess}%.</p><button id="gpick" class="main">Chọn hộ đạo giả</button><button id="alone">Đi một mình</button><button data-close>Thôi</button>`);
+    on(d, "#alone", () => go(0));
+    on(d, "#gpick", () => void pick(`Ai hộ đạo cho ${p.name}?`, { filter: "cultivators", sort: "realm", voc: 0, page: 0 }, (x) => x.realm > p.realm && !x.away && x.id !== p.id && x.age >= R.WORK_FROM, (g) => go(g.id)));
+  }
+  function travelClicks(body: HTMLElement) {
+    const done = (ok: boolean) => { if (ok) $<HTMLDialogElement>("dialog").close(); };
+    on(body, "[data-trip-no]", (b) => void act({ type: "ask", id: Number(b.dataset.tripNo), accept: false, guard: 0 }, "Đã từ chối."));
+    on(body, "[data-trip-yes]", (b) => { const p = v.travel.asks.find((x) => x.id === Number(b.dataset.tripYes))!; withGuard(p, (guard) => void act({ type: "ask", id: p.id, accept: true, guard }, `${p.name} lên đường lịch luyện.`).then(done)); });
+    on(body, "[data-mission]", (b) => { const m = v.travel.board.find((x) => x.slot === Number(b.dataset.mission))!;
+      void pick(`Ai làm "${m.name}"? Cần ${m.needText}`, { filter: "cultivators", sort: "realm", voc: 0, page: 0 }, (x) => x.realm >= m.need && !x.away && x.age >= v.travel.rules.from,
+        (p) => withGuard(p, (guard) => void act({ type: "mission", slot: m.slot, id: p.id, guard }, `${p.name} nhận nhiệm vụ ${m.name}.`).then(done))); });
   }
 
   // Luyện đan
@@ -812,7 +839,7 @@ export async function play(src: Source): Promise<void> {
   }
 
   // Thông báo: chia chuyện theo nhóm để mở theo tab.
-  const NEWS_TABS: [string, readonly string[]][] = [["Dân", ["birth", "wedding", "propose", "death", "lapse"]], ["Tu luyện", ["realm", "failed", "genius", "sign", "found", "book"]], ["Chiến đấu", ["fallen", "stage", "summon"]], ["Làng", ["tier", "hunger", "drought", "raid"]]];
+  const NEWS_TABS: [string, readonly string[]][] = [["Dân", ["birth", "wedding", "propose", "death", "lapse"]], ["Tu luyện", ["realm", "failed", "genius", "sign", "found", "book"]], ["Ra ngoài", ["ask", "back", "fell", "luck"]], ["Chiến đấu", ["fallen", "stage", "summon"]], ["Làng", ["tier", "hunger", "drought", "raid"]]];
   type News = { year: number; kind: string; text: string; id?: number | null };
   const newsKey = () => "gq-tin-" + v.name;
   /** Lưu chuyện mới vào máy để icon thông báo xem lại được, giữ 200 chuyện gần nhất. */

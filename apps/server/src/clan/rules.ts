@@ -110,6 +110,19 @@ export const FIRST_SLOTS = [6, 8, 10, 12, 15] as const, MAIN_SLOTS = [12, 18, 30
 export const SITE_SPEED_PCT = 30;
 /** Duc 29/12: người vào tu trong công trình tốc độ tu hoặc chỗ tu được tu nhanh thêm bấy nhiêu % theo cấp 1–5 (cấp nào được bấy nhiêu người). Cộng thêm phần bế quan. */
 export const HALL_PCT = [20, 25, 30, 40, 50] as const;
+// ── Ra ngoài (Duc 29/12), đề xuất ──
+/** Trẻ có linh căn tu từ 1 tuổi khi có trưởng bối, nhanh bằng KID_EXP_PCT người lớn. Không cha mẹ ông bà nào đã tu thì cần trưởng lão từ Trúc Cơ. */
+export const KID_TU_FROM = 1, KID_EXP_PCT = 50, ELDER_KID_REALM = 2;
+/** Lịch luyện: từ 16 tuổi, đi 1–2 năm. Mỗi năm ở ngoài thêm 100% kinh nghiệm của tầng đang tu. Rủi ro khi không có hộ đạo: 4% mất mạng, 30% bị thương (mất 30% máu). */
+export const TRIP_FROM = 16, TRIP_YEARS = [1, 2] as const, TRIP_EXP_PCT = 100, TRIP_DEATH_PCT = 4, TRIP_HURT_PCT = 30, TRIP_WOUND_PCT = 30, TRIP_LUCK_PCT = 30, TRIP_LUCK_STONE_YEARS = 2;
+/** Mỗi năm mỗi người rảnh có 1,5% xin lịch luyện, chờ duyệt tối đa 3 lời. Hộ đạo giả được 30% kinh nghiệm tầng của mình mỗi chuyến. */
+export const ASK_PERMILLE = 15, MAX_ASKS = 3, GUARD_EXP_PCT = 30;
+/** Bảng nhiệm vụ: 4 việc mỗi năm. Thành công = 70% + 15% mỗi cảnh giới hơn mức cần − 10% mỗi bậc nguy hiểm trên 1 + 15% nếu có hộ đạo, trong khoảng 20–95%. */
+export const BOARD_SIZE = 4, MISSION_BASE_PCT = 70, MISSION_REALM_PCT = 15, MISSION_DANGER_PCT = 10, GUARD_SUCCESS_PCT = 15, MISSION_MIN_PCT = 20, MISSION_MAX_PCT = 95;
+/** Theo bậc nguy hiểm 1–3: % mất mạng và % bị thương khi thành công; hỏng thì luôn bị thương mất 50% máu. */
+export const MISSION_DEATH = [0, 2, 5, 8] as const, MISSION_HURT = [0, 15, 25, 40] as const, MISSION_FAIL_WOUND_PCT = 50;
+/** Thưởng theo cảnh giới cần (×1, ×3, ×8, ×20…): bạc mỗi năm đi, linh phách, dược thảo, linh thạch, vàng. */
+export const MISSION_SCALE = [0, 1, 3, 8, 20, 50] as const, MISSION_SILVER = 300, MISSION_ESSENCE = 3, MISSION_HERBS = 1, MISSION_STONES = 20, MISSION_GOLD = 5;
 export const VEIN_TIMES = 2; // ô linh mạch
 /** Hệ số quy mô theo cấp công trình, ×10: cho hàng làm ra và bạc. */
 export const SCALE = [10, 16, 30, 45, 60] as const;

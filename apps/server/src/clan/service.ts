@@ -131,6 +131,8 @@ export function parseAction(input: unknown): ClanAction {
     case "way": case "trial": return { type: o.type, id: id(), way: path(o.way) };
     case "hold": case "seclude": case "manual": case "pin": return { type: o.type, id: id(), on: on() };
     case "sit": return { type: o.type, cell: cell(o.cell), id: id(), on: on() };
+    case "ask": if (typeof o.accept !== "boolean") throw new GameError("Thiếu câu trả lời cho lời xin lịch luyện."); return { type: o.type, id: id(), accept: o.accept, guard: integer(o.guard ?? 0, 0) };
+    case "mission": return { type: o.type, slot: integer(o.slot, 0, R.BOARD_SIZE), id: id(), guard: integer(o.guard ?? 0, 0) };
     case "break": case "dismiss": return { type: o.type, id: id() };
     case "wed": return { type: o.type, a: integer(o.a), b: integer(o.b) };
     case "proposal": if (typeof o.accept !== "boolean") throw new GameError("Thiếu câu trả lời cho lời xin cưới."); return { type: o.type, a: integer(o.a), b: integer(o.b), accept: o.accept };

@@ -79,6 +79,7 @@ function buildUp(t: Clan, go: (a: ClanAction) => unknown): void {
 }
 function tend(t: Clan, go: (a: ClanAction) => unknown): void {
   for (const [a, b] of [...t.proposals]) go({ type: "proposal", a, b, accept: true });
+  for (const id of [...t.asks]) go({ type: "ask", id, accept: true, guard: 0 }); // máy cho đi lịch luyện, không cử hộ đạo
   const year = t.year, rooted = t.people.filter((p) => p.roots).sort((a, b) => speedOf(b) - speedOf(a));
   for (const p of rooted) if (!has(p, FLAG.PINNED) && pinned(t) < R.PINS[t.tier]!) go({ type: "pin", id: p.id, on: true });
   const worst = [...rooted].reverse().find((p) => has(p, FLAG.PINNED) && p.realm < 2), best = rooted.find((p) => !has(p, FLAG.PINNED));

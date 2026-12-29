@@ -17,6 +17,16 @@ import { eventText, record, startReport, type Report } from "./report.js";
 import { STAGES } from "./stages.js";
 import * as R from "./rules.js";
 import { hallBonus, isClosed, seatOfId } from "./hall.js";
+import { cannotGo, elderOf, kidCultivates, missionOf, tripOf, tripRisk } from "./trip.js";
+import { giftText } from "./report.js";
+import { kidExp } from "./cultivate.js";
+const nm2 = (t: Clan, p: Person) => nameOf(t.seed, p.id, p.sex, p.surname);
+/** Câu ngắn người này đang đi đâu, null là ở nhà. */
+function awayText(t: Clan, p: Person): string | null {
+  const x = tripOf(t, p.id); if (!x) return null;
+  const what = x.kind ? `nhiệm vụ ${missionOf(x.job).name.toLowerCase()}` : "lịch luyện", g = x.guard ? person(t, x.guard) : undefined, o = person(t, x.id);
+  return x.id === p.id ? `Đang ${what}${g ? `, hộ đạo ${nm2(t, g)}` : ""}, còn ${x.left} năm` : `Hộ đạo cho ${o ? nm2(t, o) : "người khác"} (${what}), còn ${x.left} năm`;
+}
 
 export const YEAR_MS = R.TICKS_PER_YEAR * TICK_MS;
 export const MAX_CATCHUP_YEARS = Math.floor(MAX_CATCHUP_TICKS / R.TICKS_PER_YEAR);
@@ -46,7 +56,7 @@ export function personRow(t: Clan, p: Person) {
   return {
     id: p.id, name: nameOf(t.seed, p.id, p.sex, p.surname), sex: p.sex, age: ageOf(p, t.year), hero: p.hero ? HERO_GRADES[p.hero - 1]! : null,
     rooted: p.roots > 0, root: seen ? ROOT_KINDS[rootKind(p.roots)]! : null, apt: seen ? p.apt : null,
-    realm: p.realm, realmText: realmText(p), way: p.way, pathKnown: p.roots > 0, pinned: has(p, FLAG.PINNED), secluded: isClosed(t, p.id), hall: seatOfId(t, p.id), rest: p.rest, keeps: keeps < 0 ? null : keeps,
+    realm: p.realm, realmText: realmText(p), way: p.way, pathKnown: p.roots > 0, pinned: has(p, FLAG.PINNED), secluded: isClosed(t, p.id), hall: seatOfId(t, p.id), away: awayText(t, p), rest: p.rest, keeps: keeps < 0 ? null : keeps,
     hurt: p.hurt, writes: t.writings.find((x) => x.id === p.id)?.grade ?? 0, soldier: has(p, FLAG.SOLDIER) ? ARMS[p.arm]! : null, drill: p.drill,
   };
 }
@@ -55,7 +65,8 @@ export function personView(t: Clan, id: number) {
   const p = person(t, id); if (!p) throw new GameError("Không tìm thấy người này trong bộ lạc.", 404);
   const row = personRow(t, p), seen = row.root !== null, sum = sumOf(t), ways = peopleByWay(t), closed = row.secluded, m = muster(t), books = learned(p);
   const link = (x: number) => { const o = x ? person(t, x) : undefined; return o ? { id: o.id, name: nameOf(t.seed, o.id, o.sex, o.surname) } : null; };
-  const active = p.roots > 0 && p.way >= 0 && p.realm < R.EXP_UNIT.length && (p.realm > 0 || row.age >= R.WAY_FROM), sure = active && row.pathKnown;
+  const kid = kidCultivates(t, p), elder = p.roots && p.way < 0 && row.age < R.WAY_AUTO ? elderOf(t, p) : undefined;
+  const active = p.roots > 0 && p.realm < R.EXP_UNIT.length && (p.way >= 0 ? p.realm > 0 || row.age >= R.WAY_FROM : kid), sure = active && row.pathKnown;
   return {
     ...row, essence: t.essence, relics: t.relics.slice(), owners: t.owners.map(link), gear: t.gear.slice(), worn: t.worn.get(id)?.slice() ?? [], power: seatOf(t, p, m).power, stats: (() => { const f = shownFighter(t, p, m), parts = powerParts(f), up = layerStats(p.attrs[0]!, p.way < 0 ? 0 : p.realm, p.layer); return { hp: f.hp, hpNow: Math.floor((f.hp * (100 - p.hurt)) / 100), atk: f.atk, def: f.def, eva: f.eva, acc: f.acc, haste: f.haste, parts, up: { hp: up[0], atk: up[1], def: up[2] } }; })(), attrs: grown(p.attrs, p.way, p.way < 0 ? 0 : p.realm, p.layer).map((value, k) => ({ name: ATTRS[k]!, value })),
     /** Công pháp đã học. on: tâm pháp, bộ pháp đang vận; points là điểm thuần thục của chiêu. */
@@ -68,6 +79,10 @@ export function personView(t: Clan, id: number) {
     canWrite: canWrite(p) ? R.WRITE_YEARS.map((_, g) => g).filter((g) => g && g <= p.realm && writable(p.way, g).length > 0) : [], writeYears: Math.ceil((t.writings.find((x) => x.id === p.id)?.left ?? 0) / writeSpeed(t)),
     vocations: VOCATIONS.map((name, k) => ({ name, value: p.voc[k]! })),
     spouse: link(p.spouse), father: link(p.anc[0]!), mother: link(p.anc[1]!), children: t.people.filter((c) => c.anc[0] === p.id || c.anc[1] === p.id).map((c) => link(c.id)!), housed: p.family > 0,
+    /** Trẻ có linh căn chưa tu được vì chưa có trưởng bối, hoặc chưa đủ tuổi. */
+    kidNote: p.roots && p.way < 0 && row.age < R.WAY_AUTO && !kid ? (row.age < R.KID_TU_FROM ? `Từ ${R.KID_TU_FROM} tuổi tu được nếu có trưởng bối hỗ trợ.` : `Chưa có trưởng bối hỗ trợ (cha mẹ, ông bà đã tu, hoặc trưởng lão từ ${REALMS[R.ELDER_KID_REALM]}) nên chưa tu được.`) : null,
+    /** Vì sao chưa ra ngoài được; null là đi được. */
+    cannotGo: cannotGo(t, p) ?? null,
     roots: seen ? ROOTS.filter((_, k) => p.roots & (1 << k)) : null,
     // Dấu hiệu là câu tả gián tiếp, chưa phải tên thể chất. Thẻ người chơi tự ban thì đương nhiên biết.
     signs: p.roots && row.age >= R.SIGN_FROM && !row.pathKnown ? signsOf(p) : [], traitCount: seen ? p.traits.length : null,
@@ -75,7 +90,9 @@ export function personView(t: Clan, id: number) {
     suits: row.pathKnown ? PATHS.map((_, k) => k).filter((k) => suits(p, k)) : null, tried: PATHS.map((_, k) => k).filter((k) => tried(p, k)), hold: has(p, FLAG.HOLD), manual: has(p, FLAG.MANUAL),
     cultivation: active ? { layer: p.layer, exp: p.exp, need: expNeed(p), ready: isMaxed(p), canRise: p.realm < realmCap(p), fails: p.fails, /** % chết nếu đột phá hỏng. */ deathPct: p.realm >= R.TRIBULATION_FROM && !has(p, FLAG.SUMMONED) ? R.TRIBULATION_DEATH_PCT : 0,
       // Tốc độ và tỉ lệ sẽ lộ ra có đúng hệ hay không nên chỉ báo khi đã biết hệ hợp.
-      perYear: sure ? yearExp(p, { speed: hallBonus(t, p), closed, stonePct: t.secluded.includes(p.id) ? R.STONE_PCT : 0, art: heartExp(p) }) : null, chance: sure && p.realm > 0 ? breakChance(p, placeBonus(sum, "breaks", p.way, ways)) : null } : null,
+      /** Trẻ chưa chọn hệ: đang tu nhờ trưởng bối, chậm hơn và chưa đột phá được. */
+      kid: kid ? { elder: link(elder!.id)!, pct: R.KID_EXP_PCT } : null,
+      perYear: kid ? kidExp(p) : sure ? yearExp(p, { speed: hallBonus(t, p), closed, stonePct: t.secluded.includes(p.id) ? R.STONE_PCT : 0, art: heartExp(p) }) : null, chance: sure && p.realm > 0 ? breakChance(p, placeBonus(sum, "breaks", p.way, ways)) : null } : null,
     /** Đan trong kho uống được ngay, và số Phá Cảnh Đan đã uống sẵn. */
     pills: PILLS.flatMap((x, k) => t.pills[k] && !cannotTake(p, x) ? [k] : []), aid: p.aid,
     // Tuổi thọ còn lại chỉ là ước chừng: người ghim thì biết còn khoảng mấy chục năm.
@@ -110,6 +127,7 @@ function todo(t: Clan) {
   const out: { code: string; text: string; id?: number }[] = [], sum = sumOf(t), next = nextTier(t), add = (code: string, text: string, id?: number) => { out.push(id === undefined ? { code, text } : { code, text, id }); };
   const nm = (p: Person) => nameOf(t.seed, p.id, p.sex, p.surname);
   if (t.goods[0]! < foodNeed(t)) add("food", "Lương thực không đủ ăn một năm. Đặt thêm ruộng.");
+  for (const id of t.asks) add("ask", `${nm(person(t, id)!)} xin ra ngoài lịch luyện.`, id);
   for (const [a, b] of t.proposals) add("proposal", `${nm(person(t, a)!)} và ${nm(person(t, b)!)} xin cưới.`, a);
   for (const p of t.people) if (has(p, FLAG.MANUAL) && isMaxed(p) && !p.rest && !p.hurt && p.realm < realmCap(p)) add("break", `${nm(p)} đã tới bình cảnh, chờ bạn cho đột phá.`, p.id);
   if (sum.homes <= families(t) && !t.queue.some((q) => isHome(BUILDINGS.get(q.id)!))) add("homes", "Hết nhà trống nên chưa ai cưới được.");
@@ -167,6 +185,13 @@ export function clanView(s: StoredClan, now: number) {
     gacha: { cost: R.PULL_GOLD, items: R.PULL_ITEMS, free: t.freePulls }, chests: { home: t.homeChests, trade: t.tradeChests },
     secluded: t.secluded, seclusionSlots: R.SECLUSION_SLOTS, proposals: t.proposals.map(([a, b]) => ({ a: personRow(t, person(t, a)!), b: personRow(t, person(t, b)!) })),
     pinned: t.people.filter((p) => has(p, FLAG.PINNED)).map((p) => personRow(t, p)),
+    /** Ra ngoài: lời xin lịch luyện, người đang đi xa, bảng nhiệm vụ năm nay. */
+    travel: {
+      asks: t.asks.map((id) => { const p = person(t, id)!, [death, hurt] = tripRisk(0, 0, false); return { ...personRow(t, p), death, hurt }; }),
+      trips: t.trips.map((x) => { const p = person(t, x.id)!, g = x.guard ? person(t, x.guard) : undefined; return { kind: x.kind, name: x.kind ? missionOf(x.job).name : "Lịch luyện", left: x.left, who: personRow(t, p), guard: g ? personRow(t, g) : null }; }),
+      board: t.board.map((job, slot) => { const m = missionOf(job), [death, hurt] = tripRisk(1, job, false); return { slot, job, name: m.name, need: m.need, needText: REALMS[m.need]!, years: m.years, danger: m.danger, reward: giftText(job), death, hurt }; }),
+      rules: { from: R.TRIP_FROM, years: R.TRIP_YEARS, exp: R.TRIP_EXP_PCT, luck: R.TRIP_LUCK_PCT, guardSuccess: R.GUARD_SUCCESS_PCT, guardExp: R.GUARD_EXP_PCT, base: R.MISSION_BASE_PCT, perRealm: R.MISSION_REALM_PCT, perDanger: R.MISSION_DANGER_PCT },
+    },
     army: { soldiers: soldiers(t), armoury: armoury(t, sum), hurt: t.people.reduce((n, p) => n + (heavy(p) ? 1 : 0), 0), stage: t.stage, open: STAGES, retreat: t.retreat, books: t.books,
       /** Đội lần trước, bỏ người chưa ra trận được. */
       team: t.team.flatMap((s) => { const p = person(t, s.id)!; return cannotFight(t, p) ? [] : [{ ...personRow(t, p), ...seatOf(t, p, m), row: s.row }]; }) },

@@ -7,6 +7,7 @@ import { GameError } from "../game/model.js";
 import { B, BUILDINGS, FIRST_SITE, FURNACES, GOODS, WOOD, STONE, PATHS, SPIRIT_STONE, TERRAINS, TIER_NAMES, TRAITS, isHome } from "./catalog.js";
 import { setBrew, takePills } from "./alchemy.js";
 import { seatOfId, sit } from "./hall.js";
+import { answerAsk, isAway, takeMission } from "./trip.js";
 import { chooseArt, setWriting, teach, writing } from "./books.js";
 import { runStage, type Seat, type StageResult } from "./army.js";
 import { actionRng, addCard, finishBuilding, bonusOf, byId, canKeep, canWed, families, gain, pathsLeft, person, remove, storeCap, sumOf, wed, type Clan, type Jobs, type YearLog } from "./clan.js";
@@ -28,6 +29,7 @@ export type ClanAction = Summon | Special | RelicAction | GearAction
   | { type: "pull"; times: number } | { type: "homeChest" } | { type: "tradeChest"; good: number } | { type: "speed"; id: number; years: number; count: number } | { type: "trait"; id: number; trait: number }
   | { type: "buyGold"; count: number } | { type: "buyStone"; count: number } | { type: "buy"; good: number; count: number } | { type: "sell"; good: number; count: number }
   | { type: "daily"; index: number } | { type: "quest"; index: number }
+  | { type: "ask"; id: number; accept: boolean; guard: number } | { type: "mission"; slot: number; id: number; guard: number }
   | { type: "brew"; cell: number; pill: number } | { type: "pill"; id: number; pill: number; count: number }
   | { type: "art"; id: number; kind: number; art: number } | { type: "write"; id: number; grade: number } | { type: "teach"; id: number; art: number }
   | { type: "fight"; stage: number; team: Seat[]; retreat: number };
@@ -136,6 +138,7 @@ function seclude(t: Clan, p: Person, on: boolean): void {
   if (!on) { t.secluded = t.secluded.filter((id) => id !== p.id); return; }
   if (t.secluded.includes(p.id)) return;
   if (seatOfId(t, p.id) >= 0) fail("Người này đang tu trong một công trình. Cho ra trước.");
+  if (isAway(t, p.id)) fail("Người này đang đi xa.");
   if (p.realm < 1 || p.way < 0) fail("Người này chưa bước vào con đường tu luyện.");
   if (writing(t, p.id)) fail("Người này đang viết sách. Cho dừng viết trước.");
   if (isMaxed(p) && p.realm >= realmCap(p)) fail("Người này không lên cao hơn được nữa.");
@@ -213,7 +216,9 @@ export function act(t: Clan, a: ClanAction, log: YearLog): ActionResult {
       return { match: trial(p, a.way) };
     }
     case "seclude": seclude(t, who(t, a.id), a.on); return {};
-    case "sit": inside(t, a.cell); sit(t, a.cell, who(t, a.id), a.on); return {};
+    case "sit": if (a.on && isAway(t, a.id)) fail("Người này đang đi xa."); inside(t, a.cell); sit(t, a.cell, who(t, a.id), a.on); return {};
+    case "ask": answerAsk(t, a.id, a.accept, a.guard); return {};
+    case "mission": takeMission(t, a.slot, a.id, a.guard); return {};
     case "break": return { broke: breakNow(t, who(t, a.id), log) };
     case "manual": setFlag(who(t, a.id), FLAG.MANUAL, a.on); return {};
     case "pin": pinOne(t, who(t, a.id), a.on); return {};

@@ -15,6 +15,7 @@ import { cellFacing, cellGrade, cellId, cellLevel, costOf, pack, strengths, tall
 import { FLAG, activeFx, ageOf, child, has, hasFx, lifeOf, newcomer, related, rootKind, setFlag, type Person } from "./people.js";
 import * as R from "./rules.js";
 import { cannotSit, hallAt, hallSeats, isClosed, isHall, sitters, tidyHalls } from "./hall.js";
+import { isAway, tidyTrips, tripYear, type Trip } from "./trip.js";
 
 /** Tỉ lệ nghề người chơi đặt, tổng 100. */
 export interface Jobs { farm: number; gather: number; build: number; guard: number }
@@ -46,6 +47,8 @@ export interface Clan {
   secluded: number[];
   /** Chỗ tu trong công trình: từng cặp [ô, mã người] (hall.ts). */
   halls: number[];
+  /** Ra ngoài (bản 17): người đang đi xa, lời xin lịch luyện chờ duyệt, bảng nhiệm vụ năm nay. */
+  trips: Trip[]; asks: number[]; board: number[];
   /** Người được ghim xin cưới, chờ người chơi quyết. */
   proposals: [number, number][];
   jobs?: Jobs;
@@ -78,7 +81,7 @@ export interface Clan {
 }
 
 /** Loại sự kiện lưu trong DB: chỉ thêm vào cuối. */
-export const EVENTS = ["tier", "realm", "death", "failed", "hunger", "drought", "raid", "wedding", "genius", "sign", "found", "lapse", "fallen", "stage", "book", "birth", "summon", "propose"] as const;
+export const EVENTS = ["tier", "realm", "death", "failed", "hunger", "drought", "raid", "wedding", "genius", "sign", "found", "lapse", "fallen", "stage", "book", "birth", "summon", "propose", "ask", "back", "fell", "luck"] as const;
 export type EventKind = (typeof EVENTS)[number];
 export interface ClanEvent { kind: EventKind; /** Người liên quan và số kèm theo. */ who?: Person; n: number }
 export interface YearLog { births: number; deaths: number; starved: number; settlers: number; weddings: number; built: number; fed: number; /** Đan luyện được, số mẻ hỏng. */ pills: number; burst: number; events: ClanEvent[] }
@@ -102,7 +105,7 @@ export function newClan(seed: number): Clan {
   const s = seed >>> 0, size = R.TIERS[0].parcels * R.PARCEL_CELLS;
   const t: Clan = {
     seed: s, year: 0, tier: 0, nextId: 1, nextFamily: 1, people: [], cells: Array<number>(size).fill(0), runs: Array<number>(size).fill(0), keepers: Array<number>(size).fill(0), queue: [], cards: new Map(),
-    goods: GOODS.map(() => 0), silver: R.START_SILVER * R.CENT, gold: 0, morale: R.MORALE_START, paths: [], secluded: [], halls: [], proposals: [], doors: true, autoStone: true, autoRice: true,
+    goods: GOODS.map(() => 0), silver: R.START_SILVER * R.CENT, gold: 0, morale: R.MORALE_START, paths: [], secluded: [], halls: [], trips: [], asks: [], board: [], proposals: [], doors: true, autoStone: true, autoRice: true,
     freePulls: 1, pity: R.PITY.map(() => 0), speed: R.SPEED_YEARS.map(() => 0), traitCards: [], extra: fresh(), essence: 0, relics: initialRelics(), owners: emptyOwners(), gear: starter(), worn: new Map(), homeChests: 1, tradeChests: 0, nonce: 0, goldBought: 0, dailyClaimed: 0, dayStart: COUNTERS.map(() => 0), questClaimed: 0, counters: COUNTERS.map(() => 0),
     stage: 0, replays: 0, team: [], retreat: R.RETREAT_DEFAULT, books: [], pills: PILLS.map(() => 0), brews: [], writings: [], traded: 0, bought: GOODS.map(() => 0), sold: GOODS.map(() => 0),
   };
@@ -234,7 +237,7 @@ export function keeperPct(b: BuildingRow, p: Person | undefined): number {
 }
 /** Công trình quan trọng được xếp người trước. */
 const urgency = (b: BuildingRow): number => FURNACES.has(b.id) ? -1 : b.makes === RICE ? 0 : b.makes === WOOD || b.makes === STONE ? 1 : b.effect === "cho_tu" ? 2 : 3;
-export const canKeep = (t: Clan, p: Person): boolean => isAdult(p, t.year) && !isClosed(t, p.id) && !t.writings.some((x) => x.id === p.id);
+export const canKeep = (t: Clan, p: Person): boolean => isAdult(p, t.year) && !isClosed(t, p.id) && !isAway(t, p.id) && !t.writings.some((x) => x.id === p.id);
 export function fillKeepers(t: Clan): void {
   const alive = byId(t), busy = new Set<number>();
   tidyHalls(t, alive);
@@ -277,7 +280,7 @@ interface Site { at: number; b: BuildingRow; level: number }
 const sitesOf = (t: Clan): Site[] => t.cells.flatMap((cell, at) => cell ? [{ at, b: BUILDINGS.get(cellId(cell))!, level: cellLevel(cell) - 1 }] : []);
 const crewSum = (sites: readonly Site[], good: number, crew: readonly number[]) => sites.reduce((n, s) => n + (s.b.makes === good ? crew[s.level]! : 0), 0);
 export interface Hands { all: number; farm: number; gather: number; build: number; guard: number }
-export const workforce = (t: Clan): number => t.people.reduce((n, p) => n + (isAdult(p, t.year) && !isClosed(t, p.id) ? 1 : 0), 0);
+export const workforce = (t: Clan): number => t.people.reduce((n, p) => n + (isAdult(p, t.year) && !isClosed(t, p.id) && !isAway(t, p.id) ? 1 : 0), 0);
 /** Số người mỗi nghề: theo tỉ lệ người chơi đặt, hoặc tự chia: đủ ăn trước, đủ canh gác, còn lại xây và khai thác. */
 export function handsOf(t: Clan, sites: readonly Site[] = sitesOf(t)): Hands {
   const all = workforce(t), j = t.jobs;
@@ -427,6 +430,9 @@ export function stepYear(t: Clan): YearLog {
   cultivateYear(t, sum, log);
   discover(t, sum, log);
   writeYear(t, log);
+  // Người đi xa về, xin đi, bảng nhiệm vụ mới. Mất ngoài đường thì không thêm tin "qua đời" (đã có tin gặp nạn).
+  const lost = tripYear(t, log);
+  if (lost.size) { remove(t, lost, byId(t)); log.deaths += lost.size; }
   healYear(t); trainYear(t);
   afterCultivate(t);
   // 7. Dân tâm
@@ -453,6 +459,7 @@ export function remove(t: Clan, gone: ReadonlySet<number>, alive: ReadonlyMap<nu
   t.people = t.people.filter((p) => !gone.has(p.id));
   t.secluded = t.secluded.filter((id) => !gone.has(id));
   t.halls = t.halls.filter((_, k, a) => !gone.has(k % 2 ? a[k]! : a[k + 1]!));
+  tidyTrips(t, gone);
   t.proposals = t.proposals.filter((x) => !x.some((id) => gone.has(id)));
   t.writings = t.writings.filter((x) => !gone.has(x.id));
   t.team = t.team.filter((s) => !gone.has(s.id));

@@ -361,8 +361,13 @@ export async function play(src: Source): Promise<void> {
     });
   }
   const sittersOf = (at: number): number[] => { const h = v.land.halls ?? [], out: number[] = []; for (let k = 0; k < h.length; k += 2) if (h[k] === at) out.push(h[k + 1]!); return out; };
+  /** Thẻ công trình hiện ngay lúc nhấc tay khỏi bản đồ; cú bấm trình duyệt gửi theo sau rơi đúng chỗ đó, trúng nút trên thẻ (Duc 29/12). Bỏ mọi cú bấm trên thẻ trong lúc mới hiện. */
+  let cardAt = 0;
+  const guarded = new WeakSet<HTMLElement>();
   function card() {
-    const el = $(".card"), cell = picked >= 0 ? v.land.cells[picked] ?? 0 : 0, q = picked >= 0 ? queued(picked) : undefined; el.hidden = picked<0 || !!tab; if(el.hidden)return; if (!cell && !q) return plotCard(el,picked);
+    const el = $(".card"); if (el.hidden) cardAt = performance.now();
+    if (!guarded.has(el)) { guarded.add(el); el.addEventListener("click", (e) => { if (performance.now() - cardAt < 450) { e.stopPropagation(); e.preventDefault(); } }, true); }
+    const cell = picked >= 0 ? v.land.cells[picked] ?? 0 : 0, q = picked >= 0 ? queued(picked) : undefined; el.hidden = picked<0 || !!tab; if(el.hidden)return; if (!cell && !q) return plotCard(el,picked);
     const id = cell ? cellId(cell) : q!.id, level = cell ? cellLevel(cell) : 1, g = cell ? cellGrade(cell) : q!.grade, b = BUILDINGS.get(id)!, home = isHome(b), run = v.land.runs[picked] ?? 0, keeper = v.land.keepers[picked] ?? 0, hall = isHall(b), seated = hall ? sittersOf(picked) : [], k = vocationOf(b), vein = v.land.parcels[Math.floor(picked / 100)]!.veins.includes(picked % 100);
     const max = home || level >= R.MAX_LEVEL || level > v.tier.index, same = cell && !home && !max ? v.land.cells.flatMap((x, i) => x && cellId(x) === id && cellLevel(x) === level && !queued(i) ? [i] : []) : [];
     el.innerHTML = `<div class="head"><img alt="" style="transform:scaleX(${cellFacing(cell) % 2 ? -1 : 1})" src="${map.icon(id, level, cellFacing(cell))}"><div><h3>${esc(b.name)}</h3><small>${cell ? `Cấp ${level}` : "Đang chờ xây"} · ${GRADES[g]}</small></div><button id="hide" aria-label="Đóng">×</button></div>

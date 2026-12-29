@@ -367,7 +367,7 @@ export async function play(src: Source): Promise<void> {
     const max = home || level >= R.MAX_LEVEL || level > v.tier.index, same = cell && !home && !max ? v.land.cells.flatMap((x, i) => x && cellId(x) === id && cellLevel(x) === level && !queued(i) ? [i] : []) : [];
     el.innerHTML = `<div class="head"><img alt="" style="transform:scaleX(${cellFacing(cell) % 2 ? -1 : 1})" src="${map.icon(id, level, cellFacing(cell))}"><div><h3>${esc(b.name)}</h3><small>${cell ? `Cấp ${level}` : "Đang chờ xây"} · ${GRADES[g]}</small></div><button id="hide" aria-label="Đóng">×</button></div>
       <p>${esc(does(b))}.${vein ? " Đang ở trên linh mạch." : ""}</p>
-      ${cell && hall ? `<div class="hall"><b>Đang tu ${seated.length}/${level} chỗ · nhanh thêm ${hallPct(level)}%${run ? "" : seated.length ? " (thiếu nguyên liệu nên chưa chạy)" : ""}</b>${seated.map((id) => `<div class="man"><span data-sitter="${id}">…</span><button data-out="${id}">Rút ra</button></div>`).join("")}${seated.length < level ? `<button id="sitin" class="main">Chọn người vào tu</button>` : `<small>Đã đủ chỗ. Nâng cấp để thêm người.</small>`}</div>`
+      ${cell && hall ? `<div class="hall"><b>Đang tu ${seated.length}/${level} chỗ · nhanh thêm ${hallPct(level)}%${run || !seated.length ? "" : b.needs ? ` · chưa chạy vì kho hết ${b.needs.map((g) => GOODS[g]!.name.toLowerCase()).join(" hoặc ")}` : ""}</b>${seated.map((id) => `<div class="man"><span data-sitter="${id}">…</span><button data-out="${id}">Rút ra</button></div>`).join("")}${seated.length < level ? `<button id="sitin" class="main">Chọn người vào tu</button>` : `<small>Đã đủ chỗ. Nâng cấp để thêm người.</small>`}</div>`
       : cell && !home ? `<button id="keeper"><span id="kname">${keeper ? "Người quản lý" : "Chưa có người quản lý"}</span><small>${keeper ? `Đang chạy ${run}%` : "Công trình đang nghỉ"} · nghề hợp: ${k < 0 ? "ai cũng được" : VOCATIONS[k]!}</small></button>` : ""}
       ${q ? `<p class="note">${q.level > 1 ? `Đang chờ nâng lên cấp ${q.level}` : "Thợ xây theo thứ tự trong danh sách"}${q.left >= 0 ? `, còn ${num(q.left)} công` : ""}.</p><div class="row"><button id="first">Làm trước</button><button id="cancel">Hủy</button></div>`
         : wrecking ? `<p>Dỡ sẽ lấy lại thẻ và một nửa gỗ, đá.</p><div class="row"><button id="wreck" class="danger">Dỡ</button><button id="keep">Giữ lại</button></div>`
@@ -813,28 +813,30 @@ export async function play(src: Source): Promise<void> {
 
   // Thông báo: chia chuyện theo nhóm để mở theo tab.
   const NEWS_TABS: [string, readonly string[]][] = [["Dân", ["birth", "wedding", "propose", "death", "lapse"]], ["Tu luyện", ["realm", "failed", "genius", "sign", "found", "book"]], ["Chiến đấu", ["fallen", "stage", "summon"]], ["Làng", ["tier", "hunger", "drought", "raid"]]];
-  type News = { year: number; kind: string; text: string };
+  type News = { year: number; kind: string; text: string; id?: number | null };
   const newsKey = () => "gq-tin-" + v.name;
   /** Lưu chuyện mới vào máy để icon thông báo xem lại được, giữ 200 chuyện gần nhất. */
   function keepNews(): void {
     const r = v.report; if (!r?.events.length) return;
     let old: News[] = []; try { old = JSON.parse(localStorage.getItem(newsKey()) ?? "[]") as News[]; } catch { old = []; }
-    const seen = new Set(old.map((e) => e.year + "|" + e.text)), add = r.events.filter((e) => !seen.has(e.year + "|" + e.text)).map((e) => ({ year: e.year, kind: e.kind, text: e.text }));
+    const seen = new Set(old.map((e) => e.year + "|" + e.text)), add = r.events.filter((e) => !seen.has(e.year + "|" + e.text)).map((e) => ({ year: e.year, kind: e.kind, text: e.text, id: e.id }));
     if (!add.length) return;
     // Tin mới nhất lên đầu: chuyện mới thêm đứng trước chuyện cũ cùng năm.
     const all = [...add.reverse(), ...old].sort((x, y) => y.year - x.year).slice(0, 200);
     localStorage.setItem(newsKey(), JSON.stringify(all)); localStorage.setItem(newsKey() + "-moi", "1");
   }
   const readNews = (): News[] => { try { return JSON.parse(localStorage.getItem(newsKey()) ?? "[]") as News[]; } catch { return []; } };
-  const newsList = (list: readonly News[], kinds?: readonly string[]) => { const xs = kinds ? list.filter((e) => kinds.includes(e.kind)) : list; return xs.length ? `<ol class="news news-box">${xs.map((e) => `<li class="${e.kind}"><b>Năm ${e.year}</b> ${esc(e.text)}</li>`).join("")}</ol>` : `<p class="news-box">Chưa có chuyện gì.</p>`; };
+  const newsList = (list: readonly News[], kinds?: readonly string[]) => { const xs = kinds ? list.filter((e) => kinds.includes(e.kind)) : list; return xs.length ? `<ol class="news news-box">${xs.map((e) => `<li class="${e.kind}"${e.id ? ` data-news-who="${e.id}" role="button" tabindex="0" title="Mở hồ sơ"` : ""}><b>Năm ${e.year}</b> ${esc(e.text)}</li>`).join("")}</ol>` : `<p class="news-box">Chưa có chuyện gì.</p>`; };
   /** Màn thông báo từ icon: các tab Tất cả, Dân, Tu luyện, Chiến đấu, Làng. */
+  /** Bấm một tin có gắn người thì mở hồ sơ người đó (Duc 29/12). */
+  const newsClicks = (d: HTMLElement) => d.querySelectorAll<HTMLElement>("[data-news-who]").forEach((li) => { li.onclick = () => void openPerson(Number(li.dataset.newsWho)); li.onkeydown = (e) => { if (e.key === "Enter") li.click(); }; });
   /** Chấm đỏ trên icon thông báo khi có chuyện chưa xem. */
   function dot(): void { const i = document.querySelector<HTMLElement>("#news i"); if (i) i.hidden = !localStorage.getItem(newsKey() + "-moi"); }
   function newsDialog(): void {
     keepNews(); localStorage.removeItem(newsKey() + "-moi"); dot();
     const list = readNews();
     const d = show(`<div class="head news-dlg"><h2>Thông báo</h2><button data-close aria-label="Đóng">×</button></div><div class="dlg-tabs"><h3 data-tab="Tất cả">Tất cả</h3>${newsList(list)}${NEWS_TABS.map(([n, kinds]) => `<h3 data-tab="${n}">${n}</h3>${newsList(list, kinds)}`).join("")}</div>`);
-    tabify(d.querySelector<HTMLElement>(".dlg-tabs")!, "Tất cả", "news");
+    tabify(d.querySelector<HTMLElement>(".dlg-tabs")!, "Tất cả", "news"); newsClicks(d);
   }
   function report() {
     const r = v.report; if (!r || !r.years || $<HTMLDialogElement>("dialog").open) return;
@@ -843,7 +845,7 @@ export async function play(src: Source): Promise<void> {
     const d = show(`<h2>${r.years} năm đã trôi qua</h2><p>Năm ${r.fromYear} đến năm ${r.toYear}${r.tier.from === r.tier.to ? "" : ` · từ ${esc(r.tier.from)} lên ${esc(r.tier.to)}`}</p>
       <div class="dlg-tabs"><h3 data-tab="Tổng quan">Tổng quan</h3><dl class="facts">${fact("Dân", num(r.population.to), signed(r.population.to - r.population.from))}${fact("Sinh ra", num(r.births))}${fact("Qua đời", num(r.deaths), r.starved ? `<span class="bad">${num(r.starved)} vì đói</span>` : "")}${fact("Người mới đến", num(r.settlers))}${fact("Đám cưới", num(r.weddings))}${fact("Xây xong", num(r.built))}${r.market ? fact("Bán ở chợ đen", `${num(r.market)} bạc`) : ""}${r.pills || r.burst ? fact("Đan luyện được", num(r.pills), r.burst ? `${num(r.burst)} mẻ hỏng` : "") : ""}${fact("Lúa", signed(c.food))}${fact("Gỗ", signed(c.wood))}${fact("Đá", signed(c.stone))}${fact("Bạc", signed(c.silver))}</dl>
       ${NEWS_TABS.map(([n, kinds]) => `<h3 data-tab="${n}">${n}</h3>${newsList([...r.events].reverse(), kinds)}`).join("")}</div><button data-close class="main">Tiếp tục</button>`);
-    secTab.report = 0; tabify(d.querySelector<HTMLElement>(".dlg-tabs")!, "Tổng quan", "report");
+    secTab.report = 0; tabify(d.querySelector<HTMLElement>(".dlg-tabs")!, "Tổng quan", "report"); newsClicks(d);
   }
 
 

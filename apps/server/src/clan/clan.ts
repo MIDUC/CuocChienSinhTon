@@ -416,7 +416,7 @@ export function stepYear(t: Clan): YearLog {
       const m = t.people[k]!;
       if (m.sex || !m.spouse || m.kids >= m.kidGoal || year < m.nextKid || ageOf(m, year) > R.MOTHER_TO) continue;
       const c = child(rng, t.nextId++, year, alive.get(m.spouse)!, m, t.paths, frail);
-      m.kids++; m.nextKid = year + rng.range(...R.KID_GAP); t.people.push(c); pop++; log.births++; log.events.push({ kind: "birth", who: m, n: c.sex + 2 * (rootKind(c.roots) + 1) });
+      m.kids++; m.nextKid = year + rng.range(...R.KID_GAP); t.people.push(c); pop++; log.births++; log.events.push({ kind: "birth", who: c, n: c.sex + 2 * (rootKind(c.roots) + 1) }); // gắn với đứa trẻ để bấm tin mở hồ sơ
     }
   }
   // 5. Cưới, người mới, trả nhà trống

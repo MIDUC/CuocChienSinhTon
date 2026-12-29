@@ -504,3 +504,5 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 .tribe .card .hall{display:grid;gap:6px;margin:6px 0}
 .tribe .card .hall .man{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;border:1px solid #e0d3ad;border-radius:8px;background:#fffaf0}
 .tribe .card .hall .man button{padding:4px 10px;min-height:0;font-size:13px}
+.tribe ol.news li[data-news-who]{cursor:pointer}
+.tribe ol.news li[data-news-who]:hover{background:#f3e6c6}

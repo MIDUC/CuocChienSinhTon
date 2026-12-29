@@ -47,7 +47,7 @@ export function eventText(seed: number, e: ReportEvent): string {
     case "stage": return `Qua ải thăng cấp ${chapterRow(chapterOf(e.n)).name}.`;
     case "book": return `${who} viết xong ${ARTS.get(e.n)!.name}.`;
     case "lapse": return `${who} rời bộ lạc.`;
-    case "birth": { const root = (e.n >> 1) - 1; return `${who} sinh một ${e.n & 1 ? "bé trai" : "bé gái"}${root < 0 ? ", không có linh căn" : `, mang ${ROOT_KINDS[root]!.toLowerCase()}`}.`; }
+    case "birth": { const root = (e.n >> 1) - 1; return `${e.n & 1 ? "Bé trai" : "Bé gái"} ${who} ra đời${root < 0 ? ", không có linh căn" : `, mang ${ROOT_KINDS[root]!.toLowerCase()}`}.`; }
     case "propose": return `${who} đã tìm được người hợp ý và xin cưới, chờ bạn đồng ý ở mục Xin cưới.`;
     case "summon": return `${who} (${HERO_GRADES[e.n]}) gia nhập bộ lạc nhờ quay thưởng.`;
   }

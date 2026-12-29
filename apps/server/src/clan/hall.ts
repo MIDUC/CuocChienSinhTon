@@ -11,6 +11,7 @@ import * as R from "./rules.js";
 import { realmCap } from "./cultivate.js";
 import { GameError } from "../game/model.js";
 
+const b0 = (t: Clan, at: number): BuildingRow => BUILDINGS.get(cellId(t.cells[at]!))!;
 export const isHall = (b: BuildingRow | undefined): boolean => !!b && (b.effect === "toc_do_tu" || b.effect === "cho_tu");
 export const hallAt = (t: Clan, at: number): BuildingRow | undefined => { const c = t.cells[at]; const b = c ? BUILDINGS.get(cellId(c)) : undefined; return isHall(b) ? b : undefined; };
 /** Số chỗ tu của công trình ở ô `at`: bằng cấp. */
@@ -38,11 +39,13 @@ export function cannotSit(t: Clan, p: Person, at: number): string | undefined {
 /** Cho người vào tu hoặc rút ra. Vào tu thì thôi quản lý công trình và ra khỏi chỗ bế quan chung. */
 export function sit(t: Clan, at: number, p: Person, on: boolean): void {
   const drop = () => { const out: number[] = []; for (let k = 0; k < t.halls.length; k += 2) if (t.halls[k + 1] !== p.id) out.push(t.halls[k]!, t.halls[k + 1]!); t.halls = out; };
-  if (!on) { drop(); return; }
+  if (!on) { drop(); if (!sitters(t, at).length) { t.runs = t.runs.slice(); t.runs[at] = 0; } return; }
   const why = cannotSit(t, p, at); if (why) throw new GameError(why);
   if (seatOfId(t, p.id) === at) return;
   if (sitters(t, at).length >= hallSeats(t, at)) throw new GameError(`Hết chỗ: cấp ${cellLevel(t.cells[at]!)} được ${hallSeats(t, at)} người. Nâng cấp để thêm chỗ.`);
   drop(); t.halls = [...t.halls, at, p.id];
+  // Chạy ngay khi có người vào: không cần hàng thì 100%, cần hàng thì phải có sẵn trong kho; cuối năm tính lại đúng lượng.
+  t.runs = t.runs.slice(); t.runs[at] = (b0(t, at).needs ?? []).every((g) => t.goods[g]! > 0) ? 100 : 0;
   t.secluded = t.secluded.filter((id) => id !== p.id); t.keepers = t.keepers.map((id) => id === p.id ? 0 : id);
 }
 /** % tu nhanh thêm của người này nhờ công trình đang ngồi, theo cấp và % công trình đang chạy. */

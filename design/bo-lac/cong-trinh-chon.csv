@@ -22,7 +22,7 @@ BL0075,Chuồng Lợn,Chăn nuôi,,Thôn trại,Ra nhiều thịt hơn chuồng 
 BL0077,Chuồng Trâu,Chăn nuôi,,Bộ lạc,"Trâu kéo cày, mỗi ruộng cần ít người làm hơn.",Sản lượng,,,,Không,Mọi nơi
 BL0079,Tổ Ong,Chăn nuôi,,Bộ lạc,"Ra mật, không tốn người làm. Làm ra gia vị, hương liệu.",Sản lượng,,,"Gia vị, hương liệu",Có,Mọi nơi
 BL0081,Bãi Chăn Cừu,Chăn nuôi,,Bộ lạc,"Nơi nuôi cừu lấy len. Làm ra bông, len.",Sản lượng,,,"Bông, len",Có,Đồng bằng
-BL0083,Trại Ngựa,Chăn nuôi,,Bộ lạc,Có trại này mới luyện được kỵ binh.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0083,Trại Ngựa,Chăn nuôi,Mọi hệ,Bộ lạc,"Rèn thân luyện võ, người tu mọi hệ tu nhanh hơn.",Tốc độ tu,,,,Không,Mọi nơi
 BL0084,Nhà Nuôi Tằm,Chăn nuôi,,Bộ lạc,Nơi nuôi tằm lấy kén. Làm ra kén tằm.,Sản lượng,,,Kén tằm,Có,Mọi nơi
 BL0092,Trạm Thú Y,Chăn nuôi,,Đại bộ lạc,Vật nuôi không bị dịch.,Phòng tai họa,,,,Không,Mọi nơi
 BL0109,Trại Thợ Săn,"Săn bắt, thủy sản, hái lượm",,Thôn trại,Nguồn da thú. Làm ra da sống.,Sản lượng,,,Da sống,Có,Mọi nơi
@@ -202,7 +202,7 @@ BL0595,Sứ Quán,Hành chính và luật lệ,,Đại bộ lạc,"Kết giao v�
 BL0598,Sở Mật Thám,Hành chính và luật lệ,,Tông tộc,Biết trước bộ lạc nào sắp đánh mình.,Do thám,,,,Không,Mọi nơi
 BL0599,Sở Hôn Nhân,Hành chính và luật lệ,,Tông tộc,"Dân cưới nhiều hơn, sinh nhiều con hơn.",Tăng sinh,,,,Không,Mọi nơi
 BL0600,Tháp Chuông Giờ,Hành chính và luật lệ,,Tông tộc,"Dân làm việc đều giờ, ít người ngồi không.",Sản lượng,,,,Không,Mọi nơi
-BL0603,Sở Tuyển Quân,Hành chính và luật lệ,,Tông tộc,Tuyển dân thành lính nhanh hơn.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0603,Sở Tuyển Quân,Hành chính và luật lệ,Mọi hệ,Tông tộc,"Rèn thân luyện võ, người tu mọi hệ tu nhanh hơn.",Tốc độ tu,,,,Không,Mọi nơi
 BL0606,Khải Hoàn Môn,Hành chính và luật lệ,,Tiên triều,Mỗi lần thắng trận dân tâm tăng.,Dân tâm,,,,Không,Mọi nơi
 BL0609,Hoàng Thành,Hành chính và luật lệ,,Tiên triều,"Nhà chính cuối cùng, có nó mới lên Tiên triều.",Dân tâm,,,,Không,Mọi nơi
 BL0610,Vọng Thiên Đài,Hành chính và luật lệ,,Tiên triều,Nhìn rõ mọi mảnh đất trong vùng.,Do thám,,,,Không,Mọi nơi
@@ -215,28 +215,28 @@ BL0633,Miếu Chiến Thần,Tín ngưỡng Tổ Linh và lễ tục,,Đại b�
 BL0635,Nhà Lễ Hội,Tín ngưỡng Tổ Linh và lễ tục,,Tông tộc,"Mỗi năm mở một hội lớn, dân tâm tăng. Cần món ăn.",Dân tâm,Món ăn,,,Không,Mọi nơi
 BL0638,Lăng Mộ Anh Hùng,Tín ngưỡng Tổ Linh và lễ tục,,Tông tộc,Nhân vật đặc biệt chết đi vẫn để lại chút sức mạnh.,Tín Ngưỡng,,,,Không,Mọi nơi
 BL0640,Đại Đền Tổ Linh,Tín ngưỡng Tổ Linh và lễ tục,,Tông tộc,"Sinh Tín Ngưỡng, bậc lớn.",Tín Ngưỡng,,,,Không,Mọi nơi
-BL0649,Bãi Tập Gậy,Quân sự và luyện lính,,Thôn trại,Luyện dân thành lính thường.,Huấn luyện lính,,,,Không,Mọi nơi
-BL0651,Bãi Bắn Cung,Quân sự và luyện lính,,Thôn trại,Luyện cung thủ.,Huấn luyện lính,,,,Không,Mọi nơi
-BL0652,Trại Giáo Binh,Quân sự và luyện lính,,Bộ lạc,Luyện lính giáo. Cần binh khí.,Huấn luyện lính,Binh khí,,,Không,Mọi nơi
+BL0649,Bãi Tập Gậy,Quân sự và luyện lính,Mọi hệ,Thôn trại,"Rèn thân luyện võ, người tu mọi hệ tu nhanh hơn.",Tốc độ tu,,,,Không,Mọi nơi
+BL0651,Bãi Bắn Cung,Quân sự và luyện lính,Mọi hệ,Thôn trại,"Rèn thân luyện võ, người tu mọi hệ tu nhanh hơn.",Tốc độ tu,,,,Không,Mọi nơi
+BL0652,Trại Giáo Binh,Quân sự và luyện lính,Mọi hệ,Bộ lạc,"Rèn thân luyện võ, người tu mọi hệ tu nhanh hơn. Cần binh khí.",Tốc độ tu,Binh khí,,,Không,Mọi nơi
 BL0654,Nhà Lính,Quân sự và luyện lính,,Bộ lạc,Chỗ ở riêng cho lính.,Chỗ ở,,,,Không,Mọi nơi
-BL0655,Trại Đao Thủ,Quân sự và luyện lính,,Bộ lạc,Luyện lính đao. Cần binh khí.,Huấn luyện lính,Binh khí,,,Không,Mọi nơi
-BL0656,Trại Khiên Binh,Quân sự và luyện lính,,Bộ lạc,Luyện lính khiên. Cần binh khí.,Huấn luyện lính,Binh khí,,,Không,Mọi nơi
-BL0658,Trại Kỵ Binh,Quân sự và luyện lính,,Bộ lạc,"Luyện kỵ binh, cần có Trại Ngựa. Cần binh khí.",Huấn luyện lính,Binh khí,,,Không,Mọi nơi
-BL0659,Trại Nỏ,Quân sự và luyện lính,,Bộ lạc,Luyện lính nỏ. Cần binh khí.,Huấn luyện lính,Binh khí,,,Không,Mọi nơi
+BL0655,Trại Đao Thủ,Quân sự và luyện lính,Mọi hệ,Bộ lạc,"Rèn thân luyện võ, người tu mọi hệ tu nhanh hơn. Cần binh khí.",Tốc độ tu,Binh khí,,,Không,Mọi nơi
+BL0656,Trại Khiên Binh,Quân sự và luyện lính,Mọi hệ,Bộ lạc,"Rèn thân luyện võ, người tu mọi hệ tu nhanh hơn. Cần binh khí.",Tốc độ tu,Binh khí,,,Không,Mọi nơi
+BL0658,Trại Kỵ Binh,Quân sự và luyện lính,Mọi hệ,Bộ lạc,"Rèn thân luyện võ, người tu mọi hệ tu nhanh hơn. Cần binh khí.",Tốc độ tu,Binh khí,,,Không,Mọi nơi
+BL0659,Trại Nỏ,Quân sự và luyện lính,Mọi hệ,Bộ lạc,"Rèn thân luyện võ, người tu mọi hệ tu nhanh hơn. Cần binh khí.",Tốc độ tu,Binh khí,,,Không,Mọi nơi
 BL0660,Trại Trinh Sát,Quân sự và luyện lính,,Bộ lạc,Biết số quân và loại quân của địch.,Do thám,,,,Không,Mọi nơi
-BL0661,Trại Công Binh,Quân sự và luyện lính,,Đại bộ lạc,"Lính bắc cầu, phá cổng và tường địch.",Huấn luyện lính,,,,Không,Mọi nơi
-BL0663,Diễn Võ Trường,Quân sự và luyện lính,Thể,Đại bộ lạc,"Võ trường: người có tư chất Thể vào đây tu được, lính thường lên cấp nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.",Huấn luyện lính,,,,Không,Mọi nơi
-BL0664,Trại Thủy Quân,Quân sự và luyện lính,,Đại bộ lạc,Luyện lính đánh trên sông. Cần binh khí.,Huấn luyện lính,Binh khí,,,Không,Trên nước
-BL0668,Trại Máy Bắn Đá,Quân sự và luyện lính,,Đại bộ lạc,Luyện đội máy bắn đá để phá thành. Cần binh khí.,Huấn luyện lính,Binh khí,,,Không,Mọi nơi
-BL0671,Trại Pháo Binh,Quân sự và luyện lính,,Tông tộc,Luyện đội đại bác. Cần binh khí.,Huấn luyện lính,Binh khí,,,Không,Mọi nơi
-BL0672,Trại Thích Khách,Quân sự và luyện lính,,Tông tộc,"Luyện thích khách, hạ thẳng tướng địch. Cần binh khí.",Huấn luyện lính,Binh khí,,,Không,Mọi nơi
-BL0673,Trại Tượng Binh,Quân sự và luyện lính,,Tông tộc,"Luyện voi chiến, húc vỡ hàng địch.",Huấn luyện lính,,,,Không,Mọi nơi
+BL0661,Trại Công Binh,Quân sự và luyện lính,Mọi hệ,Đại bộ lạc,"Rèn thân luyện võ, người tu mọi hệ tu nhanh hơn.",Tốc độ tu,,,,Không,Mọi nơi
+BL0663,Diễn Võ Trường,Quân sự và luyện lính,Thể,Đại bộ lạc,"Rèn thân luyện võ, người tu hệ thể tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.",Tốc độ tu,,,,Không,Mọi nơi
+BL0664,Trại Thủy Quân,Quân sự và luyện lính,Mọi hệ,Đại bộ lạc,"Rèn thân luyện võ, người tu mọi hệ tu nhanh hơn. Cần binh khí.",Tốc độ tu,Binh khí,,,Không,Trên nước
+BL0668,Trại Máy Bắn Đá,Quân sự và luyện lính,Mọi hệ,Đại bộ lạc,"Rèn thân luyện võ, người tu mọi hệ tu nhanh hơn. Cần binh khí.",Tốc độ tu,Binh khí,,,Không,Mọi nơi
+BL0671,Trại Pháo Binh,Quân sự và luyện lính,Mọi hệ,Tông tộc,"Rèn thân luyện võ, người tu mọi hệ tu nhanh hơn. Cần binh khí.",Tốc độ tu,Binh khí,,,Không,Mọi nơi
+BL0672,Trại Thích Khách,Quân sự và luyện lính,Mọi hệ,Tông tộc,"Rèn thân luyện võ, người tu mọi hệ tu nhanh hơn. Cần binh khí.",Tốc độ tu,Binh khí,,,Không,Mọi nơi
+BL0673,Trại Tượng Binh,Quân sự và luyện lính,Mọi hệ,Tông tộc,"Rèn thân luyện võ, người tu mọi hệ tu nhanh hơn.",Tốc độ tu,,,,Không,Mọi nơi
 BL0675,Bộ Chỉ Huy,Quân sự và luyện lính,,Tông tộc,Ra trận được thêm một đội.,Chỉ số lính,,,,Không,Mọi nơi
-BL0676,Trại Cấm Vệ,Quân sự và luyện lính,,Tông tộc,Luyện lính giỏi chuyên giữ thành. Cần binh khí.,Huấn luyện lính,Binh khí,,,Không,Mọi nơi
+BL0676,Trại Cấm Vệ,Quân sự và luyện lính,Mọi hệ,Tông tộc,"Rèn thân luyện võ, người tu mọi hệ tu nhanh hơn. Cần binh khí.",Tốc độ tu,Binh khí,,,Không,Mọi nơi
 BL0678,Học Viện Chiến Tranh,Quân sự và luyện lính,,Tông tộc,Nhân vật dẫn quân giỏi hơn.,Nhân vật,,,,Không,Mọi nơi
-BL0679,Trại Tu Binh,Quân sự và luyện lính,Mọi hệ,Tiên triều,Người tu cấp thấp ra trận cùng lính thường.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0679,Trại Tu Binh,Quân sự và luyện lính,Mọi hệ,Tiên triều,"Rèn thân luyện võ, người tu mọi hệ tu nhanh hơn.",Tốc độ tu,,,,Không,Mọi nơi
 BL0680,Trận Pháp Đường,Quân sự và luyện lính,,Tiên triều,Lính lập được trận hình.,Chỉ số lính,,,,Không,Mọi nơi
-BL0681,Trại Phi Kỵ,Quân sự và luyện lính,,Tiên triều,"Luyện lính bay, đánh qua tường.",Huấn luyện lính,,,,Không,Mọi nơi
+BL0681,Trại Phi Kỵ,Quân sự và luyện lính,Mọi hệ,Tiên triều,"Rèn thân luyện võ, người tu mọi hệ tu nhanh hơn.",Tốc độ tu,,,,Không,Mọi nơi
 BL0685,Hàng Rào Cọc,Phòng thủ,,Thôn trại,"Rào gỗ rẻ, cản thú và cướp nhỏ.",Phòng thủ,,,,Không,Mọi nơi
 BL0687,Chòi Canh,Phòng thủ,,Thôn trại,Thấy địch tới sớm hơn.,Do thám,,,,Không,Mọi nơi
 BL0688,Bẫy Chông,Phòng thủ,,Bộ lạc,Địch giẫm vào thì mất máu.,Phòng thủ,,,,Không,Mọi nơi
@@ -271,7 +271,7 @@ BL0753,Tam Thanh Điện,Đạo tu,Đạo,Tiên triều,Mọi công trình hệ 
 BL0757,Am Tranh Niệm Phật,Phật tu,Phật,Thôn trại,"Chỗ tu đầu tiên của hệ Phật, ít chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
 BL0764,Trai Đường,Phật tu,Phật,Bộ lạc,"Phát cơm chay, dân nghèo không chết đói. Cần rau quả. Chưa có ai tu thì vẫn tăng dân tâm.",Giảm tử vong,Rau quả,,,Không,Mọi nơi
 BL0766,Bảo Tháp Đá,Phật tu,Phật,Đại bộ lạc,Phật tháp: người tu phật tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tốc độ tu,,,,Không,Mọi nơi
-BL0768,La Hán Đường,Phật tu,Phật,Đại bộ lạc,Luyện võ tăng ra trận. Chưa có ai tu thì vẫn tăng dân tâm.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0768,La Hán Đường,Phật tu,Phật,Đại bộ lạc,"Rèn thân luyện võ, người tu hệ phật tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.",Tốc độ tu,,,,Không,Mọi nơi
 BL0770,Tàng Kinh Các,Phật tu,Mọi hệ,Đại bộ lạc,"Cất sách công pháp của cả bộ lạc, hệ nào cũng tới học được, học nhanh hơn 20%. Cần sách. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,Sách,,,Không,Mọi nơi
 BL0774,Chùa Một Cột,Phật tu,Phật,Đại bộ lạc,"Chùa: người có tư chất Phật vào đây tu được, nhiều chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
 BL0777,Tháp Xá Lợi,Phật tu,Phật,Tông tộc,Người tu phật dễ đột phá hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tỉ lệ đột phá,,,,Không,Mọi nơi
@@ -281,9 +281,9 @@ BL0793,Hang Sát Khí,Ma tu,Ma,Thôn trại,"Chỗ tu đầu tiên của hệ Ma
 BL0797,Quạ Đài,Ma tu,Ma,Bộ lạc,Thả quạ dò địch ban đêm. Chưa có ai tu thì vẫn tăng dân tâm.,Do thám,,,,Không,Mọi nơi
 BL0798,Huyết Trì Nhỏ,Ma tu,Ma,Bộ lạc,Người tu ma tu nhanh hơn. Cần thịt cá. Chưa có ai tu thì vẫn tăng dân tâm.,Tốc độ tu,Thịt cá,,,Không,Mọi nơi
 BL0800,Lò Hắc Đan,Ma tu,Ma,Bộ lạc,Luyện đan mạnh nhưng hại tuổi thọ. Làm ra đan từ linh dược. Chưa có ai tu thì vẫn tăng dân tâm.,Tỉ lệ đột phá,Linh dược,,Đan,Có,Mọi nơi
-BL0801,Đài Xích Hồn,Ma tu,Ma,Bộ lạc,Bắt hồn địch chết trận làm lính của mình. Chưa có ai tu thì vẫn tăng dân tâm.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0801,Đài Xích Hồn,Ma tu,Ma,Bộ lạc,"Rèn thân luyện võ, người tu hệ ma tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.",Tốc độ tu,,,,Không,Mọi nơi
 BL0803,Ma Môn Viện,Ma tu,Ma,Đại bộ lạc,"Người có tư chất Ma vào đây tu được, nhiều chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
-BL0804,Trại Cuồng Chiến,Ma tu,Ma,Đại bộ lạc,Luyện lính đánh rất mạnh nhưng đỡ kém. Chưa có ai tu thì vẫn tăng dân tâm.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0804,Trại Cuồng Chiến,Ma tu,Ma,Đại bộ lạc,"Rèn thân luyện võ, người tu hệ ma tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.",Tốc độ tu,,,,Không,Mọi nơi
 BL0805,Nhà Cổ Trùng,Ma tu,Ma,Đại bộ lạc,"Thả độc trùng, địch yếu dần. Chưa có ai tu thì vẫn tăng dân tâm.",Chỉ số lính,,,,Không,Mọi nơi
 BL0806,Huyết Tế Đài,Ma tu,Ma,Đại bộ lạc,Đốt lúa để lính mạnh hơn trong một trận. Cần lúa. Chưa có ai tu thì vẫn tăng dân tâm.,Chỉ số lính,Lúa,,,Không,Mọi nơi
 BL0808,Phòng Tâm Ma,Ma tu,Ma,Đại bộ lạc,"Người tu ma đột phá dễ hơn, thất bại thì bị thương. Chưa có ai tu thì vẫn tăng dân tâm.",Tỉ lệ đột phá,,,,Không,Mọi nơi
@@ -305,13 +305,13 @@ BL0874,Họa Viện,Họa tu,Họa,Đại bộ lạc,"Người có tư chất H�
 BL0876,Xưởng Bồi Tranh,Họa tu,Họa,Đại bộ lạc,Bồi tranh để bán. Làm ra đồ thủ công từ giấy và lụa. Chưa có ai tu thì vẫn tăng dân tâm.,Chế biến,Giấy,Lụa,Đồ thủ công,Có,Mọi nơi
 BL0880,Xưởng Phù Họa,Họa tu,Họa,Đại bộ lạc,"Vẽ bùa cho lính mang theo. Làm ra pháp khí, bùa từ giấy. Chưa có ai tu thì vẫn tăng dân tâm.",Chỉ số lính,Giấy,,"Pháp khí, bùa",Có,Mọi nơi
 BL0882,Thú Họa Viên,Họa tu,Họa,Đại bộ lạc,Thú trong tranh sống dậy đánh cùng quân. Chưa có ai tu thì vẫn tăng dân tâm.,Chỉ số lính,,,,Không,Mọi nơi
-BL0887,Họa Binh Doanh,Họa tu,Họa,Tông tộc,"Vẽ ra lính tranh, chết không mất dân. Chưa có ai tu thì vẫn tăng dân tâm.",Huấn luyện lính,,,,Không,Mọi nơi
+BL0887,Họa Binh Doanh,Họa tu,Họa,Tông tộc,"Rèn thân luyện võ, người tu hệ họa tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.",Tốc độ tu,,,,Không,Mọi nơi
 BL0888,Tranh Thế Thân,Họa tu,Họa,Tông tộc,Nhân vật đặc biệt thoát chết một lần. Chưa có ai tu thì vẫn tăng dân tâm.,Nhân vật,,,,Không,Mọi nơi
 BL0892,Vô Sắc Phòng,Họa tu,Họa,Tiên triều,Người tu họa dễ đột phá hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tỉ lệ đột phá,,,,Không,Mọi nơi
 BL0898,Họa Thánh Miếu,Họa tu,Họa,Tiên triều,Mọi công trình hệ Họa mạnh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Chỗ tu,,,,Không,Mọi nơi
 BL0901,Gốc Cây Luyện Kiếm,Kiếm tu,Kiếm,Bộ lạc,"Chỗ tu đầu tiên của hệ Kiếm, ít chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
 BL0902,Thác Trảm Thủy,Kiếm tu,Kiếm,Bộ lạc,Người tu kiếm tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tốc độ tu,,,,Không,Trên nước
-BL0905,Kiếm Bãi,Kiếm tu,Kiếm,Đại bộ lạc,Luyện lính kiếm. Chưa có ai tu thì vẫn tăng dân tâm.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0905,Kiếm Bãi,Kiếm tu,Kiếm,Đại bộ lạc,"Rèn thân luyện võ, người tu hệ kiếm tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.",Tốc độ tu,,,,Không,Mọi nơi
 BL0907,Phi Kiếm Đài,Kiếm tu,Kiếm,Đại bộ lạc,Người tu kiếm đánh từ xa bằng kiếm bay. Chưa có ai tu thì vẫn tăng dân tâm.,Chỉ số lính,,,,Không,Mọi nơi
 BL0909,Kiếm Các,Kiếm tu,Kiếm,Đại bộ lạc,"Người có tư chất Kiếm vào đây tu được, nhiều chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
 BL0911,Kiếm Trủng,Kiếm tu,Kiếm,Tông tộc,Người tu kiếm có cơ hội nhận danh kiếm. Chưa có ai tu thì vẫn tăng dân tâm.,Nhân vật,,,,Không,Mọi nơi
@@ -332,13 +332,13 @@ BL0947,Tịnh Âm Thất,Âm tu,Âm Luật,Tông tộc,Người tu âm luật d�
 BL0948,Sát Âm Đài,Âm tu,Âm Luật,Tông tộc,Tiếng đàn làm địch choáng. Chưa có ai tu thì vẫn tăng dân tâm.,Chỉ số lính,,,,Không,Mọi nơi
 BL0953,Thiên Âm Các,Âm tu,Âm Luật,Tiên triều,Mọi công trình hệ Âm Luật mạnh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Chỗ tu,,,,Không,Mọi nơi
 BL0955,Ổ Thú Con,Ngự Thú,Ngự Thú,Bộ lạc,"Chỗ tu đầu tiên của hệ Ngự Thú, ít chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
-BL0958,Bãi Huấn Sói,Ngự Thú,Ngự Thú,Bộ lạc,Luyện bầy sói đi cùng quân. Chưa có ai tu thì vẫn tăng dân tâm.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0958,Bãi Huấn Sói,Ngự Thú,Ngự Thú,Bộ lạc,"Rèn thân luyện võ, người tu hệ ngự thú tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.",Tốc độ tu,,,,Không,Mọi nơi
 BL0959,Hang Gấu,Ngự Thú,Ngự Thú,Đại bộ lạc,"Gấu canh làng, đánh kẻ cướp. Chưa có ai tu thì vẫn tăng dân tâm.",Phòng thủ,,,,Không,Núi
 BL0961,Ấp Linh Noãn,Ngự Thú,Ngự Thú,Đại bộ lạc,Ấp trứng ra linh thú. Chưa có ai tu thì vẫn tăng dân tâm.,Triệu hồi,,,,Không,Mọi nơi
 BL0963,Thú Hồn Bi,Ngự Thú,Ngự Thú,Đại bộ lạc,Người ngự thú tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tốc độ tu,,,,Không,Mọi nơi
 BL0964,Vạn Thú Viên,Ngự Thú,Ngự Thú,Tông tộc,"Người có tư chất Ngự Thú vào đây tu được, nhiều chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
 BL0965,Khế Ước Đàn,Ngự Thú,Ngự Thú,Tông tộc,Người ngự thú dễ đột phá hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tỉ lệ đột phá,,,,Không,Mọi nơi
-BL0966,Trại Hổ Kỵ,Ngự Thú,Ngự Thú,Tông tộc,Luyện lính cưỡi hổ. Chưa có ai tu thì vẫn tăng dân tâm.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0966,Trại Hổ Kỵ,Ngự Thú,Ngự Thú,Tông tộc,"Rèn thân luyện võ, người tu hệ ngự thú tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.",Tốc độ tu,,,,Không,Mọi nơi
 BL0971,Bách Yêu Điện,Ngự Thú,Ngự Thú,Tiên triều,Mọi công trình hệ Ngự Thú mạnh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Chỗ tu,,,,Không,Mọi nơi
 BL0973,Lửa Trại Vu Sư,Vu tu,Vu,Bộ lạc,"Chỗ tu đầu tiên của hệ Vu, ít chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
 BL0974,Lều Bùa Chú,Vu tu,Vu,Bộ lạc,"Bùa hộ mệnh, dân ít gặp tai nạn. Chưa có ai tu thì vẫn tăng dân tâm.",Phòng tai họa,,,,Không,Mọi nơi
@@ -347,7 +347,7 @@ BL0977,Cọc Lời Nguyền,Vu tu,Vu,Đại bộ lạc,"Nguyền địch, địc
 BL0979,Trống Da Thần,Vu tu,Vu,Đại bộ lạc,Người tu vu tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tốc độ tu,,,,Không,Mọi nơi
 BL0982,Đại Vu Lều,Vu tu,Vu,Tông tộc,"Người có tư chất Vu vào đây tu được, nhiều chỗ. Chưa có ai tu thì vẫn tăng dân tâm.",Chỗ tu,,,,Không,Mọi nơi
 BL0985,Hồn Kiều,Vu tu,Vu,Tông tộc,Người tu vu dễ đột phá hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Tỉ lệ đột phá,,,,Không,Mọi nơi
-BL0986,Triệu Linh Hố,Vu tu,Vu,Tông tộc,Gọi linh thể ra trận trong thời gian ngắn. Chưa có ai tu thì vẫn tăng dân tâm.,Huấn luyện lính,,,,Không,Mọi nơi
+BL0986,Triệu Linh Hố,Vu tu,Vu,Tông tộc,"Rèn thân luyện võ, người tu hệ vu tu nhanh hơn. Chưa có ai tu thì vẫn tăng dân tâm.",Tốc độ tu,,,,Không,Mọi nơi
 BL0989,Thập Nhị Vu Trụ,Vu tu,Vu,Tiên triều,Mọi công trình hệ Vu mạnh hơn. Chưa có ai tu thì vẫn tăng dân tâm.,Chỗ tu,,,,Không,Mọi nơi
 BL0991,Bãi Nhặt Linh Thạch,"Đan, khí, phù, trận, linh khí",,Thôn trại,Nhặt ít linh thạch lúc đầu. Làm ra linh thạch.,Sản lượng,,,Linh thạch,Có,Mọi nơi
 BL0994,Đan Phòng,"Đan, khí, phù, trận, linh khí",,Bộ lạc,"Luyện đan kinh nghiệm, Đan Tẩy Tủy tăng tư chất và đan tăng thọ. Làm ra đan từ linh dược và dược liệu, đan cao cấp cần thêm linh thạch hoặc châu báu. Cần một Luyện đan sư.",Chế biến,Linh dược,Dược liệu,Đan,Có,Mọi nơi

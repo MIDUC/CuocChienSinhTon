@@ -1,4 +1,4 @@
-import { growLand, fresh, harvest, type Adventure } from "./adventure.js";
+import { fresh, harvest, type Adventure } from "./adventure.js";
 import { initialRelics, emptyOwners } from "./relic.js";
 import { starter, returnGear } from "./gear.js";
 /**
@@ -12,7 +12,7 @@ import { writeYear } from "./books.js";
 import { healYear, trainYear } from "./army.js";
 import { afterCultivate, cultivateYear, discover } from "./cultivate.js";
 import { cellFacing, cellGrade, cellId, cellLevel, costOf, pack, strengths, tally, terrainAt, type Tally } from "./land.js";
-import { FLAG, activeFx, ageOf, child, has, hasFx, lifeOf, newcomer, related, setFlag, type Person } from "./people.js";
+import { FLAG, activeFx, ageOf, child, has, hasFx, lifeOf, newcomer, related, rootKind, setFlag, type Person } from "./people.js";
 import * as R from "./rules.js";
 
 /** Tỉ lệ nghề người chơi đặt, tổng 100. */
@@ -75,7 +75,7 @@ export interface Clan {
 }
 
 /** Loại sự kiện lưu trong DB: chỉ thêm vào cuối. */
-export const EVENTS = ["tier", "realm", "death", "failed", "hunger", "drought", "raid", "wedding", "genius", "sign", "found", "lapse", "fallen", "stage", "book", "birth", "summon"] as const;
+export const EVENTS = ["tier", "realm", "death", "failed", "hunger", "drought", "raid", "wedding", "genius", "sign", "found", "lapse", "fallen", "stage", "book", "birth", "summon", "propose"] as const;
 export type EventKind = (typeof EVENTS)[number];
 export interface ClanEvent { kind: EventKind; /** Người liên quan và số kèm theo. */ who?: Person; n: number }
 export interface YearLog { births: number; deaths: number; starved: number; settlers: number; weddings: number; built: number; fed: number; /** Đan luyện được, số mẻ hỏng. */ pills: number; burst: number; events: ClanEvent[] }
@@ -153,13 +153,45 @@ export function canWed(t: Clan, a: Person, b: Person): string | undefined {
   if (sumOf(t).homes <= families(t)) return "Hết nhà trống. Dựng thêm nhà rồi cưới.";
   return undefined;
 }
+/** Người có linh căn hoặc nhân vật quay được: không cưới vội, từ MATCH_FROM tuổi mới tự tìm người hợp và xin cưới (Duc 29/12). */
+export const seeksMatch = (p: Person): boolean => p.roots > 0 || p.hero > 0;
+/** Điểm hợp nhau, ẩn với người chơi, 0–100: cùng phẩm, linh căn gần nhau, ngộ tính gần nhau, tuổi không lệch nhiều. −1 là lệch tuổi quá xa. */
+export function matchScore(t: Clan, a: Person, b: Person): number {
+  const age = Math.abs(ageOf(a, t.year) - ageOf(b, t.year));
+  if (age > R.MATCH_AGE_GAP) return -1;
+  const grade = Math.max(0, 30 - 15 * Math.abs(a.hero - b.hero));
+  const roots = a.roots && b.roots ? 20 + (Math.abs(rootKind(a.roots) - rootKind(b.roots)) <= 1 ? 10 : 0) : !a.roots && !b.roots ? 15 : 5;
+  const wit = Math.max(0, 20 - Math.abs(a.attrs[4]! - b.attrs[4]!));
+  return grade + roots + wit + Math.max(0, 20 - 2 * age);
+}
+/** Người tới tuổi tìm bạn đời: chọn người độc thân hợp nhất, đủ điểm thì gửi lời xin cưới cho người chơi duyệt. */
+function seekMatches(t: Clan, log: YearLog): void {
+  const rng = stream(t, 0x6d617463), busy = new Set(t.proposals.flat()), singles: Person[] = [];
+  for (const p of t.people) { const a = ageOf(p, t.year); if (!p.spouse && a >= R.WED_FROM && a <= R.WED_TO && !hasFx(p, "noMarry")) singles.push(p); }
+  for (const p of singles) {
+    if (t.proposals.length >= R.MAX_PROPOSALS) return;
+    const age = ageOf(p, t.year);
+    if (!seeksMatch(p) || age < R.MATCH_FROM || busy.has(p.id) || rng.int(100) >= R.MATCH_SEEK_PCT) continue;
+    let best: Person | undefined, top = R.MATCH_MIN - 1;
+    for (let k = 0; k < Math.min(singles.length, R.MATCH_LOOK); k++) {
+      const q = singles.length <= R.MATCH_LOOK ? singles[k]! : singles[rng.int(singles.length)]!;
+      if (q.sex === p.sex || busy.has(q.id) || related(p, q)) continue;
+      const s = matchScore(t, p, q); if (s > top) { top = s; best = q; }
+    }
+    if (!best) continue;
+    t.proposals.push(p.sex ? [p.id, best.id] : [best.id, p.id]); busy.add(p.id); busy.add(best.id);
+    log.events.push({ kind: "propose", who: p, n: top });
+  }
+}
 function weddings(t: Clan, homes: number, log: YearLog): void {
   // Để lâu quá tuổi cưới thì lời xin tự hết.
   if (t.proposals.length) t.proposals = t.proposals.filter((x) => x.every((id) => ageOf(person(t, id)!, t.year) <= R.WED_TO));
+  seekMatches(t, log);
   let free = homes - families(t);
   if (free <= 0) return;
   const rng = stream(t, 0x2f0b4c47), busy = new Set(t.proposals.flat()), men: Person[] = [], women: Person[] = [], extra = bonusOf(t, sumOf(t), "sinh", t.people.length);
-  for (const p of t.people) { const a = ageOf(p, t.year); if (!p.spouse && a >= R.WED_FROM && a <= R.WED_TO && !busy.has(p.id) && !hasFx(p, "noMarry")) (p.sex ? men : women).push(p); }
+  // Người có linh căn hoặc nhân vật không vào ghép ngẫu nhiên: họ tự tìm người hợp ở seekMatches.
+  for (const p of t.people) { const a = ageOf(p, t.year); if (!p.spouse && a >= R.WED_FROM && a <= R.WED_TO && !busy.has(p.id) && !hasFx(p, "noMarry") && !seeksMatch(p)) (p.sex ? men : women).push(p); }
   for (let k = women.length - 1; k > 0; k--) { const j = rng.int(k + 1); [women[k], women[j]] = [women[j]!, women[k]!]; }
   for (const m of men) {
     if (free <= 0 || !women.length) break;
@@ -377,7 +409,7 @@ export function stepYear(t: Clan): YearLog {
       const m = t.people[k]!;
       if (m.sex || !m.spouse || m.kids >= m.kidGoal || year < m.nextKid || ageOf(m, year) > R.MOTHER_TO) continue;
       const c = child(rng, t.nextId++, year, alive.get(m.spouse)!, m, t.paths, frail);
-      m.kids++; m.nextKid = year + rng.range(...R.KID_GAP); t.people.push(c); pop++; log.births++; log.events.push({ kind: "birth", who: m, n: c.sex });
+      m.kids++; m.nextKid = year + rng.range(...R.KID_GAP); t.people.push(c); pop++; log.births++; log.events.push({ kind: "birth", who: m, n: c.sex + 2 * (rootKind(c.roots) + 1) });
     }
   }
   // 5. Cưới, người mới, trả nhà trống
@@ -448,7 +480,8 @@ function tierUp(t: Clan, log: YearLog): void {
   if (!c || !c.trial || c.pop < c.popNeed || c.have < c.need || t.goods[WOOD]! < c.cost * R.CENT || t.goods[STONE]! < c.cost * R.CENT) return;
   t.goods[WOOD] = t.goods[WOOD]! - c.cost * R.CENT; t.goods[STONE] = t.goods[STONE]! - c.cost * R.CENT;
   t.tier++;
-  growLand(t,R.TIERS[t.tier]!.parcels - R.TIERS[t.tier-1]!.parcels);
+  // Duc 29/12: lên cấp tặng thẻ mở đất cho người chơi tự chọn chỗ, không tự mở đất nữa.
+  t.extra.items[3] = t.extra.items[3]! + R.TIER_LAND_CARDS;
   log.events.push({ kind: "tier", n: t.tier });
 }
 

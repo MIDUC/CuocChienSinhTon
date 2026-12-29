@@ -221,7 +221,7 @@ export async function play(src: Source): Promise<void> {
     if (brush && !stock(brush.id, brush.grade)) stop();
     const small = innerWidth <= 760; map.inset = { top: $("header").offsetHeight + (small ? 80 : 0), right: small || !tab ? 0 : 380, bottom: 96 };
     map.setState(v, v.year % 4); panel(); card(); bar(); tick();
-    if (tierUp) toast(`Bộ lạc đã lên ${v.tier.name}! Có thêm đất và công trình mới.`);
+    if (tierUp) toast(`Bộ lạc đã lên ${v.tier.name}! Nhận ${R.TIER_LAND_CARDS} thẻ mở đất trong túi đồ và mở thêm công trình mới.`);
   }
 
   // ── Bản đồ: đặt, xem, dời, dỡ ──
@@ -327,7 +327,7 @@ export async function play(src: Source): Promise<void> {
           void act({type:"processHerb",herb:x.id!},"Đã chế thuốc vào kho.").then(ok=>{if(ok&&d.open&&info.isConnected)openBag();});return;
         }
         d.close();
-        if(x.action==="teach"){const a=ARTS.get(x.id!)!;void pick("Truyền "+a.name+" cho ai?",{filter:"cultivators",sort:"power",voc:0,page:0},(q)=>q.way===a.path,(q)=>{$<HTMLDialogElement>("dialog").close();void act({type:"teach",id:q.id,art:a.id},"Đã truyền "+a.name+" cho "+q.name+".");});}
+        if(x.action==="teach"){const a=ARTS.get(x.id!)!;void pick("Truyền "+a.name+" cho ai? (chỉ hiện tộc nhân hợp)",{filter:"all",sort:"power",voc:0,page:0,art:a.id},()=>true,(q)=>{$<HTMLDialogElement>("dialog").close();void act({type:"teach",id:q.id,art:a.id},"Đã truyền "+a.name+" cho "+q.name+".");});}
         if(x.action==="expand")expandMode();
         if(x.action==="build")choose(x.id!,x.grade!);
         if(x.action==="pull"){tier=x.id??0;summoning=false;tab="pull";panel();}
@@ -459,7 +459,7 @@ export async function play(src: Source): Promise<void> {
   const FILTERS: [PeopleQuery["filter"], string][] = [["all", "Mọi người"], ["pinned", "Đang ghim"], ["rooted", "Có linh căn"], ["cultivators", "Đang tu luyện"], ["free", "Chưa có việc riêng"], ["fighters", "Ra trận được"], ["single", "Chưa cưới"], ["adults", "Người lớn"], ["children", "Trẻ con"]];
   const SORTS: [string, string][] = [["id", "Ngày đến"], ["realm", "Cảnh giới"], ["apt", "Tư chất"], ["age", "Tuổi"], ["power", "Lực chiến"], ...VOCATIONS.map((n, k): [string, string] => [`voc${k}`, n])];
   const options = (rows: readonly (readonly [string, string])[], now: string) => rows.map(([k, t]) => `<option value="${k}"${k === now ? " selected" : ""}>${t}</option>`).join("");
-  const sub = (p: Pick<Row, "writes" | "soldier" | "hurt" | "sex" | "age" | "rooted" | "root" | "apt" | "realm" | "realmText">) => [p.sex ? "Nam" : "Nữ", `${p.age} tuổi`, p.realm ? p.realmText : "", p.soldier ? `lính ${p.soldier.toLowerCase()}` : "", p.hurt ? `${p.hurt > R.HEAVY_PCT ? "bị thương nặng" : "bị thương"}, máu ${100 - p.hurt}%` : "", p.writes ? `đang viết sách phẩm ${ART_GRADES[p.writes]}` : "", p.rooted ? p.root ? `${p.root}, tư chất ${p.apt}` : "có linh căn, chưa đo" : ""].filter(Boolean).join(" · ");
+  const sub = (p: Pick<Row, "writes" | "soldier" | "hurt" | "sex" | "age" | "rooted" | "root" | "apt" | "realm" | "realmText">) => [p.sex ? "Nam" : "Nữ", `${p.age} tuổi`, p.realm ? p.realmText : "", p.soldier ? `lính ${p.soldier.toLowerCase()}` : "", p.hurt ? `${p.hurt > R.HEAVY_PCT ? "bị thương nặng" : "bị thương"}, máu ${100 - p.hurt}%` : "", p.writes ? `đang viết sách phẩm ${ART_GRADES[p.writes]}` : "", p.rooted ? p.root ? `${p.root}, tư chất ${p.apt}` : "có linh căn, chưa đo" : "không linh căn"].filter(Boolean).join(" · ");
   const manRow = (p: Row, extra = "") => `<button class="line" data-who="${p.id}">${p.voc.length?`<b class="card-power" title="Lực chiến ${num(p.power)}" aria-label="Lực chiến ${num(p.power)}">${power(p.power)}</b>`:""}${portrait(p)||icon(1)}<span>${p.pinned ? "★ " : ""}${esc(p.name)}${p.hero ? ` <i class="grade g${HERO_GRADES.indexOf(p.hero as never) + 1}">${esc(p.hero)}</i>` : ""}<small>${esc(sub(p))}</small></span><em>${extra}</em></button>`;
   const vocText = (p: Row, q: PeopleQuery) => {  const k = q.sort === "voc" ? q.voc : p.voc.indexOf(Math.max(...p.voc)); return `${VOCATIONS[k]} ${p.voc[k]}`; };
   function peopleShell(body: HTMLElement) {
@@ -705,7 +705,7 @@ export async function play(src: Source): Promise<void> {
     const P = R.PULL_PERMILLE, pct = (x: number) => `${(Math.round(x * 100) / 100).toLocaleString("vi")}%`, split = (base: number, w: readonly number[], names: readonly string[]) => { const s = w.reduce((a, b) => a + b, 0); return w.map((x, i) => x ? `<li>${names[i]}<b>${pct((base * x) / s / 10)}</b></li>` : "").join(""); };
     const traits = [...TRAITS.values()].filter((t) => t.kind !== 2), tw = [traits.filter((t) => !t.holy).reduce((n, t) => n + t.weight, 0), traits.filter((t) => t.holy).reduce((n, t) => n + t.weight, 0)];
     const group = (name: string, k: number, inner = "") => `<h4>${name}<b>${pct(P[k]! / 10)}</b></h4>${inner ? `<ul class="odds-sub">${inner}</ul>` : ""}`;
-    return `<div class="odds-list">${group("Hàng hóa", 0)}${group("Bạc", 1)}${group("Nguyên liệu đan", 2)}${group("Thẻ công trình", 3, split(P[3]!, R.GRADE_PERMILLE, GRADES))}${group("Nhân vật", 4, split(P[4]!, R.HERO_PERMILLE, HERO_GRADES))}${group("Thẻ tăng tốc 1 năm", 5)}${group("Thẻ tăng tốc 5 năm", 6)}${group("Thẻ thể chất", 7, split(P[7]!, tw, ["Thể chất thường", "Thánh thể"]))}${group("Công pháp", 8, split(P[8]!, R.BOOK_PERMILLE, ART_GRADES))}${group("Chìa, thẻ vườn, linh phách", 9, split(P[9]!, R.HU_ITEMS.map((x) => x[2]), R.HU_ITEMS.map((x) => `${ITEMS[x[0]]} ×${x[1]}`)))}</div>`;
+    return `<div class="odds-list">${group("Hàng hóa", 0)}${group("Bạc", 1)}${group("Nguyên liệu đan", 2, `<li>Khai Ngộ Đan (Ngộ tính +${R.PILL_WIT})<b>${pct((P[2]! * R.WIT_PILL_PCT) / 1000)}</b></li><li>Dược liệu, linh dược, linh thạch<b>${pct((P[2]! * (100 - R.WIT_PILL_PCT)) / 1000)}</b></li>`)}${group("Thẻ công trình", 3, split(P[3]!, R.GRADE_PERMILLE, GRADES))}${group("Nhân vật", 4, split(P[4]!, R.HERO_PERMILLE, HERO_GRADES))}${group("Thẻ tăng tốc 1 năm", 5)}${group("Thẻ tăng tốc 5 năm", 6)}${group("Thẻ thể chất", 7, split(P[7]!, tw, ["Thể chất thường", "Thánh thể"]))}${group("Công pháp", 8, split(P[8]!, R.BOOK_PERMILLE, ART_GRADES))}${group("Chìa, thẻ vườn, linh phách", 9, split(P[9]!, R.HU_ITEMS.map((x) => x[2]), R.HU_ITEMS.map((x) => `${ITEMS[x[0]]} ×${x[1]}`)))}</div>`;
   }
   function pullPanel(body: HTMLElement) {
     const g = v.gacha, m = v.money, afford = g.free + Math.floor(m.gold / g.cost);
@@ -759,6 +759,7 @@ export async function play(src: Source): Promise<void> {
       if (x.kind === "building") { const b = BUILDINGS.get(x.id)!; return item(`g${x.grade}`, `<img alt="" src="${map.icon(b.id, 1)}">`, b.name, GRADES[x.grade]!); }
       if (x.kind === "hero") return `<button class="prize g${x.grade + 1}" data-who="${x.id}"><span class="glyph">…</span><b>Người mới</b><small>${HERO_GRADES[x.grade]}</small></button>`;
       if (x.kind === "speed") return item("g2", icon(29), `Tăng tốc ${x.years} năm`, "Thẻ tăng tốc"); if (x.kind === "trait") return traitTags([x]);
+      if (x.kind === "pill") return item("g3", icon(30 + x.pill % 6), PILLS[x.pill]!.name, `×${num(x.count)} · ${PILLS[x.pill]!.note.split(".")[0]}`);
       if (x.kind === "item") { const w = itemPrize(x.id); return item(x.id === 1 || x.id === 6 ? "g2" : "g1", w.image, w.name, `×${num(x.count)}`); }
       if (x.kind === "book") { const a = ARTS.get(x.id)!; return item(`g${a.grade}`, manual(a), a.name, `Công pháp ${ART_GRADES[a.grade]} · ${PATHS[a.path]}, vào túi`); } return "";
     }).join("")}${[...white].map(([n,k]) => item("",good(n === "Bạc" ? 34 : GOODS.findIndex(g => g.name === n)),n,`×${num(k)}`)).join("")}</div><button data-close class="main">Nhận</button>`);
@@ -803,7 +804,7 @@ export async function play(src: Source): Promise<void> {
   }
 
   // Thông báo: chia chuyện theo nhóm để mở theo tab.
-  const NEWS_TABS: [string, readonly string[]][] = [["Dân", ["birth", "wedding", "death", "lapse"]], ["Tu luyện", ["realm", "failed", "genius", "sign", "found", "book"]], ["Chiến đấu", ["fallen", "stage", "summon"]], ["Làng", ["tier", "hunger", "drought", "raid"]]];
+  const NEWS_TABS: [string, readonly string[]][] = [["Dân", ["birth", "wedding", "propose", "death", "lapse"]], ["Tu luyện", ["realm", "failed", "genius", "sign", "found", "book"]], ["Chiến đấu", ["fallen", "stage", "summon"]], ["Làng", ["tier", "hunger", "drought", "raid"]]];
   type News = { year: number; kind: string; text: string };
   const newsKey = () => "gq-tin-" + v.name;
   /** Lưu chuyện mới vào máy để icon thông báo xem lại được, giữ 200 chuyện gần nhất. */
@@ -812,18 +813,19 @@ export async function play(src: Source): Promise<void> {
     let old: News[] = []; try { old = JSON.parse(localStorage.getItem(newsKey()) ?? "[]") as News[]; } catch { old = []; }
     const seen = new Set(old.map((e) => e.year + "|" + e.text)), add = r.events.filter((e) => !seen.has(e.year + "|" + e.text)).map((e) => ({ year: e.year, kind: e.kind, text: e.text }));
     if (!add.length) return;
-    const all = [...old, ...add].sort((x, y) => y.year - x.year).slice(0, 200);
+    // Tin mới nhất lên đầu: chuyện mới thêm đứng trước chuyện cũ cùng năm.
+    const all = [...add.reverse(), ...old].sort((x, y) => y.year - x.year).slice(0, 200);
     localStorage.setItem(newsKey(), JSON.stringify(all)); localStorage.setItem(newsKey() + "-moi", "1");
   }
   const readNews = (): News[] => { try { return JSON.parse(localStorage.getItem(newsKey()) ?? "[]") as News[]; } catch { return []; } };
-  const newsList = (list: readonly News[], kinds?: readonly string[]) => { const xs = kinds ? list.filter((e) => kinds.includes(e.kind)) : list; return xs.length ? `<ol class="news">${xs.map((e) => `<li class="${e.kind}"><b>Năm ${e.year}</b> ${esc(e.text)}</li>`).join("")}</ol>` : "<p>Chưa có chuyện gì.</p>"; };
+  const newsList = (list: readonly News[], kinds?: readonly string[]) => { const xs = kinds ? list.filter((e) => kinds.includes(e.kind)) : list; return xs.length ? `<ol class="news news-box">${xs.map((e) => `<li class="${e.kind}"><b>Năm ${e.year}</b> ${esc(e.text)}</li>`).join("")}</ol>` : `<p class="news-box">Chưa có chuyện gì.</p>`; };
   /** Màn thông báo từ icon: các tab Tất cả, Dân, Tu luyện, Chiến đấu, Làng. */
   /** Chấm đỏ trên icon thông báo khi có chuyện chưa xem. */
   function dot(): void { const i = document.querySelector<HTMLElement>("#news i"); if (i) i.hidden = !localStorage.getItem(newsKey() + "-moi"); }
   function newsDialog(): void {
     keepNews(); localStorage.removeItem(newsKey() + "-moi"); dot();
     const list = readNews();
-    const d = show(`<div class="head"><h2>Thông báo</h2><button data-close aria-label="Đóng">×</button></div><div class="dlg-tabs"><h3 data-tab="Tất cả">Tất cả</h3>${newsList(list)}${NEWS_TABS.map(([n, kinds]) => `<h3 data-tab="${n}">${n}</h3>${newsList(list, kinds)}`).join("")}</div>`);
+    const d = show(`<div class="head news-dlg"><h2>Thông báo</h2><button data-close aria-label="Đóng">×</button></div><div class="dlg-tabs"><h3 data-tab="Tất cả">Tất cả</h3>${newsList(list)}${NEWS_TABS.map(([n, kinds]) => `<h3 data-tab="${n}">${n}</h3>${newsList(list, kinds)}`).join("")}</div>`);
     tabify(d.querySelector<HTMLElement>(".dlg-tabs")!, "Tất cả", "news");
   }
   function report() {
@@ -832,7 +834,7 @@ export async function play(src: Source): Promise<void> {
     const c = r.change, fact = (name: string, value: string, small = "") => `<div><dt>${art[name] ?? ""}${name}</dt><dd>${value}</dd>${small ? `<small>${small}</small>` : ""}</div>`; seenYear = r.toYear;
     const d = show(`<h2>${r.years} năm đã trôi qua</h2><p>Năm ${r.fromYear} đến năm ${r.toYear}${r.tier.from === r.tier.to ? "" : ` · từ ${esc(r.tier.from)} lên ${esc(r.tier.to)}`}</p>
       <div class="dlg-tabs"><h3 data-tab="Tổng quan">Tổng quan</h3><dl class="facts">${fact("Dân", num(r.population.to), signed(r.population.to - r.population.from))}${fact("Sinh ra", num(r.births))}${fact("Qua đời", num(r.deaths), r.starved ? `<span class="bad">${num(r.starved)} vì đói</span>` : "")}${fact("Người mới đến", num(r.settlers))}${fact("Đám cưới", num(r.weddings))}${fact("Xây xong", num(r.built))}${r.market ? fact("Bán ở chợ đen", `${num(r.market)} bạc`) : ""}${r.pills || r.burst ? fact("Đan luyện được", num(r.pills), r.burst ? `${num(r.burst)} mẻ hỏng` : "") : ""}${fact("Lúa", signed(c.food))}${fact("Gỗ", signed(c.wood))}${fact("Đá", signed(c.stone))}${fact("Bạc", signed(c.silver))}</dl>
-      ${NEWS_TABS.map(([n, kinds]) => `<h3 data-tab="${n}">${n}</h3>${newsList(r.events, kinds)}`).join("")}</div><button data-close class="main">Tiếp tục</button>`);
+      ${NEWS_TABS.map(([n, kinds]) => `<h3 data-tab="${n}">${n}</h3>${newsList([...r.events].reverse(), kinds)}`).join("")}</div><button data-close class="main">Tiếp tục</button>`);
     secTab.report = 0; tabify(d.querySelector<HTMLElement>(".dlg-tabs")!, "Tổng quan", "report");
   }
 

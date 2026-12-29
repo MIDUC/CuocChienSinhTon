@@ -81,7 +81,7 @@ export const B = { house: 6, stoneHouse: 7, floatHouse: 11, garden: 23, mansion:
 export const FURNACES: ReadonlySet<number> = new Set([B.pillRoom, B.pillWater, B.pillHall]);
 export const BUILDINGS: ReadonlyMap<number, BuildingRow> = new Map((buildingRows as BuildingRow[]).map((b) => [b.id, FURNACES.has(b.id) ? { ...b, needs: undefined, makes: undefined, silver: undefined } : b]));
 /** years: số năm một mẻ (1 năm = 2 giờ thật). realm: cảnh giới của đan kinh nghiệm. */
-export interface PillRow { name: string; kind: "exp" | "apt" | "life" | "break" | "heal"; at: number; needs: readonly (readonly [good: number, n: number])[]; years: number; realm?: number; note: string }
+export interface PillRow { name: string; kind: "exp" | "apt" | "life" | "break" | "heal" | "wit"; /** 0: không luyện được, chỉ có từ quay hũ. */ at: number; needs: readonly (readonly [good: number, n: number])[]; years: number; realm?: number; note: string }
 /** Vị trí được lưu trong DB: chỉ thêm vào cuối. Công thức theo kế hoạch, còn là đề xuất. */
 export const PILLS: readonly PillRow[] = [
   { name: "Tụ Khí Đan", kind: "exp", realm: 1, at: B.pillRoom, needs: [[15, 1], [14, 3]], years: 2, note: "Thêm 1% kinh nghiệm Luyện Khí" },
@@ -92,6 +92,7 @@ export const PILLS: readonly PillRow[] = [
   { name: "Diên Thọ Đan", kind: "life", at: B.pillRoom, needs: [[15, 3], [14, 5]], years: 6, note: "Sống thêm 30 năm" },
   { name: "Phá Cảnh Đan", kind: "break", at: B.pillHall, needs: [[15, 3], [16, 5]], years: 6, note: "Lần đột phá kế tiếp +10%" },
   { name: "Hồi Xuân Đan", kind: "heal", at: B.pillWater, needs: [[15, 1], [14, 2]], years: 2, note: "Lành ngay vết thương trong trận" },
+  { name: "Khai Ngộ Đan", kind: "wit", at: 0, needs: [], years: 0, note: "Ngộ tính +5 mãi mãi. Chỉ có từ quay hũ, nhóm nguyên liệu đan" },
 ];
 /** Nhà ở: số gia đình mỗi cái. */
 export const HOMES: ReadonlyMap<number, number> = new Map([...BUILDINGS.values()].filter((b) => b.effect === "cho_o" || b.id === B.garden || b.id === B.mansion).map((b) => [b.id, b.id === B.apartment ? 8 : 1]));

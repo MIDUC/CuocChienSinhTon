@@ -1,6 +1,6 @@
 /** Quay chung, rương miễn phí và ghép thẻ. */
 import type { Rng } from "@gameque/shared";
-import { ALCHEMY_GOODS, ARTS, B, BUILDINGS, GOODS, type BuildingRow, isHome, isOpen } from "./catalog.js";
+import { ALCHEMY_GOODS, ARTS, B, BUILDINGS, GOODS, PILLS, type BuildingRow, isHome, isOpen } from "./catalog.js";
 import { actionRng, addCard, count, storeCap, type Clan } from "./clan.js";
 import { ground, give } from "./adventure.js";
 import { FLAG, newHero, rollCardTrait, setFlag, weighted, type Person } from "./people.js";
@@ -8,7 +8,7 @@ import * as R from "./rules.js";
 
 export type Prize =
   | { kind: "goods"; good: number; count: number } | { kind: "silver"; count: number } | { kind: "building"; id: number; grade: number }
-  | { kind: "hero"; id: number; grade: number } | { kind: "speed"; years: number } | { kind: "trait"; id: number } | { kind: "gold"; count: number } | { kind: "essence"; count: number } | { kind: "gear"; code: number } | { kind: "book"; id: number } | { kind: "wheel"; sector: number } | { kind: "item"; id: number; count: number };
+  | { kind: "hero"; id: number; grade: number } | { kind: "speed"; years: number } | { kind: "trait"; id: number } | { kind: "gold"; count: number } | { kind: "essence"; count: number } | { kind: "gear"; code: number } | { kind: "book"; id: number } | { kind: "wheel"; sector: number } | { kind: "item"; id: number; count: number } | { kind: "pill"; pill: number; count: number };
 
 /** Công trình cơ bản ra từ rương dân sinh, không nằm trong quay chung. */
 /** Xếp theo TERRAINS: đồng bằng, nước, núi. */
@@ -45,7 +45,7 @@ function roll(t: Clan, rng: Rng, kind: number, minGrade = 0): Prize {
   switch (kind) {
     case 0: return goods(rng.pick(GOODS.map((_, i) => i).filter((i) => GOODS[i]!.price <= value && !(ALCHEMY_GOODS as readonly number[]).includes(i))));
     case 1: t.silver += value * R.CENT; return { kind: "silver", count: value };
-    case 2: return goods(rng.pick(ALCHEMY_GOODS));
+    case 2: { if (rng.int(100) < R.WIT_PILL_PCT) { const k = PILLS.findIndex((x) => x.kind === "wit"); t.pills[k] = t.pills[k]! + 1; return { kind: "pill", pill: k, count: 1 }; } return goods(rng.pick(ALCHEMY_GOODS)); }
     case 3: {
       const grade = Math.max(minGrade, weighted(rng, R.GRADE_PERMILLE)), b = rng.pick(others(t));
       addCard(t, b.id, grade);

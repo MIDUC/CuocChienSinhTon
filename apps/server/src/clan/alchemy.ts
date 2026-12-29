@@ -77,6 +77,7 @@ export function cannotTake(p: Person, x: PillRow): string | undefined {
       if (p.known & KNOWN.PATH && (p.realm >= realmCap(p) || breakChance(p, 0) >= R.BREAK_MAX)) return "Uống thêm không có ích: tỉ lệ đã cao nhất hoặc không lên được nữa.";
       return undefined;
     case "heal": return p.hurt ? undefined : "Người này không bị thương.";
+    case "wit": return undefined;
   }
 }
 /** Uống `n` viên. Uống thừa thì chỉ trừ số viên thật sự có ích. */
@@ -87,7 +88,7 @@ export function takePills(t: Clan, p: Person, pill: number, n: number): number {
   while (used < n && !cannotTake(p, x)) {
     used++;
     if (x.kind === "exp") { p.exp += pillExp(x); climb(p); } else if (x.kind === "apt") { p.apt += R.PILL_APT; p.aptUp += R.PILL_APT; }
-    else if (x.kind === "life") p.life += R.PILL_LIFE; else if (x.kind === "break") p.aid++; else p.hurt = 0;
+    else if (x.kind === "life") p.life += R.PILL_LIFE; else if (x.kind === "break") p.aid++; else if (x.kind === "wit") p.attrs[4] = p.attrs[4]! + R.PILL_WIT; else p.hurt = 0;
   }
   t.pills[pill] = t.pills[pill]! - used;
   return used;

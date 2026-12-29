@@ -32,7 +32,7 @@ export interface Source {
 const once = () => ({ requestId: crypto.randomUUID() });
 export const remote: Source = {
   trial: false, load: () => api("/clan"), create: async (name) => (await api("/clan", { name })).clan, act: (action) => api("/clan/act", { ...once(), action }),
-  people: (q) => api(`/clan/people?${new URLSearchParams({ filter: q.filter, sort: q.sort, voc: String(q.voc), page: String(q.page), asc: q.asc ? "1" : "0" })}`), person: async (id) => (await api(`/clan/person/${id}`)).person,
+  people: (q) => api(`/clan/people?${new URLSearchParams({ filter: q.filter, sort: q.sort, voc: String(q.voc), page: String(q.page), asc: q.asc ? "1" : "0", art: String(q.art ?? 0) })}`), person: async (id) => (await api(`/clan/person/${id}`)).person,
   scout: async (stage, team, retreat) => (await api("/clan/scout", { stage, team, retreat })).setup,
   market: () => api("/clan/market"), deal: (action) => api("/clan/market", { ...once(), action }),
   seen: async (year) => (await api("/clan/seen", { year })).clan, skip: async (years) => (await api("/clan/skip", { ...once(), years })).clan,

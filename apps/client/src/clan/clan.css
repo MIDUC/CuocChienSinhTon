@@ -486,3 +486,17 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 .tribe .ptabs{gap:6px;border-bottom:0;padding:4px 4px 8px}
 .tribe .ptabs button{min-height:36px}
 @media (max-width:600px){.tribe .ptabs button{font-size:15px;padding:5px 4px 6px}.tribe .ptabs button::before,.tribe .ptabs button::after{display:none}}
+/* Khung thông báo cố định, tin dài thì cuộn bên trong, tin mới nhất trên cùng */
+.tribe dialog:has(.news-dlg){width:min(560px,94vw)}
+.tribe .news-box{height:min(52vh,420px);overflow-y:auto;overscroll-behavior:contain;margin:0;padding:4px 6px;border:1px solid #d9c9a0;border-radius:8px;background:#fffaf0}
+.tribe p.news-box{display:grid;place-items:center;color:var(--soft)}
+/* ── Tab kiểu vệt bút thư pháp (Duc 29/12, chọn sau khi thử cả cuộn giấy): tab chọn là vệt mực son, tab khác là vệt mực nhạt ── */
+.tribe :is(.sec-tabs,.pack-tabs,.ptabs) button{
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M6 40 C30 30 60 46 95 38 S160 30 194 36 L190 44 C150 50 110 40 70 50 S20 52 8 48Z' fill='%23b49a6a' fill-opacity='.45'/%3E%3C/svg%3E") center 70%/100% 100% no-repeat;
+  border:0;box-shadow:none;color:#3a2a18;text-shadow:none;border-radius:0;padding:6px 16px 8px
+}
+.tribe :is(.sec-tabs,.pack-tabs,.ptabs) button::before,.tribe :is(.sec-tabs,.pack-tabs,.ptabs) button::after{display:none}
+.tribe :is(.sec-tabs,.pack-tabs,.ptabs) button[aria-selected=true]{
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M4 22 C20 8 60 14 100 10 S170 4 197 14 C199 24 196 40 192 48 C150 56 120 46 80 54 S20 58 6 50 C1 40 2 30 4 22Z' fill='%23a3261a'/%3E%3Cpath d='M20 16 C70 12 130 10 185 12' stroke='%23d9533f' stroke-width='3' fill='none' stroke-opacity='.6'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  color:#ffe9b0;box-shadow:none
+}

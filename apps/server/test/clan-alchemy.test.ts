@@ -25,7 +25,7 @@ function shop(id: number = B.pillRoom, seed = 3) {
 const brewOf = (kind: string) => PILLS.findIndex((x) => x.kind === kind);
 
 describe("luyện đan", () => {
-  it("mỗi loại đan có lò và nguyên liệu đúng; lò không làm hàng như xưởng", () => { for (const x of PILLS) { expect(FURNACES.has(x.at)).toBe(true); expect(x.needs.every(([g, n]) => GOODS[g] && n > 0)).toBe(true); expect(BUILDINGS.get(x.at)!.makes).toBeUndefined(); } });
+  it("mỗi loại đan có lò và nguyên liệu đúng; lò không làm hàng như xưởng", () => { for (const x of PILLS) { if (x.kind === "wit") { expect(x.at).toBe(0); continue; } expect(FURNACES.has(x.at)).toBe(true); expect(x.needs.every(([g, n]) => GOODS[g] && n > 0)).toBe(true); expect(BUILDINGS.get(x.at)!.makes).toBeUndefined(); } });
   it("đủ năm thì xong mẻ, trừ đúng nguyên liệu, lò tự luyện tiếp", () => {
     const { t, cell } = shop(), x = PILLS[0]!; go(t, { type: "brew", cell, pill: 0 }); expect(alchemistOf(t, cell)).toBeDefined();
     const before = [...t.goods]; let ok = 0, bad = 0;

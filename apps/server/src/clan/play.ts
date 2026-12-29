@@ -83,7 +83,7 @@ export function personView(t: Clan, id: number) {
 }
 export const PEOPLE_FILTERS = ["all", "pinned", "rooted", "cultivators", "adults", "children", "single", "free", "fighters", "soldiers"] as const;
 export const PEOPLE_SORTS = ["id", "realm", "apt", "age", "voc", "power"] as const;
-export interface PeopleQuery { filter: (typeof PEOPLE_FILTERS)[number]; sort: (typeof PEOPLE_SORTS)[number]; voc: number; page: number; /** Xếp nhỏ đến lớn; mặc định lớn đến nhỏ. */ asc?: boolean }
+export interface PeopleQuery { filter: (typeof PEOPLE_FILTERS)[number]; sort: (typeof PEOPLE_SORTS)[number]; voc: number; page: number; /** Xếp nhỏ đến lớn; mặc định lớn đến nhỏ. */ asc?: boolean; /** Chỉ những người truyền được cuốn công pháp này. */ art?: number }
 export const PAGE = 50;
 export function peopleView(t: Clan, q: PeopleQuery) {
   const m = muster(t), keepers = new Set(t.keepers), adult = (p: Person) => ageOf(p, t.year) >= R.WORK_FROM;
@@ -96,7 +96,8 @@ export function peopleView(t: Clan, q: PeopleQuery) {
   const key: Record<PeopleQuery["sort"], (p: Person) => number> = {
     id: (p) => -p.id, realm: (p) => p.realm * 100 + p.layer, apt: (p) => p.roots ? p.apt : -1, age: (p) => ageOf(p, t.year), voc: (p) => p.voc[q.voc]!, power: (p) => seatOf(t, p, m).power,
   };
-  const list = t.people.filter(ok[q.filter]).map((p) => ({ p, n: key[q.sort](p) })).sort((a, b) => (q.asc ? a.n - b.n : b.n - a.n) || a.p.id - b.p.id).map((x) => x.p);
+  const book = q.art ? ARTS.get(q.art) : undefined;
+  const list = t.people.filter((p) => ok[q.filter](p) && (!book || !cannotTeach(p, book))).map((p) => ({ p, n: key[q.sort](p) })).sort((a, b) => (q.asc ? a.n - b.n : b.n - a.n) || a.p.id - b.p.id).map((x) => x.p);
   return { total: list.length, page: q.page, pages: Math.max(1, Math.ceil(list.length / PAGE)), people: list.slice(q.page * PAGE, (q.page + 1) * PAGE).map((p) => ({ ...personRow(t, p), voc: p.voc, ...seatOf(t, p, m) })) };
 }
 

@@ -195,3 +195,11 @@ Tài khoản: `POST /api/auth/password` `{password, next}` đổi mật khẩu v
 - Quay → Triệu hồi có hai đài độc lập, mỗi đài miễn phí lượt đầu cho cả làng cũ và mới. Gọi năm lần khi còn lượt miễn phí chỉ tính tiền bốn lần.
 - Nhân tài giá 120 vàng/lượt. Tỉ lệ gốc Dị Nhân 70%, Tinh Anh 24,5%, Truyền Thuyết 5%, Thần Thoại 0,5%. Sau 9 lần không ra từ Truyền Thuyết, lượt 10 tối thiểu Truyền Thuyết. Người mới gia nhập làng ngay.
 - Trang bị giá 40 vàng/lượt, chọn đều chín ô. Tỉ lệ tinh luyện 20%, sau 4 lần thường lượt sau đảm bảo tinh luyện. Đồ vào kho chung. Nhận quà hiếm đặt lại bộ đếm của riêng đài đó.
+
+## Duc chốt 29/12
+- Bỏ lính riêng: người lớn chưa tu đều luyện võ. 27 công trình "Huấn luyện lính" đổi thành tăng tốc độ tu (không ghi hệ thì cho mọi hệ).
+- 1000 ải, không chặn theo cấp làng. Từ chương 6 địch mạnh thêm 6% mỗi chương, thưởng tăng dần. Lên cấp làng vẫn cần ải thứ 10 của 5 chương đầu.
+- Lên cấp bộ lạc tặng `TIER_LAND_CARDS` (2) thẻ mở đất thay vì tự mở đất.
+- Người có linh căn hoặc nhân vật quay được không cưới ngẫu nhiên; từ `MATCH_FROM` (30) tuổi tự tìm người hợp theo điểm ẩn `matchScore` (phẩm, linh căn, ngộ tính, tuổi lệch ≤ 10) rồi gửi lời xin cưới.
+- Khai Ngộ Đan (Ngộ tính +5 mãi mãi) chỉ ra từ hũ: 10% của nhóm nguyên liệu đan. Công pháp ở hũ 3% → 5% (Hoàng 3,9%, Huyền 0,95%, Địa và Thiên giữ nguyên), đồ trong túi 7% → 5%.
+- Tin sinh con báo luôn có linh căn hay không. Thông báo lưu ở máy người chơi, chia tab.

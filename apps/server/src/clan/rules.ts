@@ -24,6 +24,8 @@ export const TIERS = [
   { cap: 5000, parcels: 10, realm: 3, need: 1, cost: 8000 },
 ] as const;
 export const TIER_POP_PCT = 80;
+/** Số thẻ mở đất (mỗi thẻ 25 ô) tặng khi lên cấp bộ lạc. */
+export const TIER_LAND_CARDS = 2;
 /** Phải thắng ải thứ 10 của chương mới lên cấp. Tắt đi thì chỉ cần đủ dân, người tu, gỗ đá. */
 export const TIER_NEEDS_TRIAL = true;
 /** Không dùng nữa: bộ lạc không chọn hệ tu, mỗi người tự chọn trong cả mười hệ (Duc chốt 25/12). */
@@ -35,6 +37,8 @@ export const START_FOOD = 60, START_WOOD = 100, START_STONE = 60, START_SILVER =
 
 // ── Gia đình (Duc chốt: không cưới trong 4 đời, 0–4 con, thọ 50–80) ──
 export const WED_FROM = 18, WED_TO = 40, MOTHER_TO = 42;
+/** Người có linh căn hoặc nhân vật từ tuổi này tự tìm người hợp; mỗi năm % đi tìm; điểm hợp tối thiểu (0–100); lệch tuổi tối đa; số người xem mỗi lần. */
+export const MATCH_FROM = 30, MATCH_SEEK_PCT = 60, MATCH_MIN = 50, MATCH_AGE_GAP = 10, MATCH_LOOK = 200;
 export const KID_GOAL_PCT = [5, 10, 30, 35, 20] as const;
 export const KID_GAP = [2, 3] as const;
 export const LIFE_MIN = 50, LIFE_MAX = 80;
@@ -178,6 +182,8 @@ export const ALCHEMISTS = [0, 1, 2, 3, 4] as const;
 export const BREW_PCT = [0, 70, 80, 90, 95, 95] as const, BREW_LEVEL_ADD = 3, BREW_GRADE_ADD = 2, BREW_MAX = 98;
 export const BREW_REFUND_PCT = 50; // hỏng lò thì lấy lại nửa nguyên liệu
 export const PILL_EXP_PCT = 1, PILL_APT = 5, PILL_LIFE = 30, PILL_BREAK = 10;
+/** Khai Ngộ Đan: cộng Ngộ tính mãi mãi; % trong nhóm nguyên liệu đan của hũ ra viên đan này thay vì nguyên liệu (Duc 29/12). */
+export const PILL_WIT = 5, WIT_PILL_PCT = 10;
 export const MAX_PILLS = 1000;
 
 // ── Công pháp ──
@@ -201,7 +207,8 @@ export const PULL_SCALE = 5;
  * Duc chốt 28/12: tài nguyên (hàng, bạc, nguyên liệu đan) 60%, thẻ công trình 20%, các món còn lại chia 20%. Không có mốc đảm bảo.
  * Món cuối là đồ trong túi, chia tiếp theo HU_ITEMS. Trong từng loại, phẩm càng cao càng hiếm: GRADE_PERMILLE, HERO_PERMILLE, BOOK_PERMILLE, thể chất theo weight trong bảng.
  */
-export const PULL_PERMILLE = [360, 140, 100, 200, 40, 35, 10, 15, 30, 70] as const;
+// Duc 29/12: sách truyền là mất nên công pháp 3% → 5%, lấy 2% từ đồ trong túi (7% → 5%).
+export const PULL_PERMILLE = [360, 140, 100, 200, 40, 35, 10, 15, 50, 50] as const;
 /** Đồ trong túi ra từ hũ: [mã trong ITEMS của adventure.ts, số lượng, phần nghìn trên mỗi lượt quay]. Tổng bằng món cuối của PULL_PERMILLE. Chìa Tử Kim chỉ từ sự kiện. */
 /**
  * Phần nghìn từng ô của vòng quay rương (theo thứ tự ô trong WHEELS ở adventure.ts). Duc 28/12: món càng quý càng hiếm.
@@ -213,9 +220,10 @@ export const WHEEL_PERMILLE: readonly (readonly number[])[] = [
   [150, 80, 150, 150, 90, 80, 150, 150],
   [200, 200, 200, 120, 100, 80, 50, 50],
 ];
-export const HU_ITEMS: readonly (readonly [number, number, number])[] = [[0, 1, 22], [1, 1, 6], [4, 1, 14], [5, 1, 9], [6, 1, 5], [11, 2, 14]];
+export const HU_ITEMS: readonly (readonly [number, number, number])[] = [[0, 1, 16], [1, 1, 4], [4, 1, 10], [5, 1, 7], [6, 1, 3], [11, 2, 10]];
 /** Công pháp quay ra theo phẩm (Phàm ai cũng có sẵn nên không ra). */
-export const BOOK_PERMILLE = [0, 750, 200, 45, 5] as const;
+// Duc 29/12: tăng Hoàng, Huyền; Địa, Thiên giữ đúng tỉ lệ trên mỗi lượt như cũ (0,135% và 0,015%).
+export const BOOK_PERMILLE = [0, 780, 190, 27, 3] as const;
 export const WHITE_VALUE = [30, 75, 150, 250, 350] as const;
 export const GRADE_PERMILLE = [600, 250, 110, 35, 5] as const;
 export const HERO_PERMILLE = [700, 245, 50, 5] as const;

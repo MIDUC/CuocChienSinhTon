@@ -1,4 +1,4 @@
-/* Bộ lạc: ngói men ngọc, giấy dó và sơn son. Chỉ CSS, không tải font hay ảnh ngoài. */
+/* Bộ lạc: ngói men ngọc, giấy dó và sơn son. Font thư pháp Dancing Script (có dấu tiếng Việt) đóng gói kèm, không tải ngoài. */
 .tribe{--ink:#26343b;--soft:#5d6d70;--paper:#fffdf6;--line:#d9d8c8;--jade:#12705f;--red:#b8402f;--gold:#f0b73a;color-scheme:light;position:fixed;inset:0;overflow:hidden;color:var(--ink);background:linear-gradient(#8fd0e6,#d8f0ea);font:16px/1.45 "Nunito","Segoe UI",system-ui,sans-serif}
 .tribe *{box-sizing:border-box;min-width:0}
 .tribe [hidden]{display:none!important}
@@ -444,3 +444,41 @@ li.realm,li.genius,li.found{color:#0f6b4c}li.death,li.failed{color:var(--red)}
 .tribe .sections.tabbed>section{width:auto;max-width:none;flex:none;overflow:visible}
 .tribe .sections.tabbed>section[hidden]{display:none}
 .tribe dialog .sections.tabbed>section>h3:first-child{display:none}
+/* Tab Dân: thẻ xếp lưới như túi đồ, cuộn dọc */
+.tribe aside .people.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));overflow:visible;padding-bottom:0;gap:8px}
+.tribe aside .people.grid>button{flex:none}
+.tribe aside[data-page=people]{height:calc(100% - var(--top,72px) - 114px)}
+/* Icon thông báo */
+.tribe .quick #news svg{width:26px;height:26px}
+.tribe ol.news{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.tribe ol.news li{padding:6px 8px;border-bottom:1px dashed #d2c19a}
+.tribe ol.news li.death,.tribe ol.news li.fallen{color:#8b2a1c}
+.tribe ol.news li.birth,.tribe ol.news li.wedding{color:#2f6b3c}
+.tribe ol.news li.realm,.tribe ol.news li.summon{color:#7a4b16;font-weight:600}
+/* ── Thống nhất giao diện tu tiên (Duc 29/12): chữ thư pháp cho tiêu đề và tab, tab dạng thẻ gỗ ── */
+.tribe{--brush:"Dancing Script","Segoe Script",cursive;--wood:#7a4b22;--wood-dark:#4e2d12;--wood-light:#b07a3e}
+.tribe h1,.tribe h2,.tribe dialog h3,.tribe aside h3{font-family:var(--brush);font-weight:700;letter-spacing:.2px}
+.tribe h1{font-size:28px}.tribe h2{font-size:27px}.tribe dialog h3,.tribe aside h3{font-size:21px}
+/* Thẻ gỗ: nền vân gỗ, viền sẫm, đinh tán hai đầu; tab đang chọn sơn son chữ vàng */
+.tribe .sec-tabs button,.tribe .pack-tabs button{
+  font-family:var(--brush);font-size:19px;font-weight:700;line-height:1.1;padding:6px 18px 7px;border-radius:4px;
+  color:#fbe9c4;border:2px solid var(--wood-dark);
+  background:repeating-linear-gradient(92deg,#0000 0 7px,#ffffff0d 7px 9px),linear-gradient(#a46b34,var(--wood) 55%,#663b18);
+  box-shadow:inset 0 1px 0 #ffffff40,inset 0 -2px 0 #0003,0 2px 4px #3b221055;text-shadow:0 1px 0 #3b2210;position:relative
+}
+.tribe .sec-tabs button::before,.tribe .sec-tabs button::after,.tribe .pack-tabs button::before,.tribe .pack-tabs button::after{content:"";position:absolute;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#e8c27a;box-shadow:0 0 0 1px #3b2210}
+.tribe .sec-tabs button::before,.tribe .pack-tabs button::before{left:5px}.tribe .sec-tabs button::after,.tribe .pack-tabs button::after{right:5px}
+.tribe .sec-tabs button[aria-selected=true],.tribe .pack-tabs button[aria-selected=true]{
+  color:#ffe08a;border-color:#5c140c;background:repeating-linear-gradient(92deg,#0000 0 7px,#ffffff10 7px 9px),linear-gradient(#c2412c,#94261a 60%,#6d1810);
+  box-shadow:inset 0 1px 0 #ffffff50,0 0 0 2px #f0b73a,0 3px 6px #5c140c66
+}
+.tribe .pack-tabs i{background:#0004;color:#fff3d6;font-family:"Nunito","Segoe UI",sans-serif}
+.tribe .sec-tabs{gap:8px;padding:4px 2px 10px;background:linear-gradient(var(--paper) 80%,#fffdf600)}
+/* Thanh điều hướng dưới: cùng kiểu thẻ gỗ cho thống nhất */
+.tribe nav{background:linear-gradient(#5e3818,#43260f);border:2px solid #2d1808;box-shadow:0 6px 20px #1d3a4055,inset 0 1px 0 #ffffff30}
+.tribe nav button{font-family:var(--brush);font-size:19px;color:#f3dfb7}
+.tribe nav button[aria-pressed=true]{background:linear-gradient(#c2412c,#8d2418);color:#ffe08a;box-shadow:0 0 0 2px #f0b73a}
+/* Kích thước thống nhất: nút chính, ô chọn và nút nhỏ cao bằng nhau */
+.tribe .row select,.tribe .row button{min-height:40px}
+.tribe dialog button.main{font-family:var(--brush);font-size:20px}
+@media (max-width:600px){.tribe .sec-tabs button,.tribe .pack-tabs button{font-size:17px;padding:5px 14px 6px}.tribe nav button{font-size:16px}}

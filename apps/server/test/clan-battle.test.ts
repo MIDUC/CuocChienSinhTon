@@ -9,7 +9,7 @@ import { decode, encode } from "../src/clan/codec.js";
 import { expNeed } from "../src/clan/people.js";
 import { canLearn, makeFighter, power } from "../src/clan/fighters.js";
 import { pack, terrainAt, fits } from "../src/clan/land.js";
-import { FLAG, has } from "../src/clan/people.js";
+import { FLAG, has, setFlag } from "../src/clan/people.js";
 import * as R from "../src/clan/rules.js";
 import { startReport } from "../src/clan/report.js";
 import { STAGES, foePower, foesOf, isBoss } from "../src/clan/stages.js";
@@ -44,9 +44,9 @@ describe("trận đánh", () => {
 });
 
 describe("ải", () => {
-  it("50 ải mạnh dần theo chương, địch cố định", () => {
-    expect(STAGES).toBe(50); for (let s = 0; s < STAGES; s++) { expect(foesOf(s).length).toBeGreaterThan(0); expect(foePower(s)).toBe(foePower(s)); }
-    for (let c = 1; c < R.CHAPTERS; c++) expect(foePower(c * 10 + 9)).toBeGreaterThan(foePower(c * 10 - 1));
+  it("1000 ải mạnh dần theo chương, địch cố định (Duc 29/12)", () => {
+    expect(STAGES).toBe(1000); for (let s = 0; s < STAGES; s += 7) { expect(foesOf(s).length).toBeGreaterThan(0); expect(foePower(s)).toBe(foePower(s)); }
+    for (let c = 1; c < STAGES / 10; c++) expect(foePower(c * 10 + 9)).toBeGreaterThan(foePower(c * 10 - 1));
   });
   it("thắng lần đầu mở ải sau và có thưởng; đánh lại không giới hạn lượt", () => {
     const t = strong(), gold = t.gold; const team = bestTeam(t, 5), r = go(t, { type: "fight", stage: 0, team, retreat: 50 });
@@ -60,7 +60,7 @@ describe("ải", () => {
   });
   it("không cho đội sai: chưa mở, quá đông, trùng người, trẻ con, đang dưỡng thương", () => {
     const t = strong(), team = bestTeam(t, 5), bad = (stage: number, x = team) => expect(() => prepare(t, stage, x, 50, 1)).toThrow();
-    bad(1); bad(0, []); bad(0, [team[0]!, team[0]!]); bad(0, bestTeam(t, teamMax(0) + 1)); bad(0, [{ id: 99999, row: 0 }]); t.stage = 10; bad(10);
+    bad(1); bad(0, []); bad(0, [team[0]!, team[0]!]); bad(0, bestTeam(t, teamMax(0) + 1)); bad(0, [{ id: 99999, row: 0 }]); t.stage = 10; expect(() => prepare(t, 10, team, 50, 1)).not.toThrow(); bad(11); // không còn chặn chương theo cấp làng
     const p = t.people.find((x) => x.id === team[0]!.id)!; p.hurt = 30; expect(cannotFight(t, p)).toBeUndefined(); p.hurt = 60; bad(0); expect(cannotFight(t, p)).toContain("bị thương nặng"); p.hurt = 0; p.born = t.year; bad(0);
   });
   it("qua ải thứ 10 mới được lên cấp", () => {
@@ -80,11 +80,10 @@ describe("ải", () => {
 });
 
 describe("lính và lưu trữ", () => {
-  it("trại luyện nhận người lớn không linh căn, mạnh dần tới giới hạn, phá trại thì thôi", () => {
-    const t = newClan(4), camp = [...BUILDINGS.values()].find((b) => b.effect === "huan_luyen" && b.tier === 0)!, at = t.cells.findIndex((c, k) => !c && fits(camp, terrainAt(t.seed, k))); t.cells[at] = pack(camp.id, 0, 1); t.runs[at] = 100;
-    trainYear(t); const n = soldiers(t), adults = t.people.filter((p) => t.year - p.born >= 16).length; expect(n).toBeGreaterThan(0); expect(n).toBeLessThanOrEqual(Math.ceil(adults * R.SOLDIER_MAX_PCT / 100));
-    const p = t.people.find((x) => has(x, FLAG.SOLDIER))!, old = p.drill; expect(p.roots).toBe(0); for (let k = 0; k < 60; k++) trainYear(t); expect(p.drill).toBe(R.DRILL_MAX); expect(p.drill).toBeGreaterThan(old);
-    t.cells[at] = 0; t.runs[at] = 0; trainYear(t); expect(soldiers(t)).toBe(0);
+  it("không còn lính riêng: người lớn chưa tu đều luyện võ mỗi năm tới giới hạn, cờ lính cũ được gỡ (Duc 29/12)", () => {
+    const t = newClan(4), p = t.people.find((x) => t.year - x.born >= 20 && x.realm === 0)!; setFlag(p, FLAG.SOLDIER, true); const old = p.drill;
+    trainYear(t); expect(has(p, FLAG.SOLDIER)).toBe(false); expect(p.drill).toBeGreaterThan(old); expect(soldiers(t)).toBeGreaterThan(0);
+    for (let k = 0; k < 60; k++) trainYear(t); expect(p.drill).toBe(R.DRILL_MAX);
   });
   it("lưu rồi đọc lại giống hệt; đọc được bản lưu cũ và chơi tiếp được", () => {
     const t = strong(); go(t, { type: "fight", stage: 0, team: bestTeam(t, 5), retreat: 30 }); expect(decode(encode(t, startReport(t))).clan).toEqual(t);

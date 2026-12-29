@@ -1,7 +1,7 @@
 import { bless, essenceReward } from "./relic.js";
 import { equipped, SLOTS } from "./gear.js";
 /** Lính, đội đi ải, và việc xảy ra sau trận. */
-import { ARTS, BUILDINGS, TRAINS, type ArtRow, type EffectKey } from "./catalog.js";
+import { ARTS, BUILDINGS, type ArtRow } from "./catalog.js";
 import { known, practise, writing } from "./books.js";
 import { fight, type BattleSetup, type Fighter } from "./battle.js";
 import { actionRng, byId, count, gain, isAdult, person, remove, share, sumOf, type Clan, type YearLog } from "./clan.js";
@@ -10,45 +10,26 @@ import type { Prize } from "./gacha.js";
 import { cellId, cellLevel, strengths, type Tally } from "./land.js";
 import { FLAG, KNOWN, ageOf, has, healOne, heavy, nameOf, setFlag, type Person } from "./people.js";
 import * as R from "./rules.js";
-import { STAGES, chapterOf, foesOf, isBoss } from "./stages.js";
+import { STAGES, chapterOf, foesOf, isBoss, isTierBoss, rewardOf, teamMaxOf } from "./stages.js";
 import { GameError } from "../game/model.js";
 
-// ── Lính ──
-const TRAIN: EffectKey = "huan_luyen";
-/** Chỗ luyện theo từng binh chủng, của các trại đang chạy. */
-function camps(t: Clan): number[] {
-  const out: number[] = [], pow = strengths(t.cells,t.extra.lots);
-  t.cells.forEach((cell, at) => {
-    if (!cell) return;
-    const b = BUILDINGS.get(cellId(cell))!; if (b.effect !== TRAIN || !t.runs[at]) return;
-    const n = Math.max(1, share(share(R.TRAIN_SLOTS[cellLevel(cell) - 1]!, pow[at]!), t.runs[at]!)), arm = TRAINS.get(b.id) ?? 0;
-    for (let k = 0; k < n; k++) out.push(arm);
-  });
-  return out;
-}
-export const soldiers = (t: Clan): number => t.people.reduce((n, p) => n + (p.flags & FLAG.SOLDIER ? 1 : 0), 0);
-/** Mỗi năm: ai hết tuổi hoặc bước vào tu luyện thì thôi lính, chỗ trống nhận người giỏi võ nhất, rồi cả trại luyện thêm. */
+// ── Luyện võ ──
+// Duc 29/12: bỏ cơ chế lính riêng. Người dân nào cũng là lính: người lớn chưa tu luyện đều luyện võ mỗi năm, mạnh dần tới giới hạn.
+// Ai từng là lính giữ nguyên binh chủng và sức luyện đã có. Cờ SOLDIER cũ được gỡ dần.
+export const soldiers = (t: Clan): number => t.people.reduce((n, p) => n + (isAdult(p, t.year) && p.realm === 0 ? 1 : 0), 0);
 export function trainYear(t: Clan): void {
-  const slots = camps(t), army = t.people.filter((p) => has(p, FLAG.SOLDIER));
-  if (!slots.length && !army.length) return;
-  const adults = t.people.reduce((n, p) => n + (isAdult(p, t.year) ? 1 : 0), 0), max = Math.min(slots.length, share(adults, R.SOLDIER_MAX_PCT)), free = [...slots]; let n = 0;
-  for (const p of army.sort((a, b) => b.drill - a.drill || a.id - b.id)) {
-    const at = free.indexOf(p.arm);
-    if (at < 0 || n >= max || p.realm > 0 || ageOf(p, t.year) >= R.SOLDIER_END) setFlag(p, FLAG.SOLDIER, false); else { free.splice(at, 1); n++; }
+  for (const p of t.people) {
+    if (has(p, FLAG.SOLDIER)) setFlag(p, FLAG.SOLDIER, false);
+    if (isAdult(p, t.year) && p.realm === 0) p.drill = Math.min(R.DRILL_MAX, p.drill + R.DRILL_STEP + Math.floor(p.voc[5]! / R.DRILL_VOC));
   }
-  if (n < max) {
-    const keepers = new Set(t.keepers), ok = t.people.filter((p) => !p.roots && !has(p, FLAG.SOLDIER) && !keepers.has(p.id) && ageOf(p, t.year) >= R.SOLDIER_FROM && ageOf(p, t.year) <= R.SOLDIER_TO).sort((a, b) => b.voc[5]! - a.voc[5]! || a.id - b.id);
-    for (const p of ok.slice(0, max - n)) { setFlag(p, FLAG.SOLDIER, true); p.arm = free.shift()!; }
-  }
-  for (const p of t.people) if (has(p, FLAG.SOLDIER)) p.drill = Math.min(R.DRILL_MAX, p.drill + R.DRILL_STEP + Math.floor(p.voc[5]! / R.DRILL_VOC));
 }
 export function healYear(t: Clan): void { for (const p of t.people) healOne(p); }
-/** Xưởng binh khí, giáp trụ cộng cho lính bấy nhiêu %. */
+/** Xưởng binh khí, giáp trụ cộng cho người ra trận bấy nhiêu % (chia đều cho mọi người lớn chưa tu). */
 export const armoury = (t: Clan, sum: Tally = sumOf(t)): number => { const n = Math.max(1, soldiers(t)); return Math.floor((R.ARMOURY_PCT * Math.min(n, sum.served.chi_so_linh ?? 0)) / n); };
 
 // ── Đội ──
 export interface Seat { id: number; row: number }
-export const teamMax = (stage: number): number => R.TEAM_MAX[chapterOf(stage)]!;
+export const teamMax = (stage: number): number => teamMaxOf(chapterOf(stage));
 /** Người đang bế quan vẫn ra trận được, đánh xong lại vào bế quan. */
 export function cannotFight(t: Clan, p: Person): string | undefined {
   if (!isAdult(p, t.year)) return "còn nhỏ hoặc đã già"; if (heavy(p)) return `bị thương nặng, còn ${100 - p.hurt}% máu`; if (p.rest) return `đang nghỉ ${p.rest} năm`;
@@ -80,7 +61,6 @@ const fail = (why: string): never => { throw new GameError(why); };
 /** Kiểm tra đội và dựng trận; không đổi gì trong bộ lạc. */
 export function prepare(t: Clan, stage: number, team: readonly Seat[], retreat: number, seed: number): BattleSetup {
   if (stage < 0 || stage >= STAGES || stage > t.stage) fail("Chưa mở ải này. Thắng ải trước đã.");
-  if (chapterOf(stage) > t.tier) fail("Chương này mở khi lên cấp tiếp theo.");
   if (!team.length) fail("Chọn ít nhất một người."); if (team.length > teamMax(stage)) fail(`Ải này đi tối đa ${teamMax(stage)} người.`);
   if (new Set(team.map((s) => s.id)).size !== team.length) fail("Có người bị chọn hai lần.");
   const m = muster(t);
@@ -104,7 +84,7 @@ export function runStage(t: Clan, stage: number, team: readonly Seat[], retreat:
   for (const id of dead) log.events.push({ kind: "fallen", who: person(t, id)!, n: stage });
   if (dead.size) { log.deaths += dead.size; remove(t, dead, byId(t)); }
   const prizes = out.win ? reward(t, rng, stage, first) : [];
-  if (out.win && first) { t.stage++; count(t, "stages"); if (isBoss(stage)) log.events.push({ kind: "stage", n: stage }); } else if (out.win) t.replays++;
+  if (out.win && first) { t.stage++; count(t, "stages"); if (isTierBoss(stage)) log.events.push({ kind: "stage", n: stage }); } else if (out.win) t.replays++;
   return { battle: { stage, setup, win: out.win, first, losses }, prizes };
 }
 function reward(t: Clan, rng: ReturnType<typeof actionRng>, stage: number, first: boolean): Prize[] {
@@ -117,12 +97,12 @@ function reward(t: Clan, rng: ReturnType<typeof actionRng>, stage: number, first
   const essence = essenceReward(first, isBoss(stage));
   t.essence += essence; out.push({ kind: "essence", count: essence });
   const goods = (good: number, n: number) => { if (n) { gain(t, good, n * R.CENT); out.push({ kind: "goods", good, count: n }); } };
-  if (first) { const n = part(R.STAGE_GOLD[c]!); t.gold += n; out.push({ kind: "gold", count: n }); }
-  const silver = part(R.STAGE_SILVER[c]!); t.silver += silver * R.CENT; out.push({ kind: "silver", count: silver });
-  goods(16, part(R.STAGE_STONES[c]!)); goods(14, part(R.STAGE_HERBS[c]!));
+  if (first) { const n = part(rewardOf(R.STAGE_GOLD, c)); t.gold += n; out.push({ kind: "gold", count: n }); }
+  const silver = part(rewardOf(R.STAGE_SILVER, c)); t.silver += silver * R.CENT; out.push({ kind: "silver", count: silver });
+  goods(16, part(rewardOf(R.STAGE_STONES, c))); goods(14, part(rewardOf(R.STAGE_HERBS, c)));
   if (first || rng.int(100) < R.REPLAY_BOOK_PCT) {
     // Sách vào túi, trùng cuốn đã có cũng được để truyền cho nhiều người. Phẩm chưa có sách thì lấy phẩm thấp hơn.
-    for (let grade = R.STAGE_BOOK[c]! + (isBoss(stage) ? 1 : 0); grade > 0; grade--) {
+    for (let grade = Math.min(4, rewardOf(R.STAGE_BOOK, c) + (isBoss(stage) ? 1 : 0)); grade > 0; grade--) {
       const list = [...ARTS.values()].filter((a) => a.grade === grade); if (!list.length) continue;
       const a = rng.pick(list); t.books = [...t.books, a.id]; out.push({ kind: "book", id: a.id }); break;
     }

@@ -17,6 +17,7 @@
     "@capacitor/android": "^8.7.1",
     "@capacitor/core": "^8.7.1",
     "@capacitor/ios": "^8.7.1",
+    "@fontsource/dancing-script": "6.0.1",
     "@gameque/shared": "workspace:*",
     "pixi.js": "^8.6.0"
   },

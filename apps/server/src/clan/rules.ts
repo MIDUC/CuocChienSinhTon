@@ -233,7 +233,7 @@ export const HOME_CHEST_YEARS = 4, HOME_CHEST_CARDS = 6, HOME_CHEST_MAX = 21;
 export const TRADE_CHEST_YEARS = 12, TRADE_CHEST_CARDS = 10, TRADE_CHEST_CHAIN = 4, TRADE_CHEST_MAX = 7;
 export const FUSE_CARDS = 3;
 
-export const MAX_QUEUE = 200, MAX_PROPOSALS = 20, MAX_EVENTS = 30;
+export const MAX_QUEUE = 200, MAX_PROPOSALS = 20, MAX_EVENTS = 60;
 export const DAILY_GOLD = 50;
 
 // ── Thuộc tính ──
@@ -296,6 +296,8 @@ export const ARM_BEATS_PCT = 50;
 
 // ── Ải ──
 export const CHAPTERS = 5, STAGES_PER_CHAPTER = 10;
+/** Duc 29/12: tổng số ải, không chặn theo cấp làng, đủ sức thì cứ vượt. Năm chương đầu viết tay, từ chương 6 sinh theo công thức. */
+export const MAX_STAGES = 1000;
 /** Số người tối đa đi ải theo chương. */
 export const TEAM_MAX = [5, 8, 10, 12, 15] as const;
 /** Số lần đánh lại ải đã thắng để lấy thưởng, mỗi ngày thật. */

@@ -62,7 +62,7 @@ export class ClanService {
   }
   people(account: string, query: URLSearchParams, now: number) {
     const one = <T extends string>(key: string, list: readonly T[]): T => { const v = query.get(key) ?? list[0]!; if (!list.includes(v as T)) throw new GameError("Cách lọc danh sách không hợp lệ."); return v as T; };
-    const num = (key: string, max: number) => integer(Number(query.get(key) ?? 0), 0, max), q = { filter: one("filter", PEOPLE_FILTERS), sort: one("sort", PEOPLE_SORTS), voc: num("voc", VOCATIONS.length - 1), page: num("page", 1000) };
+    const num = (key: string, max: number) => integer(Number(query.get(key) ?? 0), 0, max), q = { filter: one("filter", PEOPLE_FILTERS), sort: one("sort", PEOPLE_SORTS), voc: num("voc", VOCATIONS.length - 1), page: num("page", 1000), asc: query.get("asc") === "1" };
     return this.read(account, now, (s) => peopleView(s.clan, q));
   }
   person(account: string, id: unknown, now: number) { const n = integer(Number(id)); return this.read(account, now, (s) => personView(s.clan, n)); }

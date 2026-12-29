@@ -37,6 +37,7 @@ export const roleOf = (id:number) => Number(profiles[Math.floor(id/25)]![id%25])
 export const roleText = (id:number) => roles[roleOf(id)]!;
 // Tạo khác biệt khi đánh, giữ nguyên số quân và mốc sức mạnh của từng ải.
 export function specialize(f:Fighter,id:number) {
+  id%=MONSTERS.length;
   f.name=MONSTERS[id]!; f.beast=true;
   const scale=(n:number,p:number)=>Math.max(1,Math.floor((n*p+50)/100));
   switch(roleOf(id)){

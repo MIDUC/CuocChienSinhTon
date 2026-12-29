@@ -35,6 +35,9 @@ importers:
       '@capacitor/ios':
         specifier: ^8.7.1
         version: 8.7.1(@capacitor/core@8.7.1)
+      '@fontsource/dancing-script':
+        specifier: 6.0.1
+        version: 6.0.1
       '@gameque/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -404,6 +407,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource/dancing-script@6.0.1':
+    resolution: {integrity: sha512-RgfNQfGXlg59ujHe0qSFocNPswssqlQLkSre4ZHzfwoGmRzNeMz49PuVvk0pNEnET5rau3F6QuKOOSI2k3G99A==}
 
   '@ionic/cli-framework-output@2.2.8':
     resolution: {integrity: sha512-TshtaFQsovB4NWRBydbNFawql6yul7d5bMiW1WYYf17hd99V6xdDdk3vtF51bw6sLkxON3bDQpWsnUc9/hVo3g==}
@@ -1501,6 +1507,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fontsource/dancing-script@6.0.1': {}
 
   '@ionic/cli-framework-output@2.2.8':
     dependencies:

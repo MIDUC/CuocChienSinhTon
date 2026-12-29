@@ -11,9 +11,9 @@ function village(){
   const t=newClan(57),s={clan:t,report:startReport(t),name:"Thử",lastYearAt:0,version:1};
   return {t,s,use:(pool:number,times=1)=>perform(s,parseAction({type:"summon",pool,times})).prizes!.flat()};
 }
-test("Đủ 100 loài có vai trò và xuất hiện trong 50 ải",()=>{
+test("Đủ 100 loài có vai trò và xuất hiện trong 50 ải đầu",()=>{
   const all=new Set<string>();
-  for(let i=0;i<STAGES;i++){
+  for(let i=0;i<Math.min(50,STAGES);i++){
     const team=foesOf(i);
     for(const f of team) if(f.beast) all.add(f.name);
     for(const id of [i*2,i*2+1]){

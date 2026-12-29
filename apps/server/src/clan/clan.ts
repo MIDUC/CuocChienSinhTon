@@ -9,7 +9,7 @@ import { Rng } from "@gameque/shared";
 import { B, BUILDINGS, FURNACES, GOODS, PILLS, PATHS, RICE, STONE, WOOD, isHome, vocationOf, type BuildingRow } from "./catalog.js";
 import { brewYear, reserved } from "./alchemy.js";
 import { writeYear } from "./books.js";
-import { healYear, soldiers, trainYear } from "./army.js";
+import { healYear, trainYear } from "./army.js";
 import { afterCultivate, cultivateYear, discover } from "./cultivate.js";
 import { cellFacing, cellGrade, cellId, cellLevel, costOf, pack, strengths, tally, terrainAt, type Tally } from "./land.js";
 import { FLAG, activeFx, ageOf, child, has, hasFx, lifeOf, newcomer, related, setFlag, type Person } from "./people.js";
@@ -75,7 +75,7 @@ export interface Clan {
 }
 
 /** Loại sự kiện lưu trong DB: chỉ thêm vào cuối. */
-export const EVENTS = ["tier", "realm", "death", "failed", "hunger", "drought", "raid", "wedding", "genius", "sign", "found", "lapse", "fallen", "stage", "book"] as const;
+export const EVENTS = ["tier", "realm", "death", "failed", "hunger", "drought", "raid", "wedding", "genius", "sign", "found", "lapse", "fallen", "stage", "book", "birth", "summon"] as const;
 export type EventKind = (typeof EVENTS)[number];
 export interface ClanEvent { kind: EventKind; /** Người liên quan và số kèm theo. */ who?: Person; n: number }
 export interface YearLog { births: number; deaths: number; starved: number; settlers: number; weddings: number; built: number; fed: number; /** Đan luyện được, số mẻ hỏng. */ pills: number; burst: number; events: ClanEvent[] }
@@ -245,7 +245,7 @@ export function handsOf(t: Clan, sites: readonly Site[] = sitesOf(t)): Hands {
   const all = workforce(t), j = t.jobs;
   if (j) { const farm = share(all, j.farm), build = share(all, j.build), guard = share(all, j.guard); return { all, farm, build, guard, gather: all - farm - build - guard }; }
   // Lính cũng là người canh gác, và không làm việc khác.
-  const guard = Math.min(all, Math.max(Math.ceil((all * R.GUARD_SAFE) / 100), soldiers(t))), need = foodNeed(t), years = t.goods[RICE]!, crew = crewSum(sites, RICE, R.FIELD_CREW);
+  const guard = Math.min(all, Math.ceil((all * R.GUARD_SAFE) / 100)), need = foodNeed(t), years = t.goods[RICE]!, crew = crewSum(sites, RICE, R.FIELD_CREW);
   const goal = years < need ? 140 : years < need * 2 ? 115 : 90, each = Math.floor((R.FIELD_OUT[0] * R.CENT) / R.FIELD_CREW[0]);
   const farm = Math.min(all - guard, crew, Math.ceil(share(need, goal) / each)), rest = all - guard - farm;
   const todo = t.queue.reduce((n, q) => n + (q.left < 0 ? costOf(BUILDINGS.get(q.id)!, q.level).work : q.left), 0);
@@ -377,7 +377,7 @@ export function stepYear(t: Clan): YearLog {
       const m = t.people[k]!;
       if (m.sex || !m.spouse || m.kids >= m.kidGoal || year < m.nextKid || ageOf(m, year) > R.MOTHER_TO) continue;
       const c = child(rng, t.nextId++, year, alive.get(m.spouse)!, m, t.paths, frail);
-      m.kids++; m.nextKid = year + rng.range(...R.KID_GAP); t.people.push(c); pop++; log.births++;
+      m.kids++; m.nextKid = year + rng.range(...R.KID_GAP); t.people.push(c); pop++; log.births++; log.events.push({ kind: "birth", who: m, n: c.sex });
     }
   }
   // 5. Cưới, người mới, trả nhà trống

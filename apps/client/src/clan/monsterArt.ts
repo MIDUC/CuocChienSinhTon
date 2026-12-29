@@ -7,7 +7,7 @@ const sources = [
 const art: HTMLCanvasElement[] = [], urls: string[] = [];
 const index = new Map(MONSTERS.map((n,i)=>[n,i]));
 export const monsterArt=(name:string)=>art[index.get(name) ?? -1];
-export const monsterIcon=(i:number)=>urls[i] ? `<img class="mob-art" alt="${MONSTERS[i]}" src="${urls[i]}">` : "";
+export const monsterIcon=(n:number)=>{const i=n%MONSTERS.length;return urls[i] ? `<img class="mob-art" alt="${MONSTERS[i]}" src="${urls[i]}">` : "";};
 let loading:Promise<void>|undefined;
 export function loadMonsters(){
   return loading ??= Promise.all(sources.map(async (src,k)=>{

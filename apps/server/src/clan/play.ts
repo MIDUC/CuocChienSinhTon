@@ -83,7 +83,7 @@ export function personView(t: Clan, id: number) {
 }
 export const PEOPLE_FILTERS = ["all", "pinned", "rooted", "cultivators", "adults", "children", "single", "free", "fighters", "soldiers"] as const;
 export const PEOPLE_SORTS = ["id", "realm", "apt", "age", "voc", "power"] as const;
-export interface PeopleQuery { filter: (typeof PEOPLE_FILTERS)[number]; sort: (typeof PEOPLE_SORTS)[number]; voc: number; page: number }
+export interface PeopleQuery { filter: (typeof PEOPLE_FILTERS)[number]; sort: (typeof PEOPLE_SORTS)[number]; voc: number; page: number; /** Xếp nhỏ đến lớn; mặc định lớn đến nhỏ. */ asc?: boolean }
 export const PAGE = 50;
 export function peopleView(t: Clan, q: PeopleQuery) {
   const m = muster(t), keepers = new Set(t.keepers), adult = (p: Person) => ageOf(p, t.year) >= R.WORK_FROM;
@@ -96,7 +96,7 @@ export function peopleView(t: Clan, q: PeopleQuery) {
   const key: Record<PeopleQuery["sort"], (p: Person) => number> = {
     id: (p) => -p.id, realm: (p) => p.realm * 100 + p.layer, apt: (p) => p.roots ? p.apt : -1, age: (p) => ageOf(p, t.year), voc: (p) => p.voc[q.voc]!, power: (p) => seatOf(t, p, m).power,
   };
-  const list = t.people.filter(ok[q.filter]).map((p) => ({ p, n: key[q.sort](p) })).sort((a, b) => b.n - a.n || a.p.id - b.p.id).map((x) => x.p);
+  const list = t.people.filter(ok[q.filter]).map((p) => ({ p, n: key[q.sort](p) })).sort((a, b) => (q.asc ? a.n - b.n : b.n - a.n) || a.p.id - b.p.id).map((x) => x.p);
   return { total: list.length, page: q.page, pages: Math.max(1, Math.ceil(list.length / PAGE)), people: list.slice(q.page * PAGE, (q.page + 1) * PAGE).map((p) => ({ ...personRow(t, p), voc: p.voc, ...seatOf(t, p, m) })) };
 }
 
@@ -165,7 +165,7 @@ export function clanView(s: StoredClan, now: number) {
     gacha: { cost: R.PULL_GOLD, items: R.PULL_ITEMS, free: t.freePulls }, chests: { home: t.homeChests, trade: t.tradeChests },
     secluded: t.secluded, seclusionSlots: R.SECLUSION_SLOTS, proposals: t.proposals.map(([a, b]) => ({ a: personRow(t, person(t, a)!), b: personRow(t, person(t, b)!) })),
     pinned: t.people.filter((p) => has(p, FLAG.PINNED)).map((p) => personRow(t, p)),
-    army: { soldiers: soldiers(t), armoury: armoury(t, sum), hurt: t.people.reduce((n, p) => n + (heavy(p) ? 1 : 0), 0), stage: t.stage, open: Math.min(STAGES, (t.tier + 1) * R.STAGES_PER_CHAPTER), retreat: t.retreat, books: t.books,
+    army: { soldiers: soldiers(t), armoury: armoury(t, sum), hurt: t.people.reduce((n, p) => n + (heavy(p) ? 1 : 0), 0), stage: t.stage, open: STAGES, retreat: t.retreat, books: t.books,
       /** Đội lần trước, bỏ người chưa ra trận được. */
       team: t.team.flatMap((s) => { const p = person(t, s.id)!; return cannotFight(t, p) ? [] : [{ ...personRow(t, p), ...seatOf(t, p, m), row: s.row }]; }) },
     alchemy: {
@@ -177,7 +177,7 @@ export function clanView(s: StoredClan, now: number) {
     },
     writers: { max: R.WRITERS[t.tier]!, speed: writeSpeed(t), list: t.writings.map((x) => ({ grade: x.grade, years: Math.ceil(x.left / writeSpeed(t)), who: personRow(t, person(t, x.id)!) })) },
     quests: quests(t), daily: dailyQuests(t), todo: todo(t),
-    report: x.toYear > x.fromYear ? {
+    report: x.toYear > x.fromYear || s.report.events.length ? {
       years: x.toYear - x.fromYear, fromYear: x.fromYear, toYear: x.toYear, population: { from: x.fromPop, to: t.people.length }, tier: { from: TIER_NAMES[x.fromTier]!, to: TIER_NAMES[t.tier]! },
       births: x.births, deaths: x.deaths, starved: x.starved, settlers: x.settlers, weddings: x.weddings, built: x.built, pills: x.pills, burst: x.burst, market: units(x.market), hungryYears: x.hungryYears,
       change: { food: units(t.goods[0]!) - units(x.fromFood), wood: units(t.goods[1]!) - units(x.fromWood), stone: units(t.goods[2]!) - units(x.fromStone), silver: units(t.silver) - units(x.fromSilver), gold: t.gold - x.fromGold },

@@ -171,6 +171,10 @@ function useTrait(t: Clan, p: Person, trait: number): void {
   t.traitCards.splice(at, 1); p.traits.push(trait * 2 + 1);
 }
 
+/** Ghi vào báo cáo những nhân vật vừa quay hoặc triệu hồi được. */
+function heroes(t: Clan, prizes: readonly (readonly Prize[])[], log: YearLog): void {
+  for (const list of prizes) for (const x of list) if (x.kind === "hero") { const p = person(t, x.id); if (p) log.events.push({ kind: "summon", who: p, n: x.grade }); }
+}
 /** Sự kiện sinh ra ngay lúc bấm được ghi vào `log`, để cộng vào báo cáo như chuyện trong năm. */
 export function act(t: Clan, a: ClanAction, log: YearLog): ActionResult {
   switch (a.type) {
@@ -229,7 +233,7 @@ export function act(t: Clan, a: ClanAction, log: YearLog): ActionResult {
       t.extra.items[a.herb+7]!--;
       amount.forEach((n,i)=>gain(t,14+i,n*R.CENT,storeCap(t,14+i,sum))); return {};
     }
-    case "summon": return { prizes:summon(t,a) };
+    case "summon": { const prizes = summon(t, a); heroes(t, prizes, log); return { prizes }; }
     case "chest": {
       if (a.tier < 1 || a.tier > 3 || !t.extra.items[a.tier-1]) fail("Thiếu chìa khóa.");
       t.extra.items[a.tier-1]!--;
@@ -238,7 +242,7 @@ export function act(t: Clan, a: ClanAction, log: YearLog): ActionResult {
     case "pull": {
       const free = Math.min(t.freePulls, a.times), cost = (a.times - free) * R.PULL_GOLD; if (t.gold < cost) fail(`Chưa đủ vàng: cần ${cost}, đang có ${t.gold}.`);
       t.freePulls -= free; t.gold -= cost; const prizes = Array.from({ length: a.times }, () => pull(t));
-      return { prizes };
+      heroes(t, prizes, log); return { prizes };
     }
     case "homeChest": if (!t.homeChests) fail("Chưa có rương dân sinh."); return { prizes: [openHomeChest(t)] };
     case "tradeChest": if (!t.tradeChests) fail("Chưa có rương nghề."); if (!GOODS[a.good]) fail("Chọn một món hàng."); return { prizes: [openTradeChest(t, a.good)] };

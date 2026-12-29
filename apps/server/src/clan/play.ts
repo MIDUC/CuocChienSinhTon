@@ -197,6 +197,8 @@ export function clanView(s: StoredClan, now: number) {
       team: t.team.flatMap((s) => { const p = person(t, s.id)!; return cannotFight(t, p) ? [] : [{ ...personRow(t, p), ...seatOf(t, p, m), row: s.row }]; }) },
     alchemy: {
       slots: brewSlots(t), pills: t.pills,
+      /** Loại đan kho đang đủ dược liệu cho một mẻ (Duc 29/12: chỉ hiện những loại này). */
+      ready: PILLS.flatMap((x, k) => lacking(t, x).length ? [] : [k]),
       furnaces: furnaces(t).map((cell) => {
         const b = t.brews.find((x) => x.cell === cell), who = alchemistOf(t, cell);
         return { cell, id: cellId(t.cells[cell]!), alchemist: who ? personRow(t, who) : null, chance: who ? brewChance(t, cell, who) : 0, brew: b ? { pill: b.pill, left: b.left } : null, lacking: b && b.left < 0 ? lacking(t, PILLS[b.pill]!).map(([good, count]) => ({ good, count })) : [] };
